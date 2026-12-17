@@ -12,14 +12,7 @@ class EvmexcludesController < BaseevmController
   #
   def index
     # View options
-    @cfg_param[:basis_date] = params[:basis_date]
-    # total amount
-    total_issue_ids = total_issue_amount(@project)
-    # target amount
-    target_issue_ids = target_issue_amount(@project)
-    # exclude amount
-    exclude_issus_ids = total_issue_ids - target_issue_ids
-    # exclude issues
-    @exclude_issues = Issue.where(id: exclude_issus_ids)
+    @cfg_param[:basis_date] = basis_date_or_today
+    @exclude_issues = excluded_issues(@project)
   end
 end

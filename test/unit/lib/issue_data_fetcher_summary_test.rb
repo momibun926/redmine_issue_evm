@@ -6,6 +6,9 @@ require File.expand_path("issue_data_fetcher_scenario", __dir__)
 class IssueDataFetcherSummaryTest < ActiveSupport::TestCase
   include IssueDataFetcherScenario
 
+  # "Closed" of the fixtures of Redmine (is_closed)
+  CLOSED_STATUS = 5
+
   # ---- incomplete issues ------------------------------------------------------
 
   def test_incomplete_issues_are_the_open_issues_due_by_the_basis_date_earliest_due_date_first
@@ -20,16 +23,38 @@ class IssueDataFetcherSummaryTest < ActiveSupport::TestCase
   end
 
   def test_an_issue_closed_before_the_basis_date_is_complete_and_one_closed_after_it_is_not
-    update_issue_columns(@sub, closed_on: Time.utc(2026, 1, 12, 3))
-    update_issue_columns(@issue1, closed_on: Time.utc(2026, 1, 25, 3))
+    update_issue_columns(@sub, status_id: CLOSED_STATUS, closed_on: Time.utc(2026, 1, 12, 3))
+    update_issue_columns(@issue1, status_id: CLOSED_STATUS, closed_on: Time.utc(2026, 1, 25, 3))
 
     assert_equal ids(:issue1, :child1), @fetcher.incomplete_project_issues(@project, Date.new(2026, 1, 20)).map(&:id).sort
   end
 
   def test_an_issue_closed_on_the_basis_date_is_complete
-    update_issue_columns(@child1, closed_on: Time.utc(2026, 1, 20, 12))
+    update_issue_columns(@child1, status_id: CLOSED_STATUS, closed_on: Time.utc(2026, 1, 20, 12))
 
     assert_not_includes @fetcher.incomplete_project_issues(@project, Date.new(2026, 1, 20)).map(&:id), @child1.id
+  end
+
+  # A status made a closed one after the issues were closed, or imported issues: closed
+  # without closed_on. They are finished, not incomplete.
+  def test_a_closed_issue_without_the_closed_date_is_complete
+    update_issue_columns(@sub, status_id: CLOSED_STATUS, closed_on: nil)
+
+    assert_not_includes @fetcher.incomplete_project_issues(@project, Date.new(2026, 1, 20)).map(&:id), @sub.id
+  end
+
+  # Closed once and opened again: the closed date stays, but the issue is not finished.
+  def test_a_reopened_issue_is_incomplete
+    update_issue_columns(@sub, status_id: 2, closed_on: Time.utc(2026, 1, 12, 3))
+
+    assert_includes @fetcher.incomplete_project_issues(@project, Date.new(2026, 1, 20)).map(&:id), @sub.id
+  end
+
+  def test_the_overdue_issues_are_those_due_before_the_basis_date
+    issues = @fetcher.incomplete_project_issues(@project, Date.new(2026, 1, 20))
+
+    # sub (due 01-08) and issue1 (01-09) are overdue; child1 is due on the basis date
+    assert_equal 2, @fetcher.overdue_issue_count(issues, Date.new(2026, 1, 20))
   end
 
   def test_an_issue_with_100_percent_done_is_complete
@@ -40,11 +65,16 @@ class IssueDataFetcherSummaryTest < ActiveSupport::TestCase
 
   # ---- project metrics and counts --------------------------------------------
 
-  def test_total_and_target_issue_amount_are_the_ids_of_all_and_of_the_counted_issues
-    assert_equal ids(:issue1, :issue2, :dated, :undated, :nodate, :no_start, :parent, :child1, :child2, :sub),
-                 @fetcher.total_issue_amount(@project).sort
-    assert_equal ids(:issue1, :issue2, :dated, :parent, :child1, :child2, :sub),
-                 @fetcher.target_issue_amount(@project).sort
+  def test_total_and_target_issue_count_are_the_counts_of_all_and_of_the_counted_issues
+    assert_equal 10, @fetcher.total_issue_count(@project)
+    assert_equal 7, @fetcher.target_issue_count(@project)
+  end
+
+  # The issues that are not counted: no dates, no start date, and the one with a start date but
+  # neither a due date nor a version (its condition is NULL, not false).
+  def test_excluded_issues_are_the_issues_that_are_not_counted
+    assert_equal ids(:undated, :nodate, :no_start), @fetcher.excluded_issues(@project).map(&:id).sort
+    assert_equal 3, @fetcher.exclude_issue_count(@project)
   end
 
   def test_project_metrics
@@ -90,18 +120,23 @@ class IssueDataFetcherSummaryTest < ActiveSupport::TestCase
     assert_nil @fetcher.issue_child(@child1.reload)
   end
 
-  def test_issue_journal_is_the_done_ratio_changes_until_the_end_of_the_basis_date_oldest_first
+  # The journals of one issue, as issue_journals_by_issue returns them
+  def journals_of(issue, basis_date)
+    @fetcher.issue_journals_by_issue([issue.id], basis_date).fetch(issue.id, [])
+  end
+
+  def test_the_journals_are_the_done_ratio_changes_until_the_end_of_the_basis_date_oldest_first
     first = Journal.where(journalized_id: @issue1.id).order(:id).last # 50% on 2026-01-07
     note = create_journal(@issue1, Time.utc(2026, 1, 7, 2), notes: "only a note")
     second = create_journal(@issue1, Time.utc(2026, 1, 9, 3), done_ratio: %w[50 80])
 
-    assert_equal [first.id, second.id], @fetcher.issue_journal(@issue1, Date.new(2026, 1, 10)).map(&:id)
-    assert_equal [first.id], @fetcher.issue_journal(@issue1, Date.new(2026, 1, 8)).map(&:id)
-    assert_empty @fetcher.issue_journal(@issue1, Date.new(2026, 1, 6))
-    assert_not_includes @fetcher.issue_journal(@issue1, Date.new(2026, 1, 10)).map(&:id), note.id
+    assert_equal [first.id, second.id], journals_of(@issue1, Date.new(2026, 1, 10)).map(&:id)
+    assert_equal [first.id], journals_of(@issue1, Date.new(2026, 1, 8)).map(&:id)
+    assert_empty journals_of(@issue1, Date.new(2026, 1, 6))
+    assert_not_includes journals_of(@issue1, Date.new(2026, 1, 10)).map(&:id), note.id
   end
 
-  def test_issue_journal_leaves_out_journals_of_other_objects_with_the_same_id
+  def test_the_journals_leave_out_journals_of_other_objects_with_the_same_id
     # rubocop:disable Rails/SkipsModelValidations
     other = Journal.insert!({ journalized_type: "Project", journalized_id: @issue1.id, user_id: 2,
                               created_on: Time.utc(2026, 1, 8, 3), private_notes: false })
@@ -109,10 +144,10 @@ class IssueDataFetcherSummaryTest < ActiveSupport::TestCase
                             old_value: "0", value: "90" })
     # rubocop:enable Rails/SkipsModelValidations
 
-    assert_not_includes @fetcher.issue_journal(@issue1, Date.new(2026, 1, 10)).map(&:id), other.rows.first.first
+    assert_not_includes journals_of(@issue1, Date.new(2026, 1, 10)).map(&:id), other.rows.first.first
   end
 
-  def test_issue_journals_by_issue_are_the_journals_of_issue_journal_for_each_issue
+  def test_issue_journals_by_issue_are_the_journals_of_each_issue_read_alone
     create_journal(@issue1, Time.utc(2026, 1, 9, 3), done_ratio: %w[50 80])
     create_journal(@issue2, Time.utc(2026, 1, 13, 3), done_ratio: %w[0 40])
     create_journal(@issue2, Time.utc(2026, 1, 20, 3), done_ratio: %w[40 70])
@@ -121,7 +156,7 @@ class IssueDataFetcherSummaryTest < ActiveSupport::TestCase
     journals = @fetcher.issue_journals_by_issue([@issue1.id, @issue2.id, @dated.id], basis_date)
 
     [@issue1, @issue2].each do |issue|
-      assert_equal @fetcher.issue_journal(issue, basis_date).map(&:id), journals[issue.id].map(&:id)
+      assert_equal journals_of(issue, basis_date).map(&:id), journals[issue.id].map(&:id)
     end
     assert_not journals.key?(@dated.id)
   end

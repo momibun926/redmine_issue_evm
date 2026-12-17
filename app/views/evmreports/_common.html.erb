@@ -1,69 +1,58 @@
-  <div class="evm-div-col">
-    <b><%= l(:field_project) %></b>
-    <br>
-    <%= f.hidden_field :project_id, value: evm_report.project_id%>
-    <%= text_field_tag :project_name, project.name, size: 50, readonly: true%>
+  <%# The fields of the report, in the box of Redmine (box tabular), as the pages of the baselines. %>
+  <div class="box tabular">
+    <p>
+      <%= label_tag :project_name, l(:field_project) %>
+      <%= f.hidden_field :project_id, value: evm_report.project_id %>
+      <%= text_field_tag :project_name, project.name, size: 50, readonly: true %>
+    </p>
+    <p>
+      <%= f.label :status_date, l(:label_basis_date) %>
+      <%= f.text_field :status_date, size: 11, readonly: true %>
+    </p>
+    <p>
+      <%= label_tag :baseline_subject, l(:label_baseline) %>
+      <%= f.hidden_field :baseline_id, value: evm_report.baseline_id %>
+      <%= text_field_tag :baseline_subject, baseline_name(evmbaseline), size: 50, readonly: true %>
+    </p>
   </div>
-  <div class="evm-div-col">
-    <b><%= l(:label_basis_date) %></b>
-    <br>
-    <%= f.text_field :status_date, size: 11, readonly: true%>
-  </div>
-  <div class="evm-div-col">
-    <b><%= l(:label_baseline) %></b>
-    <br>
-    <%= f.hidden_field :baseline_id, value: evm_report.baseline_id%>
-    <%= text_field_tag :baseline_subject, baseline_name(evmbaseline), size: 50, readonly: true%>
-  </div>
-  <div style="clear:both">
-    <br>
-    <b><%= l(:label_report_text) %></b>
-  </div>
-  <table>
+  <h4><%= l(:label_report_text) %></h4>
+  <%# The values of the previous report, of this report and the difference, one row each. %>
+  <% value_names = %w[bac pv ev ac sv cv] %>
+  <table class="evm-report-values">
     <tr>
       <th></th>
-      <th><%=l(:label_basis_date)%></th>
-      <th>BAC</th>
-      <th>PV</th>
-      <th>EV</th>
-      <th>AC</th>
-      <th>SV</th>
-      <th>CV</th>
+      <th><%= l(:label_basis_date) %></th>
+      <% value_names.each do |name| %>
+        <th><%= name.upcase %></th>
+      <% end %>
     </tr>
     <tr>
-      <td style="text-align:right"><%= l(:label_report_evm_previous) %></td>
-      <td><%= text_field_tag :previus_report_date, evm_report_prev.status_date, size: 8, readonly: true%></td>
-      <td><%= text_field_tag :evm_value, evm_report_prev.evm_bac, size: 8, readonly: true%></td>
-      <td><%= text_field_tag :evm_value, evm_report_prev.evm_pv, size: 8, readonly: true%></td>
-      <td><%= text_field_tag :evm_value, evm_report_prev.evm_ev, size: 8, readonly: true%></td>
-      <td><%= text_field_tag :evm_value, evm_report_prev.evm_ac, size: 8, readonly: true%></td>
-      <td><%= text_field_tag :evm_value, evm_report_prev.evm_sv, size: 8, readonly: true%></td>
-      <td><%= text_field_tag :evm_value, evm_report_prev.evm_cv, size: 8, readonly: true%></td>
+      <td><%= l(:label_report_evm_previous) %></td>
+      <td><%= text_field_tag :previous_report_date, evm_report_prev.status_date, size: 8, readonly: true %></td>
+      <% value_names.each do |name| %>
+        <td><%= text_field_tag "evm_previous_#{name}", evm_report_prev["evm_#{name}"], size: 8, readonly: true, class: "evm-value" %></td>
+      <% end %>
     </tr>
     <tr>
-      <td style="text-align:right"><%= l(:label_report_evm_report) %></td>
-      <td><%= f.text_field :status_date, size: 8, readonly: true%></td>
-      <td><%= f.text_field :evm_bac, size: 8, readonly: true%></td>
-      <td><%= f.text_field :evm_pv, size: 8, readonly: true%></td>
-      <td><%= f.text_field :evm_ev, size: 8, readonly: true%></td>
-      <td><%= f.text_field :evm_ac, size: 8, readonly: true%></td>
-      <td><%= f.text_field :evm_sv, size: 8, readonly: true%></td>
-      <td><%= f.text_field :evm_cv, size: 8, readonly: true%></td>
+      <td><%= l(:label_report_evm_report) %></td>
+      <td><%= text_field_tag :evm_report_status_date, evm_report.status_date, size: 8, readonly: true %></td>
+      <% value_names.each do |name| %>
+        <td><%= f.text_field "evm_#{name}", size: 8, readonly: true %></td>
+      <% end %>
     </tr>
     <tr>
-      <td style="text-align:right"><%= l(:label_report_evm_difference) %></td>
-      <td><%= text_field_tag :evm_value,
+      <td><%= l(:label_report_evm_difference) %></td>
+      <td><%= text_field_tag :evm_difference_status_date,
                              evm_report_status_date_difference(evm_report.status_date,
                                                                evm_report_prev.status_date,
                                                                evm_setting.exclude_holidays,
                                                                evm_setting.region),
-                             size: 8, readonly: true%></td>
-      <td><%= text_field_tag :evm_value, evm_report_difference(evm_report.evm_bac, evm_report_prev.evm_bac), size: 8, readonly: true%></td>
-      <td><%= text_field_tag :evm_value, evm_report_difference(evm_report.evm_pv, evm_report_prev.evm_pv), size: 8, readonly: true%></td>
-      <td><%= text_field_tag :evm_value, evm_report_difference(evm_report.evm_ev, evm_report_prev.evm_ev), size: 8, readonly: true%></td>
-      <td><%= text_field_tag :evm_value, evm_report_difference(evm_report.evm_ac, evm_report_prev.evm_ac), size: 8, readonly: true%></td>
-      <td><%= text_field_tag :evm_value, evm_report_difference(evm_report.evm_sv, evm_report_prev.evm_sv), size: 8, readonly: true%></td>
-      <td><%= text_field_tag :evm_value, evm_report_difference(evm_report.evm_cv, evm_report_prev.evm_cv), size: 8, readonly: true%></td>
+                             size: 8, readonly: true, class: "evm-value" %></td>
+      <% value_names.each do |name| %>
+        <td><%= text_field_tag "evm_difference_#{name}",
+                               evm_report_difference(evm_report["evm_#{name}"], evm_report_prev["evm_#{name}"]),
+                               size: 8, readonly: true, class: "evm-value" %></td>
+      <% end %>
     </tr>
   </table>
   <br>

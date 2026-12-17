@@ -26,12 +26,12 @@ class EvmbaselinesControllerIconsTest < Redmine::ControllerTest
 
   def test_new_edit_and_show_have_the_back_link_with_an_icon
     get :new, params: { project_id: @project.id }
-    assert_link_icon I18n.t(:button_back), "arrow-narrow-left"
+    assert_link_icon back_label(:label_nav_baseline_history), "arrow-narrow-left"
 
     get :edit, params: { project_id: @project.id, id: @latest.id }
-    assert_link_icon I18n.t(:button_back), "arrow-narrow-left"
+    assert_link_icon back_label(:label_nav_baseline_history), "arrow-narrow-left"
 
     get :show, params: { project_id: @project.id, id: @latest.id }
-    assert_link_icon I18n.t(:button_back), "arrow-narrow-left"
+    assert_link_icon back_label(:label_nav_baseline_history), "arrow-narrow-left"
   end
 end

@@ -10,7 +10,7 @@ Set them under "EVM" in **Administration > Roles and permissions**.
 
 | Permission | Pages and actions |
 | --- | --- |
-| View EVM | The EVM tab and its pages (Project, Versions, Assignees, Parent issues, Trackers, Exclude issues, baseline variance details). Members of the project only |
+| View EVM | The EVM tab and its pages (Project, Versions, Assignees, Parent issues, Trackers, Incomplete issues, Exclude issues, baseline variance details). Members of the project only |
 | View Baseline | Baseline list (history) and details |
 | Edit Baseline | Create, edit and delete baselines (viewing included) |
 | Edit Common Setting | Create and edit the common setting |
@@ -18,11 +18,16 @@ Set them under "EVM" in **Administration > Roles and permissions**.
 
 ## Moving between pages
 
-At the top right of each EVM page there are these links:
+On the Project page (the main page), the top right has **Project report** (a button), **Report list** and **Common setting**. The other pages are linked from inside the page:
 
-**Project** / **Versions** / **Assignees** / **Parent issues** / **Trackers** / **Exclude issues** / **Project report** and **Report list** (on the Project page only) / **Baseline setting** / **Common setting**
+- The row below the plan overview (**Review the plan**): **Exclude issues** (with their count), **Check the variance from the baseline** (when there is a baseline), **New Baseline** and **Baseline history**
+- The row below the status against the plan (**Find the causes of delays**): **Incomplete issues** (with the count of the overdue ones), **Versions**, **Assignees**, **Parent issues** and **Trackers** (with the count of their items)
 
-"Baseline setting" and "Common setting" are shown only when you have the permission.
+The five pages to find the causes of delays (**Incomplete issues**, **Versions**, **Assignees**, **Parent issues** and **Trackers**) can be switched at the top right without going back to the main page (the current one is in bold). **Main** at the top right always goes back to the main page (the page of the excluded issues does not have it).
+
+**Back** returns to the page from which you opened the page, and its name tells where it goes (for example "Back to Main"). If you change the status date on one of these pages, the main page you return to keeps its own status date. When you save a baseline or a report, you move to its list, with a message and the saved row highlighted. **Back** on the list goes to the main page.
+
+Each link is shown only when you have its permission.
 
 ## Options (all pages)
 
@@ -31,47 +36,60 @@ Open **Options** at the top of the page to change what is shown, then click **Ap
 | Option | Page | What it does |
 | --- | --- | --- |
 | Status date | all | The date the values are calculated for. When you first open the page, it is today's date on your browser (device) |
-| Use baseline for EVM value | Project | Choose the baseline for the calculation. "Not use" calculates with the current plan |
+| Baseline for the EVM values | Project | Shown only when there are baselines. The latest baseline unless you choose another. A project that has baselines is always calculated with one of them |
 | Explanation | Project | Shows what each value means in the sidebar |
 | Selection | the four breakdown pages | Choose versions, assignees, parent issues or trackers (several can be chosen) |
+| Show the EVM chart | the four breakdown pages | Shows the EVM chart below the table of each chosen item. Off at first (the tables alone can be compared with little scrolling) |
 
 ## Project (main page)
 
 EVM for the whole project, including subprojects.
 
-**Metrics**
+The page has three parts; the **?** mark next to the heading of each part explains it. The colors of the judgement follow the **Color scheme** of the common setting, and the large values are in its **Unit of the large values** (the other unit below).
+
+**Plan overview**
 
 | Item | Content |
 | --- | --- |
-| Amount of target issues | Number of issues in the EVM calculation |
-| Status | State of the project (Work in progress, Finished, Over due date, No finished issues, Before project start date, Within the project period) |
-| Planed duration | Planned start date to due date |
-| Working days of to due date | Days left to the planned due date |
-| Baseline variance | Only when a baseline is used. Whether BAC, the due date of the project and the schedule have changed, with a **Show more details...** link |
-| Version / Assignee / Tracker | Number of issues in the calculation for each |
+| Project period (the first card) | Planned start date to due date, the days left to the due date, the target issues (in the calculation / all), and the state of the project (Work in progress, Finished, Over due date, ...) with the finished date |
+| BAC / PV / EV / AC | Cards of the values as of the status date. The EV card also shows the completion rate |
+| Baseline variance | Changed / Not changed for BAC, the due date of the project and the schedule, against the baseline in use. A change of BAC shows its amount (for example `+40 h (+5 days)`), a change of the due date the days it moved (working days when the non-working days are excluded) and the dates. Without a baseline: "There is no baseline" (to those who have a permission of the baselines) |
+| Review the plan (the row of links) | **Exclude issues** (with their count), **Check the variance from the baseline** (the variance details), **New Baseline** and **Baseline history** (these two with their permission) |
+
+**Status against the plan**
+
+| Item | Content |
+| --- | --- |
+| SV / CV / SPI / CPI / CR | Cards with the judgement of the thresholds of the common setting, told by color, symbol and text. The text is in the words of each indicator: SV and SPI (schedule) **On track**, **Slightly behind** or **Behind**; CV and CPI (cost) **Within budget**, **Slightly over** or **Over budget**; CR (both) **Healthy**, **Watch** or **At risk**. Nothing is judged before anything is planned by the status date (PV 0). SV and CV are in hours (or days), SPI, CPI and CR show their threshold of late |
+| Find the causes of delays | Links to **Incomplete issues** (with the count of the overdue ones) and to the four breakdown pages (with the count of their items) |
+
+**Trend and forecast**: four tabs (the forecasts assume that the current pace goes on). The keyboard reaches them (Tab, then the arrow keys).
 
 **Tabs**
 
 | Tab | Content |
 | --- | --- |
-| Elements of Earned Value Management | BAC, Complete EV, PV, EV, AC, SV, CV, SPI, CPI, CR, EAC, ETC, VAC, TCPI. Upper row in hours, lower row in days. A **CSV** export link below the table |
-| Earned Schedule | SAC, ES, AT, TV, TPI, TEAC, TVAC (in days) |
-| EVM Charts | Cumulative PV, EV and AC. The baseline's PV and forecast lines (when enabled) |
-| Performance Charts | SPI, CPI and CR over time (when enabled in the common setting) |
-| Incomplete Issues | Issues whose due date is on or before the status date but that are not closed (and not 100% done) (when enabled in the common setting) |
+| EVM Charts | Cumulative PV, EV and AC. The baseline's PV and forecast lines (when enabled). The legend is in the language of the user |
+| Performance Charts | SPI, CPI and CR over time |
+| Elements of Earned Value Management | BAC, Complete EV, PV, EV, AC, SV, CV, SPI, CPI, CR, EAC, ETC, VAC, TCPI in one table: the upper row in hours, the lower row in days, so that it can be copied into a spreadsheet as it is. The cells of SV, CV, SPI, CPI and CR are in the colors of the judgement of the cards (both rows judged by the values in hours). A **CSV** export link below the table |
+| Earned Schedule | SAC, ES, AT, TV, TPI, TEAC, TVAC (in days) in one table |
 
 ![Main page](../../images/screenshot_main1.png)
 
 ## Versions / Assignees / Parent issues / Trackers
 
-For each chosen item, shows the EVM values (BAC, Complete EV, PV, EV, AC, SV, CV, SPI, CPI) and a chart. Baselines are not used; the values come from the current issues.
+For each chosen item, shows the EVM values (BAC, Complete EV, PV, EV, AC, SV, CV, SPI, CPI, CR) in one table of one row, in the **Unit of the large values** of the common setting (hours or days; the unit is written below the table), so that it can be copied into a spreadsheet as it is. The cells of SV, CV, SPI, CPI and CR are in the colors of the judgement of the cards of the main page (SV and CV judged in hours; no color for an item with PV 0). With the option **Show the EVM chart**, a chart is shown below each table. Baselines are not used; the values come from the current issues.
 
 - **Versions**: calculated from the issues of this project (and its subprojects) with that target version. For a version that another project shares, the issues of the other projects are not included.
-- **Assignees**: calculated for each assignee. Issues with no assignee are grouped as "no assigned". The chart shows the estimated working hours per day and a line for "Basis hours of day".
+- **Assignees**: calculated for each assignee. Issues with no assignee are grouped as "no assigned". The chart (when shown) has the estimated working hours per day and a line for "Basis hours of day".
 - **Parent issues**: calculated from the chosen parent issue and its descendants.
 - **Trackers**: calculated for each tracker.
 
 ![Assignees](../../images/screenshot_assignee.png)
+
+## Incomplete issues
+
+Issues whose due date is on or before the status date but that are not closed (and not 100% done), the oldest due date first. The heading shows how many of them are overdue (due date before the status date). The page opens from the **Incomplete issues** link of "Find the causes of delays" on the main page, with the status date of the main page. **Back** returns to the main page with the same status date and baseline.
 
 ## Exclude issues
 
@@ -84,7 +102,7 @@ Issues with no estimated time are not listed here (they are in the calculation a
 
 ## Baseline variance details
 
-Opened from "Show more details..." on the main page. Compares the baseline in use with the current issues and shows three lists:
+Opened from **Check the variance from the baseline** on the main page. Compares the baseline in use with the current issues and shows three lists:
 
 | List | Content |
 | --- | --- |
@@ -117,19 +135,21 @@ A setting for each project. The page to create it opens the first time you open 
 | Field | Content | Allowed values |
 | --- | --- | --- |
 | Basis hours of day | Hours per day, used to convert hours into days | a number greater than 0 |
-| Exclude the non-working days of Redmine and the public holidays (from the holidays gem) in duration of days calculation | Leaves the non-working days of Redmine ("Non-working days" in **Administration > Settings > Issue tracking**) and the public holidays (holidays gem) out of the working days | checkbox |
+| Exclude non-working days | Leaves the non-working days of Redmine ("Non-working days" in **Administration > Settings > Issue tracking**) and the public holidays (holidays gem) out of the working days | checkbox |
 | Regions to get a holiday | Region of the public holidays (holidays gem) | choose from the list |
 | ETC calculation method | Optimistic / Normal / Pessimistic | one of them (required) |
 | Show forecast line | Shows forecast lines in the EVM chart | checkbox |
-| Performance | Shows the Performance Charts tab | checkbox |
-| SPI / CPI / CR threshold | Values at or below this are shown in red | more than 0, up to 0.99 |
-| Incomplete Issues | Shows the Incomplete Issues tab | checkbox |
+| SPI / CPI / CR threshold (late) | Values at or below this are late | more than 0, up to 0.99 |
+| Caution of SPI / CPI / CR | Values below this (and above the late threshold) need caution. Empty: `1.0` | more than the late threshold, up to 1.0 |
+| SV / CV threshold (late) and caution | In hours (h). Values at or below the late threshold are late, values below the caution threshold need caution. Empty: late `-16`, caution `0` (shown pale in the empty fields) | numbers (the caution threshold is greater than the late one) |
+| Color scheme | Colors used for the judgement (cards, cells of the tables, performance chart): Standard / For color vision deficiency / Monochrome | choose from the list |
+| Unit of the large values | Hours / Days | one of them |
 
 ![Common setting](../../images/screenshot_common_setting.png)
 
 ## Project overview page
 
-For projects with a common setting, the overview page shows an EVM summary as of today (status date, baseline name, BAC, PV, EV, AC, SV, CV, SPI and CPI). The upper row is in hours, the lower row in days. Without a common setting, it says "You need to do the initial setup of the EVM plugin".
+For projects with a common setting, the overview page shows an EVM summary as of today (status date, baseline name, BAC, PV, EV, AC, SV, CV, SPI and CPI). The upper row is in hours, the lower row in days. The magnifier icon at the right of the heading (**Open EVM**) opens the main page of the EVM. Without a common setting, it says "You need to do the initial setup of the EVM plugin".
 
 ## Activity and search
 

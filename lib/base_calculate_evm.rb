@@ -9,7 +9,7 @@ class BaseCalculateEvm
   # cumulative by date
   attr_reader :cumulative
 
-  # Constractor
+  # Constructor
   #
   # @param [Date] basis_date basis date.
   def initialize(basis_date)
@@ -27,7 +27,7 @@ class BaseCalculateEvm
 
   private
 
-  # Sort evm hash, Assending date.
+  # Sort evm hash, Ascending date.
   #
   # @param [Hash] evm_hash target issues of EVM
   # @return [Hash] Sorted EVM hash. Key:date, Value:EVM value

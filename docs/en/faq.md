@@ -59,7 +59,7 @@ Check that you have not entered estimated time on both a parent issue and its ch
 
 ### Days off and holidays are included in PV
 
-In the **common setting**, check that "Exclude the non-working days of Redmine and the public holidays (from the holidays gem) in duration of days calculation" is checked and that "Regions to get a holiday" is your region.
+In the **common setting**, check that "Exclude non-working days" is checked and that "Regions to get a holiday" is your region.
 
 The days of the week off follow "Non-working days" in Redmine's **Administration > Settings > Issue tracking** (Saturday and Sunday by default), the same days as the Gantt chart. The public holidays are those of the region in the holidays gem.
 
@@ -73,11 +73,11 @@ The status date on the EVM page is the date on your browser (device) when you fi
 
 ### The overview page and the EVM page show different values
 
-The summary on the overview page is always calculated for **today** with **the latest baseline**. If you changed the status date on the EVM page, or chose another baseline or "Not use", the values differ.
+The summary on the overview page is always calculated for **today** with **the latest baseline**. If you changed the status date on the EVM page, or chose another baseline, the values differ.
 
 ### The values changed after I created a baseline
 
-With a baseline, the project's EVM page is calculated with **the PV of the latest baseline**. Issues added after the baseline are not in PV. To calculate with the current plan, check "Not use" in the options. See [Going further](advanced.md#1-baselines-record-the-plan-and-see-changes) for details.
+With a baseline, the project's EVM page is calculated with **the PV of the latest baseline**. Issues added after the baseline are not in PV. When the plan changes (added hours and so on), create a new baseline; writing the reason in its description lets you follow it later. See [Going further](advanced.md#1-baselines-record-the-plan-and-see-changes) for details.
 
 ## Running the plugin
 

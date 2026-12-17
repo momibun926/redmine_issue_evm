@@ -1,7 +1,10 @@
-<% html_title("Project tracking with EVM - plugin setting ") %>
+<div class="evm-page">
+<% evm_html_title(:label_setting_create) %>
 <h2><%= l(:title_evm_tab) %></h2>
 <h3><%= l(:label_setting_create)%></h3>
 <%= form_for @evm_settings, url: project_evmsettings_path do |f| %>
+  <%= hidden_field_tag(:back_url, evm_back_url) if evm_back_url %>
   <%= render partial: "/evmsettings/evmsetting", locals: { f: f , evm_setting: @evm_settings } %>
   <%= submit_tag l(:button_create) %>
 <% end %>
+</div>

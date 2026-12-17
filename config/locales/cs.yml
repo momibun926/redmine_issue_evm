@@ -3,16 +3,19 @@
   title_evm_tab: Sledování pomocí EVM
 
   # contextual menu
-  label_nav_main: Projekt
+  label_nav_main: Hlavní
   label_nav_version: Verze
   label_nav_assignee: Řešitelé
   label_nav_parent_issue: Rodičovské úkoly
   label_nav_tracker: Fronty
   label_nav_exclude: Nezahrnuté úkoly
-  label_nav_baseline_setting: Nastavení Baseline
+  label_nav_incomplete: "Nedokončené úkoly"
+  label_nav_baseline_history: "Historie Baseline"
   label_nav_evm_setting: Obecná nastavení
   label_nav_report: Report projektu
   label_nav_report_list: Seznam reportů
+  label_back_to: "Zpět na %{name}"
+  label_open_evm: "Otevřít EVM"
 
   # Main page
   subtitle_evm_summary: Shrnutí
@@ -20,33 +23,33 @@
   subtitle_es_indicator: Harmonogram hodnoty
   subtitle_evm_incomplete_issues: Zpožděné úkoly
   subtitle_evm_exclude_issues: Nezahrnuté úkoly
+  label_overdue_count: "Po termínu: %{count}"
   subtitle_evm_modify_issues: Změněné úkoly
   subtitle_evm_new_issues: Nové úkoly
   subtitle_evm_remove_issues: Odstraněné úkoly
   subtitle_evm_chart_main: Grafy EVM
   subtitle_evm_chart_performance: Grafy výkonnosti
+  label_chart_pv_baseline: "Základní plán"
+  label_chart_eac_daily: "Denní EAC"
+  label_chart_ac_forecast: "Prognóza AC"
+  label_chart_ev_forecast: "Prognóza EV"
+  label_chart_pv_daily: "Denní PV"
 
   # Indicator project metrics
-  Indicator_metrics: Přehled
   indicator_duration: Plánované trvání
   indicator_status: Stav
   indicator_difference: Zbývá pracovních dní
-  indicator_target_issues_count: Počet zařazených úkolů
   indicator_baseline_variance: Odchylky od Baseline
   indicator_bac: Celkový rozpočet
   indicator_due_date: Datum dokončení projektu
   indicator_schedule: Harmonogram
-  no_changed: Beze změny
-  bac_changed: Změna
-  due_date_changed: Změna
-  schedule_changed: Změna
   progress: Probíhá
   finished: Dokončeno
   overdue: " jsme po termínu"
   no_work: Žádné dokončené úkoly
   before_plan: " jsme před začátkem projektu"
   within_duration: " jsme v období průběhu projektu"
-  more_difference_details: Více...
+  more_difference_details: "Zkontrolovat odchylku od základního plánu"
 
   # Indicator table header
   indicator_table_header_date: Datum reportu
@@ -65,9 +68,9 @@
   label_finished_date: Dokončeno dne
   # Option - main
   label_baseline_use: Baseline pro hodnoty EVM
-  label_no_use_baseline: Nepoužít
   label_explanation : Vysvětlivky
   label_display_explanation: Zobrazit vysvětlivky ke zkratkám v bočním panelu
+  label_display_chart: Zobrazit EVM graf
   # Option - parent issue
   label_select_parent_issue : Vyberte rodičovské úkoly
   # Option - trackers
@@ -78,7 +81,6 @@
   label_select_version: Vyberte verze
 
   # report page
-  label_report_show: Detail reportu
   label_report_edit: Upravit report
   label_report_create: Nový Report
   label_report_show: Zobrazit Report
@@ -99,10 +101,8 @@
   label_baseline_start_date: Start
   label_baseline_due_date: Konec
   label_baseline_bac: BAC
-  label_created_date: Vytvořeno
   label_current_baseline: Poslední
   label_old_baseline: Stará
-  label_latest_baseline: Zobrazit EVM
   label_based_on: Datum schválení Baseline
 
   # common setting page
@@ -111,18 +111,65 @@
   label_setting_set: Nastavení EVM
   label_basis_hours_of_day: Základní počet hodin denně
   label_evm_graph: Graf
-  label_limit_spi: SPI práh.
-  label_limit_cpi: CPI práh.
-  label_limit_cr: CR práh.
+  label_exclude_non_working_days: Vyloučit dny volna
   label_exclude_holidays: Vyloučit z výpočtu počtu dnů dny pracovního volna/klidu Redmine a svátky (podle gemu holidays)
   label_region: Svátky podle regionu
-  label_display_incomplete: Nedokončené úkoly
-  label_display_performance: Výkon
   label_forecast: Zobrazit linii předpovědi
   label_calculate : Metoda výpočtu ETC
   label_calc_method1: Optimisticky
   label_calc_method2: Normálně
   label_calc_method3: Pesimisticky
+
+  label_judgement: "Hodnocení (SV, CV, SPI, CPI, CR)"
+  text_judgement: "SV a CV se zadávají v hodinách (h), SPI, CPI a CR jako poměr. Hodnota rovná nebo nižší než práh zpoždění je zpoždění, hodnota nižší než práh pozornosti je pozornost. Prázdné pole znamená výchozí hodnotu."
+  label_judgement_caution: "Pozornost (pod)"
+  label_judgement_late: "Zpoždění (rovno nebo pod)"
+  label_color_scheme: "Barevné schéma"
+  label_color_scheme_standard: "Standardní"
+  label_color_scheme_colorblind: "Pro poruchy barevného vidění"
+  label_color_scheme_mono: "Monochromatické"
+  label_display_unit: "Jednotka velkých hodnot"
+  label_display_unit_hour: "Hodiny"
+  label_display_unit_day: "Dny"
+  text_values_in_unit: "Jednotka hodnot: %{unit}"
+  text_display_unit: "Jednotka velkých hodnot na stránce EVM."
+  label_state_schedule_good: "Podle plánu"
+  label_state_schedule_caution: "Mírné zpoždění"
+  label_state_schedule_late: "Zpoždění"
+  label_state_cost_good: "V rozpočtu"
+  label_state_cost_caution: "Mírné překročení"
+  label_state_cost_late: "Překročení"
+  label_state_overall_good: "V pořádku"
+  label_state_overall_caution: "Sledovat"
+  label_state_overall_late: "Ohroženo"
+  label_variance_changed: "Změněno"
+  label_variance_unchanged: "Beze změny"
+  label_section_plan: "Přehled plánu"
+  text_section_plan: "Rozsah plánu, získaná hodnota a odchylka od plánu k datu stavu. Velké hodnoty jsou v jednotce nastavení, druhá jednotka pod nimi."
+  label_caption_bac: "Rozpočet při dokončení"
+  label_caption_pv: "Plánovaná hodnota"
+  label_caption_ev: "Získaná hodnota"
+  label_caption_ac: "Skutečné náklady"
+  label_days_to_due: "%{count} dní do termínu"
+  label_target_issues: "Cílové úkoly %{target} / %{total}"
+  label_completion_rate: "Dokončeno %{value} %"
+  label_compared_with: "ve srovnání s %{name}"
+  label_due_date_change: "termín %{before} → %{after}"
+  label_section_status: "Stav vůči plánu"
+  text_section_status: "Zpoždění a překročení vůči plánu (základní linii) k datu stavu. SV, CV, SPI, CPI a CR se hodnotí podle prahů nastavení barvou, symbolem a textem."
+  label_caption_sv: "Odchylka harmonogramu"
+  label_caption_cv: "Odchylka nákladů"
+  label_caption_spi: "Výkonnost harmonogramu"
+  label_caption_cpi: "Výkonnost nákladů"
+  label_caption_cr: "Kritický poměr"
+  label_threshold_value: "práh %{value}"
+  label_find_causes: "Najít příčiny zpoždění"
+  label_review_plan: "Zkontrolovat plán"
+  label_section_trend: "Vývoj a předpověď"
+  text_section_trend: "Vývoj v grafech a hodnoty EVM s předpověďmi v tabulkách. Předpovědi předpokládají, že současné tempo bude pokračovat."
+  label_threshold_line: "%{names}: %{value} a méně je zpoždění"
+  label_baseline_not_used: "Žádná základní linie"
+  text_no_evm_issues: "Do výpočtu EVM se počítají jen úkoly s datem zahájení a termínem (nebo termínem cílové verze). Vynechané úkoly najdete pod odkazem níže."
 
   # Message
   message_delete_baseline: Opravdu smazat Baseline?
@@ -184,3 +231,7 @@
   no_assignee: Nepřiděleno
   estimated_working_hours: Předpokládaný počet hodin
   label_no_evm_setting: Je třeba provést počáteční nastavení pluginu EVM. Klikněte na záložku EVM.
+  # REST API
+  error_api_no_evm_setting: "Tento projekt nemá nastavení EVM."
+  error_api_baseline_option: "Baseline musí být latest nebo none."
+  error_api_basis_date: "Datum reportu není platné datum."

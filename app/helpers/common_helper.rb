@@ -2,21 +2,124 @@
 # this helper is common helper. called other helpers.
 #
 module CommonHelper
-  # performance index content.
+  include EvmCardHelper
+
+  # Series of the charts named with words (see #evm_chart_series_labels).
+  EVM_CHART_WORD_SERIES = %i[pv_baseline eac_daily ac_forecast ev_forecast pv_daily].freeze
+
+  # The breakdown pages: controller => [label, icon, sprite of the plugin?]
+  BREAKDOWN_NAV = { evmversions: [:label_nav_version, "package", nil],
+                    evmassignees: [:label_nav_assignee, "user", nil],
+                    evmparentissues: [:label_nav_parent_issue, "evm-parent-issue", "redmine_issue_evm"],
+                    evmtrackers: [:label_nav_tracker, "evm-tracker", "redmine_issue_evm"] }.freeze
+
+  # The pages to look into the cause of a delay, which the links at the top right
+  # of each of them switch between: the breakdown pages and the incomplete issues.
+  INVESTIGATION_NAV = BREAKDOWN_NAV.merge(
+    evmincompletes: [:label_nav_incomplete, "evm-incomplete", "redmine_issue_evm"]
+  ).freeze
+
+  # The options of the main page that a link to another EVM page carries: the
+  # basis date and the baseline, not the whole cfg_param (the setting).
   #
-  # @param [Numeric] value evn value
-  # @param [float] limit Threshold in configuration
-  # @return [String] htm element <td class="color">value</td>
-  def performance_indicator(value, limit)
-    color = case value
-            when (limit + 0.01..0.99)
-              "indicator-orange"
-            when (0.01..limit)
-              "indicator-red"
-            else
-              ""
-            end
-    tag.td(value, class: color)
+  # @param [Hash, nil] cfg_param params
+  # @return [Hash] basis_date and baseline_id, those that are set
+  def evm_view_params(cfg_param)
+    cfg_param ||= {}
+    { basis_date: cfg_param[:basis_date], baseline_id: cfg_param[:baseline_id] }.compact_blank
+  end
+
+  # The path of the main page, with the basis date and the baseline of the page
+  # it is linked from (the main page reads the baseline as evmbaseline_id).
+  #
+  # @param [Project] project project
+  # @param [Hash, nil] cfg_param params
+  # @return [String] path
+  def evm_main_page_path(project, cfg_param)
+    view = evm_view_params(cfg_param)
+    project_evms_path(project, { basis_date: view[:basis_date], evmbaseline_id: view[:baseline_id] }.compact)
+  end
+
+  # What a link from one of the pages that are switched between carries to the
+  # next: the basis date and the baseline (as on the page now, also when it was
+  # changed there) and the page the chain was opened from (back_url), so that
+  # "Back" goes to it from whichever page of the chain.
+  #
+  # @param [Hash, nil] cfg_param params
+  # @return [Hash] basis_date, baseline_id and back_url, those that are set
+  def evm_switch_params(cfg_param)
+    back = (evm_back_url if respond_to?(:evm_back_url))
+    evm_view_params(cfg_param).merge({ back_url: back }.compact)
+  end
+
+  # What a link to another page carries so that "Back" there comes back here:
+  # this page (back_url).
+  #
+  # @return [Hash] back_url
+  def evm_here_params
+    { back_url: request.original_fullpath }
+  end
+
+  # What a link from the main page to a page that shows the same plan carries:
+  # the basis date and the baseline, and this page (back_url).
+  #
+  # @param [Hash, nil] cfg_param params
+  # @return [Hash] basis_date, baseline_id and back_url
+  def evm_params_from_here(cfg_param)
+    evm_view_params(cfg_param).merge(evm_here_params)
+  end
+
+  # The path of the fixed link to the main page (at the top right of the sub
+  # pages): the main page the page was opened from, as it was (a basis date
+  # changed on the page does not go with it); the main page with the options
+  # of this page when it was not opened from it.
+  #
+  # @param [Project] project project
+  # @param [Hash, nil] cfg_param params
+  # @return [String] path
+  def evm_main_link_path(project, cfg_param)
+    back = (evm_back_url if respond_to?(:evm_back_url))
+    from_main = back && EvmBackUrl.screen_name_key(back, Redmine::Utils.relative_url_root) == :label_nav_main
+    from_main ? back : evm_main_page_path(project, cfg_param)
+  end
+
+  # A row of the options, as the options of Redmine's issue list: the label at
+  # the left (div.field), the field at the right.
+  #
+  # @param [String] label the label (a label tag, or a text for a group of check boxes)
+  # @return [String] html
+  def evm_option_row(label, &)
+    field = tag.div(capture(&))
+    tag.div(tag.div(label, class: "field") + field)
+  end
+
+  # The "Back" link at the end of a page (an icon and the text). It goes to the
+  # page this page was opened from (back_url) when there is one, otherwise to
+  # the path the page gives. It is named after the page it goes to ("Back to Main").
+  #
+  # @param [String] path where it goes, without back_url
+  # @return [String] html
+  def evm_back_link(path)
+    target = (evm_back_url if respond_to?(:evm_back_url)) || path
+    link_to(sprite_icon("arrow-narrow-left", evm_back_label(target)), target, class: "icon icon-arrow-narrow-left")
+  end
+
+  # The text of a "Back" link: "Back to Main" and so on, or "Back" for a page
+  # that has no name here.
+  #
+  # @param [String] target path the link goes to
+  # @return [String] text
+  def evm_back_label(target)
+    key = EvmBackUrl.screen_name_key(target, Redmine::Utils.relative_url_root)
+    key ? l(:label_back_to, name: l(key)) : l(:button_back)
+  end
+
+  # The title of the page (in the tab of the browser): the page, the title of
+  # the plugin, then the project and Redmine (added by Redmine).
+  #
+  # @param [Symbol, nil] page locale key of the page; nil for the main page
+  def evm_html_title(page = nil)
+    html_title(*[page && l(page), l(:title_evm_tab)].compact)
   end
 
   # create no date area
@@ -35,10 +138,19 @@ module CommonHelper
   # @param [Hash] data labels, series and the options of the kind of chart
   # @return [String] html
   def evm_chart_tag(kind, data)
+    data = data.merge(seriesLabels: evm_chart_series_labels)
     tag.div(class: "evm-chart", data: { controller: "evm-chart", evm_chart_kind_value: kind }) do
       tag.template(data.to_json, data: { evm_chart_target: "data" }) +
         tag.canvas(width: 900, height: 200, data: { evm_chart_target: "canvas" })
     end
+  end
+
+  # Names of the series in the legend of the charts that are words, not
+  # abbreviations (PV, EV, AC, BAC, EAC, SPI, CPI and CR stay as they are).
+  #
+  # @return [Hash] key of the series => name
+  def evm_chart_series_labels
+    EVM_CHART_WORD_SERIES.index_with { |key| l(:"label_chart_#{key}") }
   end
 
   # Data of a chart of EVM values (see #evm_chart_tag).

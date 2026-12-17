@@ -1,9 +1,50 @@
 require File.expand_path("../test_helper", __dir__)
 
-# test of baseline
+# Evmbaseline: the subject is required, and the dates and BAC of a baseline are read from its issues.
 class EvmbaselineTest < ActiveSupport::TestCase
-  # Replace this with your real tests.
-  def test_truth
-    assert true
+  fixtures :projects, :users
+
+  def setup
+    @project = Project.find(1)
+  end
+
+  def test_the_subject_is_required
+    baseline = Evmbaseline.new(project_id: @project.id, subject: "")
+
+    assert_not baseline.valid?
+    assert baseline.errors.key?(:subject)
+  end
+
+  def test_a_baseline_with_a_subject_is_valid
+    assert Evmbaseline.new(project_id: @project.id, author_id: 2, subject: "plan").valid?
+  end
+
+  def test_the_dates_and_bac_come_from_the_issues_of_the_baseline
+    baseline = create_baseline_with_issues([[Date.new(2026, 1, 12), Date.new(2026, 1, 16), 20.0],
+                                            [Date.new(2026, 1, 5), Date.new(2026, 1, 9), 40.04]])
+
+    assert_equal Date.new(2026, 1, 5), baseline.minimum_start_date
+    assert_equal Date.new(2026, 1, 16), baseline.maximum_due_date
+    assert_equal 60.0, baseline.bac
+  end
+
+  def test_a_baseline_without_issues_has_no_dates_and_no_bac
+    baseline = create_baseline_with_issues([])
+
+    assert_nil baseline.minimum_start_date
+    assert_nil baseline.maximum_due_date
+    assert_equal 0.0, baseline.bac
+  end
+
+  private
+
+  # @param [Array] rows [start date, due date, estimated hours] of each issue
+  def create_baseline_with_issues(rows)
+    baseline = Evmbaseline.create!(project_id: @project.id, author_id: 2, subject: "plan")
+    rows.each_with_index do |(start_date, due_date, hours), i|
+      EvmbaselineIssue.create!(evmbaseline_id: baseline.id, issue_id: i + 1, start_date: start_date,
+                               due_date: due_date, estimated_hours: hours)
+    end
+    baseline
   end
 end

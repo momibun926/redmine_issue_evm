@@ -3,16 +3,19 @@
   title_evm_tab: Seguimiento con EVM
 
   # contextual menu
-  label_nav_main: Proyecto
+  label_nav_main: Principal
   label_nav_version: Versiones
   label_nav_assignee: Responsables
   label_nav_parent_issue: Problemas principales
   label_nav_tracker: Seguimientos
   label_nav_exclude: Excluir problemas
-  label_nav_baseline_setting: "Configuración de línea base"
+  label_nav_incomplete: "Problemas incompletos"
+  label_nav_baseline_history: "Historial de línea base"
   label_nav_evm_setting: "Configuración común"
   label_nav_report: Informe del proyecto
   label_nav_report_list: Lista de informes
+  label_back_to: "Volver a %{name}"
+  label_open_evm: "Abrir EVM"
 
   # Main page
   subtitle_evm_summary: Resumen
@@ -20,33 +23,33 @@
   subtitle_es_indicator: "Programación ganada"
   subtitle_evm_incomplete_issues: Problemas incompletos
   subtitle_evm_exclude_issues: Excluir problemas
+  label_overdue_count: "Vencidos: %{count}"
   subtitle_evm_modify_issues: Modificar problemas
   subtitle_evm_new_issues: Problemas nuevos
   subtitle_evm_remove_issues: Eliminar problemas
   subtitle_evm_chart_main: "Gráficos de EVM"
   subtitle_evm_chart_performance: "Gráficos de rendimiento"
+  label_chart_pv_baseline: "Línea base"
+  label_chart_eac_daily: "EAC diario"
+  label_chart_ac_forecast: "Previsión de AC"
+  label_chart_ev_forecast: "Previsión de EV"
+  label_chart_pv_daily: "PV diario"
 
   # Indicator project metrics
-  Indicator_metrics: "Métricas"
   indicator_duration: Duración planificada
   indicator_status: Estado
   indicator_difference: Días de trabajo hasta la fecha de vencimiento
-  indicator_target_issues_count: Cantidad de problemas objetivo
   indicator_baseline_variance: "Variación de línea base"
   indicator_bac: BAC
   indicator_due_date: Fecha de vencimiento del proyecto
   indicator_schedule: "Programación"
-  no_changed: Sin cambios
-  bac_changed: BAC ha cambiado.
-  due_date_changed: La fecha de vencimiento ha cambiado.
-  schedule_changed: "Reprogramado, el plan de algunos problemas ha cambiado."
   progress: Trabajo en progreso
   finished: Terminado
   overdue: Vencido
   no_work: No hay problemas terminados
   before_plan: Antes de la fecha de inicio del proyecto
   within_duration: "Dentro del período del proyecto"
-  more_difference_details: Mostrar más detalles...
+  more_difference_details: "Comprobar la diferencia con la línea base"
 
   # Indicator table header
   indicator_table_header_date: Fecha de estado
@@ -64,10 +67,10 @@
   label_basis_date: Fecha de estado
   label_finished_date: "Fecha de finalización"
   # Option - main
-  label_baseline_use: "Usar línea base para el valor EVM"
-  label_no_use_baseline: No usar
+  label_baseline_use: "Línea base para el valor EVM"
   label_explanation: "Explicación"
   label_display_explanation: "Ver explicación del valor EVM en el panel lateral"
+  label_display_chart: "Mostrar el gráfico EVM"
   # Option - parent issue
   label_select_parent_issue: Seleccionar issue padre
   # Option - trackers
@@ -78,7 +81,6 @@
   label_select_version: Seleccionar versiones
 
   # report page
-  label_report_show: Detalle del informe
   label_report_edit: Editar informe
   label_report_create: Nuevo informe
   label_report_show: Mostrar informe
@@ -99,10 +101,8 @@
   label_baseline_start_date: Fecha de inicio
   label_baseline_due_date: Fecha de entrega
   label_baseline_bac: BAC
-  label_created_date: Creado en
   label_current_baseline: "Último"
   label_old_baseline: antiguo
-  label_latest_baseline: Ver EVM
   label_based_on: "fecha de base de la línea base"
 
   # common setting page
@@ -111,18 +111,65 @@
   label_setting_set: "Configuración de EVM"
   label_basis_hours_of_day: "Horas básicas del día"
   label_evm_graph: "Gráfico"
-  label_limit_spi: Umbral de SPI
-  label_limit_cpi: Umbral de CPI
-  label_limit_cr: Umbral de CR
+  label_exclude_non_working_days: "Excluir días no laborables"
   label_exclude_holidays: "Excluir los días no laborables de Redmine y los días festivos (de la gema holidays) en el cálculo de la duración de los días."
   label_region: Regiones para obtener un día festivo
-  label_display_incomplete: Problemas incompletos
-  label_display_performance: "Desempeño"
   label_forecast: "Mostrar línea de pronóstico"
   label_calculate : "Método de cálculo ETC"
   label_calc_method1: Optimista
   label_calc_method2: Normal
   label_calc_method3: Pessimista
+
+  label_judgement: "Evaluación (SV, CV, SPI, CPI, CR)"
+  text_judgement: "SV y CV se indican en horas (h); SPI, CPI y CR como razón. Un valor igual o inferior al umbral de retraso es retraso; un valor inferior al umbral de atención es atención. Vacío significa el valor por defecto."
+  label_judgement_caution: "Atención (por debajo de)"
+  label_judgement_late: "Retraso (igual o inferior a)"
+  label_color_scheme: "Combinación de colores"
+  label_color_scheme_standard: "Estándar"
+  label_color_scheme_colorblind: "Para daltonismo"
+  label_color_scheme_mono: "Monocromo"
+  label_display_unit: "Unidad de los valores grandes"
+  label_display_unit_hour: "Horas"
+  label_display_unit_day: "Días"
+  text_values_in_unit: "Unidad de los valores: %{unit}"
+  text_display_unit: "Unidad de los valores grandes en la página de EVM."
+  label_state_schedule_good: "Según lo previsto"
+  label_state_schedule_caution: "Ligero retraso"
+  label_state_schedule_late: "Retraso"
+  label_state_cost_good: "Dentro del presupuesto"
+  label_state_cost_caution: "Ligero sobrecoste"
+  label_state_cost_late: "Sobrecoste"
+  label_state_overall_good: "Saludable"
+  label_state_overall_caution: "Vigilar"
+  label_state_overall_late: "En riesgo"
+  label_variance_changed: "Cambiado"
+  label_variance_unchanged: "Sin cambios"
+  label_section_plan: "Vista general del plan"
+  text_section_plan: "El tamaño del plan, el valor ganado y la variación respecto al plan, a la fecha base. Los valores grandes están en la unidad de la configuración y la otra unidad debajo."
+  label_caption_bac: "Presupuesto hasta la conclusión"
+  label_caption_pv: "Valor planificado"
+  label_caption_ev: "Valor ganado"
+  label_caption_ac: "Costo real"
+  label_days_to_due: "%{count} días hasta la fecha límite"
+  label_target_issues: "Peticiones objetivo %{target} / %{total}"
+  label_completion_rate: "%{value} % completado"
+  label_compared_with: "comparado con %{name}"
+  label_due_date_change: "fecha límite %{before} → %{after}"
+  label_section_status: "Estado frente al plan"
+  text_section_status: "Retrasos y sobrecostos frente al plan (línea base), a la fecha base. SV, CV, SPI, CPI y CR se evalúan con los umbrales de la configuración, con color, símbolo y texto."
+  label_caption_sv: "Variación del cronograma"
+  label_caption_cv: "Variación del costo"
+  label_caption_spi: "Rendimiento del cronograma"
+  label_caption_cpi: "Rendimiento del costo"
+  label_caption_cr: "Índice crítico"
+  label_threshold_value: "umbral %{value}"
+  label_find_causes: "Buscar las causas de los retrasos"
+  label_review_plan: "Revisar el plan"
+  label_section_trend: "Evolución y pronóstico"
+  text_section_trend: "La evolución en gráficos y los valores de EVM con los pronósticos en tablas. Los pronósticos suponen que el ritmo actual continúa."
+  label_threshold_line: "%{names}: %{value} o menos es retraso"
+  label_baseline_not_used: "No hay línea base"
+  text_no_evm_issues: "Solo las peticiones con fecha de inicio y fecha límite (o fecha límite de su versión) entran en el cálculo de EVM. Las que quedan fuera se listan en el enlace de abajo."
 
   # Message
   message_delete_baseline: "Eliminar línea base, ¿estás seguro?"
@@ -185,3 +232,7 @@
   # EVM of assignee
   no_assignee: "sin asignación"
   estimated_working_hours: "Horas de trabajo estimadas"
+  # REST API
+  error_api_no_evm_setting: "Este proyecto no tiene la configuración de EVM."
+  error_api_baseline_option: "La línea base debe ser latest o none."
+  error_api_basis_date: "La fecha de estado no es una fecha válida."

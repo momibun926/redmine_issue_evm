@@ -29,10 +29,7 @@ module IssueDataFetcher
     # @param [Hash] baseline_issue baseline detail.
     # @return [Issue] modify issue issues.
     def diff_modify_issues(actual_issue, baseline_issue)
-      ids = []
-      (actual_issue.keys & baseline_issue.keys).each do |id|
-        ids << id unless actual_issue[id] == baseline_issue[id]
-      end
+      ids = (actual_issue.keys & baseline_issue.keys).reject { |id| actual_issue[id] == baseline_issue[id] }
       Issue.find(ids)
     end
   end

@@ -14,7 +14,7 @@ require File.expand_path("evm_calculation_test_helper", __dir__)
 #                              EV, not a share of the parent's own estimated_hours.
 #
 # See evm_calculation_test_helper.rb for FakeIssue/FakeJournal and for why
-# issue_journal/issue_child are stubbed instead of hitting the database.
+# journals_of/issue_child are stubbed instead of hitting the database.
 class CalculateEvTest < ActiveSupport::TestCase
   def test_closed_issue_builds_ev_from_its_journal_history_and_the_close_date
     # done_ratio journal: 0% -> 60% on Jan 2, then closed (=100%) on Jan 4

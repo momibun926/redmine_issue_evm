@@ -19,7 +19,7 @@ module BaselineDataFetcher
 
   # get selectable list of baseline
   #
-  # @param [Project] proj porject object
+  # @param [Project] proj project object
   # @return [EvmBaseline] baselines
   def selectable_baseline_list(proj)
     Evmbaseline.where(project_id: proj.id).

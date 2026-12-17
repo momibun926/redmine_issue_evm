@@ -1,30 +1,16 @@
 require File.expand_path("evm_calculation_test_helper", __dir__)
 
-# Unit tests for EvmUtil (lib/evm_util.rb): the working-day calculation shared
-# by CalculatePv and the reports helper, and the baseline-variance checks used
-# by the EVM views.
-#
-# The variance checks return Redmine i18n strings through l(...). The host
-# class below supplies its own l that returns the key it was asked for, so
-# these tests pin down *which* message each branch picks without depending on
-# a locale file or on Redmine::I18n being mixed into the test case.
-class EvmUtilTest < ActiveSupport::TestCase
+# Unit tests for EvmWorkingDays (lib/evm_working_days.rb): the working-day calculation shared
+# by CalculatePv and the reports helper. (The amounts of the baseline variance
+# are tested in EvmBaselineVarianceTest.)
+class EvmWorkingDaysTest < ActiveSupport::TestCase
   include EvmTestStubs
 
-  # Host for the EvmUtil mixin. Not defined inside the test case: EvmUtil is
+  # Host for the EvmWorkingDays mixin. Not defined inside the test case: EvmWorkingDays is
   # mixed into plain classes (CalculatePv, EvmreportsHelper) in the plugin too.
   class Host
-    include EvmUtil
-
-    def l(key, *)
-      key.to_s
-    end
+    include EvmWorkingDays
   end
-
-  # Stand-ins for CalculatePv: check_baseline_variance only reads
-  # #bac, #due_date and #daily from pv_actual / pv_baseline.
-  FakePv = Struct.new(:bac, :due_date, :daily)
-  FakeProjectEvm = Struct.new(:pv_actual, :pv_baseline)
 
   def setup
     @util = Host.new
@@ -77,63 +63,6 @@ class EvmUtilTest < ActiveSupport::TestCase
     assert_includes days, Date.new(2026, 12, 23)
     assert_includes days, Date.new(2026, 12, 28)
     assert(days.none? { |d| d.saturday? || d.sunday? })
-  end
-
-  # ---- individual variance checks ---------------------------------------
-
-  def test_check_bac_variance
-    assert_equal "no_changed", @util.check_bac_variance(10.0, 10.0)
-    assert_equal "bac_changed", @util.check_bac_variance(10.0, 12.5)
-  end
-
-  def test_check_due_date_variance
-    assert_equal "no_changed", @util.check_due_date_variance(Date.new(2026, 1, 5), Date.new(2026, 1, 5))
-    assert_equal "due_date_changed", @util.check_due_date_variance(Date.new(2026, 1, 5), Date.new(2026, 1, 9))
-  end
-
-  def test_check_pv_daily_variance
-    same = { Date.new(2026, 1, 1) => 2.0 }
-    assert_equal "no_changed", @util.check_pv_daily_variance(same, { Date.new(2026, 1, 1) => 2.0 })
-    assert_equal "schedule_changed", @util.check_pv_daily_variance(same, { Date.new(2026, 1, 1) => 3.0 })
-  end
-
-  # ---- check_baseline_variance ------------------------------------------
-
-  def test_check_baseline_variance_is_empty_when_there_is_no_baseline
-    actual = FakePv.new(10.0, Date.new(2026, 1, 5), { Date.new(2026, 1, 1) => 2.0 })
-
-    assert_equal({}, @util.check_baseline_variance(FakeProjectEvm.new(actual, nil)))
-  end
-
-  def test_check_baseline_variance_reports_no_change_when_baseline_matches_actual
-    daily = { Date.new(2026, 1, 1) => 2.0 }
-    actual = FakePv.new(10.0, Date.new(2026, 1, 5), daily)
-    baseline = FakePv.new(10.0, Date.new(2026, 1, 5), daily.dup)
-
-    state = @util.check_baseline_variance(FakeProjectEvm.new(actual, baseline))
-
-    assert_equal({ bac: "no_changed", due_date: "no_changed", schedule: "no_changed" }, state)
-  end
-
-  def test_check_baseline_variance_reports_each_difference_independently
-    actual = FakePv.new(10.0, Date.new(2026, 1, 5), { Date.new(2026, 1, 1) => 2.0 })
-    baseline = FakePv.new(20.0, Date.new(2026, 1, 5), { Date.new(2026, 1, 1) => 2.0 })
-
-    state = @util.check_baseline_variance(FakeProjectEvm.new(actual, baseline))
-
-    assert_equal "bac_changed", state[:bac]
-    assert_equal "no_changed", state[:due_date]
-    assert_equal "no_changed", state[:schedule]
-  end
-
-  def test_check_baseline_variance_rounds_bac_to_two_places_before_comparing
-    # 10.004 and 10.001 both round to 10.0, so they are not reported as changed.
-    actual = FakePv.new(10.004, Date.new(2026, 1, 5), {})
-    baseline = FakePv.new(10.001, Date.new(2026, 1, 5), {})
-
-    state = @util.check_baseline_variance(FakeProjectEvm.new(actual, baseline))
-
-    assert_equal "no_changed", state[:bac]
   end
 
   def test_public_holiday_looks_up_each_date_and_region_once

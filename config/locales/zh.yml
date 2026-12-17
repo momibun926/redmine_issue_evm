@@ -4,16 +4,19 @@ zh:
   title_evm_tab: 使用EVM跟踪项目
 
   # contextual menu
-  label_nav_main: 项目
+  label_nav_main: 主页
   label_nav_version: 版本
   label_nav_assignee: 负责人
   label_nav_parent_issue: 父工作项
   label_nav_tracker: 跟踪标签
   label_nav_exclude: 排除的工作项
-  label_nav_baseline_setting: 基线设置
+  label_nav_incomplete: "未完成工作项"
+  label_nav_baseline_history: "基线历史"
   label_nav_evm_setting: 通用设置
   label_nav_report: 项目报告
   label_nav_report_list: 报告列表
+  label_back_to: "返回%{name}"
+  label_open_evm: "打开EVM"
 
   # Main page
   subtitle_evm_summary: 概览
@@ -21,33 +24,33 @@ zh:
   subtitle_es_indicator: 挣得进度(ES)
   subtitle_evm_incomplete_issues: 未完成工作项列表
   subtitle_evm_exclude_issues: 排除的工作项
+  label_overdue_count: "已逾期 %{count} 项"
   subtitle_evm_modify_issues: 已变更的工作项
   subtitle_evm_new_issues: 新增的工作项
   subtitle_evm_remove_issues: 已移除的工作项
   subtitle_evm_chart_main: 预估图表
   subtitle_evm_chart_performance: 绩效指数图表
+  label_chart_pv_baseline: "基线"
+  label_chart_eac_daily: "每日EAC"
+  label_chart_ac_forecast: "AC预测"
+  label_chart_ev_forecast: "EV预测"
+  label_chart_pv_daily: "每日PV"
 
   # Indicator project metrics
-  Indicator_metrics: 指标
   indicator_duration: 计划工期
   indicator_status: 状态
   indicator_difference: 距截止日期的工作日数
-  indicator_target_issues_count: 计算对象的工作项数
   indicator_baseline_variance: 与基线的差异
   indicator_bac: BAC
   indicator_due_date: 项目截止日期
   indicator_schedule: 进度计划
-  no_changed: 无变更
-  bac_changed: BAC已变更。
-  due_date_changed: 截止日期已变更。
-  schedule_changed: 已重新安排，部分工作项的计划已变更。
   progress: 进行中
   finished: 已完成
   overdue: 已超过截止日期
   no_work: 没有已完成的工作项
   before_plan: 项目开始日期之前
   within_duration: 在项目期间内
-  more_difference_details: 显示更多详情...
+  more_difference_details: "确认与基线的差异"
 
   # Indicator table header
   indicator_table_header_date: 基准日期
@@ -65,10 +68,10 @@ zh:
   label_basis_date: 基准日期
   label_finished_date: 完成日期
   # Option - main
-  label_baseline_use: 使用基线计算EVM
-  label_no_use_baseline: 不使用
+  label_baseline_use: 用于计算EVM的基线
   label_explanation : 说明
   label_display_explanation: 在侧边栏显示EVM值的说明
+  label_display_chart: 显示EVM图表
   # Option - parent issue
   label_select_parent_issue : 选择父工作项
   # Option - trackers
@@ -79,7 +82,6 @@ zh:
   label_select_version: 选择版本
 
   # report page
-  label_report_show: 报告详情
   label_report_edit: 编辑报告
   label_report_create: 新增报告
   label_report_show: 显示报告
@@ -100,10 +102,8 @@ zh:
   label_baseline_start_date: 起始日期
   label_baseline_due_date: 截止日期
   label_baseline_bac: BAC
-  label_created_date: 创建于
   label_current_baseline: 最近
   label_old_baseline: 过去
-  label_latest_baseline: 使用最新的基线计算
   label_based_on: 基线的基准日期
 
   # common setting page
@@ -112,18 +112,65 @@ zh:
   label_setting_set: EVM设置
   label_basis_hours_of_day: 基准工时/日
   label_evm_graph: 图表
-  label_limit_spi: SPI阈值，必须小于0.99。
-  label_limit_cpi: CPI阈值，必须小于0.99。
-  label_limit_cr: CR阈值，必须小于0.99。
+  label_exclude_non_working_days: 排除非工作日
   label_exclude_holidays: 计算天数时排除 Redmine 的非工作日和节假日（依据 holidays gem）。
   label_region: 获取节假日的地区
-  label_display_performance: 绩效指数图表
-  label_display_incomplete: 未完成工作项列表
   label_forecast: 预估图表
   label_calculate : ETC计算方法
   label_calc_method1: 乐观
   label_calc_method2: 常规
   label_calc_method3: 悲观
+
+  label_judgement: "判定（SV、CV、SPI、CPI、CR）"
+  text_judgement: "SV和CV以小时（h）为单位，SPI、CPI和CR为比值。小于等于“延迟”阈值为延迟，小于“注意”阈值为注意。留空表示使用默认值。"
+  label_judgement_caution: "注意（小于）"
+  label_judgement_late: "延迟（小于等于）"
+  label_color_scheme: "配色"
+  label_color_scheme_standard: "标准"
+  label_color_scheme_colorblind: "适合色觉障碍"
+  label_color_scheme_mono: "单色"
+  label_display_unit: "大数值的单位"
+  label_display_unit_hour: "小时"
+  label_display_unit_day: "天"
+  text_values_in_unit: "数值单位: %{unit}"
+  text_display_unit: "EVM页面中大数值显示的单位。"
+  label_state_schedule_good: "按计划"
+  label_state_schedule_caution: "略有延迟"
+  label_state_schedule_late: "延迟"
+  label_state_cost_good: "预算内"
+  label_state_cost_caution: "略有超支"
+  label_state_cost_late: "超支"
+  label_state_overall_good: "健康"
+  label_state_overall_caution: "注意"
+  label_state_overall_late: "需采取措施"
+  label_variance_changed: "有变更"
+  label_variance_unchanged: "无变更"
+  label_section_plan: "计划概览"
+  text_section_plan: "截至基准日的计划规模、挣值以及与计划的差异。大数值采用设置的单位，下方为另一单位。"
+  label_caption_bac: "完工预算"
+  label_caption_pv: "计划值"
+  label_caption_ev: "挣值"
+  label_caption_ac: "实际成本"
+  label_days_to_due: "距截止日期 %{count} 天"
+  label_target_issues: "目标工作项 %{target} / %{total}"
+  label_completion_rate: "完成率 %{value} %"
+  label_compared_with: "与 %{name} 比较"
+  label_due_date_change: "截止日期 %{before} → %{after}"
+  label_section_status: "现状与计划的差异"
+  text_section_status: "截至基准日相对于计划（基线）的延迟与超支。SV、CV、SPI、CPI、CR 按设置的阈值，以颜色、符号和文字表示。"
+  label_caption_sv: "进度偏差"
+  label_caption_cv: "成本偏差"
+  label_caption_spi: "进度绩效"
+  label_caption_cpi: "成本绩效"
+  label_caption_cr: "关键比率"
+  label_threshold_value: "阈值 %{value}"
+  label_find_causes: "查找延迟等的原因"
+  label_review_plan: "审视计划"
+  label_section_trend: "趋势与预测"
+  text_section_trend: "用图表查看趋势，用表格查看 EVM 值和预测。预测假定当前进度保持不变。"
+  label_threshold_line: "%{names}：%{value} 及以下为延迟"
+  label_baseline_not_used: "没有基线"
+  text_no_evm_issues: "只有设置了开始日期和截止日期（或目标版本的截止日期）的工作项才会计入 EVM 计算。未计入的工作项可从下面的链接查看。"
 
   # Message
   message_delete_baseline: 确定删除基线？
@@ -187,3 +234,7 @@ zh:
   # EVM of assignee
   no_assignee: 没有负责人
   estimated_working_hours: 预计工时
+  # REST API
+  error_api_no_evm_setting: "此项目没有EVM设置。"
+  error_api_baseline_option: "基线必须是 latest 或 none。"
+  error_api_basis_date: "基准日期不是有效的日期。"

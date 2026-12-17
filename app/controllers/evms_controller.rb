@@ -3,19 +3,27 @@
 #
 # 1. before action (override)
 # 2. selectable list for baseline
-# 3. calculate EVM all projects include desendant
-# 4. incomplete issues
-# 5. export to CSV
+# 3. calculate EVM all projects include descendant
+# 4. export to CSV
+# 5. REST API (index.json / index.xml): EVM values of the project
 #
 class EvmsController < BaseevmController
-  include EvmUtil
+  include EvmBaselineVariance
   include ProjectEvmBuilder
+
+  # Values of the baseline option of the REST API.
+  # latest: the latest baseline of the project, none: no baseline (the current issues)
+  API_BASELINE_OPTIONS = %w[latest none].freeze
   # menu
   menu_item :issuevm
+  # REST API (authenticated with the API key, as Redmine's own API)
+  accept_api_auth :index
   # Before action (override)
   before_action :authorize
+  # The options of the REST API must be valid
+  before_action :check_api_options, only: :index, if: :api_request?
   # A baseline that is not of this project is not found
-  before_action :find_selected_baseline, only: :index
+  before_action :find_selected_baseline, only: :index, unless: :api_request?
 
   # View of main page.
   # If the settings are not entry, go to the settings page.
@@ -23,28 +31,60 @@ class EvmsController < BaseevmController
   # 1. set options of view request
   # 2. get selectable list(baseline)
   # 3. calculate EVM of project
-  # 4. fetch incomplete issues
-  # 5. export CSV
+  # 4. export CSV, or the EVM values (REST API)
   #
   def index
-    # redirect emv setting
-    return redirect_to(new_project_evmsetting_path) if @emv_setting.blank?
+    # redirect evm setting
+    return no_evm_setting if @evm_setting.blank?
 
     assign_view_options
     # calculate EVM (project)
     create_evm_data
-    # create other information
-    create_other_information
-    # for create report
-    create_report_param
-    # export
     respond_to do |format|
-      format.html
+      format.html { create_page_information }
       format.csv { send_evm_csv }
+      format.api
     end
   end
 
   private
+
+  # The project has no EVM setting: the setting page, or an error (REST API).
+  #
+  def no_evm_setting
+    return render_api_errors(l(:error_api_no_evm_setting)) if api_request?
+
+    redirect_to(new_project_evmsetting_path)
+  end
+
+  # Chart data, other information and the values for the report (the page only).
+  #
+  def create_page_information
+    # create chart data
+    @evm_chart_data = ChartDataMaker.evm_chart_data(@project_evm)
+    # create performance chart data
+    @performance_chart_data = ChartDataMaker.performance_chart_data(@project_evm)
+    # create other information
+    create_other_information
+    # for create report
+    create_report_param
+  end
+
+  # Check the options of the REST API: baseline and basis_date.
+  #
+  def check_api_options
+    errors = []
+    errors << l(:error_api_baseline_option) unless API_BASELINE_OPTIONS.include?(api_baseline_option)
+    errors << l(:error_api_basis_date) if params[:basis_date].present? && requested_basis_date.nil?
+    render_api_errors(errors) if errors.any?
+  end
+
+  # The baseline option of the REST API; latest when it is not given.
+  #
+  # @return [Object] option value
+  def api_baseline_option
+    params[:baseline].presence || "latest"
+  end
 
   # Set the options of the view request to the cfg_param,
   # and the selectable baseline (and the selected one).
@@ -52,8 +92,6 @@ class EvmsController < BaseevmController
   def assign_view_options
     # Basis date of calculate
     @cfg_param[:basis_date] = basis_date_or_today
-    # baseline
-    @cfg_param[:no_use_baseline] = params[:no_use_baseline]
     # evm explanation
     @cfg_param[:display_explanation] = params[:display_explanation]
     # selectable baseline
@@ -95,28 +133,42 @@ class EvmsController < BaseevmController
     @no_data = evm_issues(@project).blank?
     # calculate EVM (shared with EvmHookViewListener, see ProjectEvmBuilder)
     @project_evm = build_project_evm(@project, @cfg_param)
-    # create chart data
-    @evm_chart_data = ChartDataMaker.evm_chart_data(@project_evm)
-    # create performance chart data
-    @performance_chart_data = ChartDataMaker.performance_chart_data(@project_evm)
   end
 
   # create other information data
   #
   def create_other_information
-    # incomplete issues
-    if @cfg_param[:display_incomplete]
-      @incomplete_issues = incomplete_project_issues(@project, @cfg_param[:basis_date])
-      @no_data_incomplete_issues = @incomplete_issues.blank?
-    end
     # project metrics
     @project_metrics = project_metrics(@project, @project_evm)
     # count
     @count_version_list = count_version_list(@project)
     @count_assignee_list = count_assignee_list(@project)
     @count_tracker_list = count_tracker_list(@project)
+    @breakdown_counts = breakdown_counts
+    @overdue_count = overdue_count
+    @exclude_count = exclude_issue_count(@project)
     # baseline difference
-    @baseline_variance = check_baseline_variance(@project_evm)
+    @baseline_variance_amounts = baseline_variance_amounts(@project_evm, @cfg_param[:working_hours],
+                                                           @cfg_param[:exclude_holiday], @cfg_param[:region])
+  end
+
+  # Count of the overdue issues (due before the basis date and not finished),
+  # for the link to the incomplete issues.
+  #
+  # @return [Integer] count
+  def overdue_count
+    basis_date = @cfg_param[:basis_date]
+    overdue_issue_count(incomplete_project_issues(@project, basis_date), basis_date)
+  end
+
+  # Counts of the items of the breakdown pages, for their links.
+  #
+  # @return [Hash] controller => count
+  def breakdown_counts
+    { evmversions: @count_version_list.size,
+      evmassignees: @count_assignee_list.size,
+      evmparentissues: selectable_parent_issues_list(@project).to_a.size,
+      evmtrackers: @count_tracker_list.size }
   end
 
   # The baseline selected by the request must be one of the project.
@@ -126,13 +178,14 @@ class EvmsController < BaseevmController
     render_404 unless Evmbaseline.exists?(id: params[:evmbaseline_id], project_id: @project.id)
   end
 
-  # set default aseline id
+  # The baseline of the calculation: the selected one, or the latest. A
+  # project that has baselines always uses one (there is no option to leave
+  # them out); a project without baselines uses none.
+  # REST API: the latest baseline, or none (see API_BASELINE_OPTIONS).
   #
   def default_baseline_id
-    if params[:evmbaseline_id].nil? && params[:no_use_baseline].nil?
-      @selectable_baseline.blank? ? nil : @selectable_baseline.first.id
-    else
-      params[:evmbaseline_id]
-    end
+    return (api_baseline_option == "latest" ? @selectable_baseline.first&.id : nil) if api_request?
+
+    params[:evmbaseline_id].presence || @selectable_baseline.first&.id
   end
 end

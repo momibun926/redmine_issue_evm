@@ -1,4 +1,5 @@
-<% html_title("Project tracking with EVM - Detail report ") %>
+<div class="evm-page">
+<% evm_html_title(:label_report_show) %>
 <h2><%= l(:title_evm_tab) %></h2>
 <h3><%= l(:label_report_show) %></h3>
 <%= form_for @evm_report, url: {action: :show, method: :get} do |f| %>
@@ -8,6 +9,7 @@
                 project: @project,
                 evmbaseline: @evmbaseline,
                 evm_report_prev: @evm_report_prev,
-                evm_setting: @emv_setting} %>
-  <%= link_to sprite_icon("arrow-narrow-left", l(:button_back)), { controller: :evmreports, action: :index, id: @evm_report.project_id }, class: "icon icon-arrow-narrow-left" %>
+                evm_setting: @evm_setting} %>
+  <%= evm_back_link(project_evmreports_path(@project)) %>
 <% end %>
+</div>

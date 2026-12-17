@@ -32,6 +32,16 @@ class LocalesTest < ActiveSupport::TestCase
     end
   end
 
+  # YAML keeps the last of two equal keys without a word, so a new key with the name of an old
+  # one would silently change the old message.
+  def test_no_language_file_has_a_key_twice
+    LOCALE_FILES.each do |path|
+      keys = File.readlines(path, encoding: "bom|utf-8").filter_map { |line| line[/\A  ([\w.]+)\s*:/, 1] }
+      duplicates = keys.tally.select { |_key, count| count > 1 }.keys
+      assert_empty duplicates, "#{File.basename(path)} has keys twice"
+    end
+  end
+
   private
 
   def labels_of(language)

@@ -51,12 +51,14 @@ class EvmChartsTest < Redmine::ControllerTest
     assert_equal data["labels"].size, data["series"]["spi"].size
   end
 
-  def test_without_the_performance_option_there_is_no_performance_chart
+  # The setting of the performance chart is no longer on the setting page; the
+  # column stays, and an old value of it does not hide the chart.
+  def test_the_performance_chart_is_shown_whatever_the_old_setting_says
     Evmsetting.where(project_id: @project.id).update_all(view_performance: false) # rubocop:disable Rails/SkipsModelValidations
 
     get :index, params: { project_id: @project.id, basis_date: "2026-01-08" }
 
-    assert_empty chart_data("performance")
+    assert_equal 1, chart_data("performance").size
     assert_equal 1, chart_data("project").size
   end
 
@@ -93,7 +95,8 @@ class EvmassigneesChartsTest < Redmine::ControllerTest
   def test_each_assignee_has_a_chart_with_the_working_hours
     update_issue_columns(@issue2, assigned_to_id: 3)
 
-    get :index, params: { project_id: @project.id, basis_date: "2026-01-08", selected_assignee_id: %w[2 3] }
+    get :index, params: { project_id: @project.id, basis_date: "2026-01-08", selected_assignee_id: %w[2 3],
+                          display_chart: true }
 
     assert_response :success
     assert_chart_script_loaded
@@ -118,7 +121,8 @@ class EvmversionsChartsTest < Redmine::ControllerTest
   def test_a_version_has_a_basic_chart
     version_id = @issue1.fixed_version_id
 
-    get :index, params: { project_id: @project.id, basis_date: "2026-01-08", selected_version_id: [version_id] }
+    get :index, params: { project_id: @project.id, basis_date: "2026-01-08", selected_version_id: [version_id],
+                          display_chart: true }
 
     assert_response :success
     data = chart_data("basic").sole

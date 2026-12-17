@@ -16,6 +16,10 @@ class EvmbaselinesController < BaseevmController
     @evm_baselines = Evmbaseline.where(project_id: @project.id).order(created_on: :DESC)
   end
 
+  # View of Baseline
+  #
+  def show; end
+
   # Create of baseline
   #
   def new
@@ -24,25 +28,9 @@ class EvmbaselinesController < BaseevmController
     assign_new_form_values
   end
 
-  # View of Baseline
-  #
-  def show; end
-
   # Edit view of Baseline
   #
   def edit; end
-
-  # Update baselie
-  #
-  def update
-    @evm_baselines.update(evm_baseline_params)
-    if @evm_baselines.save
-      flash[:notice] = l(:notice_successful_update)
-      redirect_to action: :index
-    else
-      render :edit
-    end
-  end
 
   # Create baseline
   #
@@ -50,11 +38,20 @@ class EvmbaselinesController < BaseevmController
     @evm_baselines = new_baseline
     # Save, and the earlier baselines are old from now on
     if save_current_baseline(@evm_baselines)
-      flash[:notice] = l(:notice_successful_create)
-      redirect_to action: :index
+      redirect_to_list(l(:notice_successful_create), @evm_baselines)
     else
       assign_new_form_values
       render :new
+    end
+  end
+
+  # Update baseline
+  #
+  def update
+    if @evm_baselines.update(evm_baseline_params)
+      redirect_to_list(l(:notice_successful_update), @evm_baselines)
+    else
+      render :edit
     end
   end
 
@@ -65,12 +62,21 @@ class EvmbaselinesController < BaseevmController
     # update status
     mark_baselines_old
     promote_latest_baseline
-    # Message
-    flash[:notice] = l(:notice_successful_delete)
-    redirect_to action: :index
+    redirect_to_list(l(:notice_successful_delete))
   end
 
   private
+
+  # Go to the list of the baselines after a change, with the message. The list goes
+  # back to the main page the chain of pages began at, whatever this page was opened
+  # from (the difference from the baseline, the list itself).
+  #
+  # @param [String] notice the message
+  # @param [Evmbaseline, nil] saved the baseline that was saved: its row is shown in the list
+  def redirect_to_list(notice, saved = nil)
+    flash.update(notice: notice, evm_highlight_id: saved&.id)
+    redirect_to({ action: :index, back_url: evm_main_back_url }.compact)
+  end
 
   # Find the baseline of the request in the project of the URL (not found when it belongs to
   # another project, as when there is no such baseline).
@@ -173,6 +179,6 @@ class EvmbaselinesController < BaseevmController
   # Strong parameter
   #
   def evm_baseline_params
-    params.require(:evmbaseline).permit(:subject, :description, :based_on)
+    params.expect(evmbaseline: %i[subject description based_on])
   end
 end

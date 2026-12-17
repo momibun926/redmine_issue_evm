@@ -1,16 +1,17 @@
 # Shared test support for unit-testing the EVM calculation core
 # (BaseCalculateEvm / CalculateAc / CalculatePv / CalculateEv / CalculateEvm).
 #
-# CalculateEv reaches into IssueDataFetcher#issue_journal and #issue_child to load
-# Journal records and a child Issue from the database (see lib/calculate_ev.rb and
-# lib/issue_data_fetcher.rb). That collaboration is exactly what a *unit* test for the
-# calculation logic should not depend on: pulling in real Journal/Issue fixtures would
-# turn every EV test into a full integration test.
+# CalculateEv reads the journals of the done ratio and a child Issue from the database
+# (EvIssueReader, see lib/calculate_ev.rb and lib/ev_issue_reader.rb). That collaboration
+# is exactly what a *unit* test for the calculation logic should not depend on: pulling in
+# real Journal/Issue fixtures would turn every EV test into a full integration test.
 #
-# So this file overrides those two methods directly on CalculateEv to read from plain
-# Ruby doubles (FakeIssue/FakeJournal below) instead of the database. This is a test
-# seam only: it is loaded from test files, never from the plugin itself, so runtime
-# behavior in the actual application (a real Redmine request) is unchanged.
+# So this file overrides those methods directly on CalculateEv to read from plain Ruby
+# doubles (FakeIssue/FakeJournal below) instead of the database. This is a test seam
+# only: it is loaded from test files, never from the plugin itself, so runtime behavior
+# in the actual application (a real Redmine request) is unchanged. (The reading of the
+# database itself is tested with real records: issue_data_fetcher_summary_test.rb and
+# calculate_evm_queries_test.rb.)
 require File.expand_path("../../test_helper", __dir__)
 
 # Minimal stand-in for a Redmine Journal, exposing only what
@@ -23,13 +24,13 @@ FakeJournal = Struct.new(:created_on, :ratio) do
 end
 
 # Minimal stand-in for a Redmine Issue, exposing only what
-# CalculatePv#calculate_planed_value and CalculateEv#calculate_earned_value
+# CalculatePv#calculate_planned_value and CalculateEv#calculate_earned_value
 # actually read.
 #
-# - journal_entries: array of FakeJournal, returned by the CalculateEv#issue_journal
-#   test seam below.
+# - journal_entries: array of FakeJournal, returned by the CalculateEv#journals_of test
+#   seam below.
 # - child_issue: a single FakeIssue, returned by the CalculateEv#issue_child test seam
-#   below (mirrors IssueDataFetcher#issue_child, which returns one child issue).
+#   below (mirrors EvIssueReader#issue_child, which returns one child issue).
 FakeIssue = Struct.new(:start_date, :due_date, :estimated_hours, :done_ratio,
                        :closed_on, :has_children, :journal_entries, :child_issue) do
   def closed?
@@ -41,25 +42,38 @@ FakeIssue = Struct.new(:start_date, :due_date, :estimated_hours, :done_ratio,
   end
 end
 
-class CalculateEv
-  # Test seam: replaces the DB-backed IssueDataFetcher#issue_journal for
-  # FakeIssue objects. Real issues still go through IssueDataFetcher, so
-  # loading this file does not change other tests that run in the same
-  # process (e.g. under `rake redmine:plugins:test`). See file comment above.
-  def issue_journal(issue, basis_date)
-    return super unless issue.is_a?(FakeIssue)
+# The seam is a module that is prepended: its methods come before those of CalculateEv, and
+# `super` reaches the real ones. (Defining them in `class CalculateEv` itself would replace
+# the real ones, and `super` would find nothing.)
+module EvCalculationTestSeam
+  # Test seam: FakeIssue objects have no journals in the database to read in one query.
+  # Real issues still go through EvIssueReader, so loading this file does not change
+  # other tests that run in the same process (e.g. under `rake redmine:plugins:test`).
+  # See file comment above.
+  def ev_journals_by_issue(issues, basis_date)
+    return {} if issues.any?(FakeIssue)
 
-    issue.journal_entries || []
+    super
   end
 
-  # Test seam: replaces the DB-backed IssueDataFetcher#issue_child for
-  # FakeIssue objects. See file comment above.
+  # Test seam: the child of a FakeIssue.
   def issue_child(issue)
     return super unless issue.is_a?(FakeIssue)
 
     issue.child_issue
   end
+
+  private
+
+  # Test seam: the journals of a FakeIssue.
+  def journals_of(issue, basis_date)
+    return super unless issue.is_a?(FakeIssue)
+
+    issue.journal_entries || []
+  end
 end
+
+CalculateEv.prepend(EvCalculationTestSeam) unless CalculateEv.include?(EvCalculationTestSeam)
 
 # Temporarily replaces a method of an object (class method, or a method of one
 # instance) for the duration of a block.
@@ -89,8 +103,8 @@ module EvmTestStubs
   private
 
   def own_singleton_method?(singleton, name)
-    singleton.instance_methods(false).include?(name) || singleton.private_instance_methods(false).include?(name)
+    singleton.method_defined?(name, false) || singleton.private_method_defined?(name, false)
   end
 end
 
-ActiveSupport::TestCase.include(EvmTestStubs)
+ActiveSupport.on_load(:active_support_test_case) { include EvmTestStubs }

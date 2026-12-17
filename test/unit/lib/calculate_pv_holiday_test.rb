@@ -2,7 +2,7 @@ require File.expand_path("evm_calculation_test_helper", __dir__)
 
 # CalculatePv with exclude_holiday on/off. calculate_pv_test.rb only ever runs
 # with exclude_holiday = false; this covers the other branch of
-# EvmUtil#working_days as CalculatePv uses it (spreading the estimate over
+# EvmWorkingDays#working_days as CalculatePv uses it (spreading the estimate over
 # working days only, and counting SAC / rest days in working days).
 #
 # Mon Jun 15 .. Sun Jun 21, 2026 is used because nothing in that week is a

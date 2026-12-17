@@ -65,14 +65,15 @@ class EvmsControllerParamsTest < Redmine::ControllerTest
     assert_response :not_found
   end
 
-  def test_a_blank_baseline_id_calculates_without_a_baseline
+  # No baseline is left out any more (the option not to use it is gone): a blank id is the latest.
+  def test_a_blank_baseline_id_calculates_with_the_latest_baseline
     create_evm_setting
-    create_baseline("latest", Time.utc(2026, 1, 3), [[@issue1, Date.new(2026, 1, 5), Date.new(2026, 1, 9), 30.0]])
+    latest = create_baseline("latest", Time.utc(2026, 1, 3), [[@issue1, Date.new(2026, 1, 5), Date.new(2026, 1, 9), 30.0]])
 
     get :index, params: { project_id: @project.id, basis_date: "2026-01-08", evmbaseline_id: "" }
 
     assert_response :success
-    assert_nil controller_ivar(:project_evm).pv_baseline
-    assert_equal 60.0, controller_ivar(:project_evm).bac
+    assert_equal latest.id, controller_ivar(:cfg_param)[:baseline_id]
+    assert_not_nil controller_ivar(:project_evm).pv_baseline
   end
 end

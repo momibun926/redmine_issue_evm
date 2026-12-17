@@ -1,6 +1,17 @@
 # evms helper.
 module EvmsHelper
   include CommonHelper
+  include EvmStatusHelper
+  include EvmPlanHelper
+
+  # The name of the baseline of the calculation, in bold, on top of the tables and the chart.
+  #
+  # @param [ActiveRecord::Relation] baseline selectable baselines of the project
+  # @param [Numeric] baseline_id baseline id, blank when no baseline is used
+  # @return [String] html
+  def used_baseline_tag(baseline, baseline_id)
+    tag.strong(used_baseline_name(baseline, baseline_id), class: "used-baseline")
+  end
 
   # Get used baseline name
   #
@@ -12,14 +23,103 @@ module EvmsHelper
     "#{l(:label_baseline)} : #{name}"
   end
 
-  # Get baseline difference color
-  # Except No change is red
+  # The cards of the plan overview: the project period first, then BAC, PV,
+  # EV and AC in the unit of the setting (the other unit below).
   #
-  # @param [String] str difference string
-  # @return [String] CSS class, except no change is red.
-  def difference_color(str)
-    value = str == l(:no_changed) ? "" : "difference-red"
-    tag.td(str, class: value)
+  # @param [CalculateEvm] project_evm EVM of the project
+  # @param [Hash] project_metrics IssueDataFetcher#project_metrics
+  # @param [Hash] cfg_param params (:working_hours, :display_unit)
+  # @return [String] html
+  def plan_overview_cards(project_evm, project_metrics, cfg_param)
+    cards = %i[bac pv ev ac].map { |name| plan_value_card(name, project_evm, cfg_param) }
+    tag.div(safe_join([project_period_card(project_evm, project_metrics)] + cards), class: "evm-cards evm-cards-plan")
+  end
+
+  # A card of BAC, PV, EV or AC.
+  #
+  # @param [Symbol] name :bac, :pv, :ev or :ac
+  # @param [CalculateEvm] project_evm EVM of the project
+  # @param [Hash] cfg_param params (:working_hours, :display_unit)
+  # @return [String] html
+  def plan_value_card(name, project_evm, cfg_param)
+    hours = name == :bac ? project_evm.bac : project_evm.public_send(:"today_#{name}")
+    value, unit, sub = evm_hours_and_days(hours, cfg_param[:working_hours], cfg_param[:display_unit])
+    sub = [sub, l(:label_completion_rate, value: project_evm.complete_ev)].compact.join(" · ") if name == :ev
+    evm_card(name.to_s.upcase, value, caption: l(:"label_caption_#{name}"), unit: unit, sub: sub, kind: name)
+  end
+
+  # The card of the project period: the planned dates, the days to the due
+  # date, the target issues and the state of the project.
+  #
+  # @param [CalculateEvm] project_evm EVM of the project
+  # @param [Hash] project_metrics IssueDataFetcher#project_metrics
+  # @return [String] html
+  def project_period_card(project_evm, project_metrics)
+    tag.div(class: "evm-card evm-card-period") do
+      safe_join([tag.div(tag.span(l(:indicator_duration), class: "evm-card-name"), class: "evm-card-head"),
+                 tag.div(project_period_text(project_metrics), class: "evm-card-value evm-card-value-text"),
+                 tag.div(project_period_sub(project_metrics), class: "evm-card-sub"),
+                 tag.div(project_state_text(project_evm, project_metrics), class: "evm-card-sub")])
+    end
+  end
+
+  # @param [Hash] project_metrics IssueDataFetcher#project_metrics
+  # @return [String] "start date – due date"
+  def project_period_text(project_metrics)
+    "#{format_date(project_metrics[:plan_start_date])} – #{format_date(project_metrics[:plan_due_date])}"
+  end
+
+  # @param [Hash] project_metrics IssueDataFetcher#project_metrics
+  # @return [String] the days to the due date and the target issues
+  def project_period_sub(project_metrics)
+    [l(:label_days_to_due, count: project_metrics[:due_date_difference]),
+     l(:label_target_issues, target: project_metrics[:target_issue_ids],
+                             total: project_metrics[:total_issue_ids])].join(" · ")
+  end
+
+  # @param [CalculateEvm] project_evm EVM of the project
+  # @param [Hash] project_metrics IssueDataFetcher#project_metrics
+  # @return [String] the state of the project, and the finished date
+  def project_state_text(project_evm, project_metrics)
+    [project_status(project_metrics[:state]), format_date(project_evm.finished_date)].compact_blank.join(" ")
+  end
+
+  # The thresholds of late of SPI, CPI and CR, for the performance chart
+  # (assets/javascripts/evm_chart_controller.js draws their lines and band).
+  #
+  # @param [Hash] cfg_param params (limit_spi, limit_cpi, limit_cr)
+  # @return [Hash] thresholds ({ "spi" => 0.9, ... }) and thresholdLabel (with
+  #   the placeholders {names} and {value} for the script)
+  def performance_chart_thresholds(cfg_param)
+    { thresholds: %w[spi cpi cr].index_with { |name| cfg_param[:"limit_#{name}"] },
+      thresholdLabel: l(:label_threshold_line, names: "{names}", value: "{value}") }
+  end
+
+  # The tabs of the trend and details, in order.
+  TREND_TABS = %w[TAB-01 TAB-02 TAB-03 TAB-04].freeze
+
+  # The radio button of a tab. It belongs to the form of the options (the
+  # form attribute), so "Apply" sends the selected tab and the page opens
+  # again on it.
+  #
+  # @param [String] id id of the tab (TREND_TABS)
+  # @return [String] html
+  def trend_tab_radio(id)
+    radio_button_tag("tab", id, id == selected_trend_tab, id: id, class: "tab-switch", form: "query_form")
+  end
+
+  # @return [String] the tab of the request, or the first one
+  def selected_trend_tab
+    TREND_TABS.include?(params[:tab]) ? params[:tab] : TREND_TABS.first
+  end
+
+  # A number with its sign, without the decimal of a whole number: +40, -2.5, 0
+  #
+  # @param [Numeric] value number
+  # @return [String] number with the sign
+  def signed_number(value)
+    number = (value.to_f % 1).zero? ? value.to_i : value.to_f
+    number.positive? ? "+#{number}" : number.to_s
   end
 
   # project status

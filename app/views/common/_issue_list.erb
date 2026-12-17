@@ -1,4 +1,4 @@
-<%= raw display_no_data(issues) %>
+<%= display_no_data(issues) %>
 <% if issues.present? %>
   <table class="list issue">
     <thead>
@@ -17,7 +17,7 @@
     </thead>
     <tbody>
       <% issues.each do |issue| %>
-        <tr id="issue-<%= issue.id %>" class="<%= cycle("odd", "even") %> <%= issue.css_classes %>"></tr>
+        <tr id="issue-<%= issue.id %>" class="<%= cycle("odd", "even") %> <%= issue.css_classes %>">
           <td><%=link_to(issue.id, issue_path(issue))%></td>
           <td><%=issue.parent_id%></td>
           <td><%=issue.project%></td>

@@ -31,7 +31,8 @@ module EvmBreakdownContract
   def test_one_selected_id_gets_its_own_evm_and_chart
     first, = selected_values
 
-    get :index, params: { project_id: @project.id, basis_date: "2026-01-08", selected_param => [first] }
+    get :index, params: { project_id: @project.id, basis_date: "2026-01-08", selected_param => [first],
+                          display_chart: true }
 
     assert_response :success
     assert_equal [first.to_s], controller_ivar(:evm_data).keys
@@ -76,22 +77,53 @@ module EvmBreakdownContract
     assert_equal Date.new(2026, 1, 8), controller_ivar(:evm_data)[first.to_s].basis_date
   end
 
+  # The EVM chart is an option of the page, off by default, so that the tables
+  # of the values are seen with little scrolling.
+  def test_the_chart_is_not_shown_by_default
+    first, = selected_values
+
+    get :index, params: { project_id: @project.id, basis_date: "2026-01-08", selected_param => [first] }
+
+    assert_response :success
+    assert_equal({}, controller_ivar(:evm_chart_data))
+    assert_select "table.evm-indicator-table", 1
+    assert_select "div[data-controller='evm-chart']", 0
+    assert_select "input#display_chart[type=checkbox]:not([checked])", 1
+  end
+
+  def test_the_options_are_in_the_layout_of_redmine
+    get :index, params: { project_id: @project.id, basis_date: "2026-01-08" }
+
+    assert_select "fieldset#options #list-definition > div", 3
+    assert_select "#list-definition > div > div.field > label[for=#{selected_param}]"
+    assert_select "#list-definition label.inline > input#display_chart"
+  end
+
+  def test_the_chart_is_shown_when_the_option_is_on
+    first, = selected_values
+
+    get :index, params: { project_id: @project.id, basis_date: "2026-01-08", selected_param => [first],
+                          display_chart: "true" }
+
+    assert_select "div[data-controller='evm-chart']", 1
+    assert_select "input#display_chart[type=checkbox][checked]", 1
+  end
+
   def test_several_selected_ids_get_one_evm_each_in_the_order_selected
     first, second = selected_values
 
-    get :index, params: { project_id: @project.id, basis_date: "2026-01-08", selected_param => [second, first] }
+    get :index, params: { project_id: @project.id, basis_date: "2026-01-08", selected_param => [second, first],
+                          display_chart: true }
 
     assert_equal [second.to_s, first.to_s], controller_ivar(:evm_data).keys
     assert_equal [second.to_s, first.to_s], controller_ivar(:evm_chart_data).keys
   end
 
   def test_the_options_of_the_main_page_are_passed_on
-    get :index, params: { project_id: @project.id, basis_date: "2026-01-08", no_use_baseline: "1",
-                          display_explanation: "1" }
+    get :index, params: { project_id: @project.id, basis_date: "2026-01-08", display_explanation: "1" }
 
     cfg_param = controller_ivar(:cfg_param)
-    assert_equal [Date.new(2026, 1, 8), "1", "1"],
-                 [cfg_param[:basis_date], cfg_param[:no_use_baseline], cfg_param[:display_explanation]]
+    assert_equal [Date.new(2026, 1, 8), "1"], [cfg_param[:basis_date], cfg_param[:display_explanation]]
   end
 
   def test_a_user_who_is_not_a_member_is_denied

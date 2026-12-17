@@ -4,6 +4,11 @@ plugins:
   - rubocop-rails
   - rubocop-performance
 
+# The cops that RuboCop adds in a new version are on (a new one that finds something is fixed
+# or switched off here, with the reason).
+AllCops:
+  NewCops: enable
+
 Layout/SpaceAroundMethodCallOperator:
   Enabled: true
 

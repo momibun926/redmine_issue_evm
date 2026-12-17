@@ -9,15 +9,15 @@ module CalculateEvmLogic
 
     # Basis date
     attr_reader :basis_date
-    # calculation PV class ojbject, basis
+    # calculation PV class object, basis
     attr_reader :pv
-    # calculation PV(actual) class ojbject
+    # calculation PV(actual) class object
     attr_reader :pv_actual
-    # calculation PV(baseline) class ojbject
+    # calculation PV(baseline) class object
     attr_reader :pv_baseline
-    # calculation EV class ojbject
+    # calculation EV class object
     attr_reader :ev
-    # calculation AC class ojbject
+    # calculation AC class object
     attr_reader :ac
     # forecast
     attr_reader :forecast
@@ -28,7 +28,7 @@ module CalculateEvmLogic
     # Project status
     attr_reader :project_state
 
-    # Constractor
+    # Constructor
     #
     # @param [evmbaseline] baselines selected baseline.
     # @param [Issue] issues
@@ -38,7 +38,6 @@ module CalculateEvmLogic
     # @option options [date] basis_date basis date.
     # @option options [bool] forecast forecast of option.
     # @option options [String] etc_method etc method of option.
-    # @option options [bool] no_use_baseline no use baseline of option.
     # @option options [bool] exclude_holiday Exclude holiday when calculate PV.
     # @option options [String] holiday region.
     def initialize(baselines, issues, costs, options = {})
@@ -54,7 +53,7 @@ module CalculateEvmLogic
       @project_state << @pv.state if ev_state != :finished
     end
 
-    # Badget at completion.
+    # Budget at completion.
     # Total hours of issues.
     #
     # @param [Numeric] hours hours per day
@@ -64,7 +63,7 @@ module CalculateEvmLogic
       bac.round(1)
     end
 
-    # Schadule at completion.
+    # Schedule at completion.
     # This is the original planned completion duration (days) of the project.
     #
     # @return [Numeric] SAC
@@ -82,7 +81,7 @@ module CalculateEvmLogic
       complete_ev.round(1)
     end
 
-    # Planed value
+    # Planned value
     # The work scheduled to be completed by a specified date.
     #
     # @param [Numeric] hours hours per day
@@ -112,7 +111,7 @@ module CalculateEvmLogic
       ac.round(1)
     end
 
-    # Scedule variance
+    # Schedule variance
     # How much ahead or behind the schedule a project is running.
     #
     # @param [Numeric] hours hours per day

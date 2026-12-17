@@ -1,0 +1,22 @@
+<%# The actions at the top right of the main page: the report (a button and the list) and the
+    common setting. The baselines are linked from the baseline variance band.
+    Every link is shown only to those who have the permission. Without report_param (the page
+    without data), there are no report links, and the history of the baselines is linked here. %>
+<div class="contextual evm-page-actions">
+  <% if report_param %>
+    <%= link_to_if_authorized sprite_icon("document", l(:label_nav_report)),
+                              { controller: :evmreports, action: :new, project_id: project, params: report_param.merge(evm_here_params) },
+                              class: "icon icon-document evm-primary-button" %>
+    <%= link_to_if_authorized sprite_icon("list", l(:label_nav_report_list)),
+                              { controller: :evmreports, action: :index, project_id: project, params: report_param.merge(evm_here_params) },
+                              class: "icon icon-list" %>
+  <% else %>
+    <%# The page without data has no band of the baselines: they are linked here. %>
+    <%= link_to_if_authorized sprite_icon("list", l(:label_nav_baseline_history)),
+                              { controller: :evmbaselines, action: :index, project_id: project, **evm_here_params },
+                              class: "icon icon-list" %>
+  <% end %>
+  <%= link_to_if_authorized sprite_icon("settings", l(:label_nav_evm_setting)),
+                            { controller: :evmsettings, action: :edit, project_id: project, id: project.id, **evm_here_params },
+                            class: "icon icon-settings" %>
+</div>

@@ -34,9 +34,9 @@ class EvmreportsControllerTest < Redmine::ControllerTest
 
   def test_show_and_edit_have_the_back_link_with_an_icon
     get :show, params: { project_id: @project.id, id: @same_day.id }
-    assert_link_icon I18n.t(:button_back), "arrow-narrow-left"
+    assert_link_icon back_label(:label_nav_report_list), "arrow-narrow-left"
     get :edit, params: { project_id: @project.id, id: @same_day.id }
-    assert_link_icon I18n.t(:button_back), "arrow-narrow-left"
+    assert_link_icon back_label(:label_nav_report_list), "arrow-narrow-left"
   end
 
   # ---- new ---------------------------------------------------------------

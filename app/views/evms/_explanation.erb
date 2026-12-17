@@ -1,54 +1,56 @@
-<section>
+<%# The explanation of the terms, in the sidebar (the option "display_explanation"):
+    a list of definitions for each group of the terms. %>
+<section class="evm-page">
   <h4><%= l(:explanation_basis)%></h4>
-  <div class="evm-explanation-basis">
-    <li>BAC</li>
-    <%= l(:explanation_bac) %></br>
-    <li>PV</li>
-    <%= l(:explanation_pv) %></br>
-    <li>EV</li>
-    <%= l(:explanation_ev) %></br>
-    <li>AC</li>
-    <%= l(:explanation_ac) %></br>
-    <li>SAC</li>
-    <%= l(:explanation_sac) %></br>
-    <li>ES</li>
-    <%= l(:explanation_es) %></br>
-    <li>AT</li>
-    <%= l(:explanation_at) %></br>
-  </div>
+  <dl class="evm-explanation evm-explanation-basis">
+    <dt>BAC</dt>
+    <dd><%= l(:explanation_bac) %></dd>
+    <dt>PV</dt>
+    <dd><%= l(:explanation_pv) %></dd>
+    <dt>EV</dt>
+    <dd><%= l(:explanation_ev) %></dd>
+    <dt>AC</dt>
+    <dd><%= l(:explanation_ac) %></dd>
+    <dt>SAC</dt>
+    <dd><%= l(:explanation_sac) %></dd>
+    <dt>ES</dt>
+    <dd><%= l(:explanation_es) %></dd>
+    <dt>AT</dt>
+    <dd><%= l(:explanation_at) %></dd>
+  </dl>
   <h4><%= l(:explanation_difference)%></h4>
-  <div class="evm-explanation-difference">
-    <li>SV</li>
-    <%= l(:explanation_sv) %></br>
-    <li>CV</li>
-    <%= l(:explanation_cv) %></br>
-    <li>TV</li>
-    <%= l(:explanation_tv) %></br>
-  </div>
+  <dl class="evm-explanation evm-explanation-difference">
+    <dt>SV</dt>
+    <dd><%= l(:explanation_sv) %></dd>
+    <dt>CV</dt>
+    <dd><%= l(:explanation_cv) %></dd>
+    <dt>TV</dt>
+    <dd><%= l(:explanation_tv) %></dd>
+  </dl>
   <h4><%= l(:explanation_performance)%></h4>
-  <div class="evm-explanation-performance">
-    <li>SPI</li>
-    <%= l(:explanation_spi) %></br>
-    <li>CPI</li>
-    <%= l(:explanation_cpi) %></br>
-    <li>CR</li>
-    <%= l(:explanation_cr) %></br>
-    <li>TPI</li>
-    <%= l(:explanation_tpi) %></br>
-  </div>
+  <dl class="evm-explanation evm-explanation-performance">
+    <dt>SPI</dt>
+    <dd><%= l(:explanation_spi) %></dd>
+    <dt>CPI</dt>
+    <dd><%= l(:explanation_cpi) %></dd>
+    <dt>CR</dt>
+    <dd><%= l(:explanation_cr) %></dd>
+    <dt>TPI</dt>
+    <dd><%= l(:explanation_tpi) %></dd>
+  </dl>
   <h4><%= l(:explanation_forecast)%></h4>
-  <div class="evm-explanation-forecast">
-    <li>EAC</li>
-    <%= l(:explanation_eac) %></br>
-    <li>TEAC</li>
-    <%= l(:explanation_teac) %></br>
-    <li>ETC</li>
-    <%= l(:explanation_etc) %></br>
-    <li>VAC</li>
-    <%= l(:explanation_vac) %></br>
-    <li>TVAC</li>
-    <%= l(:explanation_tvac) %></br>
-    <li>DELAY</li>
-    <%= l(:explanation_difference_end_date) %></br>
-  </div>
+  <dl class="evm-explanation evm-explanation-forecast">
+    <dt>EAC</dt>
+    <dd><%= l(:explanation_eac) %></dd>
+    <dt>TEAC</dt>
+    <dd><%= l(:explanation_teac) %></dd>
+    <dt>ETC</dt>
+    <dd><%= l(:explanation_etc) %></dd>
+    <dt>VAC</dt>
+    <dd><%= l(:explanation_vac) %></dd>
+    <dt>TVAC</dt>
+    <dd><%= l(:explanation_tvac) %></dd>
+    <dt>DELAY</dt>
+    <dd><%= l(:explanation_difference_end_date) %></dd>
+  </dl>
 </section>

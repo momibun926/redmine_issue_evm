@@ -1,7 +1,8 @@
 # reports helper
 module EvmreportsHelper
   include CommonHelper
-  include EvmUtil
+  include EvmWorkingDays
+
   # Get baseline name
   #
   # @param [object] baseline baseline object
@@ -13,7 +14,7 @@ module EvmreportsHelper
   # EVM(Status date) Difference
   #
   # @param [String] status_date report date
-  # @param [String] prev_status_date previusly reported date
+  # @param [String] prev_status_date previously reported date
   # @param [Boolean] exclude_holiday leave out the non-working days and holidays?
   # @param [String] region region
   # @return [Array] working days
@@ -26,7 +27,7 @@ module EvmreportsHelper
   # EVM Difference
   #
   # @param [Numeric] report_value reported value
-  # @param [Numeric] prev_report_value previusly reported value
+  # @param [Numeric] prev_report_value previously reported value
   # @return [Numeric] Difference
   def evm_report_difference(report_value, prev_report_value)
     prev_report_value.nil? ? "" : (report_value - prev_report_value).to_f.round(1)

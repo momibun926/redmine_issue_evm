@@ -2,7 +2,7 @@ module CalculateEvmLogic
   # Schedule and cost performance indicators (SPI, CPI, CR, TPI, TCPI) and the earned schedule values (ES, AT, TV).
   # Mixed into CalculateEvmLogic::CalculateEvm, whose instance variables the methods use.
   module PerformanceIndicators
-    # Earned shedule (ES)
+    # Earned schedule (ES)
     #
     # @return [Numeric] days
     def today_es

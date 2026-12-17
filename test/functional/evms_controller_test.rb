@@ -72,6 +72,18 @@ class EvmsControllerTest < Redmine::ControllerTest
     assert_equal "1", cfg_param[:display_explanation]
   end
 
+  def test_the_cfg_param_has_the_judgement_of_the_setting
+    create_evm_setting(threshold_sv: -8, caution_spi: 0.95, color_scheme: "mono", display_unit: "day")
+
+    get :index, params: { project_id: @project.id, basis_date: "2026-01-08" }
+
+    cfg_param = controller_ivar(:cfg_param)
+    assert_equal(-8.0, cfg_param[:limit_sv])
+    assert_equal(-16.0, cfg_param[:limit_cv])
+    assert_equal [0.95, 1.0, 0.0], [cfg_param[:caution_spi], cfg_param[:caution_cpi], cfg_param[:caution_sv]]
+    assert_equal %w[mono day], [cfg_param[:color_scheme], cfg_param[:display_unit]]
+  end
+
   def test_project_metrics_counts_and_baseline_variance
     create_evm_setting
 
@@ -85,25 +97,27 @@ class EvmsControllerTest < Redmine::ControllerTest
     assert_equal({ "Release 1" => 1 }, controller_ivar(:count_version_list))
     assert_equal({ "Bug" => 1, "Feature request" => 1 }, controller_ivar(:count_tracker_list))
     assert_equal [2], controller_ivar(:count_assignee_list).keys.map(&:id)
-    assert_equal({}, controller_ivar(:baseline_variance))
+    assert_equal({}, controller_ivar(:baseline_variance_amounts))
   end
 
-  def test_incomplete_issues_are_the_overdue_open_issues_when_the_setting_displays_them
+  # The incomplete issues have a page of their own (EvmincompletesController).
+  def test_the_main_page_has_no_tab_of_the_incomplete_issues
     create_evm_setting
 
     get :index, params: { project_id: @project.id, basis_date: "2026-01-20" }
 
-    assert_equal [@issue1.id], controller_ivar(:incomplete_issues).map(&:id)
-    assert_not controller_ivar(:no_data_incomplete_issues)
+    assert_nil controller_ivar(:incomplete_issues)
+    assert_select "table.issue", 0
+    assert_select "label.tab-label", text: I18n.t(:subtitle_evm_incomplete_issues), count: 0
   end
 
-  def test_incomplete_issues_are_not_collected_when_the_setting_hides_them
-    create_evm_setting(view_issuelist: false)
+  def test_the_main_page_links_to_the_incomplete_issues_with_the_basis_date
+    create_evm_setting
 
     get :index, params: { project_id: @project.id, basis_date: "2026-01-20" }
 
-    assert_nil controller_ivar(:incomplete_issues)
-    assert_nil controller_ivar(:no_data_incomplete_issues)
+    assert_select ".evm-section-status a[href^=?][href*=?]", "/projects/#{@project.to_param}/evmincompletes",
+                  "basis_date=2026-01-20", 1
   end
 
   def test_the_chart_data_covers_the_plan_from_start_to_the_day_after_the_end
@@ -136,7 +150,7 @@ class EvmsControllerTest < Redmine::ControllerTest
     evm = controller_ivar(:project_evm)
     assert_equal 40.0, evm.bac # the baseline's BAC (30h + 10h)
     assert_equal 60.0, evm.pv_actual.bac
-    assert_equal %i[bac due_date schedule], controller_ivar(:baseline_variance).keys
+    assert controller_ivar(:baseline_variance_amounts)[:changed]
   end
 
   def test_the_baseline_param_selects_another_baseline
@@ -148,18 +162,6 @@ class EvmsControllerTest < Redmine::ControllerTest
 
     assert_equal old.id.to_s, controller_ivar(:cfg_param)[:baseline_id]
     assert_equal 40.0, controller_ivar(:project_evm).bac
-  end
-
-  def test_no_use_baseline_param_calculates_without_a_baseline
-    create_evm_setting
-    create_baseline("latest", Time.utc(2026, 1, 3), [[@issue1, Date.new(2026, 1, 5), Date.new(2026, 1, 9), 30.0]])
-
-    get :index, params: { project_id: @project.id, basis_date: "2026-01-08", no_use_baseline: "1" }
-
-    assert_nil controller_ivar(:cfg_param)[:baseline_id]
-    assert_equal "1", controller_ivar(:cfg_param)[:no_use_baseline]
-    assert_nil controller_ivar(:project_evm).pv_baseline
-    assert_equal 60.0, controller_ivar(:project_evm).bac
   end
 
   # ---- CSV export --------------------------------------------------------

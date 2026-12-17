@@ -2,43 +2,25 @@ module IssueDataFetcher
   # Lists the pages offer to select from (assignee, version, tracker, parent issue).
   # Mixed into IssueDataFetcher: the methods use its query helpers (evm_target_condition and others).
   module SelectableLists
-    # Get pair of project id and fixed version id.
-    #
-    # @param [Project] proj project object
-    # @return [Array] project_id, fixed_version_id
-    def project_varsion_id_pair(proj)
-      Issue.cross_project_scope(proj, "descendants").
-        where(evm_target_condition).
-        where.not(fixed_version_id: nil).
-        distinct.
-        pluck(:project_id, :fixed_version_id)
-    end
-
-    # Get assinee ids in project.
+    # Get assignee ids in project.
     # sort by assignee id.
     #
     # @param [Project] proj project object
     # @return [Issue] assigned_to_id
     def assignee_ids(proj)
-      Issue.cross_project_scope(proj, "descendants").
+      project_issues(proj).
         where(evm_target_condition).
         distinct.
         pluck(:assigned_to_id)
     end
 
-    # Selectable assinee list.
+    # Selectable assignee list.
     # sort by assignee id.
     #
     # @param [Project] proj project object
     # @return [Hash] assigenee name, assigned_to_id
     def selectable_assignee_list(proj)
-      ids = assignee_ids proj
-      selectable_list = {}
-      ids.each do |id|
-        user_name = assignee_name id
-        selectable_list[user_name] = id
-      end
-      selectable_list
+      assignee_ids(proj).index_by { |id| assignee_name(id) }
     end
 
     # Selectable version list.
@@ -46,7 +28,7 @@ module IssueDataFetcher
     # @param [Project] proj project object
     # @return [Issue] fixed_version_id, versions.name
     def selectable_version_list(proj)
-      Issue.cross_project_scope(proj, "descendants").
+      project_issues(proj).
         select(:fixed_version_id, "versions.name").
         where(evm_target_condition).
         joins(:fixed_version).
@@ -58,7 +40,7 @@ module IssueDataFetcher
     # @param [Project] proj project object
     # @return [Issue] tracker_id, name
     def selectable_tracker_list(proj)
-      Issue.cross_project_scope(proj, "descendants").
+      project_issues(proj).
         select(:tracker_id, "trackers.name").
         where(evm_target_condition).
         joins(:tracker).

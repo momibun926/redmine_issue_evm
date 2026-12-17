@@ -1,10 +1,13 @@
-<% html_title("Project tracking with EVM") %>
-<!-- contextual -->
-<%= render partial: "/common/contextual", locals: { project: @project, cfg_param: @cfg_param, report_param: nil} %>
+<div class="evm-page">
+<% evm_html_title(:label_nav_exclude) %>
 <section>
   <h2><%= l(:title_evm_tab) %></h2>
   <section>
     <h3><%= l(:subtitle_evm_exclude_issues) %></h3>
     <%= render partial: "/common/issue_list", locals: { issues: @exclude_issues, option_value: {} } %>
+    <p>
+      <%= evm_back_link(evm_main_page_path(@project, @cfg_param)) %>
+    </p>
   </section>
 </section>
+</div>

@@ -40,10 +40,11 @@ class EvmBreakdownController < BaseevmController
   # Set the options of the view request to the cfg_param.
   def assign_view_options
     @cfg_param[:basis_date] = basis_date_or_today
-    @cfg_param[breakdown_param] = params[breakdown_param]
-    # For back to mainpage
-    @cfg_param[:no_use_baseline] = params[:no_use_baseline]
-    @cfg_param[:display_explanation] = params[:display_explanation]
+    # the selected id(s), and (for back to mainpage) the explanation
+    [breakdown_param, :display_explanation].each { |key| @cfg_param[key] = params[key] }
+    # The EVM chart of each selected id is shown only when asked (default off):
+    # without it, the tables of the values are seen with little scrolling.
+    @cfg_param[:display_chart] = params[:display_chart].present?
   end
 
   # ---- template methods: every subclass implements these four ----
@@ -88,7 +89,7 @@ class EvmBreakdownController < BaseevmController
   # Create evm data
   #
   # 1. evm data
-  # 2. chart data
+  # 2. chart data (only when the chart is shown)
   #
   def create_evm_data
     Array(selected_ids).each do |id|
@@ -96,7 +97,7 @@ class EvmBreakdownController < BaseevmController
       evm = CalculateEvmLogic::CalculateEvm.new(nil, issues, costs, @cfg_param)
       evm.description = description
       @evm_data[id] = evm
-      @evm_chart_data[id] = ChartDataMaker.evm_chart_data(evm)
+      @evm_chart_data[id] = ChartDataMaker.evm_chart_data(evm) if @cfg_param[:display_chart]
     end
   end
 end

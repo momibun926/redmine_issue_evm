@@ -106,6 +106,13 @@ module EvmFunctionalTestSupport
     assert_match(/#icon--#{Regexp.escape(icon)}\z/, link.at("use")["href"], label)
   end
 
+  # The text of a "Back" link that goes to a page: "Back to Main" and so on.
+  #
+  # @param [Symbol] screen locale key of the name of the page (:label_nav_main, ...)
+  def back_label(screen)
+    I18n.t(:label_back_to, name: I18n.t(screen))
+  end
+
   # A private project with the plugin's module, of which the signed-in user is not a member
   def create_private_project
     Project.create!(name: "Private", identifier: "private-evm", is_public: false,

@@ -2,6 +2,7 @@
 Rails.application.routes.draw do
   resources :projects do
     resources :evms, :evmbaselines, :evmsettings, :evmassignees, :evmparentissues,
-              :evmversions, :evmtrackers, :evmexcludes, :evmbaselinediffdetails, :evmreports
+              :evmversions, :evmtrackers, :evmexcludes, :evmincompletes,
+              :evmbaselinediffdetails, :evmreports
   end
 end

@@ -13,6 +13,13 @@ class EvmreportsController < BaseevmController
     @evm_report = ProjectEvmreport.list(@project.id)
   end
 
+  # View of report
+  #
+  def show
+    # previous report and baseline
+    previous_report_and_baseline_data
+  end
+
   # Create of report
   #
   def new
@@ -21,38 +28,17 @@ class EvmreportsController < BaseevmController
     @evm_report.baseline_id = params[:baseline_id]
     @evm_report.status_date = params[:status_date]
     assign_evm_values_in_days(@evm_report)
-    # previus report and baseline
-    previus_report_and_baseline_data
-    # Set previus report text
+    # previous report and baseline
+    previous_report_and_baseline_data
+    # Set previous report text
     @evm_report.report_text = @evm_report_prev.report_text
-  end
-
-  # View of report
-  #
-  def show
-    # previus report and baseline
-    previus_report_and_baseline_data
   end
 
   # Edit report
   #
   def edit
-    # previus report and baseline
-    previus_report_and_baseline_data
-  end
-
-  # Update report
-  #
-  def update
-    @evm_report.update(evm_report_params)
-    stamp_updater(@evm_report)
-    if @evm_report.save
-      flash[:notice] = l(:notice_successful_update)
-      redirect_to action: :index
-    else
-      previus_report_and_baseline_data
-      render :edit
-    end
+    # previous report and baseline
+    previous_report_and_baseline_data
   end
 
   # Create report
@@ -62,11 +48,24 @@ class EvmreportsController < BaseevmController
     # Save
     if @evm_report.save
       delete_same_date_reports(@evm_report)
-      flash[:notice] = l(:notice_successful_create)
-      redirect_to action: :index
+      redirect_to_list(l(:notice_successful_create), @evm_report)
     else
-      previus_report_and_baseline_data
+      previous_report_and_baseline_data
       render :new
+    end
+  end
+
+  # Update report
+  #
+  def update
+    # The updater is saved together with the values.
+    @evm_report.assign_attributes(evm_report_params)
+    stamp_updater(@evm_report)
+    if @evm_report.save
+      redirect_to_list(l(:notice_successful_update), @evm_report)
+    else
+      previous_report_and_baseline_data
+      render :edit
     end
   end
 
@@ -74,12 +73,21 @@ class EvmreportsController < BaseevmController
   #
   def destroy
     @evm_report.destroy
-    # Message
-    flash[:notice] = l(:notice_successful_delete)
-    redirect_to action: :index
+    redirect_to_list(l(:notice_successful_delete))
   end
 
   private
+
+  # Go to the list of the reports after a change, with the message. The list goes
+  # back to the main page the chain of pages began at, whatever this page was opened
+  # from (the main page, the list itself).
+  #
+  # @param [String] notice the message
+  # @param [ProjectEvmreport, nil] saved the report that was saved: its row is shown in the list
+  def redirect_to_list(notice, saved = nil)
+    flash.update(notice: notice, evm_highlight_id: saved&.id)
+    redirect_to({ action: :index, back_url: evm_main_back_url }.compact)
+  end
 
   # Find the report of the request in the project of the URL (not found when it belongs to
   # another project, as when there is no such report).
@@ -136,7 +144,7 @@ class EvmreportsController < BaseevmController
     evm_report.author_id = User.current.id
   end
 
-  # Delete the previus reports of the same status date.
+  # Delete the previous reports of the same status date.
   #
   # @param [ProjectEvmreport] evm_report saved report
   def delete_same_date_reports(evm_report)
@@ -148,13 +156,14 @@ class EvmreportsController < BaseevmController
   # Strong parameter
   #
   def evm_report_params
-    params.require(:project_evmreport).permit(:baseline_id, :report_text, :status_date, *EVM_REPORT_VALUES.keys)
+    params.expect(project_evmreport: [:baseline_id, :report_text, :status_date, *EVM_REPORT_VALUES.keys])
   end
 
-  # Get previus report and baseline
+  # Get previous report and baseline
   #
-  def previus_report_and_baseline_data
+  def previous_report_and_baseline_data
     @evmbaseline = Evmbaseline.where(id: @evm_report.baseline_id).first
-    @evm_report_prev = ProjectEvmreport.list(@project.id).previus(@evm_report.status_date).first || ProjectEvmreport.new
+    previous_report = ProjectEvmreport.list(@project.id).previous(@evm_report.status_date).first
+    @evm_report_prev = previous_report || ProjectEvmreport.new
   end
 end

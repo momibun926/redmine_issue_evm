@@ -1,5 +1,10 @@
+<%# The table of the EVM values on the main page: one table of two rows (hours, days), to
+    copy into a spreadsheet as it is. SV, CV, SPI, CPI and CR are in the colors of their
+    judgement, as the badges of the cards (judged in hours, as the thresholds of the setting;
+    the row in days has the colors of the row in hours). Nothing is colored before anything is
+    planned (PV 0). %>
 <section>
-  <table id="evm-indicator-value-table" border="1" bordercolor = "#bbb">
+  <table class="evm-indicator-table">
     <tr>
       <th rowspan="2"><%=l(:indicator_table_header_date)%></th>
       <th colspan="5"><%=l(:indicator_table_header_today)%></th>
@@ -30,11 +35,11 @@
       <td id="PV_HOURS"><%=project_evm.today_pv%></td>
       <td id="EV_HOURS"><%=project_evm.today_ev%></td>
       <td id="AC_HOURS"><%=project_evm.today_ac%></td>
-      <td id="SV_HOURS"><%=project_evm.today_sv%></td>
-      <td id="CV_HOURS"><%=project_evm.today_cv%></td>
-      <%=performance_indicator(project_evm.today_spi, cfg_param[:limit_spi])%>
-      <%=performance_indicator(project_evm.today_cpi, cfg_param[:limit_cpi])%>
-      <%=performance_indicator(project_evm.today_cr, cfg_param[:limit_cr])%>
+      <%= evm_judged_cell(:sv, project_evm, cfg_param, id: "SV_HOURS") %>
+      <%= evm_judged_cell(:cv, project_evm, cfg_param, id: "CV_HOURS") %>
+      <% %i[spi cpi cr].each do |indicator| %>
+        <%= evm_judged_cell(indicator, project_evm, cfg_param) %>
+      <% end %>
       <%=forecast_value_finished(project_evm.finished_date, project_evm.eac)%>
       <%=forecast_value_finished(project_evm.finished_date, project_evm.etc)%>
       <%=forecast_value_finished(project_evm.finished_date, project_evm.vac)%>
@@ -46,11 +51,9 @@
       <td><%=project_evm.today_pv(cfg_param[:working_hours])%></td>
       <td><%=project_evm.today_ev(cfg_param[:working_hours])%></td>
       <td><%=project_evm.today_ac(cfg_param[:working_hours])%></td>
-      <td><%=project_evm.today_sv(cfg_param[:working_hours])%></td>
-      <td><%=project_evm.today_cv(cfg_param[:working_hours])%></td>
-      <%=performance_indicator(project_evm.today_spi(cfg_param[:working_hours]), cfg_param[:limit_spi])%>
-      <%=performance_indicator(project_evm.today_cpi(cfg_param[:working_hours]), cfg_param[:limit_cpi])%>
-      <%=performance_indicator(project_evm.today_cr(cfg_param[:working_hours]), cfg_param[:limit_cr])%>
+      <% %i[sv cv spi cpi cr].each do |indicator| %>
+        <%= evm_judged_cell(indicator, project_evm, cfg_param, hours: cfg_param[:working_hours]) %>
+      <% end %>
       <%=forecast_value_finished(project_evm.finished_date, project_evm.eac(cfg_param[:working_hours]))%>
       <%=forecast_value_finished(project_evm.finished_date, project_evm.etc(cfg_param[:working_hours]))%>
       <%=forecast_value_finished(project_evm.finished_date, project_evm.vac(cfg_param[:working_hours]))%>
