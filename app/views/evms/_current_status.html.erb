@@ -1,0 +1,11 @@
+<%# The middle part of the main page: the current status against the plan. %>
+<section class="evm-section evm-section-status">
+  <%= evm_section_head(l(:label_section_status), l(:text_section_status)) %>
+  <%= status_cards(project_evm, cfg_param) %>
+  <div class="evm-links">
+    <strong class="evm-note"><%= l(:label_find_causes) %></strong>
+    <%= incomplete_issues_link(project, cfg_param, overdue_count) %>
+    <span class="evm-separator" aria-hidden="true">|</span>
+    <%= breakdown_links(project, cfg_param, breakdown_counts) %>
+  </div>
+</section>

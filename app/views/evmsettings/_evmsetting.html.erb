@@ -1,3 +1,5 @@
+<%# The fields of the common setting, in the boxes of Redmine (box tabular: the label at the
+    left, the field at the right), as the pages of the baselines. %>
 <% if evm_setting.errors.any? %>
   <div id="errorExplanation">
     <ul>
@@ -7,33 +9,85 @@
     </ul>
   </div>
 <% end %>
-<fieldset><legend><%= l(:label_basis_date) %></legend>
-  <%= l(:label_basis_hours_of_day) %>
-  <%= f.text_field :basis_hours, { size: 3, placeholder: '8.0' } %><br>
-  <%= f.check_box :exclude_holidays,{},checked_value = "true",unchecked_value = "false" %>
-  <%= l(:label_exclude_holidays) %><br>
-  <%=l(:label_region)%>
-  <%= f.select :region, options_for_select(Holidays.available_regions, :selected => evm_setting.region) %><br>
+<fieldset class="box tabular"><legend><%= l(:label_basis_date) %></legend>
+  <p>
+    <%= label_tag :evmsetting_basis_hours, l(:label_basis_hours_of_day) %>
+    <%= f.text_field :basis_hours, { size: 3, placeholder: '8.0' } %>
+  </p>
+  <p>
+    <%= label_tag :evmsetting_exclude_holidays, l(:label_exclude_non_working_days) %>
+    <%= f.check_box :exclude_holidays,{},checked_value = "true",unchecked_value = "false" %>
+    <em class="info"><%= l(:label_exclude_holidays) %></em>
+  </p>
+  <p>
+    <%= label_tag :evmsetting_region, l(:label_region) %>
+    <%= f.select :region, options_for_select(Holidays.available_regions, :selected => evm_setting.region) %>
+  </p>
 </fieldset>
-<br>
-<fieldset><legend><%= l(:label_calculate) %></legend>
-  <%= f.radio_button :etc_method, 'method1' %><%= label_tag l(:label_calc_method1) %><br>
-  <%= f.radio_button :etc_method, 'method2' %><%= label_tag l(:label_calc_method2) %><br>
-  <%= f.radio_button :etc_method, 'method3' %><%= label_tag l(:label_calc_method3) %><br>
+<fieldset class="box tabular"><legend><%= l(:label_calculate) %></legend>
+  <p>
+    <label><%= l(:label_calculate) %></label>
+    <% %w[method1 method2 method3].each do |method| %>
+      <%= f.radio_button :etc_method, method %>
+      <%= label_tag "evmsetting_etc_method_#{method}", l("label_calc_#{method}"), class: "inline" %>
+    <% end %>
+  </p>
 </fieldset>
-<br>
-<fieldset><legend><%= l(:label_evm_graph) %></legend>
-  <%= f.check_box :view_forecast,{},checked_value = "true",unchecked_value = "false" %>
-  <%= l(:label_forecast) %><br>
-  <%= f.check_box :view_performance,{},checked_value = "true",unchecked_value = "false" %>
-  <%= l(:label_display_performance) %><br>
-  <%= l(:label_limit_spi) %>
-  <%= f.text_field :threshold_spi, { size: 3, placeholder: '0.9' }  %>&emsp;
-  <%= l(:label_limit_cpi) %>
-  <%= f.text_field :threshold_cpi, { size: 3, placeholder: '0.9' }  %>&emsp;
-  <%= l(:label_limit_cr) %>
-  <%= f.text_field :threshold_cr, { size: 3, placeholder: '0.9' }  %><br>
-  <%= f.check_box :view_issuelist,{},checked_value = "true",unchecked_value = "false" %>
-  <%= l(:label_display_incomplete) %><br>
+<fieldset class="box tabular"><legend><%= l(:label_evm_graph) %></legend>
+  <p>
+    <%= label_tag :evmsetting_view_forecast, l(:label_forecast) %>
+    <%= f.check_box :view_forecast,{},checked_value = "true",unchecked_value = "false" %>
+  </p>
 </fieldset>
-<br>
+<%# The placeholders are strings: Rails reads a placeholder that is not a string as a key of
+    a translation (and shows "0" for 1.0 or -16.0). %>
+<fieldset class="box"><legend><%= l(:label_judgement) %></legend>
+  <p><%= l(:text_judgement) %></p>
+  <table class="list evm-judgement-table">
+    <thead>
+      <tr>
+        <th></th>
+        <th><%= l(:label_judgement_caution) %></th>
+        <th><%= l(:label_judgement_late) %></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% Evmsetting::INDICATORS.each do |indicator| %>
+        <% hours = Evmsetting::HOUR_INDICATORS.include?(indicator) %>
+        <% name = indicator.to_s.upcase %>
+        <tr>
+          <th><%= hours ? "#{name} (h)" : name %></th>
+          <td>
+            <%= label_tag "evmsetting_caution_#{indicator}", "#{name} #{l(:label_judgement_caution)}", class: "hidden-for-sighted" %>
+            <%= f.text_field "caution_#{indicator}", size: 5,
+                             placeholder: Evmsetting::DEFAULT_CAUTION.fetch(indicator).to_s %>
+          </td>
+          <td>
+            <%= label_tag "evmsetting_threshold_#{indicator}", "#{name} #{l(:label_judgement_late)}", class: "hidden-for-sighted" %>
+            <%= f.text_field "threshold_#{indicator}", size: 5,
+                             placeholder: hours ? Evmsetting::DEFAULT_LATE.fetch(indicator).to_s : '0.9' %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+  <div class="tabular">
+    <p>
+      <%= label_tag :evmsetting_color_scheme, l(:label_color_scheme) %>
+      <%= f.select :color_scheme,
+                   Evmsetting::COLOR_SCHEMES.map { |scheme| [l("label_color_scheme_#{scheme}"), scheme] },
+                   selected: evm_setting.color_scheme_name %>
+    </p>
+  </div>
+</fieldset>
+<fieldset class="box tabular"><legend><%= l(:label_display_unit) %></legend>
+  <% current_unit = evm_setting.display_unit_name %>
+  <p>
+    <label><%= l(:label_display_unit) %></label>
+    <% Evmsetting::DISPLAY_UNITS.each do |unit| %>
+      <%= f.radio_button :display_unit, unit, checked: current_unit == unit %>
+      <%= label_tag "evmsetting_display_unit_#{unit}", l("label_display_unit_#{unit}"), class: "inline" %>
+    <% end %>
+    <em class="info"><%= l(:text_display_unit) %></em>
+  </p>
+</fieldset>

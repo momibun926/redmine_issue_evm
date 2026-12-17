@@ -38,13 +38,11 @@ EVM is calculated from standard Redmine fields, so the following must be availab
 | Field | Recommended value | Meaning |
 | --- | --- | --- |
 | Basis hours of day | `8.0` | Working hours per day, used to convert hours into days |
-| Exclude the non-working days of Redmine and the public holidays (from the holidays gem) in duration of days calculation | checked | PV is spread over working days only (not over the non-working days of Redmine and the public holidays) |
+| Exclude non-working days | checked | PV is spread over working days only (not over the non-working days of Redmine and the public holidays) |
 | Regions to get a holiday | your region (for example `us`, `gb`, `jp`) | Where the public holidays come from |
 | ETC calculation method | Normal | How the remaining work is estimated. If unsure, choose "Normal" |
 | Show forecast line | checked | Shows forecast lines up to completion in the chart |
-| Performance | checked | Shows the chart of SPI and CPI over time |
-| SPI / CPI / CR threshold | `0.9` | Values at or below this are shown in red (more than 0, up to 0.99) |
-| Incomplete Issues | checked | Shows the issues that are past their due date and not finished |
+| SPI / CPI / CR threshold | `0.9` | Values at or below this are judged late (more than 0, up to 0.99) |
 
 4. Save. The EVM page is shown.
 
@@ -65,18 +63,18 @@ The minimum setup has **only three rules**.
 
 ## 4. Reading the page (once a week, just these)
 
-When you open the EVM tab, it shows the values as of today. Look at these four first:
+When you open the EVM tab, it shows the values as of today. Look at these first:
 
 | Where | How to read it |
 | --- | --- |
-| **SPI** (table on the EVM tab) | Below 1 means behind schedule. Values at or below the threshold are red |
-| **CPI** (table on the EVM tab) | Below 1 means the work is taking more time than planned |
-| **Metrics > Status** | The overall state, such as "Within the project period" or "Over due date" |
-| **Incomplete Issues** tab | Issues that are past their due date and not finished: the place to start looking for the cause of a delay |
+| **SPI** and **SV** (cards of "Status against the plan") | Below 1 (SPI) or below 0 (SV) means behind schedule. The card says **Slightly behind** or **Behind** by color, symbol and text |
+| **CPI** and **CV** (same cards) | Below 1 (CPI) or below 0 (CV) means the work is taking more time than planned. The card says **Slightly over** or **Over budget** |
+| **Project period** (card of "Plan overview") | The overall state, such as "Within the project period" or "Over due date" |
+| **Incomplete issues** (link below the cards of "Status against the plan") | Issues that are past their due date and not finished, with their count: the place to start looking for the cause of a delay |
 
-Also check **Exclude issues** (a link at the top right of the page) from time to time. Issues with a missing start date or due date show up there.
+Also check **Exclude issues** (a link below the cards of "Plan overview", with their count) from time to time. Issues with a missing start date or due date show up there.
 
-The upper row of the table is in hours; the lower row is in days (hours divided by "Basis hours of day").
+The large values of the cards are in hours (or days: **Unit of the large values** of the common setting), the other unit below. The table on the **EVM** tab has the upper row in hours and the lower row in days.
 
 ## 5. Example
 
@@ -110,7 +108,7 @@ With the status date 12/9, the values are:
 | ETC (Normal) | (BAC − EV) ÷ CPI | about 38.7 hours |
 | EAC | AC + ETC | about 66.7 hours |
 
-Both SPI and CPI are at or below the 0.9 threshold, so they are shown in red. Read it as: "We are behind schedule and the work is also taking more time than planned. At this rate the whole project will take about 67 hours."
+Both SPI and CPI are at or below the 0.9 threshold, so the SPI card says **Behind** and the CPI card **Over budget**. Read it as: "We are behind schedule and the work is also taking more time than planned. At this rate the whole project will take about 67 hours."
 
 ## What to read next
 

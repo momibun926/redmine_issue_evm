@@ -1,13 +1,19 @@
-<% html_title("Project tracking with EVM - plugin setting ") %>
-<!-- contextual -->
-<%= render partial: "/common/contextual", locals: { project: @project, cfg_param: @cfg_param, report_param: nil} %>
+<div class="evm-page">
+<% evm_html_title(:label_setting_edit) %>
+<%# contextual %>
+<%= render partial: "/common/contextual", locals: { project: @project, cfg_param: @cfg_param } %>
 <h2><%= l(:title_evm_tab) %></h2>
 <h3><%= l(:label_setting_edit) %></h3>
-<!-- contents -->
+<%# contents %>
 <%= form_for @evm_settings,  url: {action: :update, method: :get} do |f| %>
+  <%# After saving, the setting goes back to the page it was opened from. %>
+  <%= hidden_field_tag(:back_url, evm_back_url) if evm_back_url %>
   <%= render partial: "/evmsettings/evmsetting", locals: { f: f , evm_setting: @evm_settings } %>
-  <%= f.label :updated_on %>&emsp;<%= format_time(@evm_settings.updated_on) %><br>
-  <%= f.label :user_id %>&emsp;<%= @update_user if @update_user.present? %><br><br>
+  <div class="box tabular">
+    <p><%= f.label :updated_on %><%= format_time(@evm_settings.updated_on) %></p>
+    <p><%= f.label :user_id %><%= @update_user if @update_user.present? %></p>
+  </div>
   <%= submit_tag l(:button_save) %>&emsp;
-  <%= link_to sprite_icon("arrow-narrow-left", l(:button_back)), :back, class: "icon icon-arrow-narrow-left" %>
+  <%= evm_back_link(project_evms_path(@project)) %>
 <% end %>
+</div>

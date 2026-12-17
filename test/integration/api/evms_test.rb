@@ -82,7 +82,7 @@ class EvmsApiTest < Redmine::ApiTest::Base
     get evms_path(basis_date: "2026-01-08", baseline: "none"), headers: credentials("jsmith")
     evm = response.parsed_body["evm"]
 
-    page_evm = page_project_evm(basis_date: "2026-01-08", no_use_baseline: "1")
+    page_evm = page_project_evm(basis_date: "2026-01-08")
     assert_not_nil evm
     [[:hours, 1], [:days, 8]].each do |unit, hours|
       assert_in_delta page_evm.bac(hours), evm[unit.to_s]["bac"]

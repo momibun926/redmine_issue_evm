@@ -1,123 +1,41 @@
 /*** General ***/
-h4 {
+/* The plugin's pages are wrapped in .evm-page, so these rules do not reach the
+   other pages of Redmine (this file is loaded on every page). */
+.evm-page h4 {
   font-weight: 800;
 }
-/*** option ***/
-.evm-div-col {
-  margin-top: 5px;
-  padding: 0px 30px 0px 0px;
-  float: left;
-}
-/*** metrics ***/
-.evm-div-col-basic {
-  margin: 10px;
-  padding: 10px 30px 0px 0px;
-  border-left: solid;
-  border-left-width: 10px;
-  border-color: darkgreen;
-  border-radius: 5px 5px 5px 5px;
-  background-color: rgb(241, 237, 237);
-  float: left;
-  min-height: 140px;
-}
-.evm-div-col-baseline {
-  margin: 10px;
-  padding: 10px 30px 0px 0px;
-  border-left: solid;
-  border-left-width: 10px;
-  border-color: darkblue;
-  border-radius: 5px 5px 5px 5px;
-  background-color: rgb(241, 237, 237);
-  float: left;
-  min-height: 140px;
-}
-.evm-div-col-version {
-  margin: 10px;
-  padding: 10px 30px 0px 0px;
-  border-left: solid;
-  border-left-width: 10px;
-  border-color: darkorange;
-  border-radius: 5px 5px 5px 5px;
-  background-color: rgb(241, 237, 237);
-  float: left;
-  min-height: 140px;
-}
-.evm-div-col-assignee {
-  margin: 10px;
-  padding: 10px 30px 0px 0px;
-  border-left: solid;
-  border-left-width: 10px;
-  border-color: darkmagenta;
-  border-radius: 5px 5px 5px 5px;
-  background-color: rgb(241, 237, 237);
-  float: left;
-  min-height: 140px;
-}
-.evm-div-col-tracker {
-  margin: 10px;
-  padding: 10px 30px 0px 0px;
-  border-left: solid;
-  border-left-width: 10px;
-  border-color: darkkhaki;
-  border-radius: 5px 5px 5px 5px;
-  background-color: rgb(241, 237, 237);
-  float: left;
-  min-height: 140px;
-}
-div[class*="evm-div-col"] fieldset {
-  border-style: none;
-}
-div[class*="evm-div-col"] fieldset legend {
-  font-size: 1.1em;
-  font-weight: 800;
-}
-.metrics-apply {
-  clear: both;
-}
-td.difference-red {
-  font-weight: bold;
-  color: #ff0000;
-}
-
-/*** project metrics ***/
-#metrics-table td {
-  min-width: 20px;
-}
-
-/*** summary evm indicator ***/
-#evm-indicator-value-table {
+/*** the tables of the EVM and ES tabs, of the breakdown pages and of the project overview
+     (one row in hours, one in days: they can be copied into a spreadsheet as they are).
+     A class, not an id: the page has more than one of them. ***/
+.evm-indicator-table {
   border: 1px solid #bbb;
   width: auto;
   border-collapse: collapse;
 }
-#evm-indicator-value-table th {
+.evm-indicator-table th {
   background-color: #eee;
 }
-/*** summary evm indicator ***/
-#evm-indicator-value-table {
+.evm-indicator-table td,
+.evm-indicator-table th {
   border: 1px solid #bbb;
-  width: auto;
-  border-collapse: collapse;
-}
-
-#evm-indicator-value-table td,
-#evm-indicator-value-table th {
   width: 80px;
   padding: 2px;
   text-align: center;
 }
-td.indicator-red {
-  background-color: #ff0000;
-}
-td.indicator-orange {
-  background-color: #ff8c00;
-}
 
 /*** sidebar ***/
-div[class*="evm-explanation"] {
+.evm-page dl.evm-explanation {
   width: auto;
+  margin: 0;
   padding-left: 20px;
   padding-bottom: 20px;
+}
+.evm-page dl.evm-explanation dt {
+  font-weight: bold;
+  margin-top: 4px;
+}
+.evm-page dl.evm-explanation dd {
+  margin-left: 0;
 }
 
 /*** for search page ***/
@@ -143,15 +61,15 @@ div[class*="evm-explanation"] {
 }
 
 /*** for validate ***/
-.field_with_errors {
+.evm-page .field_with_errors {
   padding: 2px;
   background-color: red;
   display: table;
 }
 
 /*** for baseline setting ***/
-#wrapper input[readonly],
-#wrapper textarea[readonly] {
+.evm-page input[readonly],
+.evm-page textarea[readonly] {
   background-color: aliceblue;
 }
 
@@ -162,7 +80,11 @@ div[class*="evm-explanation"] {
 }
 
 /*** for report ***/
-#evm_value,
+/* The names of the rows of the table of the values (previous, report, difference) */
+.evm-page .evm-report-values td:first-child {
+  text-align: right;
+}
+.evm-page .evm-value,
 #project_evmreport_evm_bac,
 #project_evmreport_evm_pv,
 #project_evmreport_evm_ev,
@@ -172,34 +94,337 @@ div[class*="evm-explanation"] {
   text-align: right;
 }
 
-/*** more inforation tab ***/
-.tab-wrap {
+/*** tabs of the trend and details ***/
+/* Radio buttons and their labels. The buttons are hidden from the eye but not
+   from the keyboard: Tab reaches the selected one, the arrow keys move. */
+.evm-page .tab-wrap {
   display: flex;
   flex-wrap: wrap;
+  position: relative;
 }
-.tab-label {
-  border-radius: 5px 5px 5px 5px;
-  background: LightGray;
-  margin-right: 5px;
-  padding: 3px 12px;
+.evm-page .tab-label {
   order: -1;
+  padding: 10px 18px;
+  margin-bottom: -1px;
+  border-bottom: 3px solid transparent;
+  color: var(--evm-accent);
+  cursor: pointer;
+  font-size: 14px;
 }
-.tab-content {
+.evm-page .tab-content {
   width: 100%;
   display: none;
-  padding: 10px;
+  padding: 14px 0 0;
+  border-top: 1px solid var(--evm-border);
+}
+.evm-page .tab-switch:checked + .tab-label {
+  border-bottom-color: var(--evm-accent);
+  color: var(--evm-text);
+  font-weight: 700;
+}
+.evm-page .tab-switch:checked + .tab-label + .tab-content {
+  display: block;
+}
+.evm-page .tab-switch:focus-visible + .tab-label {
+  outline: 2px solid var(--evm-accent);
+  outline-offset: -2px;
+  border-radius: 4px;
+}
+.evm-page .tab-switch {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  pointer-events: none;
 }
 
-/*** active tab ***/
-.tab-switch:checked + .tab-label {
-  background: darkblue;
-  color: #eee;
+/*** cards and judgement ***/
+/* Colors are variables on the wrapper, so that a color scheme of the common
+   setting (evm-scheme-*) changes them in one place. */
+.evm-page {
+  --evm-text: #2b2f33;
+  --evm-surface: #fff;
+  --evm-on-accent: #fff;
+  --evm-border-strong: #b9c2cc;
+  --evm-muted: #4a545e;
+  --evm-border: #d9dee3;
+  --evm-subtle-bg: #f8fafb;
+  --evm-highlight-bg: #eaf3fb;
+  --evm-accent: #2a5885;
+  --evm-bac: #8a96a3;
+  --evm-pv: #2a5885;
+  --evm-ev: #1c8c6a;
+  --evm-ac: #d4761a;
+  --evm-good-bg: #e0f2f9;
+  --evm-good-fg: #0a5a78;
+  --evm-good-line: #1d7fa3;
+  --evm-caution-bg: #fff1cc;
+  --evm-caution-fg: #7a4f00;
+  --evm-caution-line: #c98a00;
+  --evm-late-bg: #ffe3d6;
+  --evm-late-fg: #9a3300;
+  --evm-late-line: #d4521a;
+  --evm-late-band: rgba(255, 227, 214, 0.6);
+  --evm-changed-bg: #e9e7f7;
+  --evm-changed-fg: #43358f;
+  --evm-unchanged-bg: #eef1f4;
+  --evm-unchanged-fg: #4a545e;
 }
-.tab-switch:checked+.tab-label+.tab-content {
-   display: block;
+/* For color vision deficiency: blue, yellow and vermilion, with a large
+   difference of lightness. */
+.evm-page.evm-scheme-colorblind {
+  --evm-good-bg: #d6e9f6;
+  --evm-good-fg: #00507f;
+  --evm-good-line: #0072b2;
+  --evm-caution-bg: #fbf0a8;
+  --evm-caution-fg: #5c4e00;
+  --evm-caution-line: #e0b800;
+  --evm-late-bg: #f7d3b8;
+  --evm-late-fg: #8a3a00;
+  --evm-late-line: #d55e00;
+  --evm-late-band: rgba(247, 211, 184, 0.55);
 }
-
-/*** radio button ***/
-.tab-switch {
+/* Monochrome: lightness and the symbols tell the states apart. */
+.evm-page.evm-scheme-mono {
+  --evm-good-bg: #eef1f4;
+  --evm-good-fg: #3a444d;
+  --evm-good-line: #b9c2cc;
+  --evm-caution-bg: #d3d9df;
+  --evm-caution-fg: #1f2326;
+  --evm-caution-line: #6b7580;
+  --evm-late-bg: #2b2f33;
+  --evm-late-fg: #ffffff;
+  --evm-late-line: #2b2f33;
+  --evm-late-band: rgba(43, 47, 51, 0.08);
+}
+.evm-page .evm-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 16px;
+  margin: 8px 0;
+}
+.evm-page .evm-card {
+  border: 1px solid var(--evm-border);
+  border-top: 4px solid var(--evm-card-line, var(--evm-bac));
+  border-radius: 8px;
+  padding: 12px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: var(--evm-text);
+  background: var(--evm-surface);
+}
+.evm-page .evm-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--evm-muted);
+}
+.evm-page .evm-card-name {
+  color: var(--evm-text);
+  font-weight: 700;
+}
+.evm-page .evm-card-value {
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.evm-page .evm-card-unit {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--evm-muted);
+}
+.evm-page .evm-card-sub {
+  font-size: 13px;
+  color: var(--evm-muted);
+}
+.evm-page .evm-card-bac { --evm-card-line: var(--evm-bac); }
+.evm-page .evm-card-pv { --evm-card-line: var(--evm-pv); }
+.evm-page .evm-card-ev { --evm-card-line: var(--evm-ev); }
+.evm-page .evm-card-ac { --evm-card-line: var(--evm-ac); }
+.evm-page .evm-card-good { --evm-card-line: var(--evm-good-line); }
+.evm-page .evm-card-caution { --evm-card-line: var(--evm-caution-line); }
+.evm-page .evm-card-late { --evm-card-line: var(--evm-late-line); }
+.evm-page .evm-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.evm-page .evm-badge svg {
+  width: 12px;
+  height: 12px;
+}
+.evm-page .evm-badge-good { background: var(--evm-good-bg); color: var(--evm-good-fg); }
+.evm-page .evm-badge-caution { background: var(--evm-caution-bg); color: var(--evm-caution-fg); }
+.evm-page .evm-badge-late { background: var(--evm-late-bg); color: var(--evm-late-fg); }
+.evm-page td.evm-cell-good { background: var(--evm-good-bg); color: var(--evm-good-fg); }
+.evm-page td.evm-cell-caution { background: var(--evm-caution-bg); color: var(--evm-caution-fg); }
+.evm-page td.evm-cell-late { background: var(--evm-late-bg); color: var(--evm-late-fg); font-weight: bold; }
+.evm-page .evm-badge-changed { background: var(--evm-changed-bg); color: var(--evm-changed-fg); }
+.evm-page .evm-badge-unchanged { background: var(--evm-unchanged-bg); color: var(--evm-unchanged-fg); }
+.evm-page .evm-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 12px 0 22px;
+  clear: both;
+}
+.evm-page .evm-section-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  border-bottom: 1px solid var(--evm-border);
+  padding-bottom: 6px;
+}
+.evm-page .evm-section-head h3 {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: 16px;
+}
+.evm-page .evm-note {
+  font-size: 12px;
+  color: var(--evm-muted);
+}
+.evm-page .evm-cards-plan {
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+}
+.evm-page .evm-card-period {
+  grid-column: span 2;
+}
+.evm-page .evm-card-value-text {
+  font-size: 20px;
+  line-height: 1.9;
+}
+.evm-page .evm-band {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+  background: var(--evm-subtle-bg);
+  border: 1px solid var(--evm-border);
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 13px;
+}
+.evm-page .evm-band-item {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.evm-page .evm-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 22px;
+  font-size: 13px;
+}
+.evm-page .evm-cards-status {
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+}
+.evm-page .evm-count,
+.evm-page .evm-count-late {
+  display: inline-block;
+  border-radius: 10px;
+  padding: 1px 7px;
+  font-size: 12px;
+  background: var(--evm-unchanged-bg);
+  color: var(--evm-unchanged-fg);
+}
+.evm-page .evm-count-late {
+  background: var(--evm-late-bg);
+  color: var(--evm-late-fg);
+  font-weight: 700;
+}
+.evm-page .evm-separator {
+  color: var(--evm-border);
+}
+/*** the actions at the top right of the main page ***/
+.evm-page .evm-page-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.evm-page .evm-primary-button {
+  background: var(--evm-accent);
+  color: var(--evm-on-accent);
+  padding: 6px 14px;
+  border-radius: 8px;
+  font-weight: 700;
+}
+.evm-page .evm-primary-button:hover,
+.evm-page .evm-primary-button:focus {
+  color: var(--evm-on-accent);
+  text-decoration: none;
+  filter: brightness(1.1);
+}
+.evm-page .evm-primary-button svg {
+  stroke: var(--evm-on-accent);
+}
+/*** the explanation of a section: a tooltip of the "?" mark ***/
+.evm-page .evm-help {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border: 1px solid var(--evm-muted);
+  border-radius: 50%;
+  color: var(--evm-muted);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: help;
+}
+.evm-page .evm-help:focus-visible {
+  outline: 2px solid var(--evm-accent);
+  outline-offset: 2px;
+}
+.evm-page .evm-help::after {
+  content: attr(data-tip);
   display: none;
+  position: absolute;
+  left: 0;
+  top: calc(100% + 6px);
+  z-index: 20;
+  width: max-content;
+  max-width: 420px;
+  padding: 8px 12px;
+  border: 1px solid var(--evm-border-strong);
+  border-radius: 8px;
+  background: var(--evm-surface);
+  color: var(--evm-text);
+  box-shadow: 0 4px 12px rgba(30, 40, 50, 0.12);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.6;
+  white-space: normal;
+}
+.evm-page .evm-help:hover::after,
+.evm-page .evm-help:focus::after {
+  display: block;
+}
+/*** the main page without data ***/
+.evm-page .evm-no-data-hint {
+  color: var(--evm-muted);
+}
+/*** the top right of the sub pages ***/
+.evm-page .evm-sub-actions .evm-current {
+  font-weight: 700;
+  color: var(--evm-text);
+}
+
+/*** the row that was just saved, in a list ***/
+.evm-page tr.evm-highlight td {
+  background-color: var(--evm-highlight-bg);
 }

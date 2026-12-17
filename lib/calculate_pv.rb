@@ -2,7 +2,8 @@
 # PV calculate estimate hours of issues.
 #
 class CalculatePv < BaseCalculateEvm
-  include EvmUtil
+  include EvmWorkingDays
+
   # start date (exclude basis date)
   attr_reader :start_date
   # due date (exclude basis date)
@@ -13,10 +14,10 @@ class CalculatePv < BaseCalculateEvm
   # Rest days
   attr_reader :rest_days
 
-  # Constractor
+  # Constructor
   #
   # @param [Date] basis_date basis date.
-  # @param [Issue] issues for culculation of PV.
+  # @param [Issue] issues for calculation of PV.
   # @param [String] region setting region use calculation working days.
   # @param [String] exclude_holiday setting exclude holiday
   def initialize(basis_date, issues, region, exclude_holiday)
@@ -26,10 +27,10 @@ class CalculatePv < BaseCalculateEvm
     # exclude holiday
     @exclude_holiday = exclude_holiday
     # daily PV
-    @daily = calculate_planed_value(issues)
-    # planed start date
+    @daily = calculate_planned_value(issues)
+    # planned start date
     @start_date = @daily.keys.min || @basis_date
-    # planed due date
+    # planned due date
     @due_date = @daily.keys.max || @basis_date
     # state
     @state = check_state
@@ -41,7 +42,7 @@ class CalculatePv < BaseCalculateEvm
     @rest_days = @basis_date > @due_date ? 0 : amount_working_days(@basis_date, @due_date)
   end
 
-  # Badget at completion (BAC)
+  # Budget at completion (BAC)
   # Total estimate hours of issues.
   #
   # @return [Numeric] BAC
@@ -49,7 +50,7 @@ class CalculatePv < BaseCalculateEvm
     @cumulative.values.max
   end
 
-  # Schadule at completion.
+  # Schedule at completion.
   # This is the original planned completion duration (days) of the project.
   #
   # @return [Numeric] SAC (days)
@@ -57,7 +58,7 @@ class CalculatePv < BaseCalculateEvm
     amount_working_days(start_date, due_date)
   end
 
-  # Today"s planed value
+  # Today"s planned value
   #
   # @return [Numeric] PV on basis date or PV of baseline.
   def today_value
@@ -78,7 +79,7 @@ class CalculatePv < BaseCalculateEvm
   # on which the PV should have been equal to the current value of EV.
   #
   # @param [Numeric] ev_value EV value of basis date.
-  # @return [date] earned shedule
+  # @return [date] earned schedule
   def today_es(ev_value)
     return 0 if @state == :before_plan
 
@@ -99,17 +100,17 @@ class CalculatePv < BaseCalculateEvm
   # @note If the due date has not been entered, we will use the due date of the version
   # @param [Issue] issues target issues of EVM
   # @return [Hash] EVM hash. Key:Date, Value:PV of each days
-  def calculate_planed_value(issues)
+  def calculate_planned_value(issues)
     temp_pv = {}
-    Array(issues).each { |issue| add_issue_planed_value(issue, temp_pv) }
+    Array(issues).each { |issue| add_issue_planned_value(issue, temp_pv) }
     temp_pv
   end
 
-  # Add planed value of an issue to each working day.
+  # Add planned value of an issue to each working day.
   #
   # @param [Issue] issue target issue
   # @param [Hash] temp_pv PV hash. Key:Date, Value:PV of each days. It is updated.
-  def add_issue_planed_value(issue, temp_pv)
+  def add_issue_planned_value(issue, temp_pv)
     issue.due_date ||= version_due_date(issue.fixed_version_id)
     pv_days = working_days(issue.start_date, issue.due_date, @exclude_holiday, @region)
     hours_per_day = issue_hours_per_day(issue.estimated_hours.to_f, pv_days.length)

@@ -1,5 +1,11 @@
 <div class="issues box">
-  <h3 class="icon icon-issue"><%= sprite_icon("issue", "EVM") %></h3>
+  <%# The icon at the right of the heading opens the EVM page, as the one of the box of the issues does. %>
+  <h3 class="icon icon-issue"><%= sprite_icon("issue", "EVM") %>
+    <%= link_to_if_authorized sprite_icon("zoom-in"),
+                              { controller: :evms, action: :index, project_id: project },
+                              class: "icon-only icon-zoom-in", title: l(:label_open_evm),
+                              "aria-label": l(:label_open_evm) %>
+  </h3>
   <% if evm.nil? %>
     <p class='nodata'>
       <%= l(:label_no_evm_setting) %>
@@ -9,7 +15,7 @@
       <li><%= l(:indicator_table_header_date)%>: <%= evm.basis_date %></li>
       <li><%= l(:label_baseline) %>: <%= baseline_subject %></li>
     </ul>
-    <table id='evm-indicator-value-table' border='1' bordercolor = '#bbb'>
+    <table class="evm-indicator-table">
       <tr>
         <th>BAC</th>
         <th>PV</th>

@@ -8,6 +8,7 @@
 class BaseevmController < ApplicationController
   include IssueDataFetcher
   include EvmSettingParamBuilder
+
   # BaselineDataFetcher, ChartDataMaker and CalculateEvmLogic are not
   # included here (see each file's own comment): the first two are called
   # explicitly (BaselineDataFetcher.foo(...), ChartDataMaker.foo(...)) and
@@ -18,17 +19,36 @@ class BaseevmController < ApplicationController
   # Before action
   before_action :find_project, :find_common_setting
 
+  helper_method :evm_back_url
+
   private
+
+  # The page this page was opened from (the parameter back_url), for the
+  # "Back" link. See EvmBackUrl.
+  #
+  # @return [String, nil] path, nil when it is not given or not a path of this Redmine
+  def evm_back_url
+    return @evm_back_url if defined?(@evm_back_url)
+
+    @evm_back_url = EvmBackUrl.safe_path(params[:back_url], Redmine::Utils.relative_url_root)
+  end
 
   # find common setting
   #
   def find_common_setting
     # check view setting
-    @emv_setting = Evmsetting.find_by(project_id: @project.id)
+    @evm_setting = Evmsetting.find_by(project_id: @project.id)
     @cfg_param = {}
-    return if @emv_setting.blank?
+    return if @evm_setting.blank?
 
-    @cfg_param = cfg_param_from_setting(@emv_setting)
+    @cfg_param = cfg_param_from_setting(@evm_setting)
+  end
+
+  # The main page that the chain of pages of this page began at (see EvmBackUrl.main_of).
+  #
+  # @return [String, nil] path, nil when the chain did not begin at the main page
+  def evm_main_back_url
+    EvmBackUrl.main_of(evm_back_url, Redmine::Utils.relative_url_root)
   end
 
   # The basis date of the request.
@@ -51,7 +71,7 @@ class BaseevmController < ApplicationController
   # find project object
   #
   def find_project
-    @project = Project.find(params[:project_id])
+    @project = Project.find(params.expect(:project_id))
   rescue ActiveRecord::RecordNotFound
     render_404
   end

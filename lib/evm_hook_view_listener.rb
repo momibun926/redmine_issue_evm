@@ -4,6 +4,7 @@ class EvmHookViewListener < Redmine::Hook::ViewListener
   include IssueDataFetcher
   include ProjectEvmBuilder
   include EvmSettingParamBuilder
+
   # BaselineDataFetcher and CalculateEvmLogic are not included here -- see
   # BaseevmController for why (the same reasoning applies to this class).
 
@@ -21,7 +22,8 @@ class EvmHookViewListener < Redmine::Hook::ViewListener
     # rendar partial view
     context[:controller].send(:render_to_string,
                               partial: "hooks/view_projects_show_left",
-                              locals: { evm: locals[:evm],
+                              locals: { project: context[:project],
+                                        evm: locals[:evm],
                                         working_hours: locals[:working_hours],
                                         baseline_subject: locals[:baseline_subject] })
   end

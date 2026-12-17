@@ -7,10 +7,10 @@ class CalculateAc < BaseCalculateEvm
   # max date of spent time (exclude basis date)
   attr_reader :max_date
 
-  # Constractor
+  # Constructor
   #
   # @param [Date] basis_date basis date.
-  # @param [costs] costs culculation of AC.
+  # @param [costs] costs calculation of AC.
   def initialize(basis_date, costs)
     super(basis_date)
     # daily AC

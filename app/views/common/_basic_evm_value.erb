@@ -1,4 +1,11 @@
-<table id="evm-indicator-value-table" border="1" bordercolor = "#bbb">
+<%# The EVM values of an item of a breakdown page: one table of one row, in the unit of the
+    setting ("display unit": hours or days), to copy into a spreadsheet as it is. SV, CV, SPI,
+    CPI and CR are in the colors of their judgement, as the badges of the main page (SV and CV
+    are judged in hours, as the thresholds of the setting). Nothing is colored before anything is
+    planned (PV 0). %>
+<% in_days = cfg_param[:display_unit] == "day" %>
+<% hours = in_days ? cfg_param[:working_hours] : 1 %>
+<table class="evm-indicator-table">
   <tr>
     <th>BAC</th>
     <th>Complete EV</th>
@@ -9,17 +16,17 @@
     <th>CV</th>
     <th>SPI</th>
     <th>CPI</th>
+    <th>CR</th>
   </tr>
   <tr>
-    <td><%= evm.bac %></td>
-    <td><%= evm.complete_ev %></td>
-    <td><%= evm.today_pv %></td>
-    <td><%= evm.today_ev %></td>
-    <td><%= evm.today_ac %></td>
-    <td><%= evm.today_sv %></td>
-    <td><%= evm.today_cv %></td>
-    <%= performance_indicator(evm.today_spi, cfg_param[:limit_spi]) %>
-    <%= performance_indicator(evm.today_cpi, cfg_param[:limit_cpi]) %>
+    <td><%= evm.bac(hours) %></td>
+    <td><%= evm.complete_ev(hours) %></td>
+    <td><%= evm.today_pv(hours) %></td>
+    <td><%= evm.today_ev(hours) %></td>
+    <td><%= evm.today_ac(hours) %></td>
+    <% %i[sv cv spi cpi cr].each do |indicator| %>
+      <%= evm_judged_cell(indicator, evm, cfg_param, hours: hours) %>
+    <% end %>
   </tr>
 </table>
-<br>
+<p class="evm-value-unit"><%= l(:text_values_in_unit, unit: l(in_days ? :label_display_unit_day : :label_display_unit_hour)) %></p>

@@ -19,6 +19,15 @@ import { application } from "controllers/application"
 
 const NO_FILL = "rgba(0, 0, 0, 0)"
 
+// Colors of the values, the same as the cards of the main page
+// (the --evm-pv, --evm-ev and --evm-ac variables of issue_evm.css).
+const COLORS = {
+  pv: "#2a5885", ev: "#1c8c6a", ac: "#d4761a", bac: "#8a96a3", baseline: "#5c6670",
+  spi: "#2a5885", cpi: "#8a5cb8", cr: "#2b2f33"
+}
+// Dashed lines (BAC and the forecasts): thin. The forecasts are estimates, so they are also faint.
+const DASHED = { borderDash: [6, 4], borderWidth: 1.5 }
+
 // A line of the chart. Options are Chart.js dataset options.
 function line(key, label, color, options = {}) {
   return {
@@ -30,38 +39,54 @@ function line(key, label, color, options = {}) {
   }
 }
 
-function dashedLine(key, label, color, dash, width) {
-  return line(key, label, color, { borderDash: dash, borderWidth: width, pointRadius: 0, backgroundColor: NO_FILL })
+function dashedLine(key, label, color) {
+  return line(key, label, color, Object.assign({ pointRadius: 0, backgroundColor: NO_FILL }, DASHED))
 }
 
-const PV = line("pv_actual", "PV", "royalblue")
-const EV = line("ev", "EV", "forestgreen")
-const AC = line("ac", "AC", "darkorange")
+// A color with transparency: "#2a5885" -> "rgba(42, 88, 133, 0.55)"
+function faint(hex, alpha = 0.55) {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`
+}
+
+function forecastLine(key, label, color) {
+  return dashedLine(key, label, faint(color))
+}
+
+// The name of a series that is a word, in the language of the user
+// (data.seriesLabels, from the locale); abbreviations such as PV stay as they are.
+function word(data, key, fallback) {
+  return (data.seriesLabels || {})[key] || fallback
+}
+
+const PV = line("pv_actual", "PV", COLORS.pv)
+const EV = line("ev", "EV", COLORS.ev)
+const AC = line("ac", "AC", COLORS.ac)
 
 // Series of each kind of chart, in the order of the legend.
 const SERIES = {
-  project: () => [
+  project: (data) => [
     PV, EV, AC,
-    line("pv_baseline", "Baseline", "navy", { pointRadius: 0 }),
-    dashedLine("bac", "BAC", "dodgerblue", [5, 2], 1),
-    dashedLine("eac_daily", "Daily EAC", "gold", [2, 2], 1),
-    dashedLine("eac", "EAC", "orange", [5, 2], 1),
-    dashedLine("ac_forecast", "AC Forecast", "orange", [2, 2], 2),
-    dashedLine("ev_forecast", "EV Forecast", "limegreen", [2, 2], 2),
+    line("pv_baseline", word(data, "pv_baseline", "Baseline"), COLORS.baseline, { pointRadius: 0, borderWidth: 1.5 }),
+    dashedLine("bac", "BAC", COLORS.bac),
+    forecastLine("eac_daily", word(data, "eac_daily", "Daily EAC"), COLORS.bac),
+    forecastLine("eac", "EAC", COLORS.ac),
+    forecastLine("ac_forecast", word(data, "ac_forecast", "AC Forecast"), COLORS.ac),
+    forecastLine("ev_forecast", word(data, "ev_forecast", "EV Forecast"), COLORS.ev),
     { key: "pv_daily",
-      dataset: { type: "bar", label: "PV Daily", borderColor: "lightskyblue", backgroundColor: "lightskyblue",
-                 borderWidth: 1, order: 1 } }
+      dataset: { type: "bar", label: word(data, "pv_daily", "PV Daily"), borderColor: faint(COLORS.pv, 0.25),
+                 backgroundColor: faint(COLORS.pv, 0.25), borderWidth: 1, order: 1 } }
   ],
   basic: () => [PV, EV, AC],
   assignee: (data) => [
     PV, EV, AC,
-    line("pv_daily", data.pvDailyLabel, "lightskyblue",
+    line("pv_daily", data.pvDailyLabel, faint(COLORS.pv, 0.25),
          { borderWidth: 1, pointRadius: 0, stepped: true, spanGaps: false, fill: "origin", order: 1 })
   ],
   performance: () => [
-    line("spi", "SPI", "dodgerblue", { pointRadius: 0 }),
-    line("cpi", "CPI", "orange", { pointRadius: 0 }),
-    line("cr", "CR", "darkred", { pointRadius: 0 })
+    line("spi", "SPI", COLORS.spi, { pointRadius: 0, borderWidth: 2.5 }),
+    line("cpi", "CPI", COLORS.cpi, { pointRadius: 0, borderWidth: 2.5 }),
+    line("cr", "CR", COLORS.cr, { pointRadius: 0, borderWidth: 2.5 })
   ]
 }
 
@@ -92,20 +117,42 @@ const guideLines = {
     for (const guide of options.horizontal || []) {
       const y = scales.y.getPixelForValue(guide.value)
       if (y >= chartArea.top && y <= chartArea.bottom) {
-        drawLine(ctx, chartArea.left, y, chartArea.right, y, guide.color, guide.width)
+        drawLine(ctx, chartArea.left, y, chartArea.right, y, guide.color, guide.width, guide.dash)
+        if (guide.label) drawNote(ctx, guide.label, chartArea.left + 6, y + 14, guide.color)
       }
     }
+    ctx.restore()
+  },
+  // The band of "late" under the threshold, behind the lines.
+  beforeDatasetsDraw(chart, _args, options) {
+    const band = options.band
+    if (!band) return
+    const { ctx, chartArea, scales } = chart
+    const top = Math.max(chartArea.top, Math.min(chartArea.bottom, scales.y.getPixelForValue(band.value)))
+    ctx.save()
+    ctx.fillStyle = band.color
+    ctx.fillRect(chartArea.left, top, chartArea.right - chartArea.left, chartArea.bottom - top)
     ctx.restore()
   }
 }
 
-function drawLine(ctx, x1, y1, x2, y2, color, width) {
+function drawNote(ctx, text, x, y, color) {
+  ctx.font = "11px sans-serif"
+  ctx.fillStyle = color
+  ctx.textAlign = "left"
+  ctx.textBaseline = "alphabetic"
+  ctx.fillText(text, x, y)
+}
+
+function drawLine(ctx, x1, y1, x2, y2, color, width, dash = []) {
   ctx.beginPath()
   ctx.strokeStyle = color
   ctx.lineWidth = width
+  ctx.setLineDash(dash)
   ctx.moveTo(x1, y1)
   ctx.lineTo(x2, y2)
   ctx.stroke()
+  ctx.setLineDash([])
 }
 
 // Label of the basis date at the top of its line: white text on a dark box.
@@ -128,14 +175,48 @@ function drawTag(ctx, text, x, top) {
   ctx.fillText(text, x, top + height / 2)
 }
 
-function horizontalLines(kind, data) {
-  if (kind === "performance") return [{ value: 1, color: "gray", width: 2 }]
+// A color of the page (a CSS variable of .evm-page, so that the color scheme
+// of the setting applies), or the fallback outside of it.
+function pageColor(element, name, fallback) {
+  const value = getComputedStyle(element).getPropertyValue(name).trim()
+  return value || fallback
+}
+
+// The thresholds of late of SPI, CPI and CR: one line for each value, with the
+// names of the indicators that have it ("SPI, CPI: 0.90 or less is late").
+function thresholdLines(data, element) {
+  const thresholds = data.thresholds || {}
+  const byValue = {}
+  for (const name of ["spi", "cpi", "cr"]) {
+    if (typeof thresholds[name] !== "number") continue
+    ;(byValue[thresholds[name]] = byValue[thresholds[name]] || []).push(name.toUpperCase())
+  }
+  const color = pageColor(element, "--evm-late-line", "#d4521a")
+  return Object.entries(byValue).map(([value, names]) => ({
+    value: Number(value), color: color, width: 1.5, dash: [6, 4],
+    label: (data.thresholdLabel || "{names}: {value}")
+      .replace("{names}", names.join(", ")).replace("{value}", Number(value).toFixed(2))
+  }))
+}
+
+// The band under the threshold, when SPI, CPI and CR have the same one.
+function thresholdBand(data, element) {
+  const values = Object.values(data.thresholds || {}).filter((value) => typeof value === "number")
+  if (values.length === 0 || new Set(values).size !== 1) return null
+  const color = pageColor(element, "--evm-late-band", "rgba(255, 227, 214, 0.6)")
+  return { value: values[0], color: color }
+}
+
+function horizontalLines(kind, data, element) {
+  if (kind === "performance") {
+    return [{ value: 1, color: "#8a96a3", width: 1 }].concat(thresholdLines(data, element))
+  }
   if (kind === "assignee") return [{ value: data.workingHours, color: "red", width: 1 }]
   return []
 }
 
 // Chart.js configuration of a chart.
-function chartConfig(kind, data) {
+function chartConfig(kind, data, element) {
   const series = data.series || {}
   const tick = dateFormat({ month: "short", day: "numeric" })
   const title = dateFormat({ year: "numeric", month: "short", day: "numeric", weekday: "short" })
@@ -165,7 +246,8 @@ function chartConfig(kind, data) {
         evmGuideLines: {
           basisDate: data.basisDate,
           basisDateLabel: data.basisDateLabel,
-          horizontal: horizontalLines(kind, data)
+          horizontal: horizontalLines(kind, data, element),
+          band: kind === "performance" ? thresholdBand(data, element) : null
         }
       }
     },
@@ -182,7 +264,7 @@ class EvmChartController extends Controller {
     // It is loaded lazily at runtime, as in Redmine's own charts
     import("chart.js").then((chart) => {
       if (this.chart) return
-      this.chart = new chart.default(this.canvasTarget, chartConfig(this.kindValue, data))
+      this.chart = new chart.default(this.canvasTarget, chartConfig(this.kindValue, data, this.element))
     })
   }
 

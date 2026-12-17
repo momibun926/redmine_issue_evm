@@ -1,17 +1,26 @@
-<% html_title("Project tracking with EVM") %>
+<div class="evm-page">
+<% evm_html_title(:indicator_baseline_variance) %>
+<%# From the difference, a baseline can be made (or the baselines looked at): "Back" there comes back
+    here. The links are at the top right, as on the other sub pages. %>
+<% links = baseline_manage_links(@project, icons: true) %>
+<% if links.any? %>
+  <div class="contextual evm-sub-actions"><%= safe_join(links, " ") %></div>
+<% end %>
 <section>
   <h2><%= l(:title_evm_tab) %></h2>
+  <h3><%= l(:indicator_baseline_variance) %></h3>
   <section>
-    <h3><%= l(:subtitle_evm_modify_issues) %></h3>
+    <h4><%= l(:subtitle_evm_modify_issues) %></h4>
     <%= render partial: "/common/issue_list", locals: { issues: @modify_issues, option_value: @baseline_issue } %>
   </section>
   <section>
-    <h3><%= l(:subtitle_evm_new_issues) %></h3>
+    <h4><%= l(:subtitle_evm_new_issues) %></h4>
     <%= render partial: "/common/issue_list", locals: { issues: @new_issues, option_value: {}} %>
   </section>
   <section>
-    <h3><%= l(:subtitle_evm_remove_issues) %></h3>
+    <h4><%= l(:subtitle_evm_remove_issues) %></h4>
     <%= render partial: "/common/issue_list", locals: { issues: @remove_issues, option_value: {} } %>
   </section>
-  <%= link_to sprite_icon("arrow-narrow-left", l(:button_back)), :back, class: "icon icon-arrow-narrow-left" %>
+  <%= evm_back_link(evm_main_page_path(@project, @cfg_param)) %>
 </section>
+</div>

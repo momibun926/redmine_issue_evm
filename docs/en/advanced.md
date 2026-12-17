@@ -27,8 +27,8 @@ A baseline is **a copy of the start date, due date and estimated time of each is
 
 ### How to create one
 
-1. Click **Baseline setting** at the top right of the EVM page.
-2. On the Baseline History page, click **New Baseline**. BAC, start date and due date show values calculated from the current issues (they cannot be changed).
+1. Click **New Baseline** below the plan overview of the EVM page (**Baseline history** there opens the list of the baselines).
+2. On the page to create it, BAC, start date and due date show values calculated from the current issues (they cannot be changed).
 3. Enter the subject, the basis date of the baseline and a description, then create it.
 
 The basis date of the baseline is a date for your records (for example, the day the plan was approved). It is not used in the EVM calculation.
@@ -36,7 +36,7 @@ The basis date of the baseline is a date for your records (for example, the day 
 ### When to create one
 
 - Create one **when the plan is fixed** (after the kickoff or plan approval).
-- Create a new one **when a major plan change is approved** (added scope, a new release date).
+- Create a new one **when the plan changes** (added hours, added scope, a new release date). Writing the reason of the change in the description lets you follow later why the hours went up or down.
 - Putting a date or reason in the subject makes them easy to tell apart in the history (for example, `2026-12-01 initial plan`, `2027-01-15 after adding feature X`).
 
 When you create a new baseline, it becomes "Latest" and the earlier ones become "old". If you delete the latest baseline, the newest remaining one becomes "Latest" again.
@@ -44,10 +44,12 @@ When you create a new baseline, it becomes "Latest" and the earlier ones become 
 ### What changes when there is a baseline
 
 - **The project's EVM page is calculated with the PV of the latest baseline** (EV and AC are calculated from the current issues). In other words, it shows how far you are against the original plan.
-- **Baseline variance** appears in **Metrics**, showing whether BAC, the due date of the project or the schedule has changed. **Show more details...** opens the lists of new, modified and removed issues.
+- **Baseline variance** appears in the plan overview, showing whether BAC, the due date of the project or the schedule has changed. **Check the variance from the baseline** opens the lists of new, modified and removed issues.
 - A line for the baseline's PV is added to the EVM chart.
 
-To calculate with the current plan, check "Not use" under **Options > Use baseline for EVM value**. You can also choose an older baseline.
+A project that has baselines is always calculated with a baseline (there is no calculation without one). To calculate with the current plan, create a new baseline. You can also choose an older baseline in **Options > Baseline for the EVM values**.
+
+> A project that does not use baselines is always calculated from the current issues, as long as no baseline is created.
 
 > The breakdown pages (versions, assignees, parent issues and trackers) do not use baselines. They are always calculated from the current issues.
 
@@ -90,16 +92,16 @@ One more reviewer added. Aim for SPI 0.95 by 12/20.
 
 ## 3. Breakdown pages (narrow down the cause)
 
-The values for the whole project do not tell you where the delay is. The links at the top right of the EVM page open breakdowns.
+The values for the whole project do not tell you where the delay is. The links of "Find the causes of delays" on the EVM page open breakdowns.
 
 | Page | Good for |
 | --- | --- |
 | Versions | Comparing the progress of each release |
-| Assignees | Seeing each member's progress and workload. The chart shows the estimated working hours per day and a line for "Basis hours of day", so you can see where too much is planned |
+| Assignees | Seeing each member's progress and workload. With the chart shown, the estimated working hours per day and a line for "Basis hours of day" tell you where too much is planned |
 | Parent issues | Looking at each group, when features or phases are grouped under parent issues |
 | Trackers | Looking at each kind of work, such as Feature or Bug. You can also leave out trackers you do not want to include |
 
-They all work the same way: choose items from the list in **Options** (you can choose several) and click **Apply**. The EVM values and a chart are shown for each chosen item.
+They all work the same way: choose items from the list in **Options** (you can choose several) and click **Apply**. A table of the EVM values is shown for each chosen item (one row in the **Unit of the large values** of the common setting, in the colors of the judgement of the cards). For example, choose all the assignees to see who is behind with little scrolling. To see the charts too, turn on **Show the EVM chart** in the options.
 
 ## 4. Status date and CSV export
 
@@ -120,7 +122,9 @@ You can change the common setting at any time from **Common setting** at the top
 | Basis hours of day | When the real working hours per day are far from 8 (this changes the values in days and the line on the assignee chart) |
 | Holidays and region | When the project follows the holidays of another region |
 | ETC calculation method | When the forecast seems too optimistic or too pessimistic (see [Reading EVM](evm-basics.md#3-forecasts)) |
-| Thresholds | When too many or too few values are shown in red or orange |
+| Thresholds | When too many or too few values are judged late or caution |
+| Color scheme | When the colors of the judgement are hard to tell apart (for color vision deficiency, monochrome) |
+| Unit of the large values | When you want the cards and the breakdown tables in days, not hours |
 
 ## 7. REST API (use the EVM values from Excel and other services)
 

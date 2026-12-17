@@ -30,10 +30,17 @@ class EvmbaselinediffdetailsControllerTest < Redmine::ControllerTest
     assert_equal @baseline.id.to_s, controller_ivar(:cfg_param)[:baseline_id]
   end
 
+  def test_the_basis_date_of_the_request_goes_to_the_back_link
+    get :index, params: { project_id: @project.id, baseline_id: @baseline.id, basis_date: "2026-01-08" }
+
+    assert_equal Date.new(2026, 1, 8), controller_ivar(:cfg_param)[:basis_date]
+    assert_select "a.icon-arrow-narrow-left[href*=?]", "basis_date=2026-01-08"
+  end
+
   def test_index_has_the_back_link_with_an_icon
     get :index, params: { project_id: @project.id, baseline_id: @baseline.id }
 
-    assert_link_icon I18n.t(:button_back), "arrow-narrow-left"
+    assert_link_icon back_label(:label_nav_main), "arrow-narrow-left"
   end
 
   def test_an_issue_that_is_the_same_as_in_the_baseline_is_not_listed
@@ -94,5 +101,50 @@ class EvmbaselinediffdetailsControllerTest < Redmine::ControllerTest
     get :index, params: { project_id: @project.id, baseline_id: @baseline.id }
 
     assert_response :forbidden
+  end
+
+  # ---- from the difference to the baselines ---------------------------------
+
+  def test_it_links_to_a_new_baseline_and_to_the_baselines_and_they_come_back_here
+    get :index, params: { project_id: @project.id, baseline_id: @baseline.id, basis_date: "2026-01-08" }
+
+    { "evm-new-baseline-link" => "evmbaselines/new", "evm-baselines-link" => "evmbaselines" }.each do |css, path|
+      link = css_select("a.#{css}").sole
+      assert_equal "/projects/#{@project.to_param}/#{path}", URI.parse(link["href"]).path
+      back = Rack::Utils.parse_query(URI.parse(link["href"]).query)["back_url"]
+      assert_match(%r{\A/projects/[^/?]+/evmbaselinediffdetails\?.*baseline_id=#{@baseline.id}}, back)
+    end
+  end
+
+  def test_the_links_are_at_the_top_right_with_their_icons
+    get :index, params: { project_id: @project.id, baseline_id: @baseline.id }
+
+    assert_select "div.contextual.evm-sub-actions a.icon-add.evm-new-baseline-link use[href$=?]", "#icon--add"
+    assert_select "div.contextual.evm-sub-actions a.icon-list.evm-baselines-link use[href$=?]", "#icon--list"
+  end
+
+  def test_the_page_has_its_title_and_the_three_lists_below_it
+    get :index, params: { project_id: @project.id, baseline_id: @baseline.id }
+
+    assert_select "h3", text: I18n.t(:indicator_baseline_variance)
+    assert_select "h4", 3
+  end
+
+  def test_without_the_permission_to_edit_baselines_it_links_to_the_baselines_only
+    Role.find(1).remove_permission!(:manage_evmbaselines)
+
+    get :index, params: { project_id: @project.id, baseline_id: @baseline.id }
+
+    assert_select "a.evm-new-baseline-link", 0
+    assert_select "a.evm-baselines-link", 1
+  end
+
+  def test_back_goes_to_the_page_it_was_opened_from
+    from = "/projects/#{@project.to_param}/evms?basis_date=2026-01-20"
+
+    get :index, params: { project_id: @project.id, baseline_id: @baseline.id, back_url: from }
+
+    assert_select "a.icon-arrow-narrow-left[href=?]", from
+    assert_link_icon back_label(:label_nav_main), "arrow-narrow-left"
   end
 end

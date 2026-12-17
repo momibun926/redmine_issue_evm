@@ -2,6 +2,9 @@ require File.expand_path("evm_functional_test_helper", __dir__)
 
 # Functional tests of EvmsettingsController (the project's EVM plugin setting).
 class EvmsettingsControllerTest < Redmine::ControllerTest
+  # No user has this id.
+  DELETED_USER_ID = 999_999
+
   include EvmFunctionalTestSupport
 
   def setup
@@ -21,7 +24,7 @@ class EvmsettingsControllerTest < Redmine::ControllerTest
 
     get :edit, params: { project_id: @project.id, id: 1 }
 
-    assert_link_icon I18n.t(:button_back), "arrow-narrow-left"
+    assert_link_icon back_label(:label_nav_main), "arrow-narrow-left"
   end
 
   def test_create_saves_the_setting_for_the_project_and_the_current_user
@@ -99,6 +102,69 @@ class EvmsettingsControllerTest < Redmine::ControllerTest
     assert_equal 0.9, setting.reload.threshold_spi
   end
 
+  def test_new_has_the_judgement_fields_with_the_defaults_selected
+    get :new, params: { project_id: @project.id }
+
+    assert_response :success
+    %w[sv cv spi cpi cr].each do |name|
+      assert_select "input#evmsetting_caution_#{name}[type=text]", 1
+      assert_select "input#evmsetting_threshold_#{name}[type=text]", 1
+    end
+    assert_select "select#evmsetting_color_scheme option[selected][value=standard]", 1
+    assert_select "input#evmsetting_display_unit_hour[checked]", 1
+    assert_select "input#evmsetting_display_unit_day[checked]", 0
+  end
+
+  def test_create_saves_the_judgement_values
+    post :create, params: { project_id: @project.id,
+                            evmsetting: setting_params.merge(judgement_params) }
+
+    setting = Evmsetting.find_by!(project_id: @project.id)
+    assert_equal [-8.0, -4.0], [setting.threshold_sv, setting.threshold_cv]
+    assert_equal [2.0, 1.0], [setting.caution_sv, setting.caution_cv]
+    assert_equal [0.95, 0.97, 0.99], [setting.caution_spi, setting.caution_cpi, setting.caution_cr]
+    assert_equal %w[colorblind day], [setting.color_scheme, setting.display_unit]
+  end
+
+  def test_create_with_blank_judgement_values_keeps_them_null
+    post :create, params: { project_id: @project.id,
+                            evmsetting: setting_params.merge(threshold_sv: "", caution_spi: "") }
+
+    setting = Evmsetting.find_by!(project_id: @project.id)
+    assert_nil setting.threshold_sv
+    assert_nil setting.caution_spi
+  end
+
+  def test_edit_shows_the_saved_judgement_values
+    create_evm_setting(threshold_sv: -8, caution_cr: 0.95, color_scheme: "mono", display_unit: "day")
+
+    get :edit, params: { project_id: @project.id, id: 1 }
+
+    assert_select "input#evmsetting_threshold_sv[value=?]", "-8.0"
+    assert_select "input#evmsetting_caution_cr[value=?]", "0.95"
+    assert_select "select#evmsetting_color_scheme option[selected][value=mono]", 1
+    assert_select "input#evmsetting_display_unit_day[checked]", 1
+  end
+
+  def test_update_with_a_caution_value_below_the_late_value_shows_the_form_again
+    setting = create_evm_setting
+
+    patch :update, params: { project_id: @project.id, id: setting.id, evmsetting: { caution_spi: 0.5 } }
+
+    assert_response :success
+    assert_select "#errorExplanation"
+    assert_nil setting.reload.caution_spi
+  end
+
+  def test_update_with_an_unknown_color_scheme_shows_the_form_again
+    setting = create_evm_setting
+
+    patch :update, params: { project_id: @project.id, id: setting.id, evmsetting: { color_scheme: "neon" } }
+
+    assert_response :success
+    assert_nil setting.reload.color_scheme
+  end
+
   def test_without_the_manage_permission_everything_is_denied
     Role.find(1).remove_permission!(:manage_evmsettings)
 
@@ -112,12 +178,45 @@ class EvmsettingsControllerTest < Redmine::ControllerTest
 
   private
 
-  # No user has this id.
-  DELETED_USER_ID = 999_999
+  def judgement_params
+    { threshold_sv: -8, threshold_cv: -4, caution_sv: 2, caution_cv: 1,
+      caution_spi: 0.95, caution_cpi: 0.97, caution_cr: 0.99,
+      color_scheme: "colorblind", display_unit: "day" }
+  end
 
   def setting_params
     { view_forecast: "1", view_performance: "1", view_issuelist: "0", basis_hours: 7.5,
       etc_method: "method3", exclude_holidays: "1", region: "us",
       threshold_spi: 0.8, threshold_cpi: 0.7, threshold_cr: 0.6 }
+  end
+
+  # ---- back to the page the setting was opened from (back_url) -----------------
+
+  def test_the_form_keeps_the_page_it_was_opened_from
+    create_evm_setting
+    from = "/projects/#{@project.to_param}/evms?basis_date=2026-01-20"
+
+    get :edit, params: { project_id: @project.id, id: 1, back_url: from }
+
+    assert_select "form input[type=hidden][name=back_url][value=?]", from
+    assert_select "a.icon-arrow-narrow-left[href=?]", from
+  end
+
+  def test_update_goes_back_to_the_page_it_was_opened_from
+    setting = create_evm_setting(user_id: 3)
+    from = "/projects/#{@project.to_param}/evms?basis_date=2026-01-20"
+
+    patch :update, params: { project_id: @project.id, id: setting.id, evmsetting: { basis_hours: 6 }, back_url: from }
+
+    assert_redirected_to from
+  end
+
+  def test_update_ignores_an_address_of_another_site
+    setting = create_evm_setting(user_id: 3)
+
+    patch :update, params: { project_id: @project.id, id: setting.id, evmsetting: { basis_hours: 6 },
+                             back_url: "https://example.com/" }
+
+    assert_redirected_to "/projects/#{@project.id}/evms"
   end
 end

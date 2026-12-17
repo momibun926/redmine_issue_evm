@@ -3,9 +3,9 @@ name: Tests
 # Runs RuboCop and the plugin's tests on Redmine 7 with PostgreSQL.
 on:
   push:
-    branches: [master, redmine7]
+    branches: [master, redmine7, modernUI]
   pull_request:
-    branches: [master, redmine7]
+    branches: [master, redmine7, modernUI]
   workflow_dispatch:
 
 jobs:
@@ -82,7 +82,7 @@ jobs:
         working-directory: redmine/plugins/redmine_issue_evm
         env:
           BUNDLE_GEMFILE: ${{ github.workspace }}/redmine/Gemfile
-        run: bundle exec rubocop --disable-pending-cops
+        run: bundle exec rubocop
 
       - name: Autoload check
         run: bin/rails zeitwerk:check

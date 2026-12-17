@@ -13,7 +13,8 @@
     select_options     - String, pre-built <option> tags (options_for_select /
                           options_from_collection_for_select)
     evm_data           - Hash, id => CalculateEvm
-    chart_data_by_id   - Hash, id => chart data for that CalculateEvm
+    chart_data_by_id   - Hash, id => chart data for that CalculateEvm (empty
+                          unless cfg_param[:display_chart])
     chart_kind         - String, kind of chart: "basic" or "assignee" (see
                           assets/javascripts/evm_chart_controller.js)
     extra_chart_data   - Hash, extra data of the chart of that kind
@@ -22,24 +23,26 @@
                           in the section heading (used by parent issues to link
                           to the issue)
 %>
-<!-- contextual -->
-<%= render partial: "/common/contextual", locals: { project: @project, cfg_param: cfg_param, report_param: nil } %>
-<!-- Content of view option -->
+<div class="<%= evm_page_class(cfg_param) %>">
+<%# contextual %>
+<%= render partial: "/common/contextual", locals: { project: @project, cfg_param: cfg_param, switch: true } %>
+<%# Content of view option %>
 <% content_for :additional_option do %>
-  <!-- selectable list -->
-  <div class="evm-div-col">
-    <fieldset><legend><%= select_legend %></legend>
-      <%= select_tag select_field, select_options, { multiple: true, size: 5 } %>
-    </fieldset>
-  </div>
-  <%= hidden_field_tag :no_use_baseline, cfg_param[:no_use_baseline] if cfg_param[:no_use_baseline].present? %>
+  <%# selectable list %>
+  <%= evm_option_row(label_tag(select_field, select_legend)) do %>
+    <%= select_tag select_field, select_options, { multiple: true, size: 5 } %>
+  <% end %>
+  <%# EVM chart (default off) %>
+  <%= evm_option_row(l(:subtitle_evm_chart_main)) do %>
+    <label class="inline" for="display_chart"><%= check_box_tag :display_chart, true, cfg_param[:display_chart] %> <%= l(:label_display_chart) %></label>
+  <% end %>
   <%= hidden_field_tag :display_explanation, cfg_param[:display_explanation] if cfg_param[:display_explanation].present? %>
 <% end %>
-<!-- view option -->
+<%# view option %>
 <%= render partial: "/common/option_field" %>
-<!-- contents -->
+<%# contents %>
 <section>
-  <%= raw display_no_data(cfg_param[select_field]) %>
+  <%= display_no_data(cfg_param[select_field]) %>
   <% evm_data.each do |id, evm| %>
     <h3>
       <% if heading_link_method %>
@@ -47,18 +50,24 @@
       <% end %>
       <%= evm.description %>
     </h3>
-    <!-- EVM value -->
+    <%# EVM value %>
     <section>
       <h4><%= l(:subtitle_evm_indicator) %></h4>
       <%= render partial: "/common/basic_evm_value", locals: { evm: evm, cfg_param: cfg_param } %>
     </section>
-    <br>
-    <!-- Charts -->
-    <section>
-      <h4><%= l(:subtitle_evm_chart_main) %></h4>
-      <%= evm_chart_tag(chart_kind,
-                        evm_chart_data(chart_data_by_id[id], cfg_param[:basis_date], evm.finished_date).
-                          merge(extra_chart_data)) %>
-    </section>
+    <% if cfg_param[:display_chart] %>
+      <br>
+      <%# Charts %>
+      <section>
+        <h4><%= l(:subtitle_evm_chart_main) %></h4>
+        <%= evm_chart_tag(chart_kind,
+                          evm_chart_data(chart_data_by_id[id], cfg_param[:basis_date], evm.finished_date).
+                            merge(extra_chart_data)) %>
+      </section>
+    <% end %>
   <% end %>
+  <p>
+    <%= evm_back_link(evm_main_page_path(@project, cfg_param)) %>
+  </p>
 </section>
+</div>

@@ -1,19 +1,22 @@
 ﻿# japanease translation
 ja:
   # main title
-  title_evm_tab: Track with EVM
+  title_evm_tab: EVMによる進捗管理
 
   # contextual menu
-  label_nav_main: プロジェクト
+  label_nav_main: メイン
   label_nav_version: バージョン別
   label_nav_assignee: 担当者別
   label_nav_parent_issue: 親チケット別
   label_nav_tracker: トラッカー別
   label_nav_exclude: EVMの計算から除外されているチケット
-  label_nav_baseline_setting: ベースラインの設定
+  label_nav_incomplete: "未完了チケット"
+  label_nav_baseline_history: "ベースラインの履歴"
   label_nav_evm_setting: 共通設定
   label_nav_report: プロジェクト報告
   label_nav_report_list: 報告一覧
+  label_back_to: "%{name}に戻る"
+  label_open_evm: "EVMを開く"
   label_report_evm_difference: 前回報告したEVMとの差
 
   # Main page
@@ -22,33 +25,33 @@ ja:
   subtitle_es_indicator: ES
   subtitle_evm_incomplete_issues: 未完了チケット
   subtitle_evm_exclude_issues: 除外されているチケット
+  label_overdue_count: "期日超過 %{count} 件"
   subtitle_evm_modify_issues: 変更されたチケット
   subtitle_evm_new_issues: 追加されたチケット
   subtitle_evm_remove_issues: 除外になったチケット
   subtitle_evm_chart_main: EVMチャート
   subtitle_evm_chart_performance: パフォーマンスチャート
+  label_chart_pv_baseline: "ベースライン"
+  label_chart_eac_daily: "日々のEAC"
+  label_chart_ac_forecast: "AC予測"
+  label_chart_ev_forecast: "EV予測"
+  label_chart_pv_daily: "日々のPV"
 
 # Indicator project metrics
-  Indicator_metrics: 基本情報
   indicator_duration: プロジェクトの期間
   indicator_status: ステータス
   indicator_difference: 期日までの日数
-  indicator_target_issues_count: 対象となっているチケットの件数
   indicator_baseline_variance: ベースラインとの比較
   indicator_bac: BAC
   indicator_due_date: プロジェクトの期限
   indicator_schedule: スケジュール
-  no_changed: 変更なし
-  bac_changed: BACが変更されました
-  due_date_changed: プロジェクトの期限が変更されました
-  schedule_changed: スケジュールが変更されました
   progress: 作業中です
   finished: プロジェクトは完了しています
   overdue: 期日を過ぎています
   no_work: 完了しているタスクがありません
   before_plan: プジェクト開始日前です
   within_duration: プロジェクト期間内です
-  more_difference_details: 差異の詳細を見る
+  more_difference_details: "ベースラインとの差異を確認"
 
   # Indicator table header
   indicator_table_header_date: 基準日
@@ -66,10 +69,10 @@ ja:
   label_basis_date: 基準日
   label_finished_date: 完了日
   # Option - main
-  label_baseline_use: ベースラインの利用
-  label_no_use_baseline: ベースラインを使用しない
+  label_baseline_use: 計算に使うベースライン
   label_explanation : EVM値の説明
   label_display_explanation: EVM値の説明をサイドバーに表示する
+  label_display_chart: EVMチャートを表示する
   # Option - parent issue
   label_select_parent_issue : 親チケットの選択
   # Option - trackers
@@ -80,7 +83,6 @@ ja:
   label_select_version: Versionの選択
 
   # report page
-  label_report_show: レポートの詳細
   label_report_edit: レポートの編集
   label_report_create: レポートの作成
   label_report_show: レポートの照会
@@ -100,10 +102,8 @@ ja:
   label_baseline_start_date: 開始日
   label_baseline_due_date: 期限
   label_baseline_bac: BAC
-  label_created_date: 作成日時
   label_current_baseline: 最新
   label_old_baseline: old
-  label_latest_baseline: View EVM
   label_based_on: ベースラインの基準日
 
   # common setting page
@@ -112,18 +112,65 @@ ja:
   label_setting_set: EVM設定
   label_basis_hours_of_day: 一日の基準時間
   label_evm_graph: チャート
-  label_limit_spi: SPIの閾値
-  label_limit_cpi: CPIの閾値
-  label_limit_cr: CRの閾値
+  label_exclude_non_working_days: 休業日と祝日を除く
   label_exclude_holidays: 日数の計算はRedmineの休業日と祝日（holidays gemに従う）を除外する
   label_region: 休日の設定
-  label_display_incomplete: 未完了チケットの表示
-  label_display_performance: パフォーマンスチャートの表示
   label_forecast: 予測値の表示
   label_calculate : ETCの計算方法
   label_calc_method1: 楽観的
   label_calc_method2: 普通
   label_calc_method3: 悲観的
+
+  label_judgement: "判定（SV・CV・SPI・CPI・CR）"
+  text_judgement: "SV・CVは時間（h）、SPI・CPI・CRは比で指定します。「遅れ」の値以下は遅れ、「注意」の値未満は注意と判定します。空欄は初期値です。"
+  label_judgement_caution: "注意（この値未満）"
+  label_judgement_late: "遅れ（この値以下）"
+  label_color_scheme: "配色"
+  label_color_scheme_standard: "標準"
+  label_color_scheme_colorblind: "色の区別がつきにくい人向け"
+  label_color_scheme_mono: "モノトーン"
+  label_display_unit: "大きく出す単位"
+  label_display_unit_hour: "時間"
+  label_display_unit_day: "日"
+  text_values_in_unit: "値の単位: %{unit}"
+  text_display_unit: "EVMの画面で大きく表示する値の単位です。"
+  label_state_schedule_good: "予定どおり"
+  label_state_schedule_caution: "やや遅れ"
+  label_state_schedule_late: "遅れ"
+  label_state_cost_good: "予算内"
+  label_state_cost_caution: "やや超過"
+  label_state_cost_late: "超過"
+  label_state_overall_good: "健全"
+  label_state_overall_caution: "注意"
+  label_state_overall_late: "要対策"
+  label_variance_changed: "変更あり"
+  label_variance_unchanged: "変更なし"
+  label_section_plan: "計画の全体像"
+  text_section_plan: "計画の規模と出来高、計画との差異を確かめる。基準日時点。大きい数字は設定した単位、下はもう一方の単位"
+  label_caption_bac: "総予定工数"
+  label_caption_pv: "計画値"
+  label_caption_ev: "出来高"
+  label_caption_ac: "実績"
+  label_days_to_due: "期日まで %{count} 日"
+  label_target_issues: "対象チケット %{target} / %{total} 件"
+  label_completion_rate: "完了率 %{value} %"
+  label_compared_with: "%{name} と比べて"
+  label_due_date_change: "期限 %{before} → %{after}"
+  label_section_status: "現状と計画の差"
+  text_section_status: "計画（ベースライン）に対する遅れと超過。基準日時点。SV・CV・SPI・CPI・CR は、設定したしきい値と比べて、色・記号・文字で示す"
+  label_caption_sv: "進捗差"
+  label_caption_cv: "コスト差"
+  label_caption_spi: "進捗効率"
+  label_caption_cpi: "コスト効率"
+  label_caption_cr: "総合効率"
+  label_threshold_value: "しきい値 %{value}"
+  label_find_causes: "遅れなどの原因を探す"
+  label_review_plan: "計画を見直す"
+  label_section_trend: "推移と予測"
+  text_section_trend: "推移をグラフで、EVM の値と予測を表で見る。予測は今のペースが続いた場合の見込み"
+  label_threshold_line: "%{names}：%{value} 以下は「遅れ」"
+  label_baseline_not_used: "ベースラインがありません"
+  text_no_evm_issues: "EVM の計算の対象は、開始日と期日（または対象バージョンの期日）のあるチケットです。対象から外れているチケットは、下のリンクから確かめられます。"
 
   # Message
   message_delete_baseline: ベースラインを削除してもよろしいですか?

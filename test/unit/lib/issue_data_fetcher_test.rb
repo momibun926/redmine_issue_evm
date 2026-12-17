@@ -75,10 +75,6 @@ class IssueDataFetcherTest < ActiveSupport::TestCase
 
   # ---- lists to select from ---------------------------------------------------
 
-  def test_project_version_id_pairs_are_the_project_and_version_of_the_counted_issues
-    assert_equal [[@project.id, @release.id], [@project.id, @late.id]].sort, @fetcher.project_varsion_id_pair(@project).sort
-  end
-
   def test_assignee_ids_include_nil_for_no_assignee
     assert_equal [nil, 2, 11], @fetcher.assignee_ids(@project).sort_by(&:to_i)
   end

@@ -2,16 +2,18 @@
 # EV calculate estimate time of finished issue
 #
 class CalculateEv < BaseCalculateEvm
-  include IssueDataFetcher
+  # issue_child and the journals of the done ratio
+  include EvIssueReader
+
   # min date of spent time (exclude basis date)
   attr_reader :min_date
   # max date of spent time (exclude basis date)
   attr_reader :max_date
 
-  # Constractor
+  # Constructor
   #
   # @param [Date] basis_date basis date.
-  # @param [Issue] issues culculation of EV.
+  # @param [Issue] issues calculation of EV.
   def initialize(basis_date, issues)
     super(basis_date)
     # daily EV
@@ -36,12 +38,24 @@ class CalculateEv < BaseCalculateEvm
     @cumulative[@basis_date]
   end
 
-  # State
+  # State on basis date
   #
   # @param [CalculatePv] calc_pv CalculatePv object
-  # @return [Numeric] EV value on basis date
+  # @return [Symbol] state of the project: :no_work, :progress or :finished
   def state(calc_pv = nil)
-    check_state(calc_pv)
+    # no issue
+    return :no_work if @issue_count.zero?
+
+    # bac <= basis date is finished
+    return :finished if calc_pv.present? && calc_pv.bac <= @cumulative[@basis_date]
+
+    # basis date is before max ev date(latest finished issue)
+    return :progress if @basis_date < @max_date
+
+    # all issue is finished
+    return :finished if @finished_issue_count == @issue_count
+
+    :progress
   end
 
   private
@@ -132,7 +146,7 @@ class CalculateEv < BaseCalculateEvm
   # @param [Date] basis_date basis date
   # @param [Hash] ev_hash EV hash
   # @param [datetime] closed_dt closed datetime of issue
-  # @return [Hash] rartio in jouranals
+  # @return [Hash] ratio in journals
   def create_ev_from_journals(issue, basis_date, ev_hash, closed_dt = nil)
     temp_ev = ev_hash
     journals = journals_of(issue, basis_date)
@@ -146,15 +160,12 @@ class CalculateEv < BaseCalculateEvm
   end
 
   # Done ratio journals of an issue, from the journals read in one query
-  # by #calculate_earned_value (see IssueDataFetcher#ev_journals_by_issue).
-  # Objects other than Issue records (test doubles) go through #issue_journal.
+  # by #calculate_earned_value (see EvIssueReader#ev_journals_by_issue).
   #
   # @param [Issue] issue target issue
-  # @param [Date] basis_date basis date
+  # @param [Date] _basis_date basis date (the journals are read until then already)
   # @return [Array<Journal>] journals, oldest first
-  def journals_of(issue, basis_date)
-    return issue_journal(issue, basis_date) unless issue.is_a?(Issue)
-
+  def journals_of(issue, _basis_date)
     @journals_by_issue.fetch(issue.id, [])
   end
 
@@ -162,7 +173,7 @@ class CalculateEv < BaseCalculateEvm
   #
   # @param [journal] jnls journals of issue
   # @param [datetime] closed_dt closed datetime of issue
-  # @return [Hash] rartio in jouranals
+  # @return [Hash] ratio in journals
   def daily_done_ratio(jnls, closed_dt = nil)
     ratio_hash = {}
     jnls.each do |jnl|
@@ -175,40 +186,20 @@ class CalculateEv < BaseCalculateEvm
 
   # Create ev from ratio
   #
-  # @param [float] estimae_hrs estimate hours of issue
+  # @param [float] estimate_hours estimate hours of issue
   # @param [Hash] ev_hash EV
   # @param [Hash] ratio_date_hash ration each day
   # @return [Hash] EV hash
-  def create_ev_from_ratio(estimae_hrs, ev_hash, ratio_date_hash)
+  def create_ev_from_ratio(estimate_hours, ev_hash, ratio_date_hash)
     temp = ev_hash
     before_ratio = 0
     ratio_date_hash.each do |k, v|
       ratio_dif = v - before_ratio
       temp[k] = add_daily_evm_value(temp[k],
-                                    estimae_hrs,
+                                    estimate_hours,
                                     ratio_dif)
       before_ratio = v
     end
     temp
-  end
-
-  # state on basis date
-  #
-  # @param [CalculatePv] calc_pv CalculatePv object
-  # @return [String] state of project
-  def check_state(calc_pv = nil)
-    # no finished isshe
-    return :no_work if @issue_count.zero?
-
-    # bac <= basis date is finished
-    return :finished if calc_pv.present? && calc_pv.bac <= @cumulative[@basis_date]
-
-    # basis date is before max ev date(latest finished issue)
-    return :progress if @basis_date < @max_date
-
-    # all issue is finished
-    return :finished if @finished_issue_count == @issue_count
-
-    :progress
   end
 end

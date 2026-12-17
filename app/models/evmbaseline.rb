@@ -29,13 +29,12 @@ class Evmbaseline < ApplicationRecord
   end
 
   # for activity page.
-  # rubocop:disable Layout/LineLength
+  # rubocop:disable-next Layout/LineLength
   acts_as_event title: Proc.new { |o| o.created_on < o.updated_on ? l(:label_activity_message_edit) : l(:label_activity_message_new) },
                 description: :description,
                 datetime: :updated_on,
                 type: Proc.new { |o| "evmbaseline-#{o.created_on < o.updated_on ? 'edit' : 'new'}" },
                 url: Proc.new { |o| { controller: "evmbaselines", action: :show, project_id: o.project, id: o.id } }
-  # rubocop:enable Layout/LineLength
 
   acts_as_activity_provider scope: proc { joins(:project) },
                             permission: :view_evmbaselines,

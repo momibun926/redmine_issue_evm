@@ -10,12 +10,17 @@ Redmine::Search.available_search_types << "project_evmreports"
 # delete the plugin's records together with the project
 Project.include EvmProjectPatch unless Project.include?(EvmProjectPatch)
 
+# Redmine registers a hook listener when its class is loaded, and the classes of lib/ are loaded
+# when they are first used: nothing else uses this one, so it is loaded here (it adds the style
+# sheet to every page and the EVM box to the overview page of a project).
+EvmHookViewListener.instance
+
 # module define
 Redmine::Plugin.register :redmine_issue_evm do
   name "Redmine Issue Evm plugin"
   author "Hajime Nakagama"
   description "Earned value management calculation plugin."
-  version "7.0.2"
+  version "7.0.3"
   url "https://github.com/momibun926/redmine_issue_evm"
   author_url "https://github.com/momibun926"
   requires_redmine version_or_higher: "7.0.0"
@@ -29,6 +34,7 @@ Redmine::Plugin.register :redmine_issue_evm do
                  evmtrackers: :index,
                  evmparentissues: :index,
                  evmexcludes: :index,
+                 evmincompletes: :index,
                  evmbaselinediffdetails: :index },
                require: :member
     permission :manage_evmbaselines,

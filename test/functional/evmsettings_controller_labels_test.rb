@@ -1,0 +1,56 @@
+require File.expand_path("evm_functional_test_helper", __dir__)
+
+# Every input of the setting form has a label that points at it, so that a
+# click on the text of the label operates the input.
+class EvmsettingsControllerLabelsTest < Redmine::ControllerTest
+  tests EvmsettingsController
+  include EvmFunctionalTestSupport
+
+  INPUTS = "input[type=text], input[type=checkbox], input[type=radio], select".freeze
+
+  def setup
+    sign_in_as_project_member
+  end
+
+  def test_new_has_a_label_for_every_input
+    get :new, params: { project_id: @project.id }
+
+    assert_response :success
+    assert_every_input_has_a_label
+  end
+
+  def test_edit_has_a_label_for_every_input
+    create_evm_setting
+
+    get :edit, params: { project_id: @project.id, id: 1 }
+
+    assert_response :success
+    assert_every_input_has_a_label
+  end
+
+  def test_the_labels_of_the_etc_methods_point_at_their_radio_buttons
+    get :new, params: { project_id: @project.id }
+
+    %w[method1 method2 method3].each do |method|
+      assert_select "input[type=radio]#evmsetting_etc_method_#{method}", 1
+      assert_select "label[for=evmsetting_etc_method_#{method}]", 1
+    end
+  end
+
+  def test_the_page_is_wrapped_to_scope_the_plugin_css
+    get :new, params: { project_id: @project.id }
+
+    assert_select "#content > div.evm-page form"
+  end
+
+  private
+
+  def assert_every_input_has_a_label
+    inputs = css_select("form #{INPUTS.split(', ').join(', form ')}")
+    assert_operator inputs.size, :>=, 12
+    inputs.each do |input|
+      assert input["id"].present?, "an input without id: #{input}"
+      assert_select "label[for=#{input['id']}]", 1, "no label for #{input['id']}"
+    end
+  end
+end

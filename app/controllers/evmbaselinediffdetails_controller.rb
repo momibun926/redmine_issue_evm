@@ -1,5 +1,5 @@
-# Baseline defference ditail controller.
-# This controller provide baseline diffeerence detail view.
+# Baseline difference detail controller.
+# This controller provide baseline difference detail view.
 #
 # 1. index
 #
@@ -11,7 +11,8 @@ class EvmbaselinediffdetailsController < BaseevmController
   # display baseline difference detail
   #
   def index
-    # baseline
+    # basis date and baseline (Back goes to the main page with them)
+    @cfg_param[:basis_date] = basis_date_or_today
     @cfg_param[:baseline_id] = params[:baseline_id]
     # A baseline of this project only: not found when it is missing, unknown or of another project
     baseline = Evmbaseline.find_by(id: params[:baseline_id], project_id: @project.id)
@@ -22,50 +23,27 @@ class EvmbaselinediffdetailsController < BaseevmController
 
   private
 
+  # The attributes of an issue (and of a baseline issue) that the comparison reads.
+  PLAN_ATTRIBUTES = %i[start_date due_date estimated_hours].freeze
+  private_constant :PLAN_ATTRIBUTES
+
   # Compare the issues of the project (include descendants) with the issues of the baseline.
   #
   # @param [ActiveRecord::Relation] baselines issues of the baseline.
   def assign_differences(baselines)
-    issues = evm_issues(@project)
-    # issue detail
-    actual_issue = actual_issue_some_info issues
-    # baseline detail
-    @baseline_issue = baseline_issue_some_info baselines
+    # plan of each issue now: issue id => dates and hours
+    actual_issue = evm_issues(@project).to_h { |issue| [issue.id, plan_of(issue)] }
+    # plan of each issue in the baseline
+    @baseline_issue = baselines.to_h { |baseline| [baseline.issue_id, plan_of(baseline)] }
     # get issue data
     @modify_issues = diff_modify_issues(actual_issue, @baseline_issue)
     @new_issues = diff_new_issues(actual_issue, @baseline_issue)
     @remove_issues = diff_remove_issues(actual_issue, @baseline_issue)
   end
 
-  # create issue detail hash
-  #
-  # @param [Issue] issues issue data.
-  # @return [Hash] issue info of actual issue.
-  def actual_issue_some_info(issues)
-    temp = {}
-    issues.each do |issue|
-      actual_issue = {}
-      actual_issue[:start_date] = issue.start_date
-      actual_issue[:due_date] = issue.due_date
-      actual_issue[:estimated_hours] = issue.estimated_hours
-      temp[issue.id] = actual_issue
-    end
-    temp
-  end
-
-  # create baseline detail hash
-  #
-  # @param [EvmbaselineIssue] baselines issue date of baseline.
-  # @return [Hash] issue info of baseline.
-  def baseline_issue_some_info(baselines)
-    temp = {}
-    baselines.each do |baseline|
-      bl_detail = {}
-      bl_detail[:start_date] = baseline.start_date
-      bl_detail[:due_date] = baseline.due_date
-      bl_detail[:estimated_hours] = baseline.estimated_hours
-      temp[baseline.issue_id] = bl_detail
-    end
-    temp
+  # @param [Issue, EvmbaselineIssue] record an issue, or the issue of a baseline
+  # @return [Hash] start_date, due_date and estimated_hours
+  def plan_of(record)
+    PLAN_ATTRIBUTES.index_with { |attribute| record.public_send(attribute) }
   end
 end

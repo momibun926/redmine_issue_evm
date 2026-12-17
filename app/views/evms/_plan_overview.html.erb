@@ -1,0 +1,22 @@
+<%# The upper part of the main page: the plan overview. %>
+<section class="evm-section evm-section-plan">
+  <%= evm_section_head(l(:label_section_plan), l(:text_section_plan)) %>
+  <%= plan_overview_cards(project_evm, project_metrics, cfg_param) %>
+  <% links = baseline_links(project, project_evm, cfg_param) %>
+  <% if project_evm.pv_baseline %>
+    <%= baseline_variance_band(project_evm, amounts, selectable_baseline, cfg_param) %>
+  <% elsif links.any? %>
+    <%# No baseline: the band is only there to lead to the baselines, for those who can make them. %>
+    <%= baseline_not_used_band %>
+  <% end %>
+  <%# The links of the plan: the excluded issues, then the baselines (the variance, a new
+      baseline and the setting of the baselines; each only with the permission). %>
+  <div class="evm-links">
+    <strong class="evm-note"><%= l(:label_review_plan) %></strong>
+    <%= exclude_issues_link(project, cfg_param, exclude_count) %>
+    <% if links.any? %>
+      <span class="evm-separator" aria-hidden="true">|</span>
+      <%= safe_join(links, " ") %>
+    <% end %>
+  </div>
+</section>

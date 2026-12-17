@@ -17,24 +17,11 @@ class EvmsettingsController < BaseevmController
   # Edit setting
   #
   def edit
-    @evm_settings = @emv_setting
+    @evm_settings = @evm_setting
     # find_by, not find: the user who last saved the setting may have been
     # deleted (Redmine does not reassign plugin tables), and the page must
     # still open.
     @update_user = User.find_by(id: @evm_settings.user_id)&.name
-  end
-
-  # Update baselie
-  #
-  def update
-    @evm_settings = @emv_setting
-    @evm_settings.update(evm_setting_params)
-    record_updating_user
-    if @evm_settings.save
-      redirect_to project_evms_path
-    else
-      render :edit
-    end
   end
 
   # Create evm setting
@@ -45,9 +32,23 @@ class EvmsettingsController < BaseevmController
     @evm_settings.user_id = User.current.id
     # Save
     if @evm_settings.save
-      redirect_to project_evms_path
+      redirect_to(evm_back_url || project_evms_path)
     else
       render :new
+    end
+  end
+
+  # Update baseline
+  #
+  def update
+    @evm_settings = @evm_setting
+    # The updater is saved together with the values.
+    @evm_settings.assign_attributes(evm_setting_params)
+    record_updating_user
+    if @evm_settings.save
+      redirect_to(evm_back_url || project_evms_path)
+    else
+      render :edit
     end
   end
 
@@ -63,16 +64,25 @@ class EvmsettingsController < BaseevmController
                             region
                             threshold_spi
                             threshold_cpi
-                            threshold_cr].freeze
+                            threshold_cr
+                            threshold_sv
+                            threshold_cv
+                            caution_sv
+                            caution_cv
+                            caution_spi
+                            caution_cpi
+                            caution_cr
+                            color_scheme
+                            display_unit].freeze
   private_constant :PERMITTED_ATTRIBUTES
 
   # The setting of the project is read by BaseevmController#find_common_setting.
   def redirect_to_new_without_setting
-    redirect_to new_project_evmsetting_path(@project) if @emv_setting.blank?
+    redirect_to new_project_evmsetting_path(@project) if @evm_setting.blank?
   end
 
   def redirect_to_edit_with_setting
-    redirect_to edit_project_evmsetting_path(@project, @emv_setting) if @emv_setting.present?
+    redirect_to edit_project_evmsetting_path(@project, @evm_setting) if @evm_setting.present?
   end
 
   # Record the current user as the one who updated the setting.
@@ -84,6 +94,6 @@ class EvmsettingsController < BaseevmController
   # Strong parameter
   #
   def evm_setting_params
-    params.require(:evmsetting).permit(*PERMITTED_ATTRIBUTES)
+    params.expect(evmsetting: [*PERMITTED_ATTRIBUTES])
   end
 end

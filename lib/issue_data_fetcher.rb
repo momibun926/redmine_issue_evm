@@ -7,6 +7,8 @@ module IssueDataFetcher
   include SelectableLists
   include ProjectSummary
   include BaselineDiff
+  # What the EV calculation reads: the closed child of an issue and the journals of the done ratio.
+  include EvIssueReader
 
   # Condition of the issues the EVM is calculated from: an issue that has
   # a start date, and a due date or, when it has none, a version that has
@@ -44,15 +46,24 @@ module IssueDataFetcher
       join_sources
   end
 
+  # The issues of a project and of its descendant projects: what every query
+  # of this module starts from.
+  #
+  # @param [Project] proj project
+  # @return [ActiveRecord::Relation<Issue>] issues
+  def project_issues(proj)
+    Issue.cross_project_scope(proj, "descendants")
+  end
+
   # Get issues of EVM for PV and EV.
-  # Include descendants project. Rerequires inputted start date and due date.
+  # Include descendants project. Requires inputted start date and due date.
   # for use calculate PV and EV.
   #
   # @param [object] proj project object
-  # @param [Hash, nil] condition fieldname(symbol) conditon value, nil is no condition
+  # @param [Hash, nil] condition fieldname(symbol) condition value, nil is no condition
   # @return [Issue] issue object
   def evm_issues(proj, condition = nil)
-    Issue.cross_project_scope(proj, "descendants").
+    project_issues(proj).
       where(evm_target_condition).
       where(condition)
   end
@@ -74,7 +85,7 @@ module IssueDataFetcher
   # @param [Project] proj project
   # @return [Hash] Two column,spent_on,sum of hours
   def evm_costs(proj, condition = nil)
-    Issue.cross_project_scope(proj, "descendants").
+    project_issues(proj).
       where(evm_target_condition).
       where(condition).
       joins(:time_entries).
@@ -92,68 +103,5 @@ module IssueDataFetcher
       where(ancestors: { id: issue_id }).
       joins(:time_entries).
       group(:spent_on).sum(:hours)
-  end
-
-  # children of parent isuue
-  #
-  # @param [Issue] issue parent issue
-  # @return [Issue] cildren issue
-  def issue_child(issue)
-    Issue.where(root_id: issue.root_id).
-      where(Issue.arel_table[:lft].gt(issue.lft)).
-      where(Issue.arel_table[:rgt].lt(issue.rgt)).
-      order(closed_on: :DESC).first
-  end
-
-  # Journals of an issue that changed its done ratio, until the end of the
-  # basis date, oldest first.
-  #
-  # @param [Issue] issue issue record
-  # @param [Date] basis_date basis date
-  # @return [ActiveRecord::Relation<Journal>] journals
-  def issue_journal(issue, basis_date)
-    done_ratio_journals([issue.id], basis_date)
-  end
-
-  # The journals the EV calculation reads (CalculateEv), in one query: those
-  # of the closed issues and of the issues with a done ratio. The statuses of
-  # the issues, which Issue#closed? reads, are loaded in one query too.
-  #
-  # @param [Array] issues target issues of EVM; only Issue records are read
-  # @param [Date] basis_date basis date
-  # @return [Hash{Integer => Array<Journal>}] journals of each issue, oldest first
-  def ev_journals_by_issue(issues, basis_date)
-    records = issues.grep(Issue)
-    preload_statuses(records)
-    ids = records.select { |issue| issue.closed? || issue.done_ratio.positive? }.map(&:id)
-    issue_journals_by_issue(ids, basis_date)
-  end
-
-  # Load the statuses of the issues in one query.
-  #
-  # @param [Array<Issue>] issues issues
-  def preload_statuses(issues)
-    ActiveRecord::Associations::Preloader.new(records: issues, associations: :status).call if issues.any?
-  end
-
-  # The same journals as #issue_journal for many issues, in one query.
-  #
-  # @param [Array<Integer>] issue_ids ids of the issues
-  # @param [Date] basis_date basis date
-  # @return [Hash{Integer => Array<Journal>}] journals of each issue, oldest first
-  def issue_journals_by_issue(issue_ids, basis_date)
-    return {} if issue_ids.empty?
-
-    done_ratio_journals(issue_ids, basis_date).group_by(&:journalized_id)
-  end
-
-  private
-
-  def done_ratio_journals(issue_ids, basis_date)
-    Journal.where(journalized_type: "Issue", journalized_id: issue_ids,
-                  journal_details: { prop_key: "done_ratio" }).
-      where("journals.created_on <= ?", basis_date.end_of_day).
-      includes(:details).
-      order("journals.created_on", "journals.id")
   end
 end

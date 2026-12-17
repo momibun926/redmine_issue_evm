@@ -7,16 +7,39 @@ This plugin calculates the EVM (Earned Value Management) values of your projects
 For how to use the plugin, what each feature does and the simplest way to run it, see the [User Guide](docs/en/index.md).
 
 # Version and compatibility
-* Plugin version: 7.0.2
+* Plugin version: 7.0.3
 * Compatible with **Redmine 7.0 and above only**.
 
 This plugin uses the features of Redmine 7 (for example, the SVG icons). It does not work with earlier versions of Redmine.
 
 # Important changes
+## 7.0.3: a big change of the screens, and a migration
+**If you upgrade from 7.0.2 or earlier, check this.**
+
+* **Run the migration** (`bundle exec rake redmine:plugins:migrate NAME=redmine_issue_evm RAILS_ENV=production`, see "Installation") and restart Redmine. 7.0.3 has a new migration (011) that adds columns to the common setting (the thresholds, the color scheme and the unit of the large values). Without it, the common setting page and the judgement of the main page do not work. The new columns may be empty (the default values are used), and the migration can be rolled back.
+* The main page and the pages to look into the causes of delays are made again. See [CHANGELOG.md](CHANGELOG.md) for the details.
+* The transitions of the pages changed: **Back** returns to the page you came from, and the five pages to find the causes of delays can be switched at the top right.
+* The link "Baseline setting" in the main page is now "Baseline history".
+
+## The option "Not use" (the baseline) is gone
+**If you upgrade from an earlier version, check this.**
+
+The option of the main page to calculate without the baseline ("Not use") is gone.
+
+| | Earlier versions | This version |
+|---|---|---|
+| A project with baselines | The option could calculate from the current issues, without the baseline | Always calculated with a baseline (the one chosen, or the latest) |
+| A project without baselines | Calculated from the current issues | No change |
+
+* A project that does not use baselines is calculated from the current issues as before, as long as no baseline is created.
+* A project that uses baselines: when the plan changes (added hours and so on), create a new baseline (writing the reason in its description lets you follow later why the hours went up or down).
+* An old link (a bookmark, for example) with the option "Not use" is calculated with the baseline.
+* `baseline=none` of the REST API works as before.
+
 ## Working days (non-working days)
 **If you upgrade from an earlier version, check this.**
 
-When "Exclude the non-working days of Redmine and the public holidays (from the holidays gem)" is checked in the common setting, the days of the week that are excluded have changed.
+When "Exclude non-working days" (the non-working days of Redmine and the public holidays from the holidays gem, in the calculation of days) is checked in the common setting, the days of the week that are excluded have changed.
 
 | | Earlier versions | This version |
 |---|---|---|
@@ -56,7 +79,9 @@ After the upgrade, open the "Non member" and "Anonymous" roles in **Administrati
 * Some trackers
 * Calculating EV based on the daily done ratio
 * Daily EAC
+* The breakdowns (by version and so on) show a table of the EVM values for each chosen item (the charts with an option)
 * List of the issues excluded from the calculation
+* List of the incomplete issues (past their due date and not finished)
 * EVM summary on the project overview page
 
 ## Project metrics
@@ -64,8 +89,9 @@ After the upgrade, open the "Non member" and "Anonymous" roles in **Administrati
 * Status
 * Days until the due date
 * Number of the issues used for the calculation
-* Variance from the baseline and the list of the issues
-* Number of issues of each version, assignee and tracker
+* Variance from the baseline, with the amounts of BAC and the due date, and the list of the issues
+* Judgement of SV, CV, SPI, CPI and CR by color, symbol and text, in the words of each indicator (for example SV and SPI: on track, slightly behind, behind; CV and CPI: within budget, slightly over, over budget; CR: healthy, watch, at risk). The cells of the tables of the EVM values have the same colors
+* Number of the items of each breakdown, of the overdue issues and of the issues excluded from the calculation
 * Chart of EVM (PV, EV, AC). The forecast is not shown when the project is finished.
 
 ## Baselines
@@ -79,7 +105,9 @@ After the upgrade, open the "Non member" and "Anonymous" roles in **Administrati
 ## Common setting
 * Basis hours of a day, excluding the non-working days of Redmine and the public holidays from the holidays gem (and the region of the holidays)
 * Calculation method of ETC
-* Forecast chart, performance chart, threshold values and the list of incomplete issues
+* Forecast chart
+* Thresholds of the judgement of SV, CV, SPI, CPI and CR (caution and late), and the color scheme (standard, for color vision deficiency, monochrome)
+* Unit of the large values (hours or days)
 
 # Installation
 (1) Get the plugin source
@@ -201,18 +229,19 @@ Based on these data, the EVM values and the charts are created.
 
 ## Baseline
 A baseline records the PV of the project at a point in time. After you set a baseline, you can see in the chart how far the project diverges from it, for example whether new issues were added or the schedule was changed. In other words, you can see whether your estimated daily workload is over or not.
-When a baseline is set, the EVM values are calculated based on the baseline. In the view options you can choose to calculate without the baseline. Then all the issues, including the ones added or changed after the baseline was created, are used for the calculation.
+When a baseline is set, the EVM values are always calculated based on a baseline (the one chosen in the view options, or the latest). When the plan changes (added hours and so on), create a new baseline. A project without baselines is calculated from the current issues.
 You can also look at the baselines created in the past.
 
 ## View options
 * Change the basis date of the calculation
-* Use the baseline or not
+* Choose the baseline of the calculation (when there are baselines)
 * Show the explanation of the EVM values
+* Show the EVM chart on the breakdown pages (versions, assignees, parent issues, trackers; off at first)
 
 ## About working days
 1. The non-working days of Redmine and the public holidays (from the holidays gem) can be excluded from the calculation of PV (set it in the common setting page). The non-working days are "Non-working days" in **Administration > Settings > Issue tracking** of Redmine (Saturday and Sunday by default; the examples below use the default).
 2. If the period of an issue consists only of non-working days and holidays, all of the days are working days.
-3. Holidays are provided by the holidays gem. Set the region in the common setting page (the "Common setting" link in the contextual menu).
+3. Holidays are provided by the holidays gem. Set the region in the common setting page (the "Common setting" link at the top right of the main page).
 
 Example)
 
@@ -244,6 +273,8 @@ Displays the cumulative PV, EV and AC values of the calculated issues in a time 
 
 **Performance chart**
 Calculates and displays SPI, CPI and CR only on the days when PV, EV and AC are calculated. If the project members frequently close issues and enter work hours, the accuracy of measuring and predicting the performance of the whole project improves.
+
+The charts of the breakdown pages (versions, assignees, parent issues, trackers) are shown with the option "Show the EVM chart" (off at first; without it, the tables of the EVM values alone can be compared).
 
 **Chart by version**
 Very useful if your project uses versions. You can select any version of the project to view its chart.
@@ -313,20 +344,23 @@ curl -H "X-Redmine-API-Key: <API access key>" "https://redmine.example.com/proje
 * Errors (status 422, `{"errors": [...]}`): `baseline` other than `latest` or `none`, `basis_date` that is not a date, or no common setting in the project.
 
 # Screenshots
-**Overview - EVM**
+**Overview - Plan overview and status against the plan**
 ![evm sample screenshot](./images/screenshot_main1.png "overview")
 
-**Overview - ES**
+**Overview - EVM chart**
 ![evm sample screenshot](./images/screenshot_main2.png "overview")
 
-**Overview - EVM chart**
+**Overview - Performance chart**
 ![evm sample screenshot](./images/screenshot_main3.png "overview")
 
-**Overview - Performance chart**
+**Overview - EVM values**
 ![evm sample screenshot](./images/screenshot_main4.png "overview")
 
-**Overview - Incomplete issues**
+**Incomplete issues**
 ![evm sample screenshot](./images/screenshot_main5.png "overview")
+
+**Versions**
+![evm sample screenshot](./images/screenshot_version.png "versions")
 
 **Assignees**
 ![evm sample screenshot](./images/screenshot_assignee.png "assignees")

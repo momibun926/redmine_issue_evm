@@ -1,0 +1,35 @@
+<%# The fields of a baseline, shared by the pages new, edit and show.
+    f: the form builder
+    bac, start_date, due_date: the values of the baseline (always read only)
+    readonly: true on the page show (nothing can be changed) %>
+<%# After saving, the list goes back to the main page the chain of pages began at. %>
+<%= hidden_field_tag(:back_url, evm_back_url) if evm_back_url && !readonly %>
+<div class="box tabular">
+  <p>
+    <%= f.label :subject %>
+    <%= f.text_field :subject, size: 60, required: !readonly, readonly: readonly %>
+  </p>
+  <p>
+    <%= f.label :based_on, l(:label_based_on) %>
+    <%= f.date_field :based_on, size: 8, required: !readonly, readonly: readonly %><%= calendar_for(:based_on) %>
+  </p>
+  <p>
+    <%= label_tag :bac, l(:label_baseline_bac) %>
+    <%= text_field_tag :bac, bac, size: 10, readonly: true %>
+  </p>
+  <p>
+    <%= label_tag :start_date, l(:label_baseline_start_date) %>
+    <%= text_field_tag :start_date, start_date, size: 11, readonly: true %>
+  </p>
+  <p>
+    <%= label_tag :due_date, l(:label_baseline_due_date) %>
+    <%= text_field_tag :due_date, due_date, size: 11, readonly: true %>
+  </p>
+  <p>
+    <%= f.label :description %>
+    <span>
+      <%= f.text_area :description, class: "wiki-edit", rows: 10, required: !readonly, readonly: readonly %>
+    </span>
+  </p>
+  <%= wikitoolbar_for "evmbaseline_description" %>
+</div>

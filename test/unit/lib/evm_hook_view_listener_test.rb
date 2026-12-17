@@ -5,7 +5,7 @@ require File.expand_path("evm_calculation_test_helper", __dir__)
 # project overview page.
 #
 # The database-backed collaborators are stubbed:
-# - Evmsetting.find_by         -> a plain Struct (the project's EVM setting)
+# - Evmsetting.find_by         -> an Evmsetting that is not saved (the project's EVM setting)
 # - BaselineDataFetcher.selectable_baseline_list -> an Array of plain Structs
 # - #build_project_evm         -> records what it was called with
 # - the controller             -> records the partial and locals it was asked to render
@@ -13,9 +13,6 @@ require File.expand_path("evm_calculation_test_helper", __dir__)
 # all, how the cfg_param is assembled, and what is handed to the partial.
 # (ProjectEvmBuilder and EvmSettingParamBuilder have their own tests.)
 class EvmHookViewListenerTest < ActiveSupport::TestCase
-  HookFakeSetting = Struct.new(:view_performance, :view_issuelist, :view_forecast,
-                               :threshold_spi, :threshold_cpi, :threshold_cr,
-                               :etc_method, :basis_hours, :exclude_holidays, :region)
   HookFakeProject = Struct.new(:id)
   HookFakeBaseline = Struct.new(:id, :subject)
 
@@ -34,7 +31,10 @@ class EvmHookViewListenerTest < ActiveSupport::TestCase
     @controller = HookFakeController.new
     @project = HookFakeProject.new(7)
     @context = { project: @project, controller: @controller }
-    @setting = HookFakeSetting.new(true, false, true, 0.9, 0.8, 0.7, "method3", 8.0, true, "jp")
+    # A record that is not saved (the builder reads the defaults from the model)
+    @setting = Evmsetting.new(view_performance: true, view_issuelist: false, view_forecast: true,
+                              threshold_spi: 0.9, threshold_cpi: 0.8, threshold_cr: 0.7,
+                              etc_method: "method3", basis_hours: 8.0, exclude_holidays: true, region: "jp")
     @build_calls = []
     @build_stub = lambda do |project, cfg_param|
       @build_calls << [project, cfg_param.dup]
@@ -52,7 +52,8 @@ class EvmHookViewListenerTest < ActiveSupport::TestCase
     assert_equal "rendered", result
     assert_empty @build_calls
     assert_equal "hooks/view_projects_show_left", @controller.rendered[:partial]
-    assert_equal({ evm: nil, working_hours: nil, baseline_subject: nil }, @controller.rendered[:locals])
+    assert_equal({ project: @context[:project], evm: nil, working_hours: nil, baseline_subject: nil },
+                 @controller.rendered[:locals])
   end
 
   def test_looks_the_setting_up_by_the_projects_id
@@ -83,7 +84,8 @@ class EvmHookViewListenerTest < ActiveSupport::TestCase
     # ... plus the basis date, and no baseline_id since there is no baseline
     assert_kind_of Date, cfg_param[:basis_date]
     assert_not cfg_param.key?(:baseline_id)
-    assert_equal({ evm: :project_evm, working_hours: 8.0, baseline_subject: nil }, @controller.rendered[:locals])
+    assert_equal({ project: @context[:project], evm: :project_evm, working_hours: 8.0, baseline_subject: nil },
+                 @controller.rendered[:locals])
   end
 
   def test_with_baselines_it_uses_the_first_one_and_shows_its_subject
