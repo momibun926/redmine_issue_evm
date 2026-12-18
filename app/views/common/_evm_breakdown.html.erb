@@ -36,7 +36,6 @@
   <%= evm_option_row(l(:subtitle_evm_chart_main)) do %>
     <label class="inline" for="display_chart"><%= check_box_tag :display_chart, true, cfg_param[:display_chart] %> <%= l(:label_display_chart) %></label>
   <% end %>
-  <%= hidden_field_tag :display_explanation, cfg_param[:display_explanation] if cfg_param[:display_explanation].present? %>
 <% end %>
 <%# view option %>
 <%= render partial: "/common/option_field" %>

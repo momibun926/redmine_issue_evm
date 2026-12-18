@@ -17,6 +17,7 @@ module EvmBackUrl
     %w[evmtrackers index] => :label_nav_tracker,
     %w[evmincompletes index] => :label_nav_incomplete,
     %w[evmexcludes index] => :label_nav_exclude,
+    %w[evmparenthours index] => :label_nav_parent_hours,
     %w[evmbaselinediffdetails index] => :indicator_baseline_variance,
     %w[evmbaselines index] => :label_nav_baseline_history,
     %w[evmreports index] => :label_nav_report_list,

@@ -20,6 +20,18 @@ module ChartDataMaker
       (duration[:start_date]..duration[:end_date]).to_a
     end
 
+    # Dates of the performance chart, from the start date to the last day with a value (the basis date or the
+    # finished date, or the last day of EV and AC if later). SPI, CPI and CR have no value after it, so the chart
+    # does not run to the end of the plan or of the forecast, as the EVM chart does.
+    #
+    # @param [CalculateEvm] evm evm calculation object
+    # @return [Array] dates
+    def performance_chart_dates(evm)
+      start_date = chart_start_date(evm)
+      end_date = [chart_adjust_date(evm), *chart_last_value_dates(evm)].compact.max
+      (start_date..[start_date, end_date].max).to_a
+    end
+
     # The last date EV and AC are shown on chart: basis date or finished date, whichever is earlier.
     #
     # @param [CalculateEvm] evm evm calculation object

@@ -5,10 +5,11 @@
     planned (PV 0). %>
 <% in_days = cfg_param[:display_unit] == "day" %>
 <% hours = in_days ? cfg_param[:working_hours] : 1 %>
-<table class="evm-indicator-table">
+<div class="evm-table-scroll">
+  <table class="evm-indicator-table">
   <tr>
     <th>BAC</th>
-    <th>Complete EV</th>
+    <th><%= l(:indicator_complete_ev) %></th>
     <th>PV</th>
     <th>EV</th>
     <th>AC</th>
@@ -28,5 +29,6 @@
       <%= evm_judged_cell(indicator, evm, cfg_param, hours: hours) %>
     <% end %>
   </tr>
-</table>
+  </table>
+</div>
 <p class="evm-value-unit"><%= l(:text_values_in_unit, unit: l(in_days ? :label_display_unit_day : :label_display_unit_hour)) %></p>

@@ -40,8 +40,7 @@ class EvmBreakdownController < BaseevmController
   # Set the options of the view request to the cfg_param.
   def assign_view_options
     @cfg_param[:basis_date] = basis_date_or_today
-    # the selected id(s), and (for back to mainpage) the explanation
-    [breakdown_param, :display_explanation].each { |key| @cfg_param[key] = params[key] }
+    @cfg_param[breakdown_param] = params[breakdown_param]
     # The EVM chart of each selected id is shown only when asked (default off):
     # without it, the tables of the values are seen with little scrolling.
     @cfg_param[:display_chart] = params[:display_chart].present?

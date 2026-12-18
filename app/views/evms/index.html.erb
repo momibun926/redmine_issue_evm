@@ -9,14 +9,13 @@
     <%= link_to "#{l(:label_nav_exclude)} ›", { controller: :evmexcludes, action: :index, project_id: @project, **evm_here_params } %>
   </div>
 <% else %>
-  <%# Sidebar %>
-  <% if @cfg_param[:display_explanation] %>
-    <% content_for :sidebar do %>
-      <%= render partial: "/evms/explanation" %>
-    <% end %>
+  <%# The script that opens and closes the dialog of the explanation of the terms. %>
+  <% content_for :header_tags do %>
+    <%= javascript_include_tag "evm_explanation_dialog", plugin: "redmine_issue_evm" %>
   <% end %>
   <%# contextual %>
-  <%= render partial: "/evms/page_actions", locals: { project: @project, report_param: @report_param } %>
+  <%= render partial: "/evms/page_actions",
+             locals: { project: @project, report_param: @report_param, explanation: true } %>
   <%# Content of view option %>
   <% content_for :additional_option do %>
     <%# The baseline of the calculation (the latest unless another is selected). A project that
@@ -28,19 +27,18 @@
                                                           @cfg_param[:baseline_id]) %>
       <% end %>
     <% end %>
-    <%# explanation evm %>
-    <%= evm_option_row(l(:label_explanation)) do %>
-      <label class="inline" for="display_explanation"><%= check_box_tag :display_explanation, true, @cfg_param[:display_explanation] %> <%= l(:label_display_explanation) %></label>
-    <% end %>
   <% end %>
   <%# view option %>
   <%= render partial: "/common/option_field"%>
+  <%# the explanation of the terms (the button at the top right opens it) %>
+  <%= render partial: "/evms/explanation" %>
   <%# plan overview %>
   <%= render partial: "/evms/plan_overview",
       locals: { project_evm: @project_evm,
                 project_metrics: @project_metrics,
                 amounts: @baseline_variance_amounts,
                 exclude_count: @exclude_count,
+                parent_hours: @parent_hours,
                 selectable_baseline: @selectable_baseline,
                 project: @project,
                 cfg_param: @cfg_param } %>
@@ -59,7 +57,11 @@
       <div class="tab-content">
         <%# Main Chart %>
         <%= used_baseline_tag(@selectable_baseline, @cfg_param[:baseline_id]) %>
-        <%= evm_chart_tag("project", evm_chart_data(@evm_chart_data, @cfg_param[:basis_date], @project_evm.finished_date)) %>
+        <%= evm_chart_tag("project", evm_chart_data(@evm_chart_data, @cfg_param[:basis_date], @project_evm.finished_date).
+                                      merge(yMax: @chart_y_max)) %>
+        <% if @chart_y_max %>
+          <p class="evm-chart-note"><%= l(:text_chart_eac_daily_capped) %></p>
+        <% end %>
       </div>
       <%= trend_tab_radio("TAB-02") %><label class="tab-label" for="TAB-02"><%= l(:subtitle_evm_chart_performance) %></label>
       <div class="tab-content">

@@ -7,12 +7,22 @@ This plugin calculates the EVM (Earned Value Management) values of your projects
 For how to use the plugin, what each feature does and the simplest way to run it, see the [User Guide](docs/en/index.md).
 
 # Version and compatibility
-* Plugin version: 7.0.3
+* Plugin version: 7.0.4
 * Compatible with **Redmine 7.0 and above only**.
 
 This plugin uses the features of Redmine 7 (for example, the SVG icons). It does not work with earlier versions of Redmine.
 
 # Important changes
+## 7.0.4: the EV of a parent issue changes (no migration)
+**If you upgrade from 7.0.3, check this.**
+
+* A parent issue earns nothing of its own any more: the estimated hours of its descendants are earned by the descendants themselves, so counting them for the parent as well counted them twice. This happened in a project where the setting "Parent tasks attributes / % Done" is "independent of subtasks"; with the default, "derived from subtasks", it did not. **In such a project, the EV, SV, CV, SPI, CPI and CR change** (they were too high).
+* **A warning for the parent issues that hold estimated time** is new: a band on the main page with the count and the total hours, and a link to the list of the issues. A parent issue is a heading for its children, so it should not hold estimated time (see the [User Guide](docs/en/quick-start.md)). The calculation is not changed: the hours of a parent are still counted in BAC and PV.
+* The charts: the vertical axis of the EVM chart has an upper limit when the daily EAC of the first days would stretch it (a note is shown below the chart), and the performance chart ends on the basis date.
+* The explanation of the terms is a dialog that **Explanation** at the top right of the main page opens. The option "View explanation of EVM value to sidebar" is gone.
+* The pages are faster with many issues (with 1000 issues the main page takes about a third of the time it took). Nothing changes in what they show.
+* No migration is needed.
+
 ## 7.0.3: a big change of the screens, and a migration
 **If you upgrade from 7.0.2 or earlier, check this.**
 
@@ -184,7 +194,7 @@ The following items of an issue are used.
 * estimated time (If you set it to 0, you will not get PV and CV)
 * spent time
 
-If you input these into your project, the plugin calculates both the EVM of each issue and the EVM of the whole project. The PV and EV are calculated for each issue, regardless of the parent-child relationship of the issues.
+If you input these into your project, the plugin calculates both the EVM of each issue and the EVM of the whole project. The PV and EV are calculated for each issue, regardless of the parent-child relationship of the issues. A parent issue is a heading for its children, so enter the estimated time on the child issues only: the main page warns of a parent issue that holds estimated time.
 
 * PV: The estimated time is divided by the number of days (from the start date to the due date, or the effective date of the version) to get the daily workload. The PV is the accumulation of it.
 * EV: After an issue is closed, you get the EV on that day. When the done ratio is set, the EV is the estimated time multiplied by the done ratio, on the day when the done ratio is set.
@@ -269,10 +279,10 @@ In Japan, May 3, May 4 and May 5 are holidays.
 The charts are drawn with the Chart.js that comes with Redmine (v4.5.1 in Redmine 7.0). Chart.js is not included in this plugin.
 
 **Main chart**
-Displays the cumulative PV, EV and AC values of the calculated issues in a time series. If a baseline has been set, the baseline is also displayed.
+Displays the cumulative PV, EV and AC values of the calculated issues in a time series. If a baseline has been set, the baseline is also displayed. When the daily EAC becomes extremely large at the start (EV and AC are still small), the vertical axis stops at 1.5 times the largest of the other values and the part above it is cut, with a note below the chart.
 
 **Performance chart**
-Calculates and displays SPI, CPI and CR only on the days when PV, EV and AC are calculated. If the project members frequently close issues and enter work hours, the accuracy of measuring and predicting the performance of the whole project improves.
+Calculates and displays SPI, CPI and CR only on the days when PV, EV and AC are calculated, up to the basis date. If the project members frequently close issues and enter work hours, the accuracy of measuring and predicting the performance of the whole project improves.
 
 The charts of the breakdown pages (versions, assignees, parent issues, trackers) are shown with the option "Show the EVM chart" (off at first; without it, the tables of the EVM values alone can be compared).
 
@@ -355,6 +365,9 @@ curl -H "X-Redmine-API-Key: <API access key>" "https://redmine.example.com/proje
 
 **Overview - EVM values**
 ![evm sample screenshot](./images/screenshot_main4.png "overview")
+
+**Main page - Explanation of the terms (dialog)**
+![evm sample screenshot](./images/screenshot_explanation.png "explanation")
 
 **Incomplete issues**
 ![evm sample screenshot](./images/screenshot_main5.png "overview")

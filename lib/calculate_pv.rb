@@ -102,17 +102,64 @@ class CalculatePv < BaseCalculateEvm
   # @return [Hash] EVM hash. Key:Date, Value:PV of each days
   def calculate_planned_value(issues)
     temp_pv = {}
-    Array(issues).each { |issue| add_issue_planned_value(issue, temp_pv) }
+    issues = Array(issues)
+    issues.each { |issue| issue.due_date ||= version_due_date(issue.fixed_version_id) }
+    prepare_span_working_days(issues)
+    issues.each { |issue| add_issue_planned_value(issue, temp_pv) }
     temp_pv
   end
 
-  # Add planned value of an issue to each working day.
+  # The working days of the whole span of the issues, so that each issue takes
+  # its own slice of them (see #issue_working_days): the issues of a project
+  # share most of their days, and building the days of each issue again was
+  # most of the time of this calculation.
   #
-  # @param [Issue] issue target issue
+  # @param [Array] issues target issues of EVM, their due dates set
+  def prepare_span_working_days(issues)
+    from = issues.filter_map(&:start_date).min
+    to = issues.filter_map(&:due_date).max
+    return if from.nil? || to.nil? || to < from
+
+    @span_days = working_days(from, to, @exclude_holiday, @region)
+    @working_days_before = count_working_days_before(from, to)
+  end
+
+  # How many working days of the span are before each date of it (the day
+  # after the span included, so that a slice reaches the last day).
+  #
+  # @param [Date] from first day of the span
+  # @param [Date] to last day of the span
+  # @return [Hash{Date => Integer}] position of each date in the working days of the span
+  def count_working_days_before(from, to)
+    position = 0
+    (from..(to + 1)).to_h do |date|
+      before = position
+      position += 1 if @span_days[position] == date
+      [date, before]
+    end
+  end
+
+  # The working days of an issue, as #working_days gives them: its own slice of
+  # the days of the span. As there, when no working day is left between the two
+  # dates, every day between them is a working day.
+  #
+  # @param [Date] start_date start date of the issue
+  # @param [Date] due_date due date of the issue
+  # @return [Array<Date>] working days (empty when the due date is before the start date)
+  def issue_working_days(start_date, due_date)
+    return [] if due_date < start_date
+    return working_days(start_date, due_date, @exclude_holiday, @region) if @working_days_before.nil?
+
+    days = @span_days[@working_days_before[start_date]...@working_days_before[due_date + 1]]
+    days.presence || (start_date..due_date).to_a
+  end
+
+  # Add planned value of an issue to each of its working days.
+  #
+  # @param [Issue] issue target issue, its due date set
   # @param [Hash] temp_pv PV hash. Key:Date, Value:PV of each days. It is updated.
   def add_issue_planned_value(issue, temp_pv)
-    issue.due_date ||= version_due_date(issue.fixed_version_id)
-    pv_days = working_days(issue.start_date, issue.due_date, @exclude_holiday, @region)
+    pv_days = issue_working_days(issue.start_date, issue.due_date)
     hours_per_day = issue_hours_per_day(issue.estimated_hours.to_f, pv_days.length)
     pv_days.each do |date|
       temp_pv[date] = add_daily_evm_value(temp_pv[date], hours_per_day)

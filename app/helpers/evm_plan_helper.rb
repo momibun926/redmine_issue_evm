@@ -18,6 +18,32 @@ module EvmPlanHelper
     tag.div(safe_join(items, " "), class: "evm-band")
   end
 
+  # The warning band of the parent issues that hold estimated time: a parent issue is a
+  # heading for its children, so its hours should be on the children. The hours are
+  # counted as they are; the band leads to the issues. Nothing when there is none.
+  #
+  # @param [Project] project project
+  # @param [Hash] cfg_param params (the basis date and the baseline go along)
+  # @param [Hash] summary parent_hours_summary: count and hours
+  # @return [String, nil] html
+  def parent_hours_band(project, cfg_param, summary)
+    return if summary.blank? || summary[:count].to_i.zero?
+
+    items = [tag.strong(l(:label_parent_hours_alert)), tag.span(parent_hours_text(summary), class: "evm-note"),
+             evm_page_link(:evmparenthours, project, cfg_param) { "#{l(:label_parent_hours_show)} ›" }]
+    tag.div(safe_join(items, " "), class: "evm-band evm-band-warn", role: "alert")
+  end
+
+  # The count and the total hours of the parent issues that hold estimated time
+  # (the warning band of the main page and the page of the issues).
+  #
+  # @param [Hash] summary parent_hours_summary: count and hours
+  # @return [String] e.g. "2 issue(s), 10 h in total."
+  def parent_hours_text(summary)
+    hours = number_with_precision(summary[:hours], precision: 1, strip_insignificant_zeros: true)
+    l(:text_parent_hours_alert, count: summary[:count], hours: "#{hours} h")
+  end
+
   # The band of a project without baselines (shown when a baseline can be made).
   #
   # @return [String] html

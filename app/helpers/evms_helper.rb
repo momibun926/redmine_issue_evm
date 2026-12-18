@@ -4,6 +4,32 @@ module EvmsHelper
   include EvmStatusHelper
   include EvmPlanHelper
 
+  # The terms of the explanation dialog (evms/_explanation), one box for each
+  # group: the term (an abbreviation as it is, a symbol the key of its name)
+  # and the key of its explanation. The groups are those of the
+  # indicator table (the value on the basis date, the variance, the
+  # performance and the forecast).
+  EXPLANATION_GROUPS = {
+    basis: { "BAC" => :explanation_bac, indicator_complete_ev: :explanation_complete,
+             "PV" => :explanation_pv, "EV" => :explanation_ev, "AC" => :explanation_ac,
+             "SAC" => :explanation_sac, "ES" => :explanation_es, "AT" => :explanation_at },
+    difference: { "SV" => :explanation_sv, "CV" => :explanation_cv, "TV" => :explanation_tv },
+    performance: { "SPI" => :explanation_spi, "CPI" => :explanation_cpi, "CR" => :explanation_cr,
+                   "TPI" => :explanation_tpi },
+    forecast: { "EAC" => :explanation_eac, "TEAC" => :explanation_teac, "ETC" => :explanation_etc,
+                "VAC" => :explanation_vac, "TVAC" => :explanation_tvac,
+                "DELAY" => :explanation_difference_end_date }
+  }.freeze
+
+  # The name of a term of the explanation dialog: an abbreviation (BAC, PV, ...)
+  # as it is, a symbol translated (the columns whose header is a word).
+  #
+  # @param [String, Symbol] term term of EXPLANATION_GROUPS
+  # @return [String] name
+  def evm_explanation_term(term)
+    term.is_a?(Symbol) ? l(term) : term
+  end
+
   # The name of the baseline of the calculation, in bold, on top of the tables and the chart.
   #
   # @param [ActiveRecord::Relation] baseline selectable baselines of the project

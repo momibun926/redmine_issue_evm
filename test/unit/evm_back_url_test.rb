@@ -31,6 +31,7 @@ class EvmBackUrlTest < ActiveSupport::TestCase
       "/projects/a/evmtrackers" => :label_nav_tracker,
       "/projects/a/evmincompletes" => :label_nav_incomplete,
       "/projects/a/evmexcludes" => :label_nav_exclude,
+      "/projects/a/evmparenthours" => :label_nav_parent_hours,
       "/projects/a/evmbaselinediffdetails" => :indicator_baseline_variance,
       "/projects/a/evmbaselines" => :label_nav_baseline_history,
       "/projects/a/evmreports" => :label_nav_report_list,

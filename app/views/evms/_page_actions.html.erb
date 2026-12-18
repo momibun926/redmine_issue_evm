@@ -1,8 +1,14 @@
-<%# The actions at the top right of the main page: the report (a button and the list) and the
+<%# The actions at the top right of the main page: the explanation of the terms (the dialog of
+    evms/_explanation, on the page that has values), the report (a button and the list) and the
     common setting. The baselines are linked from the baseline variance band.
     Every link is shown only to those who have the permission. Without report_param (the page
     without data), there are no report links, and the history of the baselines is linked here. %>
 <div class="contextual evm-page-actions">
+  <% if local_assigns[:explanation] %>
+    <%# The dialog is in the page itself: the button only opens it (no request). %>
+    <%= link_to sprite_icon("help", l(:label_explanation)), "#evm-explanation",
+                class: "icon icon-help", data: { evm_dialog_open: "evm-explanation" } %>
+  <% end %>
   <% if report_param %>
     <%= link_to_if_authorized sprite_icon("document", l(:label_nav_report)),
                               { controller: :evmreports, action: :new, project_id: project, params: report_param.merge(evm_here_params) },

@@ -23,6 +23,12 @@ pt:
   subtitle_es_indicator: Horário de vencimento
   subtitle_evm_incomplete_issues: Questões Incompletas
   subtitle_evm_exclude_issues: Excluir questões
+  label_nav_parent_hours: "Questões pai com tempo estimado"
+  subtitle_evm_parent_hours: "Questões pai com tempo estimado"
+  label_parent_hours_alert: "Há questões pai com tempo estimado"
+  text_parent_hours_alert: "%{count} questão(ões), %{hours} no total."
+  label_parent_hours_show: "Ver as questões"
+  text_parent_hours_explanation: "Uma questão pai é um título para suas questões filhas, que carregam o trabalho, por isso não deve ter tempo estimado. O tempo estimado dessas questões é contado como está no BAC e no PV. Quando o % concluído de uma questão pai é calculado a partir das filhas, as horas da pai não geram EV. Passe o trabalho para uma questão filha e deixe vazio o tempo estimado da pai."
   label_overdue_count: "Atrasadas: %{count}"
   subtitle_evm_modify_issues: Modificar questões
   subtitle_evm_new_issues: Novas questões
@@ -34,6 +40,7 @@ pt:
   label_chart_ac_forecast: "Previsão de AC"
   label_chart_ev_forecast: "Previsão de EV"
   label_chart_pv_daily: "PV diário"
+  text_chart_eac_daily_capped: "O EAC diário fica extremamente grande no início, quando EV e AC ainda são pequenos. Para manter as outras linhas legíveis, o eixo vertical termina em 1,5 vez o maior valor (BAC, EAC, ...) e a parte do EAC diário acima dele é cortada no topo do gráfico."
 
   # Indicator project metrics
   indicator_duration: Duração planeada
@@ -53,6 +60,7 @@ pt:
 
   # Indicator table header
   indicator_table_header_date: Data do estado
+  indicator_complete_ev: "% Concluído"
   indicator_table_header_today: Valor da data de estado
   indicator_table_header_difference: Variância
   indicator_table_header_performance: Desempenho
@@ -69,7 +77,7 @@ pt:
   # Option - main
   label_baseline_use: Baseline para o valor EVM
   label_explanation : Explicação
-  label_display_explanation: Ver explicação do valor da EVM para a barra lateral
+  label_close: Fechar
   label_display_chart: Mostrar o gráfico da EVM
   # Option - parent issue
   label_select_parent_issue : Seleccionar a edição pai

@@ -24,6 +24,12 @@ zh:
   subtitle_es_indicator: 挣得进度(ES)
   subtitle_evm_incomplete_issues: 未完成工作项列表
   subtitle_evm_exclude_issues: 排除的工作项
+  label_nav_parent_hours: "含预估工时的父工作项"
+  subtitle_evm_parent_hours: "含预估工时的父工作项"
+  label_parent_hours_alert: "父工作项中填写了预估工时"
+  text_parent_hours_alert: "共 %{count} 项，合计 %{hours}。"
+  label_parent_hours_show: "查看工作项"
+  text_parent_hours_explanation: "父工作项是汇总子工作项的标题，工作由子工作项承担，因此不应填写预估工时。这些工作项的预估工时仍按原值计入 BAC 和 PV。当父工作项的完成百分比由子工作项计算时，父工作项自己的工时不会产生 EV。请把工作移到子工作项，并清空父工作项的预估工时。"
   label_overdue_count: "已逾期 %{count} 项"
   subtitle_evm_modify_issues: 已变更的工作项
   subtitle_evm_new_issues: 新增的工作项
@@ -35,6 +41,7 @@ zh:
   label_chart_ac_forecast: "AC预测"
   label_chart_ev_forecast: "EV预测"
   label_chart_pv_daily: "每日PV"
+  text_chart_eac_daily_capped: "项目刚开始、EV 和 AC 还很小时，每日 EAC 会变得极大。为了让其他线条清晰可见，纵轴上限取最大值（BAC、EAC 等）的 1.5 倍，超出部分的每日 EAC 在图表顶部被截断。"
 
   # Indicator project metrics
   indicator_duration: 计划工期
@@ -54,6 +61,7 @@ zh:
 
   # Indicator table header
   indicator_table_header_date: 基准日期
+  indicator_complete_ev: 完成率
   indicator_table_header_today: 基准当日指标
   indicator_table_header_difference: 差异
   indicator_table_header_performance: 绩效指数
@@ -70,7 +78,7 @@ zh:
   # Option - main
   label_baseline_use: 用于计算EVM的基线
   label_explanation : 说明
-  label_display_explanation: 在侧边栏显示EVM值的说明
+  label_close: 关闭
   label_display_chart: 显示EVM图表
   # Option - parent issue
   label_select_parent_issue : 选择父工作项

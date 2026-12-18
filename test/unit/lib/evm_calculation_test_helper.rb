@@ -14,14 +14,10 @@
 # calculate_evm_queries_test.rb.)
 require File.expand_path("../../test_helper", __dir__)
 
-# Minimal stand-in for a Redmine Journal, exposing only what
-# CalculateEv#daily_done_ratio actually reads: created_on and
-# details.first.value (the new done_ratio value of that journal entry).
-FakeJournal = Struct.new(:created_on, :ratio) do
-  def details
-    [Struct.new(:value).new(ratio.to_s)]
-  end
-end
+# Minimal stand-in for a change of the done ratio (EvIssueReader::DoneRatio),
+# exposing only what CalculateEv#daily_done_ratio actually reads: created_on
+# and the new done ratio of that journal entry.
+FakeJournal = Struct.new(:created_on, :ratio)
 
 # Minimal stand-in for a Redmine Issue, exposing only what
 # CalculatePv#calculate_planned_value and CalculateEv#calculate_earned_value
@@ -29,10 +25,8 @@ end
 #
 # - journal_entries: array of FakeJournal, returned by the CalculateEv#journals_of test
 #   seam below.
-# - child_issue: a single FakeIssue, returned by the CalculateEv#issue_child test seam
-#   below (mirrors EvIssueReader#issue_child, which returns one child issue).
 FakeIssue = Struct.new(:start_date, :due_date, :estimated_hours, :done_ratio,
-                       :closed_on, :has_children, :journal_entries, :child_issue) do
+                       :closed_on, :has_children, :journal_entries) do
   def closed?
     !closed_on.nil?
   end
@@ -54,13 +48,6 @@ module EvCalculationTestSeam
     return {} if issues.any?(FakeIssue)
 
     super
-  end
-
-  # Test seam: the child of a FakeIssue.
-  def issue_child(issue)
-    return super unless issue.is_a?(FakeIssue)
-
-    issue.child_issue
   end
 
   private

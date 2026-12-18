@@ -48,6 +48,18 @@ class CalculateEvmQueriesTest < ActiveSupport::TestCase
     assert_equal before, ev_query_count
   end
 
+  def test_ev_queries_do_not_grow_with_the_parent_issues
+    before = ev_query_count
+    3.times do |i|
+      parent = create_scenario_issue(@project, "parent #{i}", [Date.new(2026, 1, 5), Date.new(2026, 1, 9)], 0)
+      child = create_scenario_issue(@project, "child of #{i}", [Date.new(2026, 1, 5), Date.new(2026, 1, 9)], 4,
+                                    parent_issue_id: parent.id)
+      update_issue_columns(child, status_id: 5, closed_on: Time.utc(2026, 1, 9, 3))
+    end
+
+    assert_equal before, ev_query_count
+  end
+
   def test_pv_looks_up_each_version_once
     version = Version.create!(project: @project, name: "Shared", effective_date: Date.new(2026, 2, 27))
     undated = Array.new(3) do

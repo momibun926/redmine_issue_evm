@@ -11,6 +11,7 @@ class PermissionsTest < ActiveSupport::TestCase
     assert_not_includes permission.actions, "require/member"
     assert_includes permission.actions, "evms/index"
     assert_includes permission.actions, "evmincompletes/index"
+    assert_includes permission.actions, "evmparenthours/index"
   end
 
   def test_view_evms_cannot_be_given_to_the_non_member_and_anonymous_roles

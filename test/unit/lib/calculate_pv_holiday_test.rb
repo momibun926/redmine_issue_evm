@@ -9,6 +9,11 @@ require File.expand_path("evm_calculation_test_helper", __dir__)
 # public holiday in :jp, so the result only depends on the non-working days of
 # Redmine (Saturday and Sunday by default).
 class CalculatePvHolidayTest < ActiveSupport::TestCase
+  # Host for the EvmWorkingDays mixin, to look the days of an issue up on its own
+  class WorkingDaysHost
+    include EvmWorkingDays
+  end
+
   def setup
     @issue = FakeIssue.new(Date.new(2026, 6, 15), Date.new(2026, 6, 21), 10.0)
   end
@@ -48,5 +53,36 @@ class CalculatePvHolidayTest < ActiveSupport::TestCase
     pv = CalculatePv.new(Date.new(2026, 6, 17), [@issue], :jp, true)
 
     assert_equal 3, pv.rest_days
+  end
+
+  # CalculatePv takes the days of each issue out of the working days of the
+  # whole span of the issues, instead of looking them up for each issue: the
+  # days must be the same as EvmWorkingDays#working_days gives them, the issue
+  # that has no working day at all (Sat..Sun, which spreads over both days)
+  # included.
+  def test_the_days_of_each_issue_are_those_of_working_days
+    basis_date = Date.new(2026, 7, 10)
+    issues = [FakeIssue.new(Date.new(2026, 6, 15), Date.new(2026, 6, 21), 10.0),
+              FakeIssue.new(Date.new(2026, 6, 20), Date.new(2026, 6, 21), 4.0),
+              FakeIssue.new(Date.new(2026, 6, 24), Date.new(2026, 7, 3), 20.0),
+              FakeIssue.new(Date.new(2026, 7, 1), Date.new(2026, 7, 1), 3.0)]
+
+    daily = CalculatePv.new(basis_date, issues, :jp, true).daily.except(basis_date)
+
+    expected = daily_of_each_issue(issues)
+    assert_equal expected.keys.sort, daily.keys.sort
+    expected.each { |date, value| assert_in_delta value, daily[date], 1e-9 }
+  end
+
+  # The estimate of each issue spread over its own working days, as
+  # CalculatePv did before the days of the span were shared.
+  #
+  # @return [Hash{Date => Float}] PV of each day
+  def daily_of_each_issue(issues)
+    host = WorkingDaysHost.new
+    issues.each_with_object(Hash.new(0.0)) do |issue, daily|
+      days = host.working_days(issue.start_date, issue.due_date, true, :jp)
+      days.each { |date| daily[date] += issue.estimated_hours / days.length }
+    end
   end
 end

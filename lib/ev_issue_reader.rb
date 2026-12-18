@@ -1,16 +1,12 @@
-# What the EV calculation (CalculateEv) reads from the database: the closed
-# child of a parent issue, and the journals of the done ratio of the issues.
+# What the EV calculation (CalculateEv) reads from the database: the journals of
+# the done ratio of the issues, in one query. The private reader below hands a
+# single issue its own part of what was read (it is of use only in CalculateEv,
+# which sets the hash it reads).
 module EvIssueReader
-  # The child (or grandchild, ...) of a parent issue that was closed last.
-  #
-  # @param [Issue] issue parent issue
-  # @return [Issue] the descendant closed last (nil without descendants)
-  def issue_child(issue)
-    Issue.where(root_id: issue.root_id).
-      where(Issue.arel_table[:lft].gt(issue.lft)).
-      where(Issue.arel_table[:rgt].lt(issue.rgt)).
-      order(closed_on: :DESC).first
-  end
+  # A change of the done ratio of an issue, as #done_ratio_journals reads it:
+  # the id of the journal (of use to the tests), when it was made and the new
+  # done ratio.
+  DoneRatio = Struct.new(:id, :created_on, :ratio)
 
   # The journals the EV calculation reads, in one query: those of the closed
   # issues and of the issues with a done ratio. The statuses of the issues,
@@ -30,14 +26,25 @@ module EvIssueReader
   #
   # @param [Array<Integer>] issue_ids ids of the issues
   # @param [Date] basis_date basis date
-  # @return [Hash{Integer => Array<Journal>}] journals of each issue, oldest first
+  # @return [Hash{Integer => Array<DoneRatio>}] done ratio changes of each issue, oldest first
   def issue_journals_by_issue(issue_ids, basis_date)
     return {} if issue_ids.empty?
 
-    done_ratio_journals(issue_ids, basis_date).group_by(&:journalized_id)
+    done_ratio_journals(issue_ids, basis_date).group_by(&:first).
+      transform_values { |rows| rows.map { |row| DoneRatio.new(*row.drop(1)) } }
   end
 
   private
+
+  # Done ratio journals of an issue, from the journals read in one query
+  # by #calculate_earned_value (see EvIssueReader#ev_journals_by_issue).
+  #
+  # @param [Issue] issue target issue
+  # @param [Date] _basis_date basis date (the journals are read until then already)
+  # @return [Array<Journal>] journals, oldest first
+  def journals_of(issue, _basis_date)
+    @journals_by_issue.fetch(issue.id, [])
+  end
 
   # Load the statuses of the issues in one query.
   #
@@ -46,11 +53,18 @@ module EvIssueReader
     ActiveRecord::Associations::Preloader.new(records: issues, associations: :status).call if issues.any?
   end
 
+  # The values themselves, not Journal and JournalDetail records: the EV
+  # calculation reads nothing else of them, and a project has thousands of
+  # these rows.
+  #
+  # @return [Array<Array>] issue id, journal id, created_on and the new done ratio of each row
   def done_ratio_journals(issue_ids, basis_date)
     Journal.where(journalized_type: "Issue", journalized_id: issue_ids,
                   journal_details: { prop_key: "done_ratio" }).
       where(journals: { created_on: ..basis_date.end_of_day }).
-      includes(:details).
-      order("journals.created_on", "journals.id")
+      joins(:details).
+      order("journals.created_on", "journals.id").
+      pluck(Arel.sql("journals.journalized_id"), Arel.sql("journals.id"),
+            Arel.sql("journals.created_on"), Arel.sql("journal_details.value"))
   end
 end

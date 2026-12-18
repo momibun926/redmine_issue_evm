@@ -1,5 +1,6 @@
 <section>
-  <table class="evm-indicator-table">
+  <div class="evm-table-scroll">
+    <table class="evm-indicator-table">
     <tr>
       <th rowspan="2"><%=l(:indicator_table_header_date)%></th>
       <th colspan="3"><%=l(:indicator_table_header_today)%></th>
@@ -26,7 +27,8 @@
       <%=forecast_value_finished(project_evm.finished_date, project_evm.teac)%>
       <%=forecast_value_finished(project_evm.finished_date, project_evm.tvac)%>
     </tr>
-  </table>
+    </table>
+  </div>
   <%= explanation_es_unit(cfg_param) %>
   <br>
 </section>

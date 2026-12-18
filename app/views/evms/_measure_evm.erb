@@ -4,7 +4,8 @@
     the row in days has the colors of the row in hours). Nothing is colored before anything is
     planned (PV 0). %>
 <section>
-  <table class="evm-indicator-table">
+  <div class="evm-table-scroll">
+    <table class="evm-indicator-table">
     <tr>
       <th rowspan="2"><%=l(:indicator_table_header_date)%></th>
       <th colspan="5"><%=l(:indicator_table_header_today)%></th>
@@ -14,7 +15,7 @@
     </tr>
     <tr>
       <th>BAC</th>
-      <th>Complete EV</th>
+      <th><%= l(:indicator_complete_ev) %></th>
       <th>PV</th>
       <th>EV</th>
       <th>AC</th>
@@ -59,6 +60,7 @@
       <%=forecast_value_finished(project_evm.finished_date, project_evm.vac(cfg_param[:working_hours]))%>
       <%=forecast_value_finished(project_evm.finished_date, project_evm.tcpi(cfg_param[:working_hours]))%>
     </tr>
-  </table>
+    </table>
+  </div>
   <p><%= l(:explanation_upper_row)%> <%= l(:explanation_lower_row)%></p>
 </section>

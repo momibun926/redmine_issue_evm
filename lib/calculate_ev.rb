@@ -2,7 +2,7 @@
 # EV calculate estimate time of finished issue
 #
 class CalculateEv < BaseCalculateEvm
-  # issue_child and the journals of the done ratio
+  # the journals of the done ratio
   include EvIssueReader
 
   # min date of spent time (exclude basis date)
@@ -63,7 +63,10 @@ class CalculateEv < BaseCalculateEvm
   # Calculate EV.
   # 1.closed issue
   # 2.progless issue (setted done ratio)
-  # 3.parent issue of children is progress or closed
+  #
+  # A parent issue earns nothing of its own here: its children are issues of
+  # the calculation too and each of them earns its own estimated hours, so
+  # crediting the parent with them again would count them twice.
   #
   # @param [Issue] issues target issues of EVM
   # @param [Date] basis_date basis date of option
@@ -94,9 +97,6 @@ class CalculateEv < BaseCalculateEvm
     # 2.progless issue (setted done ratio)
     elsif issue.done_ratio.positive?
       create_ev_from_journals(issue, basis_date, temp_ev)
-    # 3.parent issue of children is progress or closed
-    elsif issue.children?
-      add_child_earned_value(issue, temp_ev)
     else
       temp_ev
     end
@@ -112,31 +112,6 @@ class CalculateEv < BaseCalculateEvm
     closed_dt = User.current.time_to_date(issue.closed_on)
     temp_ev = create_ev_from_journals(issue, basis_date, temp_ev, closed_dt)
     @finished_issue_count += 1
-    temp_ev
-  end
-
-  # Add EV of the closed child of a parent issue.
-  #
-  # A parent issue's own EV is the sum of its children's EV, not a
-  # share of the parent's own estimated_hours -- this runs only when the
-  # parent itself has no done_ratio set (see add_issue_earned_value), so
-  # issue.done_ratio here is always 0 and crediting
-  # issue.estimated_hours * issue.done_ratio always added 0.0, regardless
-  # of the child closing. Credit the closed child's own estimated_hours
-  # instead (100, not child.done_ratio: closed is treated as fully earned
-  # everywhere else in this class too, see the issue.closed? branch).
-  #
-  # @param [Issue] issue parent issue
-  # @param [Hash] temp_ev EV hash
-  # @return [Hash] EV hash. Key:Date, Value:EV of each days
-  def add_child_earned_value(issue, temp_ev)
-    child = issue_child(issue)
-    return temp_ev if child.closed_on.blank?
-
-    dt = User.current.time_to_date(child.closed_on)
-    temp_ev[dt] = add_daily_evm_value(temp_ev[dt],
-                                      child.estimated_hours.to_f,
-                                      100)
     temp_ev
   end
 
@@ -159,25 +134,15 @@ class CalculateEv < BaseCalculateEvm
     temp_ev
   end
 
-  # Done ratio journals of an issue, from the journals read in one query
-  # by #calculate_earned_value (see EvIssueReader#ev_journals_by_issue).
-  #
-  # @param [Issue] issue target issue
-  # @param [Date] _basis_date basis date (the journals are read until then already)
-  # @return [Array<Journal>] journals, oldest first
-  def journals_of(issue, _basis_date)
-    @journals_by_issue.fetch(issue.id, [])
-  end
-
   # Ratio of journals
   #
-  # @param [journal] jnls journals of issue
+  # @param [Array<DoneRatio>] jnls done ratio changes of the issue
   # @param [datetime] closed_dt closed datetime of issue
   # @return [Hash] ratio in journals
   def daily_done_ratio(jnls, closed_dt = nil)
     ratio_hash = {}
     jnls.each do |jnl|
-      ratio_hash[User.current.time_to_date(jnl.created_on)] = jnl.details.first.value.to_i
+      ratio_hash[User.current.time_to_date(jnl.created_on)] = jnl.ratio.to_i
     end
     # when closed date exist, ratio=100
     ratio_hash[closed_dt] = 100 unless closed_dt.nil?
