@@ -71,6 +71,31 @@ module IssueDataFetcher
       excluded_issues(proj).count
     end
 
+    # The issues of the project that have children and estimated time of their own.
+    # A parent issue is a heading for its children, which carry the work, so such an
+    # issue is most likely a work that became a parent when a child was added to it.
+    # The estimated time of a parent is counted (BAC, PV) as it is, the page warns of it.
+    #
+    # @param [Project] proj project object
+    # @return [ActiveRecord::Relation<Issue>] issues, the oldest first
+    def parent_issues_with_hours(proj)
+      issues = Issue.arel_table
+      project_issues(proj).
+        where(issues[:rgt].gt(issues[:lft] + 1)).
+        where(issues[:estimated_hours].gt(0)).
+        order(:id)
+    end
+
+    # Count and total estimated hours of the issues of #parent_issues_with_hours, for the
+    # warning of the main page.
+    #
+    # @param [Project] proj project object
+    # @return [Hash] count (Integer) and hours (Float)
+    def parent_hours_summary(proj)
+      issues = parent_issues_with_hours(proj)
+      { count: issues.count, hours: issues.sum(:estimated_hours).to_f }
+    end
+
     # amount of issue in version
     #
     # @param [Project] proj project object

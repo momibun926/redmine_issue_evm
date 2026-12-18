@@ -1,56 +1,25 @@
-<%# The explanation of the terms, in the sidebar (the option "display_explanation"):
-    a list of definitions for each group of the terms. %>
-<section class="evm-page">
-  <h4><%= l(:explanation_basis)%></h4>
-  <dl class="evm-explanation evm-explanation-basis">
-    <dt>BAC</dt>
-    <dd><%= l(:explanation_bac) %></dd>
-    <dt>PV</dt>
-    <dd><%= l(:explanation_pv) %></dd>
-    <dt>EV</dt>
-    <dd><%= l(:explanation_ev) %></dd>
-    <dt>AC</dt>
-    <dd><%= l(:explanation_ac) %></dd>
-    <dt>SAC</dt>
-    <dd><%= l(:explanation_sac) %></dd>
-    <dt>ES</dt>
-    <dd><%= l(:explanation_es) %></dd>
-    <dt>AT</dt>
-    <dd><%= l(:explanation_at) %></dd>
-  </dl>
-  <h4><%= l(:explanation_difference)%></h4>
-  <dl class="evm-explanation evm-explanation-difference">
-    <dt>SV</dt>
-    <dd><%= l(:explanation_sv) %></dd>
-    <dt>CV</dt>
-    <dd><%= l(:explanation_cv) %></dd>
-    <dt>TV</dt>
-    <dd><%= l(:explanation_tv) %></dd>
-  </dl>
-  <h4><%= l(:explanation_performance)%></h4>
-  <dl class="evm-explanation evm-explanation-performance">
-    <dt>SPI</dt>
-    <dd><%= l(:explanation_spi) %></dd>
-    <dt>CPI</dt>
-    <dd><%= l(:explanation_cpi) %></dd>
-    <dt>CR</dt>
-    <dd><%= l(:explanation_cr) %></dd>
-    <dt>TPI</dt>
-    <dd><%= l(:explanation_tpi) %></dd>
-  </dl>
-  <h4><%= l(:explanation_forecast)%></h4>
-  <dl class="evm-explanation evm-explanation-forecast">
-    <dt>EAC</dt>
-    <dd><%= l(:explanation_eac) %></dd>
-    <dt>TEAC</dt>
-    <dd><%= l(:explanation_teac) %></dd>
-    <dt>ETC</dt>
-    <dd><%= l(:explanation_etc) %></dd>
-    <dt>VAC</dt>
-    <dd><%= l(:explanation_vac) %></dd>
-    <dt>TVAC</dt>
-    <dd><%= l(:explanation_tvac) %></dd>
-    <dt>DELAY</dt>
-    <dd><%= l(:explanation_difference_end_date) %></dd>
-  </dl>
-</section>
+<%# The explanation of the terms, in a dialog that the button at the top right of the main page
+    opens (evm_explanation_dialog.js). <dialog> is the browser's own modal: Esc closes it, the
+    page behind it cannot be reached, and nothing of jQuery UI or of Redmine's own modal is
+    needed. One box for each group of the terms (EvmsHelper::EXPLANATION_GROUPS), in two
+    columns. %>
+<dialog class="evm-explanation-dialog" id="evm-explanation" aria-labelledby="evm-explanation-title">
+  <div class="evm-explanation-head">
+    <h3 id="evm-explanation-title"><%= l(:label_explanation) %></h3>
+    <%= button_tag l(:label_close), type: "button", class: "evm-explanation-close",
+                                    data: { evm_dialog_close: true } %>
+  </div>
+  <div class="evm-explanation-groups">
+    <% EvmsHelper::EXPLANATION_GROUPS.each do |group, terms| %>
+      <section class="box evm-explanation-box">
+        <h4><%= l(:"explanation_#{group}") %></h4>
+        <dl class="evm-explanation evm-explanation-<%= group %>">
+          <% terms.each do |term, key| %>
+            <dt><%= evm_explanation_term(term) %></dt>
+            <dd><%= l(key) %></dd>
+          <% end %>
+        </dl>
+      </section>
+    <% end %>
+  </div>
+</dialog>

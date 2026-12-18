@@ -14,6 +14,12 @@ class EvmWorkingDaysTest < ActiveSupport::TestCase
 
   def setup
     @util = Host.new
+    EvmWorkingDays.clear_holiday_cache!
+  end
+
+  # The holidays are kept for the process: what a test stubs must not stay for the others.
+  def teardown
+    EvmWorkingDays.clear_holiday_cache!
   end
 
   # ---- working_days ------------------------------------------------------
@@ -80,6 +86,21 @@ class EvmWorkingDaysTest < ActiveSupport::TestCase
 
     assert_equal [true, true, false], results
     assert_equal 2, calls
+  end
+
+  def test_public_holiday_is_looked_up_once_for_all_the_objects
+    new_years_day = Date.new(2026, 1, 1)
+    calls = 0
+    looked_up = lambda do |_date, _region|
+      calls += 1
+      [{ name: "元日" }]
+    end
+
+    stub_method(Holidays, :on, looked_up) do
+      Array.new(3) { Host.new.public_holiday?(new_years_day, "jp") }
+    end
+
+    assert_equal 1, calls
   end
 
   def test_public_holiday_reads_the_holidays_gem

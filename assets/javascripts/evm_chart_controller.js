@@ -228,7 +228,9 @@ function chartConfig(kind, data, element) {
         Object.assign({}, dataset, { data: series[key] || [] }))
     },
     options: {
-      aspectRatio: 4.5,
+      // The box of the chart (.evm-chart) decides the height: on a narrow screen a fixed
+      // ratio of 4.5 makes the chart very low (see issue_evm.css).
+      maintainAspectRatio: false,
       interaction: { mode: "nearest", intersect: false },
       scales: {
         x: {
@@ -237,6 +239,9 @@ function chartConfig(kind, data, element) {
         },
         y: {
           min: kind === "performance" ? undefined : 0,
+          // The upper limit, when the daily EAC of the first days would stretch the axis
+          // (ChartDataMaker.eac_daily_axis_max): the part above it is cut by the chart.
+          max: typeof data.yMax === "number" ? data.yMax : undefined,
           border: { display: false }
         }
       },

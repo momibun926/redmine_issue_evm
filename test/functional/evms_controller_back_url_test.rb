@@ -14,7 +14,8 @@ class EvmsControllerBackUrlTest < Redmine::ControllerTest
   def test_every_link_to_another_page_carries_the_main_page
     get :index, params: { project_id: @project.id, basis_date: "2026-01-08" }
 
-    links = css_select(".evm-links a, .evm-page-actions a")
+    # The explanation opens a dialog of this page (data-evm-dialog-open), it goes to no other page.
+    links = css_select(".evm-links a, .evm-page-actions a:not([data-evm-dialog-open])")
     # the excluded issues, the incomplete issues, the four breakdowns, the report (a button and
     # the list), the setting, a new baseline and the baselines
     assert_operator links.size, :>=, 11

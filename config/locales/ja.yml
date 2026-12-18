@@ -25,6 +25,12 @@ ja:
   subtitle_es_indicator: ES
   subtitle_evm_incomplete_issues: 未完了チケット
   subtitle_evm_exclude_issues: 除外されているチケット
+  label_nav_parent_hours: "工数が入っている親チケット"
+  subtitle_evm_parent_hours: "工数が入っている親チケット"
+  label_parent_hours_alert: "親チケットに予定工数が入っています"
+  text_parent_hours_alert: "%{count} 件、合計 %{hours}。"
+  label_parent_hours_show: "チケットを見る"
+  text_parent_hours_explanation: "親チケットは、作業を持つ子チケットをまとめる見出しなので、予定工数を入れないでください。これらのチケットの予定工数は、そのまま BAC と PV に数えます。親チケットの進捗率を子チケットから算出している場合、親の工数は EV になりません。作業は子チケットに移し、親チケットの予定工数は空にしてください。"
   label_overdue_count: "期日超過 %{count} 件"
   subtitle_evm_modify_issues: 変更されたチケット
   subtitle_evm_new_issues: 追加されたチケット
@@ -36,6 +42,7 @@ ja:
   label_chart_ac_forecast: "AC予測"
   label_chart_ev_forecast: "EV予測"
   label_chart_pv_daily: "日々のPV"
+  text_chart_eac_daily_capped: "日々のEACは、開始直後など実績がまだ小さい時期に極端に大きな値になります。ほかの線を見やすくするため、縦軸の上限（BAC・EACなど最大値の1.5倍）を超える部分は、グラフの上で切れています。"
 
 # Indicator project metrics
   indicator_duration: プロジェクトの期間
@@ -55,6 +62,7 @@ ja:
 
   # Indicator table header
   indicator_table_header_date: 基準日
+  indicator_complete_ev: 完了率
   indicator_table_header_today: 基準日の指標
   indicator_table_header_difference: 差異
   indicator_table_header_performance: 効率
@@ -71,7 +79,7 @@ ja:
   # Option - main
   label_baseline_use: 計算に使うベースライン
   label_explanation : EVM値の説明
-  label_display_explanation: EVM値の説明をサイドバーに表示する
+  label_close: 閉じる
   label_display_chart: EVMチャートを表示する
   # Option - parent issue
   label_select_parent_issue : 親チケットの選択

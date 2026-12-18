@@ -23,6 +23,12 @@
   subtitle_es_indicator: Earned Schedule
   subtitle_evm_incomplete_issues: Incomplete Issues
   subtitle_evm_exclude_issues: Exclude issues
+  label_nav_parent_hours: "Parent issues with estimated time"
+  subtitle_evm_parent_hours: "Parent issues with estimated time"
+  label_parent_hours_alert: "Parent issues hold estimated time"
+  text_parent_hours_alert: "%{count} issue(s), %{hours} in total."
+  label_parent_hours_show: "Show the issues"
+  text_parent_hours_explanation: "A parent issue is a heading for its children, which carry the work, so it should not hold estimated time. The estimated time of these issues is counted in BAC and PV as it is. When the % Done of a parent issue is calculated from its children, the hours of the parent earn no EV. Move the work to a child issue and empty the estimated time of the parent."
   label_overdue_count: "Overdue: %{count}"
   subtitle_evm_modify_issues: Modify issues
   subtitle_evm_new_issues: New issues
@@ -34,6 +40,7 @@
   label_chart_ac_forecast: "AC forecast"
   label_chart_ev_forecast: "EV forecast"
   label_chart_pv_daily: "Daily PV"
+  text_chart_eac_daily_capped: "The daily EAC becomes extremely large at the start, while EV and AC are still small. To keep the other lines readable, the vertical axis stops at 1.5 times the largest value (BAC, EAC, ...), and the part of the daily EAC above it is cut off at the top of the chart."
 
   # Indicator project metrics
   indicator_duration: Planned duration
@@ -53,6 +60,7 @@
 
   # Indicator table header
   indicator_table_header_date: Status date
+  indicator_complete_ev: "% Complete"
   indicator_table_header_today: Status date value
   indicator_table_header_difference: Variance
   indicator_table_header_performance: Performance
@@ -69,7 +77,7 @@
   # Option - main
   label_baseline_use: Baseline for the EVM values
   label_explanation : Explanation
-  label_display_explanation: View explanation of EVM value to sidebar
+  label_close: Close
   label_display_chart: Show the EVM chart
   # Option - parent issue
   label_select_parent_issue : Select parent issue

@@ -119,11 +119,13 @@ module EvmBreakdownContract
     assert_equal [second.to_s, first.to_s], controller_ivar(:evm_chart_data).keys
   end
 
-  def test_the_options_of_the_main_page_are_passed_on
-    get :index, params: { project_id: @project.id, basis_date: "2026-01-08", display_explanation: "1" }
+  # The basis date of the main page is passed on. The explanation of the terms is not here: it is
+  # a dialog of the main page, where every value it explains is shown.
+  def test_the_basis_date_is_passed_on_and_the_page_has_no_explanation
+    get :index, params: { project_id: @project.id, basis_date: "2026-01-08" }
 
-    cfg_param = controller_ivar(:cfg_param)
-    assert_equal [Date.new(2026, 1, 8), "1"], [cfg_param[:basis_date], cfg_param[:display_explanation]]
+    assert_equal Date.new(2026, 1, 8), controller_ivar(:cfg_param)[:basis_date]
+    assert_select "dialog.evm-explanation-dialog", 0
   end
 
   def test_a_user_who_is_not_a_member_is_denied

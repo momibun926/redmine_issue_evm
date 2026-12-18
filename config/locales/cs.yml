@@ -23,6 +23,12 @@
   subtitle_es_indicator: Harmonogram hodnoty
   subtitle_evm_incomplete_issues: Zpožděné úkoly
   subtitle_evm_exclude_issues: Nezahrnuté úkoly
+  label_nav_parent_hours: "Nadřazené úkoly s odhadovaným časem"
+  subtitle_evm_parent_hours: "Nadřazené úkoly s odhadovaným časem"
+  label_parent_hours_alert: "Nadřazené úkoly mají odhadovaný čas"
+  text_parent_hours_alert: "%{count} úkolů, celkem %{hours}."
+  label_parent_hours_show: "Zobrazit úkoly"
+  text_parent_hours_explanation: "Nadřazený úkol je nadpis pro své podúkoly, které nesou práci, proto by neměl mít odhadovaný čas. Odhadovaný čas těchto úkolů se do BAC a PV počítá tak, jak je. Pokud se % hotovo nadřazeného úkolu počítá z podúkolů, hodiny nadřazeného úkolu nevytvářejí EV. Přesuňte práci do podúkolu a odhadovaný čas nadřazeného úkolu nechte prázdný."
   label_overdue_count: "Po termínu: %{count}"
   subtitle_evm_modify_issues: Změněné úkoly
   subtitle_evm_new_issues: Nové úkoly
@@ -34,6 +40,7 @@
   label_chart_ac_forecast: "Prognóza AC"
   label_chart_ev_forecast: "Prognóza EV"
   label_chart_pv_daily: "Denní PV"
+  text_chart_eac_daily_capped: "Denní EAC je na začátku, kdy jsou EV a AC ještě malé, extrémně velké. Aby ostatní čáry zůstaly čitelné, svislá osa končí na 1,5násobku největší hodnoty (BAC, EAC, ...) a část denního EAC nad ní je v horní části grafu oříznuta."
 
   # Indicator project metrics
   indicator_duration: Plánované trvání
@@ -53,6 +60,7 @@
 
   # Indicator table header
   indicator_table_header_date: Datum reportu
+  indicator_complete_ev: "% Dokončeno"
   indicator_table_header_today: Hodnoty k datu reportu
   indicator_table_header_difference: Odchylky
   indicator_table_header_performance: Výkonnost
@@ -69,7 +77,7 @@
   # Option - main
   label_baseline_use: Baseline pro hodnoty EVM
   label_explanation : Vysvětlivky
-  label_display_explanation: Zobrazit vysvětlivky ke zkratkám v bočním panelu
+  label_close: Zavřít
   label_display_chart: Zobrazit EVM graf
   # Option - parent issue
   label_select_parent_issue : Vyberte rodičovské úkoly

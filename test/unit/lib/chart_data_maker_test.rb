@@ -65,10 +65,11 @@ class ChartDataMakerTest < ActiveSupport::TestCase
     perf = ChartDataMaker.performance_chart_data(evm)
 
     assert_equal %i[labels spi cpi cr], perf.keys
-    assert_equal 6, perf[:labels].length
-    assert_equal "[null,1.5,1.67,1.25,null,null]", perf[:spi].to_json
-    assert_equal "[null,1.2,1.25,1.25,null,null]", perf[:cpi].to_json
-    assert_equal "[null,1.8,2.08,1.56,null,null]", perf[:cr].to_json
+    # the chart ends on the finished date (Jan 4), not on the day after the due date
+    assert_equal 4, perf[:labels].length
+    assert_equal "[null,1.5,1.67,1.25]", perf[:spi].to_json
+    assert_equal "[null,1.2,1.25,1.25]", perf[:cpi].to_json
+    assert_equal "[null,1.8,2.08,1.56]", perf[:cr].to_json
   end
 
   # ---- more scenarios (added before splitting evm_chart_data & co. into
@@ -125,14 +126,47 @@ class ChartDataMakerTest < ActiveSupport::TestCase
     perf = ChartDataMaker.performance_chart_data(evm)
     chart = ChartDataMaker.evm_chart_data(evm)
 
-    assert_equal 22, perf[:labels].length
-    assert_equal "[null,2.0,1.67,1.5,1.4,1.33,1.29,1.25,1.11,1.08,1.05,1.03,1.02,1.0,0.93,0.88,null,null,null,null,null,null]",
+    # the performance chart ends on the basis date (Jan 16), the EVM chart runs to the end of the plan
+    assert_equal 16, perf[:labels].length
+    assert_equal "2026-01-16", perf[:labels].last
+    assert_equal "[null,2.0,1.67,1.5,1.4,1.33,1.29,1.25,1.11,1.08,1.05,1.03,1.02,1.0,0.93,0.88]",
                  perf[:spi].to_json
-    assert_equal "[null,2.0,1.82,1.71,1.65,1.6,1.57,1.54,1.54,1.54,1.55,1.55,1.55,1.56,1.56,1.56,null,null,null,null,null,null]",
+    assert_equal "[null,2.0,1.82,1.71,1.65,1.6,1.57,1.54,1.54,1.54,1.55,1.55,1.55,1.56,1.56,1.56]",
                  perf[:cpi].to_json
     # EV: 20% / 50% / 70% of 40h
     assert_equal "[null,8.0,null,null,null,null,null,null,20.0,null,null,null,null,null,28.0,28.0,null,null,null,null,null,null]",
                  chart[:ev].to_json
+  end
+
+  def test_performance_chart_ends_on_the_basis_date_even_when_the_forecast_runs_far_after_it
+    issue = FakeIssue.new(Date.new(2026, 1, 1), Date.new(2026, 1, 20), 40.0, 10, nil, false,
+                          [FakeJournal.new(Time.utc(2026, 1, 2, 1, 0, 0), 10)])
+    options = { basis_date: Date.new(2026, 1, 8), working_hours: 8, forecast: true,
+                etc_method: "method2", exclude_holiday: false, region: nil }
+    evm = CalculateEvmLogic::CalculateEvm.new(nil, [issue], { Date.new(2026, 1, 2) => 8.0 }, options)
+
+    assert_operator ChartDataMaker.evm_chart_data(evm)[:labels].last, :>, "2026-01-20"
+    assert_equal "2026-01-08", ChartDataMaker.performance_chart_data(evm)[:labels].last
+  end
+
+  def test_eac_daily_axis_max_is_nil_when_the_daily_eac_stays_within_the_limit
+    chart = { labels: %w[a b], pv_actual: [10.0, 100.0], ev: [1.0, 50.0], bac: [100.0, 100.0],
+              eac_daily: [150.0, 120.0] }
+
+    assert_nil ChartDataMaker.eac_daily_axis_max(chart)
+  end
+
+  def test_eac_daily_axis_max_is_one_and_a_half_times_the_largest_other_value_rounded_up
+    chart = { labels: %w[a b], pv_actual: [10.0, 19_307.0], bac: [19_307.0, 19_307.0], eac: [nil, 11_646.4],
+              eac_daily: [137_907.14, 15_000.0] }
+
+    # 19307 * 1.5 = 28960.5 -> 29000
+    assert_equal 29_000, ChartDataMaker.eac_daily_axis_max(chart)
+  end
+
+  def test_eac_daily_axis_max_is_nil_without_values
+    assert_nil ChartDataMaker.eac_daily_axis_max(labels: [], pv_actual: [], eac_daily: [])
+    assert_nil ChartDataMaker.eac_daily_axis_max(labels: %w[a], pv_actual: [0.0], eac_daily: [5.0])
   end
 
   def test_module_function_keeps_these_methods_private_if_ever_mixed_in

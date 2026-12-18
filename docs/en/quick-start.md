@@ -27,7 +27,7 @@ EVM is calculated from standard Redmine fields, so the following must be availab
 
 - In the project's **Settings > Modules**, "Issue tracking" and "Time tracking" are enabled
 - For the trackers you use, the standard fields **Start date, Due date and Estimated time** are enabled (check in **Administration > Trackers**)
-- In **Administration > Settings > Issue tracking**, under "Parent tasks attributes", Start date / Due date and % Done are set to "Calculated from subtasks" (the Redmine default)
+- In **Administration > Settings > Issue tracking**, under "Parent tasks attributes", set **Start date / Due date, Priority and % Done all to "Calculated from subtasks"** (the Redmine default). The values of a parent issue then come from its children, so nothing has to be entered on the parent
 
 ## 2. Enable EVM in the project
 
@@ -59,7 +59,9 @@ The minimum setup has **only three rules**.
    - On the day the issue is closed, its whole estimated time is counted as EV.
    - To show progress along the way, update the % Done. On the day you change it, "estimated time × % Done" is counted as EV.
 
-> **Parent and child issues**: the simplest way is to enter the estimated time only on child issues (the issues at the bottom of the tree) and leave it empty on the parent. The plugin calculates PV for each issue, so if the parent also has the total of its children, the hours are counted twice.
+> **Parent and child issues**: a parent issue is a heading for its children. **Do not enter a start date, a due date, an assignee, estimated time or % Done on it**: with the settings of 1-3 above, Redmine fills the dates and the % Done of a parent from its children.
+>
+> Enter the start date, the due date and the estimated time on the child issues (the issues at the bottom of the tree) only. The plugin calculates PV and EV for each issue, so if the parent also has the hours of its children, they are counted twice. A parent whose estimated time is empty adds nothing to PV and EV. If a parent does hold estimated time (for example, an issue that got children later), the main page warns of it: move the hours to a child issue.
 
 ## 4. Reading the page (once a week, just these)
 

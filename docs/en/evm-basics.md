@@ -21,7 +21,7 @@ In short: PV is "how much should be done by now", EV is "how much is actually do
 | Value | Calculation | How to read it |
 | --- | --- | --- |
 | **BAC** | Total estimated time of all issues | The planned size of the whole project |
-| **Complete EV** | EV ÷ BAC | What percentage of the whole is done |
+| **% Complete** (Complete EV) | EV ÷ BAC | What percentage of the whole is done |
 | **SV** | EV − PV | Negative means behind schedule |
 | **CV** | EV − AC | Negative means over cost (more spent time than planned) |
 | **SPI** | EV ÷ PV | Below 1 means behind. 0.8 means "at 80% of the planned pace" |
@@ -72,10 +72,11 @@ Shows the cumulative PV, EV and AC by date.
 - If the **EV line is below the PV line**, you are behind schedule. If the **AC line is above the EV line**, you are over cost.
 - When a baseline is used, the baseline's PV is also shown. The gap to the current PV is the change in the plan (added issues, changed due dates).
 - When "Show forecast line" is enabled in the common setting, forecast lines up to completion are shown too.
+- The daily EAC (the faint dashed line) is extremely large on the first days, when EV and AC are still small. So that it does not squeeze the other lines, the vertical axis stops at 1.5 times the largest of the other values, and the part above it is cut at the top, with a note below the chart.
 
 ### Performance Charts
 
-Shows SPI, CPI and CR over time. Only the days on which PV, EV and AC are calculated are used, so the more often members close issues and log spent time, the more accurate the values are.
+Shows SPI, CPI and CR over time, up to the basis date. Only the days on which PV, EV and AC are calculated are used, so the more often members close issues and log spent time, the more accurate the values are.
 
 ## 6. Common misreadings
 

@@ -23,6 +23,12 @@
   subtitle_es_indicator: "Programación ganada"
   subtitle_evm_incomplete_issues: Problemas incompletos
   subtitle_evm_exclude_issues: Excluir problemas
+  label_nav_parent_hours: "Problemas padre con tiempo estimado"
+  subtitle_evm_parent_hours: "Problemas padre con tiempo estimado"
+  label_parent_hours_alert: "Hay problemas padre con tiempo estimado"
+  text_parent_hours_alert: "%{count} problema(s), %{hours} en total."
+  label_parent_hours_show: "Ver los problemas"
+  text_parent_hours_explanation: "Un problema padre es un título para sus problemas hijos, que llevan el trabajo, por lo que no debe tener tiempo estimado. El tiempo estimado de estos problemas se cuenta tal cual en BAC y PV. Cuando el % completado de un problema padre se calcula a partir de sus hijos, las horas del padre no generan EV. Pase el trabajo a un problema hijo y deje vacío el tiempo estimado del padre."
   label_overdue_count: "Vencidos: %{count}"
   subtitle_evm_modify_issues: Modificar problemas
   subtitle_evm_new_issues: Problemas nuevos
@@ -34,6 +40,7 @@
   label_chart_ac_forecast: "Previsión de AC"
   label_chart_ev_forecast: "Previsión de EV"
   label_chart_pv_daily: "PV diario"
+  text_chart_eac_daily_capped: "El EAC diario es extremadamente grande al comienzo, cuando EV y AC aún son pequeños. Para que se vean bien las demás líneas, el eje vertical se detiene en 1,5 veces el valor máximo (BAC, EAC, ...) y la parte del EAC diario que lo supera queda cortada en la parte superior del gráfico."
 
   # Indicator project metrics
   indicator_duration: Duración planificada
@@ -53,6 +60,7 @@
 
   # Indicator table header
   indicator_table_header_date: Fecha de estado
+  indicator_complete_ev: "% Completado"
   indicator_table_header_today: Valor de fecha de estado
   indicator_table_header_difference: Variación
   indicator_table_header_performance: "Desempeño"
@@ -69,7 +77,7 @@
   # Option - main
   label_baseline_use: "Línea base para el valor EVM"
   label_explanation: "Explicación"
-  label_display_explanation: "Ver explicación del valor EVM en el panel lateral"
+  label_close: "Cerrar"
   label_display_chart: "Mostrar el gráfico EVM"
   # Option - parent issue
   label_select_parent_issue: Seleccionar issue padre

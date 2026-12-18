@@ -109,7 +109,7 @@ class EvmsControllerIconsTest < Redmine::ControllerTest
     get :index, params: { project_id: @project.id, basis_date: "2026-01-08" }
 
     hrefs = css_select(".evm-page-actions a use").pluck("href")
-    assert_equal 3, hrefs.size # report, report list, setting
+    assert_equal 4, hrefs.size # explanation, report, report list, setting
     assert_every_icon_in_its_sprite(hrefs)
   end
 end

@@ -8,6 +8,10 @@ plugins:
 # or switched off here, with the reason).
 AllCops:
   NewCops: enable
+  Exclude:
+    # The script that makes the data of the screen samples is run by hand against a throwaway
+    # Redmine, with rails runner: it is a script, not code of the plugin.
+    - "tools/screenshots/*"
 
 Layout/SpaceAroundMethodCallOperator:
   Enabled: true
@@ -24,6 +28,7 @@ Style/ExponentialNotation:
 Rails/SkipsModelValidations:
   Exclude:
     - "app/controllers/evmbaselines_controller.rb"
+    - "tools/benchmark/*"
 
 Rails/ApplicationRecord:
   Enabled: false
@@ -64,11 +69,9 @@ Style/FrozenStringLiteralComment:
 Metrics/BlockLength:
   Exclude:
     - "init.rb"
+    - "lib/tasks/evm_benchmark.rake"
 
-# Migrations are long by nature
-Metrics/MethodLength:
-  Exclude:
-    - "db/migrate/*"
+# Migrations are long by nature (see Metrics/MethodLength below)
 
 Gemspec/DeprecatedAttributeAssignment: # (renamed from DateAssignment)
   Enabled: true
@@ -273,3 +276,17 @@ Performance/Sum: # (new in 1.8)
 
 Performance/BigDecimalWithNumericArgument: # (new in 1.7)
   Enabled: true
+
+# The tool that makes the data of the measurement (tools/benchmark/) is long by nature
+Metrics/AbcSize:
+  Exclude:
+    - "tools/benchmark/*"
+
+Metrics/MethodLength:
+  Exclude:
+    - "db/migrate/*"
+    - "tools/benchmark/*"
+
+Metrics/ClassLength:
+  Exclude:
+    - "tools/benchmark/*"

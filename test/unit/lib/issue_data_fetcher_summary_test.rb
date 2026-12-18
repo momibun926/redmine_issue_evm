@@ -72,6 +72,36 @@ class IssueDataFetcherSummaryTest < ActiveSupport::TestCase
 
   # The issues that are not counted: no dates, no start date, and the one with a start date but
   # neither a due date nor a version (its condition is NULL, not false).
+  # ---- parent issues that hold estimated time ----------------------------------
+
+  def test_a_parent_with_estimated_time_of_its_own_is_listed
+    update_issue_columns(@parent, estimated_hours: 5)
+
+    assert_equal [@parent.id], @fetcher.parent_issues_with_hours(@project).map(&:id)
+    assert_equal({ count: 1, hours: 5.0 }, @fetcher.parent_hours_summary(@project))
+  end
+
+  def test_a_parent_without_estimated_time_is_not_listed_and_children_with_it_are_not_either
+    # the scenario: the parent has no hours, its children have 8h and 12h
+    assert_empty @fetcher.parent_issues_with_hours(@project)
+    assert_equal({ count: 0, hours: 0.0 }, @fetcher.parent_hours_summary(@project))
+  end
+
+  def test_a_parent_of_a_sub_project_is_listed_for_the_project_but_not_for_another_project
+    sub_parent = create_scenario_issue(@sub_project, "sub parent", [Date.new(2026, 1, 6), Date.new(2026, 1, 8)], 3)
+    create_scenario_issue(@sub_project, "sub child", [Date.new(2026, 1, 6), Date.new(2026, 1, 7)], 2,
+                          parent_issue_id: sub_parent.id)
+
+    assert_equal [sub_parent.id], @fetcher.parent_issues_with_hours(@project).map(&:id)
+    assert_empty @fetcher.parent_issues_with_hours(@other_project)
+  end
+
+  def test_a_parent_is_listed_whether_or_not_it_has_dates
+    update_issue_columns(@parent, estimated_hours: 5, start_date: nil, due_date: nil)
+
+    assert_equal [@parent.id], @fetcher.parent_issues_with_hours(@project).map(&:id)
+  end
+
   def test_excluded_issues_are_the_issues_that_are_not_counted
     assert_equal ids(:undated, :nodate, :no_start), @fetcher.excluded_issues(@project).map(&:id).sort
     assert_equal 3, @fetcher.exclude_issue_count(@project)
@@ -107,18 +137,6 @@ class IssueDataFetcherSummaryTest < ActiveSupport::TestCase
   end
 
   # ---- issue tree and journals -----------------------------------------------
-
-  def test_issue_child_is_the_descendant_closed_last
-    update_issue_columns(@child1, closed_on: Time.utc(2026, 1, 20, 3))
-    update_issue_columns(@child2, closed_on: Time.utc(2026, 1, 23, 3))
-    update_issue_columns(@parent, closed_on: Time.utc(2026, 1, 30, 3)) # the issue itself is not its child
-
-    assert_equal @child2, @fetcher.issue_child(@parent.reload)
-  end
-
-  def test_issue_child_is_nil_for_an_issue_without_children
-    assert_nil @fetcher.issue_child(@child1.reload)
-  end
 
   # The journals of one issue, as issue_journals_by_issue returns them
   def journals_of(issue, basis_date)

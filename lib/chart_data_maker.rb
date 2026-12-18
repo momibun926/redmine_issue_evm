@@ -26,6 +26,8 @@ module ChartDataMaker
   PLOT_DATA_KIND_EVM = %i[pv_actual pv_daily ac ev eac_daily].freeze
   # Series drawn only when the forecast option is on
   PLOT_DATA_KIND_FORECAST = %i[bac eac ac_forecast ev_forecast].freeze
+  # The upper limit of the vertical axis of the EVM chart, to the largest value of the lines other than the daily EAC
+  EAC_DAILY_AXIS_RATIO = 1.5
 
   # Create data for display chart for chartjs.
   #
@@ -92,8 +94,35 @@ module ChartDataMaker
   # @return [Hash] data for performance chart
   def performance_chart_data(evm)
     source = performance_chart_source(evm)
-    dates = chart_dates(evm)
+    dates = performance_chart_dates(evm)
     { labels: dates.map { |date| chart_label(date) } }.merge(performance_chart_series(dates, *source))
+  end
+
+  # The upper limit of the vertical axis of the EVM chart, when the daily EAC goes over it.
+  #
+  # The daily EAC (AC + (BAC - EV) / CPI) is very large on the first days, when EV and AC are small and CPI is
+  # near 0, and it stretches the axis so that the other lines are squeezed at the bottom. The limit is
+  # EAC_DAILY_AXIS_RATIO times the largest value of the other series (BAC, EAC, PV, EV, AC, ...), rounded up to
+  # two significant digits. The part of the daily EAC above it is cut by the chart.
+  #
+  # @param [Hash{Symbol => Array}] chart_data the series of the EVM chart (see #evm_chart_data)
+  # @return [Numeric, nil] the limit, nil when the daily EAC does not go over it (the axis is automatic)
+  def eac_daily_axis_max(chart_data)
+    base = chart_data.except(:labels, :eac_daily).values.flatten.compact.max
+    daily = chart_data[:eac_daily].to_a.compact.max
+    return nil if base.nil? || daily.nil? || base <= 0
+
+    limit = base * EAC_DAILY_AXIS_RATIO
+    daily > limit ? round_up_two_digits(limit) : nil
+  end
+
+  # Round a positive number up to two significant digits (28960 -> 29000).
+  #
+  # @param [Numeric] value positive number
+  # @return [Numeric] rounded up value
+  def round_up_two_digits(value)
+    unit = 10.0**(Math.log10(value).floor - 1)
+    ((value / unit).ceil * unit).round(6)
   end
 
   # create forecast data

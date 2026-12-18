@@ -62,6 +62,8 @@ class EvmsController < BaseevmController
   def create_page_information
     # create chart data
     @evm_chart_data = ChartDataMaker.evm_chart_data(@project_evm)
+    # upper limit of the vertical axis, when the daily EAC goes over it (nil: automatic)
+    @chart_y_max = ChartDataMaker.eac_daily_axis_max(@evm_chart_data)
     # create performance chart data
     @performance_chart_data = ChartDataMaker.performance_chart_data(@project_evm)
     # create other information
@@ -92,8 +94,6 @@ class EvmsController < BaseevmController
   def assign_view_options
     # Basis date of calculate
     @cfg_param[:basis_date] = basis_date_or_today
-    # evm explanation
-    @cfg_param[:display_explanation] = params[:display_explanation]
     # selectable baseline
     @selectable_baseline = BaselineDataFetcher.selectable_baseline_list(@project)
     @cfg_param[:baseline_id] = default_baseline_id
@@ -147,6 +147,7 @@ class EvmsController < BaseevmController
     @breakdown_counts = breakdown_counts
     @overdue_count = overdue_count
     @exclude_count = exclude_issue_count(@project)
+    @parent_hours = parent_hours_summary(@project)
     # baseline difference
     @baseline_variance_amounts = baseline_variance_amounts(@project_evm, @cfg_param[:working_hours],
                                                            @cfg_param[:exclude_holiday], @cfg_param[:region])

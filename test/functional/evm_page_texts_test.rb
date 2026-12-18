@@ -35,9 +35,10 @@ class EvmsPageTextsTest < Redmine::ControllerTest
     assert_equal I18n.t(:label_chart_ev_forecast), labels["ev_forecast"]
   end
 
-  def test_the_explanation_is_a_list_of_definitions
-    get :index, params: { project_id: @project.id, basis_date: "2026-01-08", display_explanation: "true" }
+  def test_the_explanation_is_a_box_of_definitions_for_each_group
+    get :index, params: { project_id: @project.id, basis_date: "2026-01-08" }
 
+    assert_select "dialog .evm-explanation-groups > section.box", 4
     assert_select "dl.evm-explanation", 4
     assert_select "dl.evm-explanation-basis dt", text: "BAC"
     assert_select "dl.evm-explanation-forecast dd", text: I18n.t(:explanation_eac)

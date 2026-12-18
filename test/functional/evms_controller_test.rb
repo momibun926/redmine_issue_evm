@@ -61,7 +61,7 @@ class EvmsControllerTest < Redmine::ControllerTest
   def test_the_cfg_param_is_built_from_the_evm_setting
     create_evm_setting(etc_method: "method3", basis_hours: 7.5, threshold_spi: 0.8, view_forecast: false)
 
-    get :index, params: { project_id: @project.id, basis_date: "2026-01-08", display_explanation: "1" }
+    get :index, params: { project_id: @project.id, basis_date: "2026-01-08" }
 
     cfg_param = controller_ivar(:cfg_param)
     assert_equal "method3", cfg_param[:etc_method]
@@ -69,7 +69,6 @@ class EvmsControllerTest < Redmine::ControllerTest
     assert_equal 0.8, cfg_param[:limit_spi]
     assert_equal false, cfg_param[:forecast]
     assert_equal "jp", cfg_param[:region]
-    assert_equal "1", cfg_param[:display_explanation]
   end
 
   def test_the_cfg_param_has_the_judgement_of_the_setting
@@ -130,7 +129,30 @@ class EvmsControllerTest < Redmine::ControllerTest
     assert_equal "[8.0,16.0,24.0,32.0,40.0,null,null,44.0,48.0,52.0,56.0,60.0,null,null,null]", chart[:pv_actual].to_json
     assert_equal "[null,8.0,16.0,16.0,null,null,null,null,null,null,null,null,null,null,null]", chart[:ac].to_json
     assert_equal "[null,null,20.0,20.0,null,null,null,null,null,null,null,null,null,null,null]", chart[:ev].to_json
-    assert_equal 15, controller_ivar(:performance_chart_data)[:spi].length
+    # the performance chart ends on the basis date (2026-01-08)
+    assert_equal 4, controller_ivar(:performance_chart_data)[:spi].length
+  end
+
+  def test_the_chart_has_no_note_when_the_daily_eac_stays_within_the_axis
+    create_evm_setting
+
+    get :index, params: { project_id: @project.id, basis_date: "2026-01-08" }
+
+    assert_nil controller_ivar(:chart_y_max)
+    assert_select "p.evm-chart-note", 0
+  end
+
+  def test_the_chart_has_the_upper_limit_and_the_note_when_the_daily_eac_goes_over_it
+    create_evm_setting
+
+    with_eac_daily_axis_max(120.0) do
+      get :index, params: { project_id: @project.id, basis_date: "2026-01-08" }
+    end
+
+    assert_equal 120.0, controller_ivar(:chart_y_max)
+    assert_select "p.evm-chart-note", text: I18n.t(:text_chart_eac_daily_capped), count: 1
+    template = css_select("div[data-evm-chart-kind-value=project] template").first
+    assert_equal 120.0, JSON.parse(template.content.to_s)["yMax"]
   end
 
   # ---- baseline ----------------------------------------------------------
@@ -213,5 +235,16 @@ class EvmsControllerTest < Redmine::ControllerTest
     get :index, params: { project_id: "no-such-project" }
 
     assert_response :not_found
+  end
+
+  private
+
+  # Run the block with ChartDataMaker.eac_daily_axis_max returning the value (no mock library needed).
+  def with_eac_daily_axis_max(value)
+    original = ChartDataMaker.method(:eac_daily_axis_max)
+    ChartDataMaker.define_singleton_method(:eac_daily_axis_max) { |_chart_data| value }
+    yield
+  ensure
+    ChartDataMaker.define_singleton_method(:eac_daily_axis_max, original)
   end
 end

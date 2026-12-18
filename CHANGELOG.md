@@ -2,6 +2,33 @@
 
 日本語: [CHANGELOG_ja.md](CHANGELOG_ja.md)
 
+## 7.0.4 (2026-12-18) - performance, a warning for parent issues, the charts, and the explanation in a dialog
+
+### Added
+* A warning about the **parent issues that hold estimated time**. A parent issue is a heading for its children, which carry the work, so it should not have estimated time: a single issue that gets children later becomes a parent with its own hours, and Redmine overwrites its dates and its % Done from the children (with "Calculated from subtasks"), so its own work is not earned. The upper part of the main page shows a band with the count and the total hours, with a link to a new page that lists the issues. Nothing is shown when there is none. **The calculation is not changed**: the hours of a parent are counted in BAC and PV as before.
+
+### Changed
+* The **vertical axis of the EVM chart** has an upper limit. The daily EAC is very large at the start, while EV and AC are still small (7 times BAC in the 1000-issue benchmark data), and it stretched the axis so that the other lines were squeezed at the bottom. When the daily EAC goes over 1.5 times the largest value of the other lines (BAC, EAC, PV, EV, AC, ...), that value (rounded up to two digits) is the upper limit of the axis, the part above it is cut at the top of the chart, and a note is shown below the chart. Otherwise the axis is automatic, as before.
+* The **horizontal axis of the performance chart** ends on the basis date (the finished date, if finished). SPI, CPI and CR have no value after it, but the axis ran to the forecast finish date, as in the EVM chart (years later for a project that is far behind), and the right side was empty.
+* The explanation of the terms is a dialog that **Explanation** at the top right of the main page opens, with a box for each group of the terms in two columns, instead of the sidebar. The option "View explanation of EVM value to sidebar" is removed. It is the browser's own modal (`<dialog>`): Esc, **Close** or a click outside the box closes it.
+
+* The tables of the indicators (the EVM and ES tabs, the breakdown pages and the project overview) are in a frame that scrolls sideways, so a table of many columns does not run out of a narrow screen. The tables themselves are not changed: they can still be copied into a spreadsheet as they are.
+* The charts keep a usable height on a narrow screen: the box of the chart decides it (4.5 : 1 on a wide screen, 2.4 : 1 below 900 px and 1.6 : 1 below 600 px), instead of the fixed ratio of 4.5 : 1.
+* The header of the "Complete EV" column of the indicator tables is translated (the six locales).
+
+### Fixed
+* The EV of a parent issue: a parent earns nothing of its own any more. It was credited with the estimated hours of the descendant that closed last, and that descendant is an issue of the calculation too and earns them itself, so they were counted twice (a project where the setting "Parent tasks attributes / % Done" is "independent of subtasks": with the default, "derived from subtasks", a parent has a done ratio of its own and was never credited this way). The descendant was also read in a way that depends on the database (`ORDER BY closed_on DESC`: PostgreSQL sorts NULL first, MySQL and SQLite last). **The EV, SV, CV, SPI, CPI and CR of a project that has such parent issues change.**
+
+* The user guide says that a parent issue is a heading for its children: no dates, no assignee, no estimated time and no % Done on it, and "Parent tasks attributes" (Start date / Due date, Priority and % Done) set to "Calculated from subtasks".
+
+### Performance
+* The public holidays that were looked up (holidays gem) are kept for the whole process, not for each object of the calculation: every calculation of a page looked the same days up again.
+* The descendants of the parent issues are not read at all any more (a query for each parent issue before): a parent earns nothing of its own, see "Fixed".
+* The working days of the span of the issues are built once in the PV calculation, instead of the days of each issue again.
+* The changes of the done ratio are read as values, not as Journal and JournalDetail records: a project has thousands of these rows and the calculation reads only the date and the new ratio of them.
+* With 1000 issues (PostgreSQL, holidays on, the CPU time of the calculation of a page): the project overview takes 0.13 s instead of 0.52 s and reads the database 10 times instead of 109, the main page 0.22 s instead of 0.57 s and 18 times instead of 117 (with a baseline 0.22 s instead of 0.76 s), the breakdown by version 0.12 s instead of 0.59 s, and the breakdown by parent issue with every parent selected 1.1 s instead of 7.4 s.
+* `rake redmine_issue_evm:benchmark:seed[1000]`, `:run` and `:stages` make a project with many issues and measure the calculations (development only). The tools of the plugin itself are in `tools/`: the benchmark and the scripts that take the screen samples of `images/` again (`tools/README.md`).
+
 ## 7.0.3 (2026-12-17) - a big change of the screens
 
 **Upgrading from 7.0.2: a migration is required.** Run `bundle exec rake redmine:plugins:migrate NAME=redmine_issue_evm RAILS_ENV=production`, then restart Redmine (and run `bin/rails assets:precompile RAILS_ENV=production` if you use it, because the stylesheets and scripts changed). Clear the cache of your browser.

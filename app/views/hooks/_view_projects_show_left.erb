@@ -15,7 +15,8 @@
       <li><%= l(:indicator_table_header_date)%>: <%= evm.basis_date %></li>
       <li><%= l(:label_baseline) %>: <%= baseline_subject %></li>
     </ul>
-    <table class="evm-indicator-table">
+    <div class="evm-table-scroll">
+      <table class="evm-indicator-table">
       <tr>
         <th>BAC</th>
         <th>PV</th>
@@ -46,7 +47,8 @@
         <td><%= evm.today_spi(working_hours) %></td>
         <td><%= evm.today_cpi(working_hours) %></td>
       </tr>
-    </table>
+      </table>
+    </div>
     <p>
       <%= l(:explanation_upper_row) %> <%= l(:explanation_lower_row) %>
     </p>

@@ -3,3 +3,5 @@ doc
 Gemfile.lock
 cspell.config.yaml
 *.patch
+__pycache__
+

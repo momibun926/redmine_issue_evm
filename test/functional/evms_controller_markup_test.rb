@@ -13,13 +13,15 @@ class EvmsControllerMarkupTest < Redmine::ControllerTest
     create_evm_setting
   end
 
-  def test_the_label_of_the_option_checkboxes_points_at_the_checkbox
+  # The explanation of the terms is a dialog that the button at the top right opens, not an
+  # option of the page any more: the main page has no checkbox of its own left.
+  def test_the_explanation_is_opened_by_the_button_at_the_top_right
     get :index, params: { project_id: @project.id, basis_date: "2026-01-12" }
 
-    %w[display_explanation].each do |id|
-      assert_select "input[type=checkbox]##{id}", 1
-      assert_select "label[for=#{id}]", 1
-    end
+    assert_select ".evm-page-actions a[data-evm-dialog-open=evm-explanation]", 1
+    assert_select "dialog.evm-explanation-dialog#evm-explanation", 1
+    assert_select "dialog.evm-explanation-dialog [data-evm-dialog-close]", 1
+    assert_select "fieldset#options input[type=checkbox]", 0
   end
 
   # The options in the layout of the options of Redmine's issue list: a label at the left, the field
@@ -29,10 +31,9 @@ class EvmsControllerMarkupTest < Redmine::ControllerTest
 
     get :index, params: { project_id: @project.id, basis_date: "2026-01-12" }
 
-    assert_select "fieldset#options #list-definition > div", 3
+    assert_select "fieldset#options #list-definition > div", 2
     assert_select "#list-definition > div > div.field > label[for=basis_date]"
     assert_select "#list-definition > div > div.field > label[for=evmbaseline_id]"
-    assert_select "#list-definition label.inline > input#display_explanation"
     assert_select ".evm-div-col", 0
   end
 
@@ -56,9 +57,12 @@ class EvmsControllerMarkupTest < Redmine::ControllerTest
     assert_select "#content > div.evm-page.evm-scheme-standard"
   end
 
-  def test_the_explanation_in_the_sidebar_is_scoped_too
-    get :index, params: { project_id: @project.id, basis_date: "2026-01-08", display_explanation: "true" }
+  # The dialog is in the page (wrapped in .evm-page, so the plugin's CSS reaches it), not in the
+  # sidebar any more.
+  def test_the_explanation_is_in_the_page_itself
+    get :index, params: { project_id: @project.id, basis_date: "2026-01-08" }
 
-    assert_select "#sidebar section.evm-page h4"
+    assert_select "div.evm-page dialog.evm-explanation-dialog", 1
+    assert_select "#sidebar dialog", 0
   end
 end

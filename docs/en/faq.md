@@ -55,7 +55,7 @@ EV is counted **on the day % Done is changed**. If you set % Done when you creat
 
 ### BAC is bigger than I expected
 
-Check that you have not entered estimated time on both a parent issue and its children. The plugin calculates each issue on its own, so if the parent also has the total of its children, it is counted twice. We recommend entering estimated time only on child issues.
+Check that you have not entered estimated time on both a parent issue and its children. The plugin calculates each issue on its own, so if the parent also has the total of its children, it is counted twice. We recommend entering estimated time only on child issues. When a parent issue holds estimated time, the main page shows a warning band (**Parent issues hold estimated time**) with a link to the issues.
 
 ### Days off and holidays are included in PV
 
@@ -84,6 +84,12 @@ With a baseline, the project's EVM page is calculated with **the PV of the lates
 ### Which features should I use first?
 
 The [minimum setup](quick-start.md) is enough: enter the start date, due date and estimated time on issues, log spent time, and close issues when they are done. Add baselines and project reports when you want to manage plan changes or need regular reports.
+
+### May a parent issue have dates, an assignee, estimated time or % Done?
+
+Leave them empty: a parent issue is a heading for its children. In **Administration > Settings > Issue tracking**, set "Parent tasks attributes" (Start date / Due date, Priority and % Done) to "Calculated from subtasks", and the values of a parent come from its children.
+
+Estimated time entered on a parent as well as on its children is counted twice: BAC and PV become twice what was planned. The main page warns of the parent issues that hold estimated time (the band **Parent issues hold estimated time**, with a link to the list); the hours are still counted as they are, so move them to a child issue and empty the estimated time of the parent. This also happens to an issue that was a single issue and got children later: Redmine then overwrites its dates and (with "Calculated from subtasks") its % Done from the children, so its own hours earn no EV. A % Done entered by hand on a parent is earned too, if the parent has estimated time of its own (a parent whose estimated time is empty adds nothing to PV and EV).
 
 ### How big should issues be?
 

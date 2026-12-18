@@ -23,6 +23,90 @@
   text-align: center;
 }
 
+/*** the tables of the indicators: a frame that scrolls sideways, so that a table of many
+     columns does not run out of a narrow screen. The table itself is not changed, so it can
+     still be copied into a spreadsheet as it is. ***/
+.evm-table-scroll {
+  overflow-x: auto;
+}
+
+/*** the box of a chart: it decides the height of the chart (maintainAspectRatio is off in
+     evm_chart_controller.js), so that the chart does not become very low on a narrow screen ***/
+.evm-chart {
+  position: relative;
+  aspect-ratio: 4.5;
+}
+/* the note under a chart (the daily EAC cut by the upper limit of the axis) */
+.evm-page .evm-chart-note {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: var(--evm-muted);
+}
+@media screen and (max-width: 900px) {
+  .evm-chart {
+    aspect-ratio: 2.4;
+  }
+}
+@media screen and (max-width: 600px) {
+  .evm-chart {
+    aspect-ratio: 1.6;
+  }
+}
+
+/*** the dialog of the explanation of the terms (evms/_explanation): a box for each group of
+     the terms, in two columns. The browser draws the backdrop (::backdrop). ***/
+.evm-explanation-dialog {
+  width: min(1150px, 94vw);
+  max-height: 85vh;
+  overflow-y: auto;
+  border: 1px solid #bbb;
+  border-radius: 4px;
+  padding: 0 1em 1em;
+  color: inherit;
+  background-color: #fff;
+}
+.evm-explanation-dialog::backdrop {
+  background-color: rgba(0, 0, 0, 0.4);
+}
+.evm-explanation-head {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1em;
+  padding: 0.6em 0;
+  background-color: #fff;
+}
+.evm-explanation-head h3 {
+  margin: 0;
+}
+.evm-explanation-groups {
+  columns: 2;
+  column-gap: 0.8em;
+}
+.evm-explanation-box {
+  /* the boxes flow into the two columns, none of them broken in two: the groups are of very
+     different lengths, so a column for each would leave one of them half empty */
+  break-inside: avoid;
+  margin: 0 0 0.8em;
+  padding: 0.5em 0.8em;
+}
+.evm-explanation-box h4 {
+  margin-top: 0.2em;
+  font-weight: 800;
+}
+@media screen and (max-width: 700px) {
+  .evm-explanation-groups {
+    columns: 1;
+  }
+}
+@media print {
+  .evm-explanation-dialog {
+    display: none;
+  }
+}
+
 /*** sidebar ***/
 .evm-page dl.evm-explanation {
   width: auto;
@@ -321,6 +405,14 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 6px;
+}
+.evm-page .evm-band-warn {
+  background: var(--evm-caution-bg);
+  border-color: var(--evm-caution-line);
+  color: var(--evm-caution-fg);
+}
+.evm-page .evm-band-warn .evm-note {
+  color: inherit;
 }
 .evm-page .evm-links {
   display: flex;

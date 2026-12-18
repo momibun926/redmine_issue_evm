@@ -9,6 +9,8 @@
     <%# No baseline: the band is only there to lead to the baselines, for those who can make them. %>
     <%= baseline_not_used_band %>
   <% end %>
+  <%# A parent issue that holds estimated time: the warning, and the way to the issues. %>
+  <%= parent_hours_band(project, cfg_param, parent_hours) %>
   <%# The links of the plan: the excluded issues, then the baselines (the variance, a new
       baseline and the setting of the baselines; each only with the permission). %>
   <div class="evm-links">

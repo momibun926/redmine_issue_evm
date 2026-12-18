@@ -18,8 +18,9 @@ Set them under "EVM" in **Administration > Roles and permissions**.
 
 ## Moving between pages
 
-On the Project page (the main page), the top right has **Project report** (a button), **Report list** and **Common setting**. The other pages are linked from inside the page:
+On the Project page (the main page), the top right has **Explanation**, **Project report** (a button), **Report list** and **Common setting**. **Explanation** opens what each value means in a dialog. The other pages are linked from inside the page:
 
+- A warning band (**Parent issues hold estimated time**, with the count and the total hours) appears below the plan overview when a parent issue holds estimated time. **Show the issues** opens a list of them. The hours are counted as they are; the band is there to move them to the children
 - The row below the plan overview (**Review the plan**): **Exclude issues** (with their count), **Check the variance from the baseline** (when there is a baseline), **New Baseline** and **Baseline history**
 - The row below the status against the plan (**Find the causes of delays**): **Incomplete issues** (with the count of the overdue ones), **Versions**, **Assignees**, **Parent issues** and **Trackers** (with the count of their items)
 
@@ -37,7 +38,6 @@ Open **Options** at the top of the page to change what is shown, then click **Ap
 | --- | --- | --- |
 | Status date | all | The date the values are calculated for. When you first open the page, it is today's date on your browser (device) |
 | Baseline for the EVM values | Project | Shown only when there are baselines. The latest baseline unless you choose another. A project that has baselines is always calculated with one of them |
-| Explanation | Project | Shows what each value means in the sidebar |
 | Selection | the four breakdown pages | Choose versions, assignees, parent issues or trackers (several can be chosen) |
 | Show the EVM chart | the four breakdown pages | Shows the EVM chart below the table of each chosen item. Off at first (the tables alone can be compared with little scrolling) |
 
@@ -69,16 +69,20 @@ The page has three parts; the **?** mark next to the heading of each part explai
 
 | Tab | Content |
 | --- | --- |
-| EVM Charts | Cumulative PV, EV and AC. The baseline's PV and forecast lines (when enabled). The legend is in the language of the user |
-| Performance Charts | SPI, CPI and CR over time |
-| Elements of Earned Value Management | BAC, Complete EV, PV, EV, AC, SV, CV, SPI, CPI, CR, EAC, ETC, VAC, TCPI in one table: the upper row in hours, the lower row in days, so that it can be copied into a spreadsheet as it is. The cells of SV, CV, SPI, CPI and CR are in the colors of the judgement of the cards (both rows judged by the values in hours). A **CSV** export link below the table |
+| EVM Charts | Cumulative PV, EV and AC. The baseline's PV and forecast lines (when enabled). The legend is in the language of the user. When the daily EAC becomes extremely large at the start and squeezes the other lines, the part above the upper limit of the axis (1.5 times the largest of BAC, EAC, ...) is cut, with a note below the chart |
+| Performance Charts | SPI, CPI and CR over time, up to the basis date (the finished date, if finished) |
+| Elements of Earned Value Management | BAC, % Complete, PV, EV, AC, SV, CV, SPI, CPI, CR, EAC, ETC, VAC, TCPI in one table: the upper row in hours, the lower row in days, so that it can be copied into a spreadsheet as it is. The cells of SV, CV, SPI, CPI and CR are in the colors of the judgement of the cards (both rows judged by the values in hours). A **CSV** export link below the table |
 | Earned Schedule | SAC, ES, AT, TV, TPI, TEAC, TVAC (in days) in one table |
 
 ![Main page](../../images/screenshot_main1.png)
 
+The dialog that **Explanation** at the top right opens.
+
+![Explanation](../../images/screenshot_explanation.png)
+
 ## Versions / Assignees / Parent issues / Trackers
 
-For each chosen item, shows the EVM values (BAC, Complete EV, PV, EV, AC, SV, CV, SPI, CPI, CR) in one table of one row, in the **Unit of the large values** of the common setting (hours or days; the unit is written below the table), so that it can be copied into a spreadsheet as it is. The cells of SV, CV, SPI, CPI and CR are in the colors of the judgement of the cards of the main page (SV and CV judged in hours; no color for an item with PV 0). With the option **Show the EVM chart**, a chart is shown below each table. Baselines are not used; the values come from the current issues.
+For each chosen item, shows the EVM values (BAC, % Complete, PV, EV, AC, SV, CV, SPI, CPI, CR) in one table of one row, in the **Unit of the large values** of the common setting (hours or days; the unit is written below the table), so that it can be copied into a spreadsheet as it is. The cells of SV, CV, SPI, CPI and CR are in the colors of the judgement of the cards of the main page (SV and CV judged in hours; no color for an item with PV 0). With the option **Show the EVM chart**, a chart is shown below each table. Baselines are not used; the values come from the current issues.
 
 - **Versions**: calculated from the issues of this project (and its subprojects) with that target version. For a version that another project shares, the issues of the other projects are not included.
 - **Assignees**: calculated for each assignee. Issues with no assignee are grouped as "no assigned". The chart (when shown) has the estimated working hours per day and a line for "Basis hours of day".
@@ -90,6 +94,10 @@ For each chosen item, shows the EVM values (BAC, Complete EV, PV, EV, AC, SV, CV
 ## Incomplete issues
 
 Issues whose due date is on or before the status date but that are not closed (and not 100% done), the oldest due date first. The heading shows how many of them are overdue (due date before the status date). The page opens from the **Incomplete issues** link of "Find the causes of delays" on the main page, with the status date of the main page. **Back** returns to the main page with the same status date and baseline.
+
+## Parent issues with estimated time
+
+The issues of the project (and of its sub projects) that have children and estimated time of their own. A parent issue is a heading for its children, which carry the work, so it should not hold estimated time. The page lists them with the count and the total hours, and says what to do: move the work to a child issue and empty the estimated time of the parent. The hours are counted in BAC and PV as they are, so the values do not change until you do. The page opens from the warning band of the main page (it is not shown when there is no such issue). **Back** returns to the main page.
 
 ## Exclude issues
 

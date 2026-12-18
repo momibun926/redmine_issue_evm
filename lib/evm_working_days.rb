@@ -4,6 +4,17 @@
 # (Administration > Settings > Issue tracking), the holidays are those of the
 # region (holidays gem).
 module EvmWorkingDays
+  # Whether a date is a public holiday, for each [date, region]. Shared by every
+  # object and thread of the process: the holidays do not depend on the user or
+  # the project, and they change only with the holidays gem (a restart). It is
+  # a few hundred small entries for each region.
+  HOLIDAY_CACHE = Concurrent::Map.new
+
+  # Forget the holidays that were looked up (the tests that replace Holidays.on need it).
+  def self.clear_holiday_cache!
+    HOLIDAY_CACHE.clear
+  end
+
   # Working days between two dates.
   # When exclude_holiday is on, the non-working days of Redmine
   # (Administration > Settings > Issue tracking) and the public holidays of
@@ -40,18 +51,13 @@ module EvmWorkingDays
   end
 
   # Whether a date is a public holiday of the region (holidays gem). Each date
-  # is looked up once for each object: the issues of a project share most of
-  # their days.
+  # and region is looked up once for the whole process (see HOLIDAY_CACHE):
+  # the calculations of a page make many objects that need the same days.
   #
   # @param [Date] date date
   # @param [String] region region of the holidays
   # @return [Boolean] true if it is a holiday
   def public_holiday?(date, region)
-    @holiday_cache ||= {}
-    key = [date, region]
-    @holiday_cache.fetch(key) do
-      holidays = Holidays.on(date, region)
-      @holiday_cache[key] = holidays.present?
-    end
+    HOLIDAY_CACHE.compute_if_absent([date, region]) { Holidays.on(date, region).present? }
   end
 end
