@@ -19,7 +19,7 @@ class EvmHookViewListener < Redmine::Hook::ViewListener
   def view_projects_show_left(context)
     evm_setting = Evmsetting.find_by(project_id: context[:project].id)
     locals = evm_setting.present? ? overview_locals(context[:project], evm_setting) : {}
-    # rendar partial view
+    # render partial view
     context[:controller].send(:render_to_string,
                               partial: "hooks/view_projects_show_left",
                               locals: { project: context[:project],

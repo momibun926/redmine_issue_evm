@@ -40,7 +40,7 @@ module ChartDataMaker
       [evm.finished_date, evm.basis_date].compact.min
     end
 
-    # Get duretion of chart
+    # Get duration of chart
     #
     # @param [CalculateEvm] evm evm calculation object
     # @return [Hash] duration for chart

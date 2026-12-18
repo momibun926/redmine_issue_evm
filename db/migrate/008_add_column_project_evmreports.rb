@@ -1,4 +1,4 @@
-# add column for actility page
+# add column for activity page
 #
 class AddColumnProjectEvmreports < ActiveRecord::Migration[4.2]
   # add col for activity page

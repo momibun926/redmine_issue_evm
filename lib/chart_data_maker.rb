@@ -32,7 +32,7 @@ module ChartDataMaker
   # Create data for display chart for chartjs.
   #
   # 1. basis EVM data for chart
-  # 2. You chseck forecast option is on, add follows data
+  # 2. You check forecast option is on, add follows data
   # * BAC top line
   # * EAC top line
   # * forecast AC (forecast finish date)
@@ -129,7 +129,7 @@ module ChartDataMaker
   #
   # @param [CalculateEvm] evm evm object
   # @param [Hash] chart_duration start date and end date for chart
-  # @return [Hash] forechat data fro chart
+  # @return [Hash] forecast data for chart
   def create_forecast_chart_data_source(evm, chart_duration)
     start_date = chart_duration[:start_date]
     end_date = chart_duration[:end_date]
@@ -145,7 +145,7 @@ module ChartDataMaker
     }
   end
 
-  # create evm chart data sourcea
+  # create evm chart data source
   #
   # @param [CalculateEvm] evm evm object
   # @return [Hash] evm data for chart

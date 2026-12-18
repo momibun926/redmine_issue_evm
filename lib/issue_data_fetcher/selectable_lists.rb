@@ -18,7 +18,7 @@ module IssueDataFetcher
     # sort by assignee id.
     #
     # @param [Project] proj project object
-    # @return [Hash] assigenee name, assigned_to_id
+    # @return [Hash] assignee name, assigned_to_id
     def selectable_assignee_list(proj)
       assignee_ids(proj).index_by { |id| assignee_name(id) }
     end

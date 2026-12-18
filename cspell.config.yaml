@@ -1,19 +1,87 @@
 version: "0.2"
-ignorePaths: []
-dictionaryDefinitions: []
-dictionaries: []
+# Spell check of the plugin: `npx cspell --no-progress "**/*.{rb,erb,rsb,js,css,yml,yaml,md,rake,sh,py}"`
+# (run by hand; it is not part of the GitHub Actions tests).
+ignorePaths:
+  # Six languages (en, ja, es, cs, pt, zh): a spell check in English does not fit them.
+  - config/locales/*.yml
+  - .git
+  - images
 words:
+  - aevm
+  - autofocus
+  - autoloaded
+  - basedon
+  - baseevm
+  - bordercolor
+  - calcetc
+  - chartjs
+  - cputime
+  - cwday
+  - cweek
+  - darkred
+  - dlopper
+  - ecommerce
+  - emsp
+  - evmassignees
   - evmbaseline
+  - evmbaselinediffdetails
   - evmbaselines
+  - evmexcludes
+  - evmincompletes
+  - evmparenthours
+  - evmparentissues
   - evmreport
   - evmreports
   - evms
+  - evmsetting
   - evmsettings
-  - Issuevm
-  - Redmine
-  - Shen
+  - evmtrackers
+  - evmversions
+  - fexample
+  - fieldset
+  - fieldsets
+  - firstname
+  - fullpath
+  - gantt
+  - givable
+  - gteq
+  - hajime
+  - hotwired
+  - hrefs
+  - importmap
+  - issuelist
+  - issuevm
+  - ivar
+  - javascripts
+  - jnls
+  - jsmith
+  - labelledby
+  - lastname
+  - linecap
+  - linejoin
+  - lteq
+  - myproject
+  - nakagama
+  - networkidle
+  - noassign
+  - nodata
+  - nodate
+  - onclick
+  - pids
+  - previus
+  - rowspan
+  - rubo
+  - rubocop
+  - setable
+  - shen
+  - strat
+  - stylesheet
+  - tabindex
   - tcpi
   - teac
+  - textilizable
+  - tmonth
   - tvac
-ignoreWords: []
-import: []
+  - tweek
+  - tyear
+  - wikitoolbar

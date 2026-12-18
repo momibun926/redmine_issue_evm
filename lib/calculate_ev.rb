@@ -62,7 +62,7 @@ class CalculateEv < BaseCalculateEvm
 
   # Calculate EV.
   # 1.closed issue
-  # 2.progless issue (setted done ratio)
+  # 2. progress issue (set done ratio)
   #
   # A parent issue earns nothing of its own here: its children are issues of
   # the calculation too and each of them earns its own estimated hours, so
@@ -94,7 +94,7 @@ class CalculateEv < BaseCalculateEvm
     # 1.closed issue
     if issue.closed?
       add_closed_issue_earned_value(issue, basis_date, temp_ev)
-    # 2.progless issue (setted done ratio)
+    # 2. progress issue (set done ratio)
     elsif issue.done_ratio.positive?
       create_ev_from_journals(issue, basis_date, temp_ev)
     else

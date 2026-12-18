@@ -95,7 +95,7 @@ class CalculatePv < BaseCalculateEvm
   private
 
   # Calculate PV.
-  # if due date is nil , set varsion due date.
+  # if due date is nil , set version due date.
   #
   # @note If the due date has not been entered, we will use the due date of the version
   # @param [Issue] issues target issues of EVM

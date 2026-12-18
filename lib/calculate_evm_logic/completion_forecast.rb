@@ -94,7 +94,7 @@ module CalculateEvmLogic
     # div value fo etc
     #
     # @param [Numeric] hours hours per day
-    # @return [nymeric] div value
+    # @return [numeric] div value
     def etc_div_value(hours = 1)
       case @etc_method
       when "method1"
