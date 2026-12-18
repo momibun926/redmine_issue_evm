@@ -401,9 +401,9 @@ curl -H "X-Redmine-API-Key: <APIアクセスキー>" "https://redmine.example.co
 ## 開発環境
 以下の環境で開発とテストをしています。
 
-* Redmine 7.0.2
+* Redmine 7.0.4
 * Ruby 4.0.0
-* Rails 8.1.3
+* Rails 8.1.4.1
 * PostgreSQL
 
 ## テスト
@@ -421,7 +421,7 @@ rubocop
 ```
 
 ## 自動テスト（GitHub Actions）
-ブランチ master と redmine7 へのpushとプルリクエストのたびに、GitHub Actions がRuboCop、自動読み込みのチェック、テストを実行します（Redmine 7.0.2、Ruby 4.0、PostgreSQL）。設定は `.github/workflows/tests.yml` にあります。結果はリポジトリの「Actions」タブで見られます。同じタブから手動でも実行できます。
+ブランチ master と redmine7 へのpushとプルリクエストのたびに、GitHub Actions がRuboCop、自動読み込みのチェック、テストを実行します（Redmine 7.0.4、Ruby 4.0、PostgreSQL）。設定は `.github/workflows/tests.yml` にあります。結果はリポジトリの「Actions」タブで見られます。同じタブから手動でも実行できます。
 
 ## 開発への参加
 1. Fork it

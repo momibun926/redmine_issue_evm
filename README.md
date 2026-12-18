@@ -397,9 +397,9 @@ curl -H "X-Redmine-API-Key: <API access key>" "https://redmine.example.com/proje
 ## Environment
 The plugin is developed and tested with:
 
-* Redmine 7.0.2
+* Redmine 7.0.4
 * Ruby 4.0.0
-* Rails 8.1.3
+* Rails 8.1.4.1
 * PostgreSQL
 
 ## Tests
@@ -417,7 +417,7 @@ rubocop
 ```
 
 ## Continuous integration (GitHub Actions)
-On every push and pull request to the master and redmine7 branches, GitHub Actions runs RuboCop, the autoload check and the tests (Redmine 7.0.2, Ruby 4.0, PostgreSQL). The settings are in `.github/workflows/tests.yml`. The results are on the "Actions" tab of the repository, where you can also start a run by hand.
+On every push and pull request to the master and redmine7 branches, GitHub Actions runs RuboCop, the autoload check and the tests (Redmine 7.0.4, Ruby 4.0, PostgreSQL). The settings are in `.github/workflows/tests.yml`. The results are on the "Actions" tab of the repository, where you can also start a run by hand.
 
 ## Contributing
 1. Fork it
