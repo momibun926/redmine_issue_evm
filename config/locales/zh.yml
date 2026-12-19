@@ -31,6 +31,11 @@ zh:
   label_parent_hours_show: "查看工作项"
   text_parent_hours_explanation: "父工作项是汇总子工作项的标题，工作由子工作项承担，因此不应填写预估工时。这些工作项的预估工时仍按原值计入 BAC 和 PV。当父工作项的完成百分比由子工作项计算时，父工作项自己的工时不会产生 EV。请把工作移到子工作项，并清空父工作项的预估工时。"
   label_overdue_count: "已逾期 %{count} 项"
+  label_risk_overdue: "已逾期・未完成"
+  label_risk_not_started: "已到开始日・未开始"
+  label_risk_overrun_closed: "超出预估・已完成"
+  label_risk_overrun_open: "超出预估・未完成"
+  label_risk_count: "%{count} 项"
   subtitle_evm_modify_issues: 已变更的工作项
   subtitle_evm_new_issues: 新增的工作项
   subtitle_evm_remove_issues: 已移除的工作项

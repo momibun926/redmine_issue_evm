@@ -9,9 +9,10 @@ module EvmStatusHelper
   #
   # @param [CalculateEvm] project_evm EVM of the project
   # @param [Hash] cfg_param params (thresholds, :working_hours, :display_unit)
+  # @param [EvmHiddenRisks, nil] hidden_risks the delays and overruns shown on the cards of SV and CV
   # @return [String] html
-  def status_cards(project_evm, cfg_param)
-    cards = STATUS_INDICATORS.map { |indicator| status_card(indicator, project_evm, cfg_param) }
+  def status_cards(project_evm, cfg_param, hidden_risks = nil)
+    cards = STATUS_INDICATORS.map { |indicator| status_card(indicator, project_evm, cfg_param, hidden_risks) }
     tag.div(safe_join(cards), class: "evm-cards evm-cards-status")
   end
 
@@ -20,13 +21,49 @@ module EvmStatusHelper
   # @param [Symbol] indicator :sv, :cv, :spi, :cpi or :cr
   # @param [CalculateEvm] project_evm EVM of the project
   # @param [Hash] cfg_param params
+  # @param [EvmHiddenRisks, nil] hidden_risks the delays and overruns (SV and CV)
   # @return [String] html
-  def status_card(indicator, project_evm, cfg_param)
+  def status_card(indicator, project_evm, cfg_param, hidden_risks = nil)
     value = project_evm.public_send(:"today_#{indicator}")
     state = evm_judgement(indicator, value, cfg_param) if evm_planned?(project_evm)
     shown, unit, sub = status_card_value(indicator, value, cfg_param)
+    risks = hidden_risk_rows(hidden_risks.groups_of(indicator), state, cfg_param) if hidden_risks
     evm_card(indicator.to_s.upcase, shown, caption: l(:"label_caption_#{indicator}"), unit: unit, sub: sub,
-                                           badge: evm_judgement_badge(indicator, state), kind: state)
+                                           badge: evm_judgement_badge(indicator, state), kind: state,
+                                           extra: risks)
+  end
+
+  # The rows of the delays (SV) or the overruns (CV) that the total can hide:
+  # the count of the issues and their hours, in the unit of the setting. When
+  # the card is judged good but there is such an issue, the row stands out:
+  # the total looks good only because others offset it. When the card is
+  # judged caution or late, it warns already, and the rows are plain.
+  #
+  # @param [Hash{Symbol => EvmHiddenRisks::Group}] groups groups of the card
+  # @param [Symbol, nil] state judgement of the card
+  # @param [Hash] cfg_param params (:working_hours, :display_unit)
+  # @return [String, nil] html, nil when the card has no group
+  def hidden_risk_rows(groups, state, cfg_param)
+    return nil if groups.empty?
+
+    rows = groups.map do |name, group|
+      shown, unit, = evm_hours_and_days(group.hours, cfg_param[:working_hours], cfg_param[:display_unit])
+      amount = safe_join([l(:label_risk_count, count: group.count), "#{shown} #{unit}"], " ")
+      tag.div(safe_join([tag.span(l(:"label_risk_#{name}"), class: "evm-risk-name"),
+                         tag.span(amount, class: "evm-risk-amount")]),
+              class: ["evm-risk", hidden_risk_kind(group, state)], data: { risk: name })
+    end
+    tag.div(safe_join(rows), class: "evm-risks")
+  end
+
+  # The look of a row of the hidden risks: faint when it has no issue, standing out when the card
+  # is judged good although it has some, plain otherwise.
+  #
+  # @return [String, nil] class of the row
+  def hidden_risk_kind(group, state)
+    return "evm-risk-none" unless group.any?
+
+    "evm-risk-alert" if state == :good
   end
 
   # The value of a card: the hours in the unit of the setting (the other unit

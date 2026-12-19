@@ -32,6 +32,11 @@ ja:
   label_parent_hours_show: "チケットを見る"
   text_parent_hours_explanation: "親チケットは、作業を持つ子チケットをまとめる見出しなので、予定工数を入れないでください。これらのチケットの予定工数は、そのまま BAC と PV に数えます。親チケットの進捗率を子チケットから算出している場合、親の工数は EV になりません。作業は子チケットに移し、親チケットの予定工数は空にしてください。"
   label_overdue_count: "期日超過 %{count} 件"
+  label_risk_overdue: "期日超過・未完了"
+  label_risk_not_started: "開始日超過・未着手"
+  label_risk_overrun_closed: "予定超過・完了"
+  label_risk_overrun_open: "予定超過・未完了"
+  label_risk_count: "%{count} 件"
   subtitle_evm_modify_issues: 変更されたチケット
   subtitle_evm_new_issues: 追加されたチケット
   subtitle_evm_remove_issues: 除外になったチケット

@@ -423,6 +423,35 @@
 .evm-page .evm-cards-status {
   grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
 }
+/* the delays and overruns that the totals of SV and CV can hide */
+.evm-page .evm-risks {
+  margin-top: 8px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--evm-border);
+  display: grid;
+  gap: 2px;
+  font-size: 13px;
+}
+.evm-page .evm-risk {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 8px;
+  padding: 2px 6px;
+  border-radius: 5px;
+}
+.evm-page .evm-risk-amount {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.evm-page .evm-risk-none {
+  color: var(--evm-muted);
+}
+.evm-page .evm-risk-alert {
+  background: var(--evm-late-bg);
+  color: var(--evm-late-fg);
+  font-weight: 700;
+}
 .evm-page .evm-count,
 .evm-page .evm-count-late {
   display: inline-block;

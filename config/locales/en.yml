@@ -30,6 +30,11 @@
   label_parent_hours_show: "Show the issues"
   text_parent_hours_explanation: "A parent issue is a heading for its children, which carry the work, so it should not hold estimated time. The estimated time of these issues is counted in BAC and PV as it is. When the % Done of a parent issue is calculated from its children, the hours of the parent earn no EV. Move the work to a child issue and empty the estimated time of the parent."
   label_overdue_count: "Overdue: %{count}"
+  label_risk_overdue: "Overdue, not finished"
+  label_risk_not_started: "Past start, not started"
+  label_risk_overrun_closed: "Over estimate, finished"
+  label_risk_overrun_open: "Over estimate, not finished"
+  label_risk_count: "%{count} issues"
   subtitle_evm_modify_issues: Modify issues
   subtitle_evm_new_issues: New issues
   subtitle_evm_remove_issues: Remove issues

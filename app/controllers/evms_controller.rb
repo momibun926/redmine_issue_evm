@@ -68,6 +68,8 @@ class EvmsController < BaseevmController
     @performance_chart_data = ChartDataMaker.performance_chart_data(@project_evm)
     # create other information
     create_other_information
+    # the delays and overruns that the totals of SV and CV can hide
+    @hidden_risks = hidden_risks
     # for create report
     create_report_param
   end
@@ -160,6 +162,14 @@ class EvmsController < BaseevmController
   def overdue_count
     basis_date = @cfg_param[:basis_date]
     overdue_issue_count(incomplete_project_issues(@project, basis_date), basis_date)
+  end
+
+  # The delays and overruns that the totals of SV and CV can hide, for their cards.
+  #
+  # @return [EvmHiddenRisks] the issues of each group
+  def hidden_risks
+    EvmHiddenRisks.new(evm_issues(@project), BaselineDataFetcher.project_baseline(@cfg_param[:baseline_id]),
+                       @cfg_param[:basis_date])
   end
 
   # Counts of the items of the breakdown pages, for their links.

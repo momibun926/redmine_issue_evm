@@ -30,6 +30,11 @@
   label_parent_hours_show: "Ver los problemas"
   text_parent_hours_explanation: "Un problema padre es un título para sus problemas hijos, que llevan el trabajo, por lo que no debe tener tiempo estimado. El tiempo estimado de estos problemas se cuenta tal cual en BAC y PV. Cuando el % completado de un problema padre se calcula a partir de sus hijos, las horas del padre no generan EV. Pase el trabajo a un problema hijo y deje vacío el tiempo estimado del padre."
   label_overdue_count: "Vencidos: %{count}"
+  label_risk_overdue: "Vencidos, sin terminar"
+  label_risk_not_started: "Iniciados, sin comenzar"
+  label_risk_overrun_closed: "Sobre lo estimado, terminados"
+  label_risk_overrun_open: "Sobre lo estimado, sin terminar"
+  label_risk_count: "%{count} problemas"
   subtitle_evm_modify_issues: Modificar problemas
   subtitle_evm_new_issues: Problemas nuevos
   subtitle_evm_remove_issues: Eliminar problemas

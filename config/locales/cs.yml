@@ -30,6 +30,11 @@
   label_parent_hours_show: "Zobrazit úkoly"
   text_parent_hours_explanation: "Nadřazený úkol je nadpis pro své podúkoly, které nesou práci, proto by neměl mít odhadovaný čas. Odhadovaný čas těchto úkolů se do BAC a PV počítá tak, jak je. Pokud se % hotovo nadřazeného úkolu počítá z podúkolů, hodiny nadřazeného úkolu nevytvářejí EV. Přesuňte práci do podúkolu a odhadovaný čas nadřazeného úkolu nechte prázdný."
   label_overdue_count: "Po termínu: %{count}"
+  label_risk_overdue: "Po termínu, nedokončené"
+  label_risk_not_started: "Po začátku, nezahájené"
+  label_risk_overrun_closed: "Nad odhad, dokončené"
+  label_risk_overrun_open: "Nad odhad, nedokončené"
+  label_risk_count: "%{count} úkolů"
   subtitle_evm_modify_issues: Změněné úkoly
   subtitle_evm_new_issues: Nové úkoly
   subtitle_evm_remove_issues: Odstraněné úkoly

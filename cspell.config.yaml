@@ -66,6 +66,7 @@ words:
   - noassign
   - nodata
   - nodate
+  - nums
   - onclick
   - pids
   - previus

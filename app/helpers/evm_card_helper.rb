@@ -119,13 +119,15 @@ module EvmCardHelper
   # @param [String] value the large value
   # @param [Hash] options :caption (after the name), :unit (after the value),
   #   :sub (the line below), :badge (html at the right of the name),
-  #   :kind (bac, pv, ev, ac, or a judgement state: the color of the top line)
+  #   :kind (bac, pv, ev, ac, or a judgement state: the color of the top line),
+  #   :extra (html at the bottom of the card)
   # @return [String] html
   def evm_card(name, value, options = {})
     tag.div(class: ["evm-card", options[:kind] && "evm-card-#{options[:kind]}"]) do
       safe_join([evm_card_head(name, options[:caption], options[:badge]),
                  evm_card_value(value, options[:unit]),
-                 evm_card_sub(options[:sub])].compact)
+                 evm_card_sub(options[:sub]),
+                 options[:extra]].compact)
     end
   end
 

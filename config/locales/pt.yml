@@ -30,6 +30,11 @@ pt:
   label_parent_hours_show: "Ver as questões"
   text_parent_hours_explanation: "Uma questão pai é um título para suas questões filhas, que carregam o trabalho, por isso não deve ter tempo estimado. O tempo estimado dessas questões é contado como está no BAC e no PV. Quando o % concluído de uma questão pai é calculado a partir das filhas, as horas da pai não geram EV. Passe o trabalho para uma questão filha e deixe vazio o tempo estimado da pai."
   label_overdue_count: "Atrasadas: %{count}"
+  label_risk_overdue: "Atrasadas, não concluídas"
+  label_risk_not_started: "Iniciadas, não começadas"
+  label_risk_overrun_closed: "Acima da estimativa, concluídas"
+  label_risk_overrun_open: "Acima da estimativa, não concluídas"
+  label_risk_count: "%{count} questões"
   subtitle_evm_modify_issues: Modificar questões
   subtitle_evm_new_issues: Novas questões
   subtitle_evm_remove_issues: Remover questões
