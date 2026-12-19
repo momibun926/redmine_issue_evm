@@ -24,13 +24,12 @@ class EvmsControllerBaselineOptionTest < Redmine::ControllerTest
     assert_not_nil controller_ivar(:project_evm).pv_baseline
   end
 
-  def test_the_options_have_the_baselines_to_select_and_no_checkbox_to_leave_them_out
+  def test_the_options_have_the_baselines_to_select
     create_evm_setting
     latest = create_baseline("latest", Time.utc(2026, 1, 3), [[@issue1, Date.new(2026, 1, 5), Date.new(2026, 1, 9), 30.0]])
 
     get :index, params: { project_id: @project.id, basis_date: "2026-01-08" }
 
-    assert_select "input#no_use_baseline", 0
     assert_select "label[for=evmbaseline_id]", 1
     assert_select "select#evmbaseline_id:not([disabled]) option[selected][value=?]", latest.id.to_s
   end

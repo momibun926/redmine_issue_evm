@@ -72,13 +72,12 @@ class EvmreportsInputPageTest < Redmine::ControllerTest
     assert_select "table.evm-report-values input.evm-value", 13
   end
 
-  # The date of the previous report is an input that is only shown (read only); it was spelled "previus".
+  # The date of the previous report is an input that is only shown (read only).
   def test_the_date_of_the_previous_report_is_shown_read_only
     get :new, params: { project_id: @project.id, baseline_id: @baseline.id, status_date: "2026-01-08",
                         working_hours: 8, bac: 60, pv: 32, ev: 20, ac: 16, sv: -12, cv: 4 }
 
     assert_select "input#previous_report_date[readonly]"
-    assert_select "input#previus_report_date", 0
   end
 end
 

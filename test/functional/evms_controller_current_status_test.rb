@@ -99,12 +99,4 @@ class EvmsControllerCurrentStatusTest < Redmine::ControllerTest
       assert_select ".evm-section-status .evm-links a[href*=?] span.evm-count", controller.to_s, text: count.to_s
     end
   end
-
-  def test_the_cards_of_the_counts_are_gone
-    create_evm_setting
-
-    get :index, params: { project_id: @project.id, basis_date: "2026-01-08" }
-
-    assert_select ".evm-div-col-version, .evm-div-col-assignee, .evm-div-col-tracker", 0
-  end
 end

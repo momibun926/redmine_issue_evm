@@ -97,6 +97,15 @@ module EvmFunctionalTestSupport
     baseline
   end
 
+  # A parent issue in the week of 2026-01-19 (estimated hours: `hours`, nil for none) with one
+  # child of 8h. Returns the parent, reloaded.
+  def create_parent_with_child(subject, hours)
+    parent = create_scenario_issue(@project, subject, [Date.new(2026, 1, 19), Date.new(2026, 1, 23)], hours)
+    create_scenario_issue(@project, "#{subject} child", [Date.new(2026, 1, 19), Date.new(2026, 1, 20)], 8,
+                          parent_issue_id: parent.id)
+    parent.reload
+  end
+
   # The link with the label (a link of class "icon") has the icon, a symbol of the sprite of
   # Redmine, in front of the label.
   def assert_link_icon(label, icon)
@@ -131,5 +140,31 @@ module EvmFunctionalTestSupport
                          view_issuelist: true, etc_method: "method2", basis_hours: 8,
                          threshold_spi: 0.9, threshold_cpi: 0.9, threshold_cr: 0.9,
                          region: "jp" }.merge(attributes))
+  end
+end
+
+# The reports of the scenario project, for the tests of the pages of the reports.
+module EvmReportTestSupport
+  private
+
+  # A report of the project, of the baseline @baseline if there is one, written by user 3 on 2026-01-09.
+  # The attributes override these values (project_id, created_on, ...).
+  def create_report(status_date, text, attributes = {})
+    ProjectEvmreport.create!({ project_id: @project.id, status_date: status_date, report_text: text,
+                               baseline_id: @baseline&.id, evm_bac: 1.0, author_id: 3, create_user_id: 3,
+                               update_user_id: 3, created_on: Time.utc(2026, 1, 9),
+                               updated_on: Time.utc(2026, 1, 9) }.merge(attributes))
+  end
+
+  # Values of the main page's report link (hours); working_hours 8h per day
+  def new_report_params
+    { project_id: @project.id, baseline_id: @baseline.id, status_date: "2026-01-08", working_hours: 8,
+      bac: 60, pv: 32, ev: 20, ac: 16, sv: -12, cv: 4 }
+  end
+
+  # The fields of the report form, as they are sent to create or update a report
+  def report_params(status_date)
+    { baseline_id: @baseline.id, status_date: status_date, report_text: "new text",
+      evm_bac: 7.5, evm_pv: 4.0, evm_ev: 2.5, evm_ac: 2.0, evm_sv: -1.5, evm_cv: 0.5 }
   end
 end
