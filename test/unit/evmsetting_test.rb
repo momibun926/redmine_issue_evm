@@ -19,7 +19,7 @@ class EvmsettingTest < ActiveSupport::TestCase
     assert_equal(-16.0, setting.late_threshold(:cv))
     assert_equal 0.9, setting.late_threshold(:spi)
     cautions = Evmsetting::INDICATORS.map { |name| setting.caution_threshold(name) }
-    assert_equal [0.0, 0.0, 1.0, 1.0, 1.0], cautions
+    assert_equal [-8.0, -8.0, 0.95, 0.95, 0.95], cautions
     assert_equal "standard", setting.color_scheme_name
     assert_equal "hour", setting.display_unit_name
   end
@@ -44,6 +44,7 @@ class EvmsettingTest < ActiveSupport::TestCase
   def test_the_caution_of_the_hours_has_to_be_above_the_late_value
     assert_not build_setting(caution_sv: -20).valid?, "below the default late value of SV (-16 h)"
     assert_not build_setting(threshold_cv: 2, caution_cv: 2).valid?, "equal to the late value"
+    assert_not build_setting(threshold_sv: -8).valid?, "at the default caution value of SV (-8 h)"
     assert build_setting(threshold_cv: -20, caution_cv: -18).valid?
   end
 

@@ -148,8 +148,8 @@ A setting for each project. The page to create it opens the first time you open 
 | ETC calculation method | Optimistic / Normal / Pessimistic | one of them (required) |
 | Show forecast line | Shows forecast lines in the EVM chart | checkbox |
 | SPI / CPI / CR threshold (late) | Values at or below this are late | more than 0, up to 0.99 |
-| Caution of SPI / CPI / CR | Values below this (and above the late threshold) need caution. Empty: `1.0` | more than the late threshold, up to 1.0 |
-| SV / CV threshold (late) and caution | In hours (h). Values at or below the late threshold are late, values below the caution threshold need caution. Empty: late `-16`, caution `0` (shown pale in the empty fields) | numbers (the caution threshold is greater than the late one) |
+| Caution of SPI / CPI / CR | Values below this (and above the late threshold) need caution. Empty: `0.95` | more than the late threshold, up to 1.0 |
+| SV / CV threshold (late) and caution | In hours (h). Values at or below the late threshold are late, values below the caution threshold need caution. Empty: late `-16`, caution `-8` (shown pale in the empty fields) | numbers (the caution threshold is greater than the late one) |
 | Color scheme | Colors used for the judgement (cards, cells of the tables, performance chart): Standard / For color vision deficiency / Monochrome | choose from the list |
 | Unit of the large values | Hours / Days | one of them |
 

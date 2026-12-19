@@ -72,14 +72,14 @@ class EvmsControllerTest < Redmine::ControllerTest
   end
 
   def test_the_cfg_param_has_the_judgement_of_the_setting
-    create_evm_setting(threshold_sv: -8, caution_spi: 0.95, color_scheme: "mono", display_unit: "day")
+    create_evm_setting(threshold_sv: -12, caution_spi: 0.97, color_scheme: "mono", display_unit: "day")
 
     get :index, params: { project_id: @project.id, basis_date: "2026-01-08" }
 
     cfg_param = controller_ivar(:cfg_param)
-    assert_equal(-8.0, cfg_param[:limit_sv])
+    assert_equal(-12.0, cfg_param[:limit_sv])
     assert_equal(-16.0, cfg_param[:limit_cv])
-    assert_equal [0.95, 1.0, 0.0], [cfg_param[:caution_spi], cfg_param[:caution_cpi], cfg_param[:caution_sv]]
+    assert_equal [0.97, 0.95, -8.0], [cfg_param[:caution_spi], cfg_param[:caution_cpi], cfg_param[:caution_sv]]
     assert_equal %w[mono day], [cfg_param[:color_scheme], cfg_param[:display_unit]]
   end
 

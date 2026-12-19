@@ -28,7 +28,7 @@ In short: PV is "how much should be done by now", EV is "how much is actually do
 | **CPI** | EV ÷ AC | Below 1 means over. 0.8 means "one hour of work produces only 0.8 hours of progress" |
 | **CR** | SPI × CPI | Combined schedule and cost performance. 1 or more is good |
 
-SV, CV, SPI, CPI and CR are judged by the thresholds of the common setting and shown by color, symbol and text on the cards and in the cells of the tables. At or below the late threshold they are **Behind** (CV and CPI: **Over budget**, CR: **At risk**); above it but below the caution threshold (`1.0` for SPI, CPI and CR, `0` for SV and CV, unless you change them) they are **Slightly behind** (**Slightly over**, **Watch**). Nothing is judged before anything is planned by the status date (PV 0).
+SV, CV, SPI, CPI and CR are judged by the thresholds of the common setting and shown by color, symbol and text on the cards and in the cells of the tables. At or below the late threshold they are **Behind** (CV and CPI: **Over budget**, CR: **At risk**); above it but below the caution threshold (`0.95` for SPI, CPI and CR, `-8` hours for SV and CV, unless you change them) they are **Slightly behind** (**Slightly over**, **Watch**). Nothing is judged before anything is planned by the status date (PV 0).
 
 ## 3. Forecasts
 

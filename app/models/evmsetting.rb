@@ -11,7 +11,7 @@ class Evmsetting < ApplicationRecord
   # The late thresholds of the ratios are the columns threshold_spi, ... that
   # every setting has; the others are null until they are set.
   DEFAULT_LATE = { sv: -16.0, cv: -16.0 }.freeze
-  DEFAULT_CAUTION = { sv: 0.0, cv: 0.0, spi: 1.0, cpi: 1.0, cr: 1.0 }.freeze
+  DEFAULT_CAUTION = { sv: -8.0, cv: -8.0, spi: 0.95, cpi: 0.95, cr: 0.95 }.freeze
 
   COLOR_SCHEMES = %w[standard colorblind mono].freeze
   DEFAULT_COLOR_SCHEME = "standard".freeze

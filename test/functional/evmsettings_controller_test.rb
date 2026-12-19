@@ -136,12 +136,12 @@ class EvmsettingsControllerTest < Redmine::ControllerTest
   end
 
   def test_edit_shows_the_saved_judgement_values
-    create_evm_setting(threshold_sv: -8, caution_cr: 0.95, color_scheme: "mono", display_unit: "day")
+    create_evm_setting(threshold_sv: -12, caution_cr: 0.97, color_scheme: "mono", display_unit: "day")
 
     get :edit, params: { project_id: @project.id, id: 1 }
 
-    assert_select "input#evmsetting_threshold_sv[value=?]", "-8.0"
-    assert_select "input#evmsetting_caution_cr[value=?]", "0.95"
+    assert_select "input#evmsetting_threshold_sv[value=?]", "-12.0"
+    assert_select "input#evmsetting_caution_cr[value=?]", "0.97"
     assert_select "select#evmsetting_color_scheme option[selected][value=mono]", 1
     assert_select "input#evmsetting_display_unit_day[checked]", 1
   end

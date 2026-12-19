@@ -27,8 +27,8 @@ class EvmsettingsInputPageTest < Redmine::ControllerTest
     get :new, params: { project_id: @project.id }
 
     assert_select "input#evmsetting_threshold_sv[placeholder=?]", "-16.0"
-    assert_select "input#evmsetting_caution_spi[placeholder=?]", "1.0"
-    assert_select "input#evmsetting_caution_sv[placeholder=?]", "0.0"
+    assert_select "input#evmsetting_caution_spi[placeholder=?]", "0.95"
+    assert_select "input#evmsetting_caution_sv[placeholder=?]", "-8.0"
     assert_select "input#evmsetting_threshold_spi[placeholder=?]", "0.9"
   end
 
