@@ -224,7 +224,7 @@ zh:
   explanation_complete: 完成率。计算公式：Complete = EV/BAC。
   explanation_eac: Estimate At Completion，完工估算：(EAC)是根据项目绩效和风险量化对项目总成本的预测。计算公式：EAC = AC＋ETC。
   explanation_teac: Time Estimate At Completion，完工时间估算：(TEAC)假设在项目剩余期间内，剩余工作以相同的工作速率进行。
-  explanation_etc: Estimate To Completion，完工尚需估算：(ETC)是指剩余工作在当前的预测。计算公式：ETC = (BAC－EV)/CPI。
+  explanation_etc: Estimate To Completion，完工尚需估算：(ETC)是指剩余工作在当前的预测。计算方法在设置中选择：BAC－EV、(BAC－EV)/CPI 或 (BAC－EV)/CR。
   explanation_vac: Variance At Completion，完工偏差(VAC)。当VAC>0时，成本有节余；当VAC<0时，成本超支。计算公式：VAC = BAC－EAC。
   explanation_tvac: Time Variance At Completion，完工时间偏差：(TVAC)用于估计项目提前或延期完成的时间量。
   explanation_difference_end_date: Delay，延期：是指计划完成日期和预估完成日期的差异(天数)

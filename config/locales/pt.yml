@@ -220,10 +220,10 @@ pt:
   explanation_cpi: Acima de 1 indica que a eficiência na utilização dos recursos atribuídos ao projecto é boa. Abaixo de 1 indica que a eficiência na utilização dos recursos alocados ao projecto não é boa.
   explanation_cr: Desempenho do projecto. SPI * CPI
   explanation_tpi: Índice de desempenho temporal, Se o TPI for superior a 1, então o projecto está adiantado e se for inferior a 1, então o projecto está atrasado.
-  explanation_complete: A percentagem de trabalho que foi planeada para ser completada até à Data do Relatório.
+  explanation_complete: A percentagem de trabalho completado em relação ao BAC (EV / BAC).
   explanation_eac: Estimativa no Final (EAC) é o custo estimado do projecto no final do projecto.
   explanation_teac: O trabalho restante será realizado mantendo o mesmo ritmo de trabalho para o resto do projecto.
-  explanation_etc: O custo estimado necessário para completar o resto do projecto. (BAC-EV) / CPI
+  explanation_etc: "O custo estimado necessário para completar o resto do projecto. O método é escolhido nas definições: BAC-EV, (BAC-EV) / CPI ou (BAC-EV) / CR"
   explanation_vac: A variação do orçamento total no final do projecto. BAC-EAC
   explanation_tvac: A Variação de Tempo na Conclusão (TVAC) dá uma indicação da quantidade de tempo estimada que o projecto será concluído com antecedência ou com atraso
   explanation_difference_end_date: Diferença de plano no fim do dia e previsão do fim do dia.

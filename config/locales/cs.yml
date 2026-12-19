@@ -217,10 +217,10 @@
   explanation_cpi: Hodnota nad 1 znamená, že využití zdrojů je lepší, než plánované. Pod 1 naopak horší.
   explanation_cr: Celková výkonnost projektu = SPI * CPI
   explanation_tpi: Index časové výkonnosti. Nad 1 jsme před plánem, pod 1 za plánem.
-  explanation_complete: Procento dokončení plánované k datu reportu.
+  explanation_complete: Procento dokončené práce vůči BAC (EV / BAC).
   explanation_eac: Předpokládané náklady na konci projektu.
   explanation_teac: Jak dlouho bude projekt trvat při udržení současné výkonnosti.
-  explanation_etc: Předpokládané náklady na dokončení projektu = (BAC－EV) / CPI
+  explanation_etc: "Předpokládané náklady na dokončení projektu. Metoda se volí v nastavení: BAC－EV, (BAC－EV) / CPI, nebo (BAC－EV) / CR"
   explanation_vac: Rozdíl plánovaných a předpokládaných celkových nákladů = BAC－EAC
   explanation_tvac: O kolik dní dříve (+), nebo později (-) projekt skončí?
   explanation_difference_end_date: Rozdíl mezi plánovaným a předpokládaným datem dokončení projektu.
