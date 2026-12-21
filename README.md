@@ -7,12 +7,21 @@ This plugin calculates the EVM (Earned Value Management) values of your projects
 For how to use the plugin, what each feature does and the simplest way to run it, see the [User Guide](docs/en/index.md).
 
 # Version and compatibility
-* Plugin version: 7.0.4
+* Plugin version: 7.0.5
 * Compatible with **Redmine 7.0 and above only**.
 
 This plugin uses the features of Redmine 7 (for example, the SVG icons). It does not work with earlier versions of Redmine.
 
 # Important changes
+## 7.0.5: a migration, the default thresholds, and the earned schedule
+**If you upgrade from 7.0.4, check this.**
+
+* **Run the migration** (`bundle exec rake redmine:plugins:migrate NAME=redmine_issue_evm RAILS_ENV=production`, see "Installation") and restart Redmine. The new migration (012) makes the index on the project of the common setting unique. **It stops without changing anything when a project has two or more settings**: keep one for each project and migrate again (the error message names the projects).
+* **The default caution thresholds changed**: SV and CV −8 h (was 0), SPI, CPI and CR 0.95 (was 1.0). A project that leaves the caution fields empty is judged differently. The thresholds of SV and CV must be zero or negative: **a setting with a positive value, or with a late threshold of SV or CV at −8 or above and an empty caution field, gets an error the next time it is saved.**
+* The cards of SV and CV show the delays and overruns that their totals can hide, and link to the lists of the issues ("Issues not started or not finished", and the new "Issues over estimate"). An issue due on the basis date and not finished, and a parent issue, are no longer in the list of incomplete issues.
+* **ES and TV are interpolated** (to 0.1 day), so TPI, TEAC and TVAC change, and the `es` and `tv` of the REST API are decimals. The forecast finish date counts working days when the holidays are left out.
+* See [CHANGELOG.md](CHANGELOG.md) for the details.
+
 ## 7.0.4: the EV of a parent issue changes (no migration)
 **If you upgrade from 7.0.3, check this.**
 
@@ -91,7 +100,7 @@ After the upgrade, open the "Non member" and "Anonymous" roles in **Administrati
 * Daily EAC
 * The breakdowns (by version and so on) show a table of the EVM values for each chosen item (the charts with an option)
 * List of the issues excluded from the calculation
-* List of the incomplete issues (past their due date and not finished)
+* Lists of the issues not started or not finished (past their due date or start date) and of the issues over their estimate
 * EVM summary on the project overview page
 
 ## Project metrics
@@ -101,7 +110,8 @@ After the upgrade, open the "Non member" and "Anonymous" roles in **Administrati
 * Number of the issues used for the calculation
 * Variance from the baseline, with the amounts of BAC and the due date, and the list of the issues
 * Judgement of SV, CV, SPI, CPI and CR by color, symbol and text, in the words of each indicator (for example SV and SPI: on track, slightly behind, behind; CV and CPI: within budget, slightly over, over budget; CR: healthy, watch, at risk). The cells of the tables of the EVM values have the same colors
-* Number of the items of each breakdown, of the overdue issues and of the issues excluded from the calculation
+* The delays and overruns that the totals of SV and CV offset and hide (overdue and not finished, past start and not started, over estimate finished / not finished): their number and total
+* Number of the items of each breakdown, of the issues not started or not finished and over their estimate, and of the issues excluded from the calculation
 * Chart of EVM (PV, EV, AC). The forecast is not shown when the project is finished.
 
 ## Baselines
@@ -341,7 +351,7 @@ curl -H "X-Redmine-API-Key: <API access key>" "https://redmine.example.com/proje
                "spi": 0.63, "cpi": 1.25, "cr": 0.79, "etc": 32.0, "eac": 48.0, "vac": 12.0, "tcpi": 0.9 },
     "days": { "bac": 7.5, "complete_ev": 33.3, "pv": 4.0, "ev": 2.5, "ac": 2.0, "sv": -1.5, "cv": 0.5,
               "spi": 0.63, "cpi": 1.25, "cr": 0.79, "etc": 4.0, "eac": 6.0, "vac": 1.5, "tcpi": 0.9 },
-    "earned_schedule": { "sac": 12, "es": 2, "at": 4, "tv": -2, "tpi": 0.5, "teac": 24, "tvac": -12 }
+    "earned_schedule": { "sac": 12, "es": 2.0, "at": 4, "tv": -2.0, "tpi": 0.5, "teac": 24, "tvac": -12 }
   }
 }
 ```
@@ -369,8 +379,11 @@ curl -H "X-Redmine-API-Key: <API access key>" "https://redmine.example.com/proje
 **Main page - Explanation of the terms (dialog)**
 ![evm sample screenshot](./images/screenshot_explanation.png "explanation")
 
-**Incomplete issues**
+**Issues not started or not finished**
 ![evm sample screenshot](./images/screenshot_main5.png "overview")
+
+**Issues over estimate**
+![evm sample screenshot](./images/screenshot_overrun.png "overrun issues")
 
 **Versions**
 ![evm sample screenshot](./images/screenshot_version.png "versions")
@@ -397,34 +410,20 @@ curl -H "X-Redmine-API-Key: <API access key>" "https://redmine.example.com/proje
 ## Environment
 The plugin is developed and tested with:
 
-* Redmine 7.0.2
+* Redmine 7.0.4
 * Ruby 4.0.0
-* Rails 8.1.3
+* Rails 8.1.4.1
 * PostgreSQL
 
-## Tests
-The tests are in `test/`. Run them from `[redmine_root]` (the test database of Redmine must be prepared):
-
-```
-bundle exec rake redmine:plugins:test NAME=redmine_issue_evm RAILS_ENV=test
-```
-
-## Coding style
-The style is checked with RuboCop (RuboCop 1.72 or later, rubocop-rails and rubocop-performance). Run it in the plugin folder. The settings are in `.rubocop.yml`.
-
-```
-rubocop
-```
-
-## Continuous integration (GitHub Actions)
-On every push and pull request to the master and redmine7 branches, GitHub Actions runs RuboCop, the autoload check and the tests (Redmine 7.0.2, Ruby 4.0, PostgreSQL). The settings are in `.github/workflows/tests.yml`. The results are on the "Actions" tab of the repository, where you can also start a run by hand.
-
 ## Contributing
-1. Fork it
-2. Create your feature branch (git checkout -b my-new-feature)
-3. Commit your changes (git commit -am 'Add some feature')
-4. Push to the branch (git push origin my-new-feature)
-5. Create new Pull Request
+Bug reports, translations and pull requests are welcome. How to run the tests and RuboCop, the
+branches, the coding style, the translations and the code reference (YARD) are in
+[CONTRIBUTING.md](CONTRIBUTING.md). How the plugin is built (the EVM calculation and the tables) is in
+[docs/dev/architecture.md](docs/dev/architecture.md), and how to run and write the tests in
+[docs/dev/testing.md](docs/dev/testing.md). To report a security problem, see [SECURITY.md](SECURITY.md).
+
+On every push and pull request to the master and redmine7 branches, GitHub Actions runs RuboCop, the
+autoload check and the tests (`.github/workflows/tests.yml`). The results are on the "Actions" tab.
 
 # Languages and translators
 English, Japanese, Chinese, Czech, Spanish and Portuguese are supported.

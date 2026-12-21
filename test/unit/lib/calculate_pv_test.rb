@@ -56,6 +56,24 @@ class CalculatePvTest < ActiveSupport::TestCase
     assert_equal 3, pv.today_es(8.0)
   end
 
+  # cumulative PV: Jan 1 2h, Jan 2 4h, Jan 3 8h, Jan 4 12h, Jan 5 14h
+  def test_today_es_adds_the_part_of_the_next_day_that_ev_has_earned
+    pv = CalculatePv.new(Date.new(2026, 1, 3), [@issue1, @issue2], nil, false)
+
+    assert_in_delta 3.5, pv.today_es(10.0) # 3 days + (10 - 8) / (12 - 8)
+    assert_in_delta 0.5, pv.today_es(1.0)  # 0 days + 1 / 2
+    assert_equal 5, pv.today_es(14.0)      # the whole plan
+  end
+
+  # A day without PV (Jan 3 and 4) is still a day of the plan: ES goes past it.
+  def test_today_es_counts_the_days_without_pv_before_the_next_day
+    first = FakeIssue.new(Date.new(2026, 1, 1), Date.new(2026, 1, 2), 4.0)
+    second = FakeIssue.new(Date.new(2026, 1, 5), Date.new(2026, 1, 6), 4.0)
+    pv = CalculatePv.new(Date.new(2026, 1, 6), [first, second], nil, false)
+
+    assert_in_delta 4.5, pv.today_es(5.0) # Jan 1..4, and half of Jan 5
+  end
+
   def test_no_issues_falls_back_to_the_basis_date_with_a_zero_bac
     pv = CalculatePv.new(Date.new(2026, 1, 10), [], nil, false)
 

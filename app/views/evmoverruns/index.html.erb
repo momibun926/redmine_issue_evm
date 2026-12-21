@@ -1,0 +1,18 @@
+<div class="evm-page">
+<% evm_html_title(:label_nav_overrun) %>
+<%# contextual %>
+<%= render partial: "/common/contextual", locals: { project: @project, cfg_param: @cfg_param, switch: true } %>
+<section>
+  <h2><%= l(:title_evm_tab) %></h2>
+  <%= render partial: "/common/risk_issues_head",
+             locals: { heading: :label_nav_overrun, text: :text_overrun_issues, baseline: @baseline } %>
+  <% @risk_issues.each do |group, issues| %>
+    <%= render layout: "/common/risk_issues_section", locals: { group: group, issues: issues } do %>
+      <%= render partial: "/common/overrun_issue_list", locals: { issues: issues, hidden_risks: @hidden_risks } %>
+    <% end %>
+  <% end %>
+  <p>
+    <%= evm_back_link(project_evms_path(@project, @back_param)) %>
+  </p>
+</section>
+</div>

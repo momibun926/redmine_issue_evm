@@ -53,13 +53,4 @@ class EvmparenthoursControllerTest < Redmine::ControllerTest
     assert_select "a.icon-arrow-narrow-left[href^=?]", "/projects/#{@project.to_param}/evms"
     assert_link_icon back_label(:label_nav_main), "arrow-narrow-left"
   end
-
-  private
-
-  def create_parent_with_child(subject, hours)
-    parent = create_scenario_issue(@project, subject, [Date.new(2026, 1, 19), Date.new(2026, 1, 23)], hours)
-    create_scenario_issue(@project, "#{subject} child", [Date.new(2026, 1, 19), Date.new(2026, 1, 20)], 8,
-                          parent_issue_id: parent.id)
-    parent.reload
-  end
 end

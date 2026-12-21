@@ -4,14 +4,15 @@ module CalculateEvmLogic
   module PerformanceIndicators
     # Earned schedule (ES)
     #
-    # @return [Numeric] days
+    # @return [Numeric] days (to 0.1 day)
     def today_es
-      @pv.today_es(today_ev).to_i
+      @pv.today_es(today_ev).round(1)
     end
 
     # Actual time (AT)
+    # Working days from the planned start date to the basis date (or the finished date).
     #
-    # @return [Numeric] days
+    # @return [Integer] days
     def today_at
       @pv.today_at(@finished_date || @basis_date)
     end
@@ -19,9 +20,9 @@ module CalculateEvmLogic
     # Time variance (TV)
     # How much ahead or behind the schedule a project is running on time base.
     #
-    # @return [Numeric] days
+    # @return [Numeric] days (to 0.1 day)
     def today_tv
-      (today_es - today_at).to_i
+      (today_es - today_at).round(1)
     end
 
     # Schedule Performance Indicator
@@ -43,7 +44,7 @@ module CalculateEvmLogic
     # TPI is greater than 1, then the project is ahead of schedule and
     # if it is less than 1, then the project is behind schedule.
     #
-    # @return [Numeric] earned schedule (days) / Actual time (days)
+    # @return [Numeric] earned schedule (days) / Actual time (days). 0 when ES is 0.
     def today_tpi
       tpi = today_es.zero? ? 0 : today_es.fdiv(today_at)
       tpi.round(2)

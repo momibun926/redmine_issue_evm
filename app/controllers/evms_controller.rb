@@ -26,7 +26,7 @@ class EvmsController < BaseevmController
   before_action :find_selected_baseline, only: :index, unless: :api_request?
 
   # View of main page.
-  # If the settings are not entry, go to the settings page.
+  # If the project has no EVM setting, go to the settings page.
   #
   # 1. set options of view request
   # 2. get selectable list(baseline)
@@ -68,6 +68,8 @@ class EvmsController < BaseevmController
     @performance_chart_data = ChartDataMaker.performance_chart_data(@project_evm)
     # create other information
     create_other_information
+    # the delays and overruns that the totals of SV and CV can hide
+    @hidden_risks = hidden_risks
     # for create report
     create_report_param
   end
@@ -83,7 +85,7 @@ class EvmsController < BaseevmController
 
   # The baseline option of the REST API; latest when it is not given.
   #
-  # @return [Object] option value
+  # @return [String] option value
   def api_baseline_option
     params[:baseline].presence || "latest"
   end
@@ -126,13 +128,18 @@ class EvmsController < BaseevmController
               filename: "evm_#{@project.name}_#{Date.current}.csv"
   end
 
-  # create EVN data
+  # create EVM data
+  #
+  # The target issues and the issues of the baseline are read once here: the
+  # calculation and the hidden risks (#hidden_risks) share them.
   #
   def create_evm_data
+    @evm_issues = evm_issues(@project).to_a
+    @baseline_issues = BaselineDataFetcher.project_baseline(@cfg_param[:baseline_id])&.to_a
     # no data when the project has no eligible issues at all
-    @no_data = evm_issues(@project).blank?
+    @no_data = @evm_issues.empty?
     # calculate EVM (shared with EvmHookViewListener, see ProjectEvmBuilder)
-    @project_evm = build_project_evm(@project, @cfg_param)
+    @project_evm = build_project_evm(@project, @cfg_param, issues: @evm_issues, baselines: @baseline_issues)
   end
 
   # create other information data
@@ -145,7 +152,6 @@ class EvmsController < BaseevmController
     @count_assignee_list = count_assignee_list(@project)
     @count_tracker_list = count_tracker_list(@project)
     @breakdown_counts = breakdown_counts
-    @overdue_count = overdue_count
     @exclude_count = exclude_issue_count(@project)
     @parent_hours = parent_hours_summary(@project)
     # baseline difference
@@ -153,13 +159,12 @@ class EvmsController < BaseevmController
                                                            @cfg_param[:exclude_holiday], @cfg_param[:region])
   end
 
-  # Count of the overdue issues (due before the basis date and not finished),
-  # for the link to the incomplete issues.
+  # The delays and overruns that the totals of SV and CV can hide, for their
+  # cards and the links to their pages.
   #
-  # @return [Integer] count
-  def overdue_count
-    basis_date = @cfg_param[:basis_date]
-    overdue_issue_count(incomplete_project_issues(@project, basis_date), basis_date)
+  # @return [EvmHiddenRisks] the issues of each group
+  def hidden_risks
+    EvmHiddenRisks.new(@evm_issues, @baseline_issues, @cfg_param[:basis_date])
   end
 
   # Counts of the items of the breakdown pages, for their links.
@@ -172,7 +177,7 @@ class EvmsController < BaseevmController
       evmtrackers: @count_tracker_list.size }
   end
 
-  # The baseline selected by the request must be one of the project.
+  # The baseline selected by the request must be one of the project (404 otherwise).
   def find_selected_baseline
     return if params[:evmbaseline_id].blank?
 
@@ -184,6 +189,7 @@ class EvmsController < BaseevmController
   # them out); a project without baselines uses none.
   # REST API: the latest baseline, or none (see API_BASELINE_OPTIONS).
   #
+  # @return [Integer, String, nil] id of the baseline (as the parameter gives it), nil for none
   def default_baseline_id
     return (api_baseline_option == "latest" ? @selectable_baseline.first&.id : nil) if api_request?
 

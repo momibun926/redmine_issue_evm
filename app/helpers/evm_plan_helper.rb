@@ -4,8 +4,11 @@
 module EvmPlanHelper
   # The band of the baseline variance: the baseline compared with, then BAC,
   # the due date and the schedule (each: changed or not, and by how much).
+  # When any of them has changed, the plan needs correcting (a new baseline,
+  # or the issues added taken out): the band has the color of "late" and a
+  # warning icon at its left.
   #
-  # @param [CalculateEvm] project_evm EVM of the project (with a baseline)
+  # @param [CalculateEvmLogic::CalculateEvm] project_evm EVM of the project (with a baseline)
   # @param [Hash] amounts EvmBaselineVariance#baseline_variance_amounts
   # @param [ActiveRecord::Relation] selectable_baseline baselines of the project
   # @param [Hash] cfg_param params (:baseline_id, :display_unit)
@@ -15,7 +18,7 @@ module EvmPlanHelper
              bac_variance_item(amounts, cfg_param[:display_unit]),
              due_date_variance_item(project_evm, amounts),
              baseline_variance_item(l(:indicator_schedule), amounts[:schedule_changed])]
-    tag.div(safe_join(items, " "), class: "evm-band")
+    baseline_band(items, amounts[:changed])
   end
 
   # The warning band of the parent issues that hold estimated time: a parent issue is a
@@ -56,7 +59,7 @@ module EvmPlanHelper
   # have the permission.
   #
   # @param [Project] project project
-  # @param [CalculateEvm] project_evm EVM of the project
+  # @param [CalculateEvmLogic::CalculateEvm] project_evm EVM of the project
   # @param [Hash] cfg_param params (the basis date and the baseline go along)
   # @return [Array<String>] links, the ones that are not shown left out
   def baseline_links(project, project_evm, cfg_param)
@@ -114,6 +117,22 @@ module EvmPlanHelper
   def baseline_band_note(selectable_baseline, baseline_id)
     baseline = selectable_baseline.find { |item| item.id.to_s == baseline_id.to_s }
     l(:label_compared_with, name: baseline&.subject)
+  end
+
+  # The baseline variance band: plain, or with the color of "late" and the
+  # warning icon when the plan has changed against the baseline.
+  def baseline_band(items, changed)
+    return tag.div(safe_join(items, " "), class: "evm-band") unless changed
+
+    tag.div(safe_join([baseline_changed_icon, *items], " "), class: "evm-band evm-band-late")
+  end
+
+  # The warning icon of a band that has changed against the baseline, with
+  # its text for screen readers (and as a tooltip).
+  def baseline_changed_icon
+    text = l(:label_baseline_changed_alert)
+    tag.span(safe_join([sprite_icon("warning"), tag.span(text, class: "hidden-for-sighted")]),
+             class: "evm-band-icon", title: text)
   end
 
   # The first item of the band: its name and a note.

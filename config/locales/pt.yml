@@ -9,7 +9,12 @@ pt:
   label_nav_parent_issue: Questões dos pais
   label_nav_tracker: Rastreadores
   label_nav_exclude: Excluir questões
-  label_nav_incomplete: "Questões incompletas"
+  label_nav_incomplete: "Questões não começadas ou não concluídas"
+  label_nav_overrun: "Questões acima da estimativa"
+  text_incomplete_issues: "As questões atrasadas e não concluídas, e as questões com a data de início passada que continuam na situação padrão do seu tipo (não começadas), na data do estado. O total de SV pode escondê-las, compensadas por outras questões adiantadas. Não inclui as questões pai."
+  text_overrun_issues: "As questões cujo tempo gasto até a data do estado é maior que o tempo estimado. O total de CV pode escondê-las, compensadas por outras questões abaixo da estimativa. Não inclui as questões pai."
+  text_risk_baseline_note: "Avaliado com as datas de início, datas de fim e tempo estimado da Baseline \"%{name}\" (a lista mostra os valores atuais das questões)."
+  label_spent_until_basis_date: "Tempo gasto até a data do estado"
   label_nav_baseline_history: "Histórico da Baseline"
   label_nav_evm_setting: Configuração comum
   label_nav_report: Relatório do projecto
@@ -18,10 +23,8 @@ pt:
   label_open_evm: "Abrir EVM"
 
   # Main page
-  subtitle_evm_summary: Sumário
   subtitle_evm_indicator: Elementos de Gestão do Valor Ganho
   subtitle_es_indicator: Horário de vencimento
-  subtitle_evm_incomplete_issues: Questões Incompletas
   subtitle_evm_exclude_issues: Excluir questões
   label_nav_parent_hours: "Questões pai com tempo estimado"
   subtitle_evm_parent_hours: "Questões pai com tempo estimado"
@@ -29,7 +32,11 @@ pt:
   text_parent_hours_alert: "%{count} questão(ões), %{hours} no total."
   label_parent_hours_show: "Ver as questões"
   text_parent_hours_explanation: "Uma questão pai é um título para suas questões filhas, que carregam o trabalho, por isso não deve ter tempo estimado. O tempo estimado dessas questões é contado como está no BAC e no PV. Quando o % concluído de uma questão pai é calculado a partir das filhas, as horas da pai não geram EV. Passe o trabalho para uma questão filha e deixe vazio o tempo estimado da pai."
-  label_overdue_count: "Atrasadas: %{count}"
+  label_risk_overdue: "Atrasadas, não concluídas"
+  label_risk_not_started: "Iniciadas, não começadas"
+  label_risk_overrun_closed: "Acima da estimativa, concluídas"
+  label_risk_overrun_open: "Acima da estimativa, não concluídas"
+  label_risk_count: "%{count} questões"
   subtitle_evm_modify_issues: Modificar questões
   subtitle_evm_new_issues: Novas questões
   subtitle_evm_remove_issues: Remover questões
@@ -44,9 +51,8 @@ pt:
 
   # Indicator project metrics
   indicator_duration: Duração planeada
-  indicator_status: Estado
-  indicator_difference: Dias úteis até à data de vencimento
   indicator_baseline_variance: Variação da Baseline
+  label_baseline_changed_alert: "O plano difere da Baseline"
   indicator_bac: BAC
   indicator_due_date: Data de vencimento do projecto
   indicator_schedule: Cronograma
@@ -105,7 +111,6 @@ pt:
   label_baseline_edit: Editar Baseline
   label_baseline_create: Nova Baseline
   label_baseline_version: História da Baseline
-  label_baseline_set: Definição da Baseline
   label_baseline_start_date: Data de início
   label_baseline_due_date: Data de vencimento
   label_baseline_bac: BAC
@@ -116,7 +121,6 @@ pt:
   # common setting page
   label_setting_create: Criar configuração EVM
   label_setting_edit: Editar configuração EVM
-  label_setting_set: Configuração EVM
   label_basis_hours_of_day: Horas base do dia
   label_evm_graph: Gráfico
   label_exclude_non_working_days: Excluir dias não úteis
@@ -129,9 +133,19 @@ pt:
   label_calc_method3: Pessimista
 
   label_judgement: "Avaliação (SV, CV, SPI, CPI, CR)"
-  text_judgement: "SV e CV são em horas (h); SPI, CPI e CR são razões. Um valor igual ou abaixo do limite de atraso é atraso; um valor abaixo do limite de atenção é atenção. Vazio significa o valor padrão."
+  text_judgement: "SV e CV são em horas (h); SPI, CPI e CR são razões. Um valor igual ou abaixo do limite de atraso é atraso; um valor abaixo do limite de atenção é atenção. Os limites de SV e CV são zero ou negativos. Vazio significa o valor padrão."
   label_judgement_caution: "Atenção (abaixo de)"
   label_judgement_late: "Atraso (igual ou abaixo de)"
+  field_threshold_sv: "SV (atraso)"
+  field_threshold_cv: "CV (atraso)"
+  field_threshold_spi: "SPI (atraso)"
+  field_threshold_cpi: "CPI (atraso)"
+  field_threshold_cr: "CR (atraso)"
+  field_caution_sv: "SV (atenção)"
+  field_caution_cv: "CV (atenção)"
+  field_caution_spi: "SPI (atenção)"
+  field_caution_cpi: "CPI (atenção)"
+  field_caution_cr: "CR (atenção)"
   label_color_scheme: "Esquema de cores"
   label_color_scheme_standard: "Padrão"
   label_color_scheme_colorblind: "Para daltonismo"
@@ -215,10 +229,10 @@ pt:
   explanation_cpi: Acima de 1 indica que a eficiência na utilização dos recursos atribuídos ao projecto é boa. Abaixo de 1 indica que a eficiência na utilização dos recursos alocados ao projecto não é boa.
   explanation_cr: Desempenho do projecto. SPI * CPI
   explanation_tpi: Índice de desempenho temporal, Se o TPI for superior a 1, então o projecto está adiantado e se for inferior a 1, então o projecto está atrasado.
-  explanation_complete: A percentagem de trabalho que foi planeada para ser completada até à Data do Relatório.
+  explanation_complete: A percentagem de trabalho completado em relação ao BAC (EV / BAC).
   explanation_eac: Estimativa no Final (EAC) é o custo estimado do projecto no final do projecto.
   explanation_teac: O trabalho restante será realizado mantendo o mesmo ritmo de trabalho para o resto do projecto.
-  explanation_etc: O custo estimado necessário para completar o resto do projecto. (BAC-EV) / CPI
+  explanation_etc: "O custo estimado necessário para completar o resto do projecto. O método é escolhido nas definições: BAC-EV, (BAC-EV) / CPI ou (BAC-EV) / CR"
   explanation_vac: A variação do orçamento total no final do projecto. BAC-EAC
   explanation_tvac: A Variação de Tempo na Conclusão (TVAC) dá uma indicação da quantidade de tempo estimada que o projecto será concluído com antecedência ou com atraso
   explanation_difference_end_date: Diferença de plano no fim do dia e previsão do fim do dia.

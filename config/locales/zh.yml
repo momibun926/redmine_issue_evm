@@ -10,7 +10,12 @@ zh:
   label_nav_parent_issue: 父工作项
   label_nav_tracker: 跟踪标签
   label_nav_exclude: 排除的工作项
-  label_nav_incomplete: "未完成工作项"
+  label_nav_incomplete: "未开始・未完成的工作项"
+  label_nav_overrun: "超出预估的工作项"
+  text_incomplete_issues: "基准日期时，已过截止日期仍未完成的工作项，以及已过开始日期但状态仍为跟踪标签初始状态（未开始）的工作项。SV 的合计可能被其他提前的工作项抵消而看不出来。不包括父工作项。"
+  text_overrun_issues: "截至基准日期的耗时超过预估工时的工作项。CV 的合计可能被其他低于预估的工作项抵消而看不出来。不包括父工作项。"
+  text_risk_baseline_note: "按基线“%{name}”的开始日期、截止日期和预估工时判定（列表显示的是工作项当前的值）。"
+  label_spent_until_basis_date: "截至基准日期的耗时"
   label_nav_baseline_history: "基线历史"
   label_nav_evm_setting: 通用设置
   label_nav_report: 项目报告
@@ -19,10 +24,8 @@ zh:
   label_open_evm: "打开EVM"
 
   # Main page
-  subtitle_evm_summary: 概览
   subtitle_evm_indicator: 挣值管理(EVM)要素
   subtitle_es_indicator: 挣得进度(ES)
-  subtitle_evm_incomplete_issues: 未完成工作项列表
   subtitle_evm_exclude_issues: 排除的工作项
   label_nav_parent_hours: "含预估工时的父工作项"
   subtitle_evm_parent_hours: "含预估工时的父工作项"
@@ -30,7 +33,11 @@ zh:
   text_parent_hours_alert: "共 %{count} 项，合计 %{hours}。"
   label_parent_hours_show: "查看工作项"
   text_parent_hours_explanation: "父工作项是汇总子工作项的标题，工作由子工作项承担，因此不应填写预估工时。这些工作项的预估工时仍按原值计入 BAC 和 PV。当父工作项的完成百分比由子工作项计算时，父工作项自己的工时不会产生 EV。请把工作移到子工作项，并清空父工作项的预估工时。"
-  label_overdue_count: "已逾期 %{count} 项"
+  label_risk_overdue: "已逾期・未完成"
+  label_risk_not_started: "已到开始日・未开始"
+  label_risk_overrun_closed: "超出预估・已完成"
+  label_risk_overrun_open: "超出预估・未完成"
+  label_risk_count: "%{count} 项"
   subtitle_evm_modify_issues: 已变更的工作项
   subtitle_evm_new_issues: 新增的工作项
   subtitle_evm_remove_issues: 已移除的工作项
@@ -45,9 +52,8 @@ zh:
 
   # Indicator project metrics
   indicator_duration: 计划工期
-  indicator_status: 状态
-  indicator_difference: 距截止日期的工作日数
   indicator_baseline_variance: 与基线的差异
+  label_baseline_changed_alert: "与基线存在差异"
   indicator_bac: BAC
   indicator_due_date: 项目截止日期
   indicator_schedule: 进度计划
@@ -106,7 +112,6 @@ zh:
   label_baseline_edit: 编辑基线
   label_baseline_create: 新增基线
   label_baseline_version: 基线历史
-  label_baseline_set: 基线管理
   label_baseline_start_date: 起始日期
   label_baseline_due_date: 截止日期
   label_baseline_bac: BAC
@@ -117,7 +122,6 @@ zh:
   # common setting page
   label_setting_create: 创建EVM设置
   label_setting_edit: 编辑EVM设置
-  label_setting_set: EVM设置
   label_basis_hours_of_day: 基准工时/日
   label_evm_graph: 图表
   label_exclude_non_working_days: 排除非工作日
@@ -130,9 +134,19 @@ zh:
   label_calc_method3: 悲观
 
   label_judgement: "判定（SV、CV、SPI、CPI、CR）"
-  text_judgement: "SV和CV以小时（h）为单位，SPI、CPI和CR为比值。小于等于“延迟”阈值为延迟，小于“注意”阈值为注意。留空表示使用默认值。"
+  text_judgement: "SV和CV以小时（h）为单位，SPI、CPI和CR为比值。小于等于“延迟”阈值为延迟，小于“注意”阈值为注意。SV和CV的阈值为0或负数。留空表示使用默认值。"
   label_judgement_caution: "注意（小于）"
   label_judgement_late: "延迟（小于等于）"
+  field_threshold_sv: "SV（延迟）"
+  field_threshold_cv: "CV（延迟）"
+  field_threshold_spi: "SPI（延迟）"
+  field_threshold_cpi: "CPI（延迟）"
+  field_threshold_cr: "CR（延迟）"
+  field_caution_sv: "SV（注意）"
+  field_caution_cv: "CV（注意）"
+  field_caution_spi: "SPI（注意）"
+  field_caution_cpi: "CPI（注意）"
+  field_caution_cr: "CR（注意）"
   label_color_scheme: "配色"
   label_color_scheme_standard: "标准"
   label_color_scheme_colorblind: "适合色觉障碍"
@@ -219,7 +233,7 @@ zh:
   explanation_complete: 完成率。计算公式：Complete = EV/BAC。
   explanation_eac: Estimate At Completion，完工估算：(EAC)是根据项目绩效和风险量化对项目总成本的预测。计算公式：EAC = AC＋ETC。
   explanation_teac: Time Estimate At Completion，完工时间估算：(TEAC)假设在项目剩余期间内，剩余工作以相同的工作速率进行。
-  explanation_etc: Estimate To Completion，完工尚需估算：(ETC)是指剩余工作在当前的预测。计算公式：ETC = (BAC－EV)/CPI。
+  explanation_etc: Estimate To Completion，完工尚需估算：(ETC)是指剩余工作在当前的预测。计算方法在设置中选择：BAC－EV、(BAC－EV)/CPI 或 (BAC－EV)/CR。
   explanation_vac: Variance At Completion，完工偏差(VAC)。当VAC>0时，成本有节余；当VAC<0时，成本超支。计算公式：VAC = BAC－EAC。
   explanation_tvac: Time Variance At Completion，完工时间偏差：(TVAC)用于估计项目提前或延期完成的时间量。
   explanation_difference_end_date: Delay，延期：是指计划完成日期和预估完成日期的差异(天数)

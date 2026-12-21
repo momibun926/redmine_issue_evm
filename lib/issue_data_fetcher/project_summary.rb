@@ -1,36 +1,13 @@
 module IssueDataFetcher
-  # Summary of the project shown on the main page: incomplete issues, project metrics and counts of the issues.
+  # Summary of the project shown on the main page: project metrics and counts of the issues.
   # Mixed into IssueDataFetcher: the methods use its query helpers (evm_target_condition and others).
   module ProjectSummary
-    # Get incomplete issues on basis date.
-    #
-    # @param [Project] proj project id
-    # @param [Date] basis_date basis date
-    # @return [Issue] issue object
-    def incomplete_project_issues(proj, basis_date)
-      project_issues(proj).
-        where(evm_target_condition).
-        where(incomplete_condition(basis_date)).
-        where.not(done_ratio: 100).
-        order(due_date: :ASC)
-    end
-
-    # Count of the overdue issues among incomplete issues: those due before the
-    # basis date (an issue due on the basis date is not overdue yet).
-    #
-    # @param [Enumerable<Issue>] issues incomplete issues (see #incomplete_project_issues)
-    # @param [Date] basis_date basis date
-    # @return [Integer] count
-    def overdue_issue_count(issues, basis_date)
-      issues.count { |issue| issue.due_date < basis_date }
-    end
-
     # project metrics
     # collect basic information of project.
     #
     # @param [Project] proj project object
-    # @param [calculateEVM] evm calculate EVN class instance
-    # @return [Hash] project metrics
+    # @param [CalculateEvmLogic::CalculateEvm] evm EVM calculation of the project
+    # @return [Hash] project metrics (see #issue_amount_metrics and #plan_metrics)
     def project_metrics(proj, evm)
       issue_amount_metrics(proj).merge(plan_metrics(evm))
     end
@@ -96,10 +73,10 @@ module IssueDataFetcher
       { count: issues.count, hours: issues.sum(:estimated_hours).to_f }
     end
 
-    # amount of issue in version
+    # Count of the target issues of each version.
     #
     # @param [Project] proj project object
-    # @return [Hash] amount of issues. each versions.
+    # @return [Hash{String => Integer}] version name => count
     def count_version_list(proj)
       project_issues(proj).
         where(evm_target_condition).
@@ -107,10 +84,10 @@ module IssueDataFetcher
         group("versions.name").count
     end
 
-    # amount of issue in assignee
+    # Count of the target issues of each assignee.
     #
     # @param [Project] proj project object
-    # @return [Hash] count of issues. each assignees (include noassign).
+    # @return [Hash] assignee (User, Group, or the "no assignee" label) => count
     def count_assignee_list(proj)
       project_issues(proj).
         where(evm_target_condition).
@@ -118,10 +95,10 @@ module IssueDataFetcher
         transform_keys { |id| assignee_name(id) }
     end
 
-    # amount of issue in tracker
+    # Count of the target issues of each tracker.
     #
     # @param [Project] proj project object
-    # @return [Hash] count of issues. each trackers.
+    # @return [Hash{String => Integer}] tracker name => count
     def count_tracker_list(proj)
       project_issues(proj).
         where(evm_target_condition).
@@ -131,26 +108,10 @@ module IssueDataFetcher
 
     private
 
-    # Condition of the issues that are due by the basis date and were not
-    # finished at the end of the day: the issues with an open status, and the
-    # closed ones that were closed after the basis date. A closed issue
-    # without closed_on (its status was made a closed one afterwards, or it
-    # was imported) is finished.
-    #
-    # @param [Date] basis_date basis date
-    # @return [Arel::Nodes::And] condition
-    def incomplete_condition(basis_date)
-      issues = Issue.arel_table
-      closed_statuses = IssueStatus.where(is_closed: true).select(:id).arel
-      open_status = issues[:status_id].not_in(closed_statuses)
-      closed_after = issues[:closed_on].gt(basis_date.end_of_day)
-      issues[:due_date].lteq(basis_date).and(open_status.or(closed_after))
-    end
-
     # Amount of the issues of the project.
     #
     # @param [Project] proj project object
-    # @return [Hash] total_issue_ids and target_issue_ids
+    # @return [Hash] total_issue_ids and target_issue_ids (counts, despite the names)
     def issue_amount_metrics(proj)
       {
         # amount of total issue ids
@@ -162,7 +123,7 @@ module IssueDataFetcher
 
     # Plan, actual start date and state of the project.
     #
-    # @param [calculateEVM] evm calculate EVN class instance
+    # @param [CalculateEvmLogic::CalculateEvm] evm EVM calculation of the project
     # @return [Hash] plan start date, plan due date, actual start date, state and rest days to due date
     def plan_metrics(evm)
       {

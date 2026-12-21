@@ -141,6 +141,17 @@ class CalculateEvmScenariosTest < ActiveSupport::TestCase
     assert_equal 7, evm.delay
   end
 
+  def test_forecast_finish_date_counts_working_days_when_holidays_are_excluded
+    # region us: Jan 1 is a holiday, Jan 3 and 4 a weekend, so the 10h are on
+    # Jan 2 and Jan 5. The rest days are 2 as above, counted from Sat Jan 10
+    # over the working days: Mon Jan 12 and Tue Jan 13.
+    options = options(Date.new(2026, 1, 10)).merge(exclude_holiday: true, region: "us")
+    evm = CalculateEvmLogic::CalculateEvm.new(nil, [in_progress_issue], @costs, options)
+
+    assert_equal 0.4, evm.today_spi
+    assert_equal Date.new(2026, 1, 13), evm.forecast_finish_date
+  end
+
   # ---- finished project --------------------------------------------------
 
   def test_finished_project_turns_off_the_forecast_and_returns_the_last_ev_date

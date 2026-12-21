@@ -39,7 +39,7 @@ class EvmsControllerPageActionsTest < Redmine::ControllerTest
   def test_the_links_to_the_other_pages_are_not_at_the_top_right
     get :index, params: { project_id: @project.id, basis_date: "2026-01-08" }
 
-    %w[evmversions evmassignees evmparentissues evmtrackers evmincompletes evmexcludes].each do |controller|
+    %w[evmversions evmassignees evmparentissues evmtrackers evmincompletes evmoverruns evmexcludes].each do |controller|
       assert_select "div.contextual a[href*=?]", controller, 0
     end
   end

@@ -10,7 +10,7 @@ Set them under "EVM" in **Administration > Roles and permissions**.
 
 | Permission | Pages and actions |
 | --- | --- |
-| View EVM | The EVM tab and its pages (Project, Versions, Assignees, Parent issues, Trackers, Incomplete issues, Exclude issues, baseline variance details). Members of the project only |
+| View EVM | The EVM tab and its pages (Project, Versions, Assignees, Parent issues, Trackers, Issues not started or not finished, Issues over estimate, Exclude issues, baseline variance details). Members of the project only |
 | View Baseline | Baseline list (history) and details |
 | Edit Baseline | Create, edit and delete baselines (viewing included) |
 | Edit Common Setting | Create and edit the common setting |
@@ -18,13 +18,16 @@ Set them under "EVM" in **Administration > Roles and permissions**.
 
 ## Moving between pages
 
+The list of the pages and a diagram of how they link are in [Pages and navigation](screens.md).
+
 On the Project page (the main page), the top right has **Explanation**, **Project report** (a button), **Report list** and **Common setting**. **Explanation** opens what each value means in a dialog. The other pages are linked from inside the page:
 
 - A warning band (**Parent issues hold estimated time**, with the count and the total hours) appears below the plan overview when a parent issue holds estimated time. **Show the issues** opens a list of them. The hours are counted as they are; the band is there to move them to the children
 - The row below the plan overview (**Review the plan**): **Exclude issues** (with their count), **Check the variance from the baseline** (when there is a baseline), **New Baseline** and **Baseline history**
-- The row below the status against the plan (**Find the causes of delays**): **Incomplete issues** (with the count of the overdue ones), **Versions**, **Assignees**, **Parent issues** and **Trackers** (with the count of their items)
+- The row below the status against the plan (**Find the causes of delays**): **Issues not started or not finished** and **Issues over estimate** (each with the count of the two rows of the card of SV or CV), **Versions**, **Assignees**, **Parent issues** and **Trackers** (with the count of their items)
+- The names of the four rows below the cards of SV and CV (**Overdue, not finished** and so on) link to their lists too
 
-The five pages to find the causes of delays (**Incomplete issues**, **Versions**, **Assignees**, **Parent issues** and **Trackers**) can be switched at the top right without going back to the main page (the current one is in bold). **Main** at the top right always goes back to the main page (the page of the excluded issues does not have it).
+The six pages to find the causes of delays (**Issues not started or not finished**, **Issues over estimate**, **Versions**, **Assignees**, **Parent issues** and **Trackers**) can be switched at the top right without going back to the main page (the current one is in bold). **Main** at the top right always goes back to the main page (the page of the excluded issues does not have it).
 
 **Back** returns to the page from which you opened the page, and its name tells where it goes (for example "Back to Main"). If you change the status date on one of these pages, the main page you return to keeps its own status date. When you save a baseline or a report, you move to its list, with a message and the saved row highlighted. **Back** on the list goes to the main page.
 
@@ -53,7 +56,7 @@ The page has three parts; the **?** mark next to the heading of each part explai
 | --- | --- |
 | Project period (the first card) | Planned start date to due date, the days left to the due date, the target issues (in the calculation / all), and the state of the project (Work in progress, Finished, Over due date, ...) with the finished date |
 | BAC / PV / EV / AC | Cards of the values as of the status date. The EV card also shows the completion rate |
-| Baseline variance | Changed / Not changed for BAC, the due date of the project and the schedule, against the baseline in use. A change of BAC shows its amount (for example `+40 h (+5 days)`), a change of the due date the days it moved (working days when the non-working days are excluded) and the dates. Without a baseline: "There is no baseline" (to those who have a permission of the baselines) |
+| Baseline variance | Changed / Not changed for BAC, the due date of the project and the schedule, against the baseline in use. A change of BAC shows its amount (for example `+40 h (+5 days)`), a change of the due date the days it moved (working days when the non-working days are excluded) and the dates. When any of them has changed, the band has the color of "late" and a warning icon at its left (see "When you use baselines" below). Without a baseline: "There is no baseline" (to those who have a permission of the baselines) |
 | Review the plan (the row of links) | **Exclude issues** (with their count), **Check the variance from the baseline** (the variance details), **New Baseline** and **Baseline history** (these two with their permission) |
 
 **Status against the plan**
@@ -61,7 +64,8 @@ The page has three parts; the **?** mark next to the heading of each part explai
 | Item | Content |
 | --- | --- |
 | SV / CV / SPI / CPI / CR | Cards with the judgement of the thresholds of the common setting, told by color, symbol and text. The text is in the words of each indicator: SV and SPI (schedule) **On track**, **Slightly behind** or **Behind**; CV and CPI (cost) **Within budget**, **Slightly over** or **Over budget**; CR (both) **Healthy**, **Watch** or **At risk**. Nothing is judged before anything is planned by the status date (PV 0). SV and CV are in hours (or days), SPI, CPI and CR show their threshold of late |
-| Find the causes of delays | Links to **Incomplete issues** (with the count of the overdue ones) and to the four breakdown pages (with the count of their items) |
+| Hidden delays and overruns (the four rows below the cards of SV and CV) | SV and CV are sums over the issues, so an issue that is late can be offset by one that is ahead, and the total looks good. The rows count those issues on their own, without offsetting them: their number and total (in the unit of the display). The card of SV has **Overdue, not finished** (due before the status date and not finished: their estimated time) and **Past start, not started** (past the start date, but the status on the status date is still the default status of the tracker); the card of CV has **Over estimate, finished** and **Over estimate, not finished** (the spent time until the status date over the estimate). A row stands out only when the card is judged good although it has such issues. Finished means closed by the status date, or 100% done. Parent issues are not counted. With a baseline, its start dates, due dates and estimated time judge the issues. The name of a row opens the list of its issues |
+| Find the causes of delays | Links to **Issues not started or not finished** and **Issues over estimate** (with the counts of the two rows of the cards; standing out from one issue) and to the four breakdown pages (with the count of their items) |
 
 **Trend and forecast**: four tabs (the forecasts assume that the current pace goes on). The keyboard reaches them (Tab, then the arrow keys).
 
@@ -72,7 +76,7 @@ The page has three parts; the **?** mark next to the heading of each part explai
 | EVM Charts | Cumulative PV, EV and AC. The baseline's PV and forecast lines (when enabled). The legend is in the language of the user. When the daily EAC becomes extremely large at the start and squeezes the other lines, the part above the upper limit of the axis (1.5 times the largest of BAC, EAC, ...) is cut, with a note below the chart |
 | Performance Charts | SPI, CPI and CR over time, up to the basis date (the finished date, if finished) |
 | Elements of Earned Value Management | BAC, % Complete, PV, EV, AC, SV, CV, SPI, CPI, CR, EAC, ETC, VAC, TCPI in one table: the upper row in hours, the lower row in days, so that it can be copied into a spreadsheet as it is. The cells of SV, CV, SPI, CPI and CR are in the colors of the judgement of the cards (both rows judged by the values in hours). A **CSV** export link below the table |
-| Earned Schedule | SAC, ES, AT, TV, TPI, TEAC, TVAC (in days) in one table |
+| Earned Schedule | SAC, ES, AT, TV, TPI, TEAC, TVAC (in days) in one table. ES is the working days before the day on which the PV goes above EV, and the part of that day that EV has earned (the standard way). ES and TV are to 0.1 day |
 
 ![Main page](../../images/screenshot_main1.png)
 
@@ -91,9 +95,27 @@ For each chosen item, shows the EVM values (BAC, % Complete, PV, EV, AC, SV, CV,
 
 ![Assignees](../../images/screenshot_assignee.png)
 
-## Incomplete issues
+## Issues not started or not finished / Issues over estimate
 
-Issues whose due date is on or before the status date but that are not closed (and not 100% done), the oldest due date first. The heading shows how many of them are overdue (due date before the status date). The page opens from the **Incomplete issues** link of "Find the causes of delays" on the main page, with the status date of the main page. **Back** returns to the main page with the same status date and baseline.
+The issues counted in the four rows below the cards of SV and CV (hidden delays and overruns). They are judged as the cards judge them, so the counts are always those of the cards. Parent issues are not listed. The pages open from the links of "Find the causes of delays" on the main page, or from the names of the rows of the cards, with the status date and the baseline of the main page. **Back** returns to the main page with the same status date and baseline.
+
+| Page | Lists |
+| --- | --- |
+| Issues not started or not finished | **Overdue, not finished** (due before the status date and not finished, the oldest due date first; an issue due on the status date is not late yet and is not listed) and **Past start, not started** (past the start date, but the status on the status date is still the default status of the tracker; the oldest start date first) |
+| Issues over estimate | **Over estimate, finished** and **Over estimate, not finished** (the spent time until the status date is more than the estimate), with a column **Spent time until the basis date** at the right of the estimated time |
+
+With a baseline, its start dates, due dates and estimated time judge the issues, and a note above the lists says so (the dates and hours in the lists are those of the issues now).
+
+## When you use baselines
+
+When you work with baselines, **making the baseline again whenever the plan changes** is what keeps the evaluation of the project right. When you add issues or change the plan (due dates, estimated time), make a new baseline (or delete the added issues if they are not needed).
+
+Without it:
+
+- BAC (the plan of the baseline) and EV (the work done on the issues now) do not match. EV grows with the issues added after the baseline, and the project can be shown as finished while issues are still open
+- The hidden delays and overruns (the rows below the cards and their lists) are judged with the start dates, due dates and estimated time of the baseline. When they differ from the plan now, an issue can be shown late when it is not, or the other way round
+
+When the band "Baseline variance" of the main page has the color of "late" and a warning icon, the plan differs from the baseline. Look at it with **Check the variance from the baseline**, and correct it.
 
 ## Parent issues with estimated time
 
@@ -148,8 +170,8 @@ A setting for each project. The page to create it opens the first time you open 
 | ETC calculation method | Optimistic / Normal / Pessimistic | one of them (required) |
 | Show forecast line | Shows forecast lines in the EVM chart | checkbox |
 | SPI / CPI / CR threshold (late) | Values at or below this are late | more than 0, up to 0.99 |
-| Caution of SPI / CPI / CR | Values below this (and above the late threshold) need caution. Empty: `1.0` | more than the late threshold, up to 1.0 |
-| SV / CV threshold (late) and caution | In hours (h). Values at or below the late threshold are late, values below the caution threshold need caution. Empty: late `-16`, caution `0` (shown pale in the empty fields) | numbers (the caution threshold is greater than the late one) |
+| Caution of SPI / CPI / CR | Values below this (and above the late threshold) need caution. Empty: `0.95` | more than the late threshold, up to 1.0 |
+| SV / CV threshold (late) and caution | In hours (h). Values at or below the late threshold are late, values below the caution threshold need caution. Empty: late `-16`, caution `-8` (shown pale in the empty fields) | zero or negative numbers (the caution threshold is greater than the late one). A positive value cannot be saved |
 | Color scheme | Colors used for the judgement (cards, cells of the tables, performance chart): Standard / For color vision deficiency / Monochrome | choose from the list |
 | Unit of the large values | Hours / Days | one of them |
 

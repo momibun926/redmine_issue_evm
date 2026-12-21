@@ -17,20 +17,20 @@ class BaseCalculateEvm
     @basis_date = basis_date
   end
 
-  # Cumulative ac at target date
+  # Cumulative values up to the target date.
   #
-  # @param [Date] target_date pv at target date
-  # @return [Hash] cumulative at ac target date
+  # @param [Date] target_date last date to include
+  # @return [Hash{Date => Numeric}] cumulative values of the dates on or before the target date
   def cumulative_at(target_date)
     @cumulative.select { |k, _v| k <= target_date }
   end
 
   private
 
-  # Sort evm hash, Ascending date.
+  # Accumulate the daily values in ascending order of date.
   #
-  # @param [Hash] evm_hash target issues of EVM
-  # @return [Hash] Sorted EVM hash. Key:date, Value:EVM value
+  # @param [Hash{Date => Numeric}] evm_hash daily values
+  # @return [Hash{Date => Float}] cumulative values. Key:date, Value:sum of the values up to the date
   def create_cumulative_evm(evm_hash)
     temp_hash = {}
     sum_value = 0.0
@@ -41,12 +41,12 @@ class BaseCalculateEvm
     temp_hash
   end
 
-  # Add daily EVM value
+  # Add a value to the value of a day.
   #
-  # @param [Numeric] evm_value EVM value
-  # @param [Numeric] value EVM value
-  # @param [Numeric] done_ratio done ratio
-  # @return [Numeric] after add value
+  # @param [Numeric, nil] evm_value current value of the day (nil when the day has none yet)
+  # @param [Numeric] value value to add
+  # @param [Numeric] done_ratio percentage of the value to add (100 adds all of it)
+  # @return [Float] value of the day after the addition
   def add_daily_evm_value(evm_value, value, done_ratio = 100)
     add_value = value.to_f * done_ratio.fdiv(100)
     evm_value.nil? ? add_value : evm_value.to_f + add_value

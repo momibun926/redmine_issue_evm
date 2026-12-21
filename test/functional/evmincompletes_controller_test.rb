@@ -1,12 +1,13 @@
 require File.expand_path("evm_functional_test_helper", __dir__)
 
-# Functional tests of EvmincompletesController#index: the issues whose due
-# date is on or before the basis date but that are not finished. It was a
-# tab of the main page.
+# Functional tests of EvmincompletesController#index: the issues not started
+# or not finished on the basis date, the two rows of the card of SV
+# (EvmHiddenRisks): due before the basis date and not finished, and past the
+# start date but not started.
 #
 # The scenario project (see EvmFunctionalTestSupport):
-#   issue 1  2026-01-05 .. 2026-01-09, open
-#   issue 2  2026-01-12 .. 2026-01-16, closed on 2026-01-14
+#   issue 1  2026-01-05 .. 2026-01-09, 40h, open (New)
+#   issue 2  2026-01-12 .. 2026-01-16, 20h, closed on 2026-01-14
 class EvmincompletesControllerTest < Redmine::ControllerTest
   include EvmFunctionalTestSupport
 
@@ -15,12 +16,36 @@ class EvmincompletesControllerTest < Redmine::ControllerTest
     create_evm_setting
   end
 
-  def test_lists_the_open_issues_due_on_or_before_the_basis_date
+  def test_lists_the_overdue_issues_and_the_issues_not_started
     get :index, params: { project_id: @project.id, basis_date: "2026-01-20" }
 
     assert_response :success
-    assert_equal [@issue1.id], controller_ivar(:incomplete_issues).map(&:id)
+    assert_equal({ overdue: [@issue1.id], not_started: [] }, listed_risk_issue_ids)
     assert_equal Date.new(2026, 1, 20), controller_ivar(:basis_date)
+    assert_select "#evm-risk-overdue table.issue tbody tr", 1
+    assert_select "#evm-risk-not_started p.nodata", 1
+  end
+
+  def test_an_issue_past_its_start_date_and_still_new_is_not_started
+    get :index, params: { project_id: @project.id, basis_date: "2026-01-08" }
+
+    assert_equal({ overdue: [], not_started: [@issue1.id] }, listed_risk_issue_ids)
+  end
+
+  # Not overdue yet; and the page lists what the card counts.
+  def test_an_issue_due_on_the_basis_date_is_not_listed_as_overdue
+    get :index, params: { project_id: @project.id, basis_date: "2026-01-09" }
+
+    assert_equal [], listed_risk_issue_ids[:overdue]
+  end
+
+  def test_a_parent_issue_is_not_listed
+    parent = create_parent_with_child("Parent", 10)
+
+    get :index, params: { project_id: @project.id, basis_date: "2026-01-20" }
+
+    assert_not_includes listed_risk_issue_ids.values.flatten, parent.id
+    assert_equal 1, listed_risk_issue_ids[:not_started].size
   end
 
   def test_the_oldest_due_date_comes_first
@@ -29,48 +54,65 @@ class EvmincompletesControllerTest < Redmine::ControllerTest
 
     get :index, params: { project_id: @project.id, basis_date: "2026-01-20" }
 
-    assert_equal [earlier.id, @issue1.id, later.id], controller_ivar(:incomplete_issues).map(&:id)
+    assert_equal [earlier.id, @issue1.id, later.id], listed_risk_issue_ids[:overdue]
   end
 
-  def test_an_issue_due_on_the_basis_date_is_listed_but_not_overdue
-    get :index, params: { project_id: @project.id, basis_date: "2026-01-09" }
+  # The page counts the issues as the card of SV of the main page does.
+  def test_the_counts_of_the_lists_are_those_of_the_rows_of_the_card
+    create_scenario_issue(@project, "Earlier", [Date.new(2026, 1, 5), Date.new(2026, 1, 7)], 5)
 
-    assert_equal [@issue1.id], controller_ivar(:incomplete_issues).map(&:id)
-    assert_equal 0, controller_ivar(:overdue_count)
-  end
-
-  def test_the_heading_has_the_count_of_the_overdue_issues
     get :index, params: { project_id: @project.id, basis_date: "2026-01-20" }
 
-    assert_equal 1, controller_ivar(:overdue_count)
-    assert_select "h3 span.evm-overdue-count", text: I18n.t(:label_overdue_count, count: 1)
+    risks = controller_ivar(:hidden_risks)
+    assert_equal [risks.overdue.count, risks.not_started.count], listed_risk_issue_ids.values.map(&:size)
+    assert_select "#evm-risk-overdue h4 .evm-count-late", text: I18n.t(:label_risk_count, count: 2)
+    assert_select "#evm-risk-not_started h4 .evm-count", text: I18n.t(:label_risk_count, count: 0)
+  end
+
+  # With a baseline, its plan judges the issues (issue 1 due 01-16 there), and the page says so.
+  def test_the_plan_of_the_baseline_judges_the_issues
+    baseline = create_baseline("Plan", Time.utc(2026, 1, 1),
+                               [[@issue1, Date.new(2026, 1, 12), Date.new(2026, 1, 16), 40.0]])
+
+    get :index, params: { project_id: @project.id, basis_date: "2026-01-13", baseline_id: baseline.id }
+
+    assert_equal({ overdue: [], not_started: [@issue1.id] }, listed_risk_issue_ids)
+    assert_select ".evm-risk-baseline-note", text: I18n.t(:text_risk_baseline_note, name: "Plan")
+  end
+
+  # As the main page: the latest baseline when none is given.
+  def test_without_a_baseline_in_the_request_the_latest_is_used
+    create_baseline("Old", Time.utc(2026, 1, 1), [[@issue1, Date.new(2026, 1, 5), Date.new(2026, 1, 9), 40.0]])
+    latest = create_baseline("Latest", Time.utc(2026, 1, 2),
+                             [[@issue1, Date.new(2026, 1, 12), Date.new(2026, 1, 16), 40.0]])
+
+    get :index, params: { project_id: @project.id, basis_date: "2026-01-13" }
+
+    assert_equal latest.id, controller_ivar(:cfg_param)[:baseline_id]
+    assert_equal [@issue1.id], listed_risk_issue_ids[:not_started]
+  end
+
+  def test_without_baselines_there_is_no_note
+    get :index, params: { project_id: @project.id, basis_date: "2026-01-20" }
+
+    assert_select ".evm-risk-baseline-note", 0
+  end
+
+  def test_a_baseline_of_another_project_is_not_found
+    other = create_baseline("Other", Time.utc(2026, 1, 1), [], Project.find(2))
+
+    get :index, params: { project_id: @project.id, basis_date: "2026-01-20", baseline_id: other.id }
+
+    assert_response :not_found
   end
 
   def test_every_row_holds_the_ten_cells_of_the_issue_list
     get :index, params: { project_id: @project.id, basis_date: "2026-01-20" }
 
-    rows = css_select("table.issue tbody tr")
+    rows = css_select("#evm-risk-overdue table.issue tbody tr")
     assert_equal 1, rows.size
-    # a row that closes at once leaves its cells in a row without the classes
     assert_includes rows.first["class"].to_s.split, "issue"
     assert_equal 10, rows.first.css("td").size
-  end
-
-  def test_the_rows_are_striped
-    create_scenario_issue(@project, "Earlier", [Date.new(2026, 1, 5), Date.new(2026, 1, 7)], 5)
-
-    get :index, params: { project_id: @project.id, basis_date: "2026-01-20" }
-
-    assert_select "table.issue tbody tr.issue.odd", 1
-    assert_select "table.issue tbody tr.issue.even", 1
-  end
-
-  def test_without_incomplete_issues_it_says_there_is_no_data
-    get :index, params: { project_id: @project.id, basis_date: "2026-01-02" }
-
-    assert_response :success
-    assert_empty controller_ivar(:incomplete_issues)
-    assert_select "p.nodata", 1
   end
 
   def test_without_a_basis_date_it_is_today
@@ -81,10 +123,12 @@ class EvmincompletesControllerTest < Redmine::ControllerTest
   end
 
   def test_back_goes_to_the_main_page_with_the_basis_date_and_the_baseline
-    get :index, params: { project_id: @project.id, basis_date: "2026-01-20", baseline_id: "5" }
+    baseline = create_baseline("Plan", Time.utc(2026, 1, 1), [])
+
+    get :index, params: { project_id: @project.id, basis_date: "2026-01-20", baseline_id: baseline.id }
 
     assert_select "a.icon-arrow-narrow-left[href=?]",
-                  "/projects/#{@project.to_param}/evms?basis_date=2026-01-20&evmbaseline_id=5"
+                  "/projects/#{@project.to_param}/evms?basis_date=2026-01-20&evmbaseline_id=#{baseline.id}"
   end
 
   def test_back_does_not_carry_the_old_option_not_to_use_the_baseline

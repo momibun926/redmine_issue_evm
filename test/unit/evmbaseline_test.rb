@@ -36,6 +36,26 @@ class EvmbaselineTest < ActiveSupport::TestCase
     assert_equal 0.0, baseline.bac
   end
 
+  def test_the_latest_baseline_is_the_newest_of_the_project
+    old = Evmbaseline.create!(project_id: @project.id, author_id: 2, subject: "old", created_on: 2.days.ago)
+    latest = Evmbaseline.create!(project_id: @project.id, author_id: 2, subject: "latest", created_on: 1.day.ago)
+    Evmbaseline.create!(project_id: 2, author_id: 2, subject: "other project", created_on: Time.current)
+
+    assert_equal [latest, old], Evmbaseline.newest_first(@project).to_a
+    assert_equal latest, Evmbaseline.latest_of(@project)
+    assert_nil Evmbaseline.latest_of(Project.find(3))
+  end
+
+  def test_the_title_on_the_activity_page_tells_new_from_edited
+    baseline = Evmbaseline.create!(project_id: @project.id, author_id: 2, subject: "plan")
+
+    assert_equal I18n.t(:label_activity_message_new), baseline.event_title
+
+    baseline.update_columns(updated_on: baseline.created_on + 1.minute) # rubocop:disable Rails/SkipsModelValidations
+
+    assert_equal I18n.t(:label_activity_message_edit), baseline.event_title
+  end
+
   private
 
   # @param [Array] rows [start date, due date, estimated hours] of each issue

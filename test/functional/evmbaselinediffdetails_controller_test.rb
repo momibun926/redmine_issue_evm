@@ -30,6 +30,21 @@ class EvmbaselinediffdetailsControllerTest < Redmine::ControllerTest
     assert_equal @baseline.id.to_s, controller_ivar(:cfg_param)[:baseline_id]
   end
 
+  # The dates and the estimated hours of a modified issue read the same way: the baseline, then now.
+  def test_a_modified_issue_shows_the_baseline_then_the_actual_plan
+    changed = create_baseline("changed", Time.utc(2026, 1, 2),
+                              [[@issue1, Date.new(2026, 1, 2), Date.new(2026, 1, 12), 30.0],
+                               [@issue2, Date.new(2026, 1, 12), Date.new(2026, 1, 16), 20.0]])
+
+    with_settings date_format: "%Y-%m-%d" do
+      get :index, params: { project_id: @project.id, baseline_id: changed.id }
+    end
+
+    assert_select "tr#issue-#{@issue1.id} div.baseline_diff" do |cells|
+      assert_equal ["2026-01-02 -> 2026-01-05", "2026-01-12 -> 2026-01-09", "30.0 -> 40.0"], cells.map(&:text)
+    end
+  end
+
   def test_the_basis_date_of_the_request_goes_to_the_back_link
     get :index, params: { project_id: @project.id, baseline_id: @baseline.id, basis_date: "2026-01-08" }
 

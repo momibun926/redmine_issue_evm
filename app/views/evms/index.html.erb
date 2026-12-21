@@ -45,7 +45,7 @@
   <%# current status %>
   <%= render partial: "/evms/current_status",
       locals: { project_evm: @project_evm,
-                overdue_count: @overdue_count,
+                hidden_risks: @hidden_risks,
                 breakdown_counts: @breakdown_counts,
                 project: @project,
                 cfg_param: @cfg_param } %>

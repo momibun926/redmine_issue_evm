@@ -7,7 +7,7 @@ module CalculateEvmLogic
     # to complete the remainder of the project.
     #
     # @param [Numeric] hours hours per day
-    # @return [Numeric] (BAC - EV) / CPI
+    # @return [Numeric] (BAC - EV) / divisor of the ETC method (see #etc_div_value). 0.0 when CPI or CR is 0.
     def etc(hours = 1)
       return 0.0 if today_cpi(hours).zero? || today_cr(hours).zero?
 
@@ -21,16 +21,16 @@ module CalculateEvmLogic
     # at the end of the project.
     #
     # @param [Numeric] hours hours per day
-    # @return [Numeric] BAC - EAC
+    # @return [Numeric] AC + ETC
     def eac(hours = 1)
       eac = today_ac(hours) + etc(hours)
       eac.round(1)
     end
 
     # Time estimate at completion (TEAC).
-    # Whereas the estimated time at completion has to be called the time estimate at completion (TEAC)
+    # The estimated duration (working days) of the project, from earned schedule.
     #
-    # @return [Numeric] SAC / TPI
+    # @return [Numeric] SAC / TPI (whole days). 0 when TPI is 0.
     def teac
       teac = today_tpi.zero? ? 0 : @pv.sac / today_tpi
       teac.round(0)
@@ -57,16 +57,16 @@ module CalculateEvmLogic
       tvac.round(1)
     end
 
-    # forecast date (Delay)
+    # Delay of the forecast finish date from the planned due date.
     #
-    # @return [Numeric] delay days
+    # @return [Integer] days (calendar days; negative when ahead)
     def delay
       (forecast_finish_date - @pv.due_date).to_i
     end
 
     # End of project day.(forecast)
     #
-    # @return [date] End of project date
+    # @return [Date] End of project date
     def forecast_finish_date
       # already finished project
       return @ev.max_date if format("%.1f", complete_ev) == "100.0"
@@ -80,21 +80,22 @@ module CalculateEvmLogic
       @pv.due_date < @basis_date ? overdue_forecast_finish_date : in_progress_forecast_finish_date
     end
 
-    # rest days
+    # Rest days: the remaining work (PV - EV) at the pace of SPI, in days.
     #
     # @param [Numeric] pv_value pv
     # @param [Numeric] ev_value ev
     # @param [Numeric] spi_value spi
-    # @param [Numeric] basis_hours hours of per day is plugin setting
-    # @return [date] rest days
+    # @param [Numeric] basis_hours hours per day (plugin setting)
+    # @return [Integer] rest days
     def rest_days(pv_value, ev_value, spi_value, basis_hours)
       ((pv_value - ev_value) / spi_value / basis_hours).round(0)
     end
 
-    # div value fo etc
+    # Divisor of ETC by the ETC method of the setting:
+    # method1 is 1.0, method2 is CPI, method3 is CR (SPI * CPI). Others are CPI.
     #
     # @param [Numeric] hours hours per day
-    # @return [nymeric] div value
+    # @return [Numeric] divisor
     def etc_div_value(hours = 1)
       case @etc_method
       when "method1"
@@ -110,21 +111,23 @@ module CalculateEvmLogic
 
     private
 
-    # forecast finish date, after completion schedule date.
+    # forecast finish date, when the basis date is after the planned due date.
+    # The rest days are working days: with the holidays left out by the
+    # setting, they are counted over the working days only.
     #
-    # @return [date] basis date + rest days
+    # @return [Date] basis date + rest days
     def overdue_forecast_finish_date
-      @basis_date + rest_days(@pv.cumulative[@pv.due_date],
-                              @ev.cumulative.values.max,
-                              today_spi,
-                              @working_hours)
+      days = rest_days(@pv.cumulative[@pv.due_date], @ev.cumulative.values.max, today_spi, @working_hours)
+      shift_working_days(@basis_date, days, @exclude_holiday, @region)
     end
 
-    # forecast finish date, until completion schedule date.
+    # forecast finish date, when the basis date is on or before the planned due date.
+    # The rest days are working days, as above.
     #
-    # @return [date] due date + rest days
+    # @return [Date] due date + rest days
     def in_progress_forecast_finish_date
-      @pv.due_date + rest_days(today_pv, today_ev, today_spi, @working_hours)
+      days = rest_days(today_pv, today_ev, today_spi, @working_hours)
+      shift_working_days(@pv.due_date, days, @exclude_holiday, @region)
     end
   end
 end

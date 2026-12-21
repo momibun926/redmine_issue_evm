@@ -39,6 +39,7 @@ function line(key, label, color, options = {}) {
   }
 }
 
+// A dashed line without points (BAC).
 function dashedLine(key, label, color) {
   return line(key, label, color, Object.assign({ pointRadius: 0, backgroundColor: NO_FILL }, DASHED))
 }
@@ -49,6 +50,7 @@ function faint(hex, alpha = 0.55) {
   return `rgba(${r}, ${g}, ${b}, ${alpha})`
 }
 
+// A dashed line in a faint color (the forecasts and the daily EAC).
 function forecastLine(key, label, color) {
   return dashedLine(key, label, faint(color))
 }
@@ -96,6 +98,8 @@ function parseDate(label) {
   return new Date(year, month - 1, day)
 }
 
+// A function that formats a label ("YYYY-MM-DD") in the language of the page
+// (Intl.DateTimeFormat options).
 function dateFormat(options) {
   const format = new Intl.DateTimeFormat(document.documentElement.lang || undefined, options)
   return (label) => format.format(parseDate(label))
@@ -136,6 +140,7 @@ const guideLines = {
   }
 }
 
+// A small text at the left end of a horizontal line (the threshold of late).
 function drawNote(ctx, text, x, y, color) {
   ctx.font = "11px sans-serif"
   ctx.fillStyle = color
@@ -144,6 +149,7 @@ function drawNote(ctx, text, x, y, color) {
   ctx.fillText(text, x, y)
 }
 
+// A straight line from (x1, y1) to (x2, y2), solid unless dash is given.
 function drawLine(ctx, x1, y1, x2, y2, color, width, dash = []) {
   ctx.beginPath()
   ctx.strokeStyle = color
@@ -207,6 +213,8 @@ function thresholdBand(data, element) {
   return { value: values[0], color: color }
 }
 
+// The horizontal lines of a kind of chart: SPI = 1 and the thresholds of late
+// (performance), the working hours of a day (assignee), none for the others.
 function horizontalLines(kind, data, element) {
   if (kind === "performance") {
     return [{ value: 1, color: "#8a96a3", width: 1 }].concat(thresholdLines(data, element))
@@ -260,6 +268,8 @@ function chartConfig(kind, data, element) {
   }
 }
 
+// The Stimulus controller "evm-chart": draws the chart when its element is
+// connected, and destroys it when the element is removed.
 class EvmChartController extends Controller {
   static targets = ["data", "canvas"]
   static values = { kind: String }

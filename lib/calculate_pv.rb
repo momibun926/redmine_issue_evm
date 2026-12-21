@@ -1,8 +1,10 @@
 # Calculation PV class.
-# PV calculate estimate hours of issues.
+# PV spreads the estimated hours of each issue evenly over the working days
+# from its start date to its due date. Used for the issues and for a baseline.
 #
 class CalculatePv < BaseCalculateEvm
   include EvmWorkingDays
+  include EvmEarnedSchedule
 
   # start date (exclude basis date)
   attr_reader :start_date
@@ -11,15 +13,15 @@ class CalculatePv < BaseCalculateEvm
   # state on basis date
   # overdue: basis date is overdue, before_plan: basis date is before start date
   attr_reader :state
-  # Rest days
+  # Rest days: working days from the basis date to the due date (0 when overdue)
   attr_reader :rest_days
 
   # Constructor
   #
   # @param [Date] basis_date basis date.
-  # @param [Issue] issues for calculation of PV.
-  # @param [String] region setting region use calculation working days.
-  # @param [String] exclude_holiday setting exclude holiday
+  # @param [Array<Issue>, Array<EvmbaselineIssue>] issues issues or baseline issues for calculation of PV.
+  # @param [String] region holiday region of the setting, used for the working days.
+  # @param [Boolean] exclude_holiday whether the holidays are left out of the working days (setting)
   def initialize(basis_date, issues, region, exclude_holiday)
     super(basis_date)
     # region
@@ -58,9 +60,9 @@ class CalculatePv < BaseCalculateEvm
     amount_working_days(start_date, due_date)
   end
 
-  # Today"s planned value
+  # Today's planned value
   #
-  # @return [Numeric] PV on basis date or PV of baseline.
+  # @return [Numeric] cumulative PV on the basis date
   def today_value
     @cumulative[@basis_date]
   end
@@ -69,36 +71,17 @@ class CalculatePv < BaseCalculateEvm
   # This is the duration from the beginning of the project to basis date.
   #
   # @param [Date] status_date project finished date or basis date.
-  # @return [Numeric] days: basis date - start date
+  # @return [Integer] working days from the planned start date to the status date (both included)
   def today_at(status_date)
     amount_working_days(@start_date, status_date)
-  end
-
-  # Earned schedule (ES)
-  # This duration from the beginning of the project to the date
-  # on which the PV should have been equal to the current value of EV.
-  #
-  # @param [Numeric] ev_value EV value of basis date.
-  # @return [date] earned schedule
-  def today_es(ev_value)
-    return 0 if @state == :before_plan
-
-    es_date_pv = if @state == :overdue
-                   @cumulative.select { |k, _v| k < @basis_date }
-                 else
-                   @cumulative
-                 end
-    es_date = es_date_pv.select { |_k, v| v <= ev_value }.keys.max
-    es_date.nil? ? 0 : amount_working_days(@start_date, es_date)
   end
 
   private
 
   # Calculate PV.
-  # if due date is nil , set varsion due date.
   #
   # @note If the due date has not been entered, we will use the due date of the version
-  # @param [Issue] issues target issues of EVM
+  # @param [Array<Issue>, Array<EvmbaselineIssue>] issues target issues of EVM
   # @return [Hash] EVM hash. Key:Date, Value:PV of each days
   def calculate_planned_value(issues)
     temp_pv = {}
@@ -180,8 +163,8 @@ class CalculatePv < BaseCalculateEvm
   # Estimated time per day.
   #
   # @param [Numeric] estimated_hours estimated hours
-  # @param [Numeric] days working days
-  # @return [Numeric] estimate hours per days
+  # @param [Integer] days number of working days
+  # @return [Float] estimated hours per day
   def issue_hours_per_day(estimated_hours, days)
     (estimated_hours || 0.0) / days
   end
@@ -190,14 +173,14 @@ class CalculatePv < BaseCalculateEvm
   #
   # @param [Date] start_date start date
   # @param [Date] end_date end date
-  # @return [Numeric] Amount of working days
+  # @return [Integer] number of working days from the start date to the end date (both included)
   def amount_working_days(start_date, end_date)
     working_days(start_date, end_date, @exclude_holiday, @region).length
   end
 
-  # state on basis date
+  # State of the plan on the basis date.
   #
-  # @return [String] state of plan on basis date
+  # @return [Symbol] :overdue, :before_plan or :within_duration
   def check_state
     if @due_date < @basis_date
       :overdue

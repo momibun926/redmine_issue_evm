@@ -43,6 +43,18 @@ class EvmsettingsControllerLabelsTest < Redmine::ControllerTest
     assert_select "#content > div.evm-page form"
   end
 
+  # A positive threshold of SV is refused, and the error names the field as
+  # the form does (not "Threshold sv").
+  def test_an_error_names_the_field_by_its_label
+    setting = create_evm_setting
+
+    patch :update, params: { project_id: @project.id, id: setting.id, evmsetting: { threshold_sv: 16 } }
+
+    assert_response :success
+    assert_select "#errorExplanation li", text: /\A#{Regexp.escape(I18n.t(:field_threshold_sv))} /
+    assert_nil setting.reload.threshold_sv
+  end
+
   private
 
   def assert_every_input_has_a_label

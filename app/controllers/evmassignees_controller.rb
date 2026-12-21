@@ -7,14 +7,19 @@ class EvmassigneesController < EvmBreakdownController
 
   private
 
+  # (see EvmBreakdownController#breakdown_param)
   def breakdown_param
     :selected_assignee_id
   end
 
+  # (see EvmBreakdownController#selectable_options)
+  # @return [Hash] assignee => assigned_to_id (see IssueDataFetcher::SelectableLists#selectable_assignee_list)
   def selectable_options
     selectable_assignee_list(@project)
   end
 
+  # (see EvmBreakdownController#evm_inputs_for)
+  # The description is the assignee (User or Group), or the "no assignee" label.
   def evm_inputs_for(id)
     # search condition ("" / nil selection means "no assignee")
     condition = id.blank? ? { assigned_to_id: nil } : { assigned_to_id: id }

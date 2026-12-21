@@ -3,6 +3,7 @@ module CalculateEvmLogic
   # Calculation EVM class.
   # Calculate EVM and create data for chart
   class CalculateEvm
+    include EvmWorkingDays
     include PerformanceIndicators
     include CompletionForecast
     include CsvExport
@@ -19,27 +20,27 @@ module CalculateEvmLogic
     attr_reader :ev
     # calculation AC class object
     attr_reader :ac
-    # forecast
+    # whether the forecast is shown (false when the project is finished)
     attr_reader :forecast
-    # description
+    # caption of the calculation, shown on the breakdown pages (version, tracker, assignee)
     attr_accessor :description
     # project finished date
     attr_reader :finished_date
-    # Project status
+    # Project status: state of EV, and of PV unless EV is :finished
     attr_reader :project_state
 
     # Constructor
     #
-    # @param [evmbaseline] baselines selected baseline.
-    # @param [Issue] issues
-    # @param [Hash] costs spent time.
+    # @param [Array<EvmbaselineIssue>, nil] baselines issues of the selected baseline (nil when none).
+    # @param [Array<Issue>] issues target issues
+    # @param [Hash{Date => Numeric}] costs spent time of each date.
     # @param [Hash] options calculationEVM options.
     # @option options [Numeric] working_hours hours per day.
-    # @option options [date] basis_date basis date.
-    # @option options [bool] forecast forecast of option.
+    # @option options [Date] basis_date basis date.
+    # @option options [Boolean] forecast forecast of option.
     # @option options [String] etc_method etc method of option.
-    # @option options [bool] exclude_holiday Exclude holiday when calculate PV.
-    # @option options [String] holiday region.
+    # @option options [Boolean] exclude_holiday Exclude holiday when calculate PV.
+    # @option options [String] region holiday region.
     def initialize(baselines, issues, costs, options = {})
       assign_options(options)
       calculate_ev_ac_pv(baselines, issues, costs)
@@ -54,7 +55,7 @@ module CalculateEvmLogic
     end
 
     # Budget at completion.
-    # Total hours of issues.
+    # Total estimated hours of the issues (of the baseline when it is selected).
     #
     # @param [Numeric] hours hours per day
     # @return [Numeric] BAC
@@ -66,7 +67,7 @@ module CalculateEvmLogic
     # Schedule at completion.
     # This is the original planned completion duration (days) of the project.
     #
-    # @return [Numeric] SAC
+    # @return [Numeric] SAC (working days)
     def sac
       sac = @pv.sac
       sac.round(1)
@@ -75,7 +76,7 @@ module CalculateEvmLogic
     # CompleteEV
     #
     # @param [Numeric] hours hours per day
-    # @return [Numeric] EV / BAC
+    # @return [Numeric] EV / BAC * 100 (percent)
     def complete_ev(hours = 1)
       complete_ev = bac(hours).zero? ? 0.0 : (today_ev(hours) / bac(hours)) * 100.0
       complete_ev.round(1)
@@ -92,7 +93,7 @@ module CalculateEvmLogic
     end
 
     # Earned value
-    # The work actually completed by the specified date;.
+    # The work actually completed by the specified date.
     #
     # @param [Numeric] hours hours per day
     # @return [Numeric] EV on basis date
@@ -133,12 +134,11 @@ module CalculateEvmLogic
     end
 
     # Check finished date
-    # The date that EV of status date greater than BAC of PV(actual or baseline).
-    # Other case, The date that all issue was finished.
+    # The first date on which the cumulative EV reaches BAC of PV (actual or baseline).
     #
     # @param [CalculateEv] calc_ev EV class
     # @param [CalculatePv] calc_pv PV class
-    # @return [date] project finished date, nil is not finished.
+    # @return [Date, nil] project finished date, nil is not finished.
     def check_finished_date(calc_ev, calc_pv)
       calc_ev.cumulative.select { |_k, v| calc_pv.bac.round(1) <= v }.keys.min
     end
@@ -159,9 +159,9 @@ module CalculateEvmLogic
 
     # Calculate EV, AC and PV (actual, and baseline when it is selected).
     #
-    # @param [evmbaseline] baselines selected baseline.
-    # @param [Issue] issues
-    # @param [Hash] costs spent time.
+    # @param [Array<EvmbaselineIssue>, nil] baselines issues of the selected baseline.
+    # @param [Array<Issue>] issues target issues
+    # @param [Hash{Date => Numeric}] costs spent time of each date.
     def calculate_ev_ac_pv(baselines, issues, costs)
       # EV
       @ev = CalculateEv.new(@basis_date, issues)

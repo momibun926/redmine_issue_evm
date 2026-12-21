@@ -47,6 +47,7 @@ module EvmBenchmark
 
     private
 
+    # The first line of the output: the project and how it is measured.
     def header
       "Project #{@project.identifier}: #{project_issues(@project).count} issues. " \
         "Holidays #{@cfg[:exclude_holiday] ? 'on' : 'off'}, " \
@@ -67,9 +68,11 @@ module EvmBenchmark
     # CalculateEvm object the page uses (it calculates the same again: its time
     # is the sum of the steps above it, not a step of its own).
     def calculate_values
-      issues = stage("read the issues") { evm_issues(@project).to_a }
+      @issues = issues = stage("read the issues") { evm_issues(@project).to_a }
       costs = stage("read the costs") { evm_costs(@project) }
-      baselines = stage("read the baseline") { BaselineDataFetcher.project_baseline(@cfg[:baseline_id])&.to_a }
+      @baselines = baselines = stage("read the baseline") do
+        BaselineDataFetcher.project_baseline(@cfg[:baseline_id])&.to_a
+      end
       stage("EV") { CalculateEv.new(@cfg[:basis_date], issues) }
       stage("AC") { CalculateAc.new(@cfg[:basis_date], costs) }
       # PV writes the due date of the version into an issue that has none, so
@@ -82,6 +85,7 @@ module EvmBenchmark
       end
     end
 
+    # PV of the issues, as CalculateEvm makes it.
     def calculate_pv(issues)
       CalculatePv.new(@cfg[:basis_date], issues, @cfg[:region], @cfg[:exclude_holiday])
     end
@@ -95,16 +99,13 @@ module EvmBenchmark
       stage("count of assignees") { count_assignee_list(@project) }
       stage("count of trackers") { count_tracker_list(@project) }
       stage("list of parents") { selectable_parent_issues_list(@project).to_a.size }
-      stage("count overdue") { count_overdue }
       stage("count excluded") { exclude_issue_count(@project) }
       stage("baseline variance") do
         baseline_variance_amounts(@evm, @cfg[:working_hours], @cfg[:exclude_holiday], @cfg[:region])
       end
-    end
-
-    def count_overdue
-      basis_date = @cfg[:basis_date]
-      overdue_issue_count(incomplete_project_issues(@project, basis_date), basis_date)
+      # With the issues and the baseline read above, as the main page shares them
+      # (EvmsController#create_evm_data).
+      stage("hidden risks (SV, CV)") { EvmHiddenRisks.new(@issues, @baselines, @cfg[:basis_date]) }
     end
 
     # Measure a step and keep its numbers.
@@ -117,12 +118,14 @@ module EvmBenchmark
       value
     end
 
+    # The table of the steps and their total, the numbers aligned to the right.
     def format_table(stages)
       rows = stages.map { |stage| [stage[:name], stage[:queries], stage[:wall], stage[:cpu]] }
       total = ["total", stages.sum { |s| s[:queries] }, stages.sum { |s| s[:wall] }, stages.sum { |s| s[:cpu] }]
       [COLUMNS.map(&:first), *rows, total].map { |row| table_line(row) }.join("\n")
     end
 
+    # A line of the table: the name aligned to the left, the numbers to the right.
     def table_line(row)
       cells = row.each_with_index.map do |cell, i|
         width = COLUMNS[i].last

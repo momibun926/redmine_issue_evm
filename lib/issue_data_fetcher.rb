@@ -7,7 +7,7 @@ module IssueDataFetcher
   include SelectableLists
   include ProjectSummary
   include BaselineDiff
-  # What the EV calculation reads: the closed child of an issue and the journals of the done ratio.
+  # What the EV calculation reads: the statuses of the issues and the journals of the done ratio.
   include EvIssueReader
 
   # Condition of the issues the EVM is calculated from: an issue that has
@@ -56,22 +56,23 @@ module IssueDataFetcher
   end
 
   # Get issues of EVM for PV and EV.
-  # Include descendants project. Requires inputted start date and due date.
-  # for use calculate PV and EV.
+  # Include descendants project. Only the issues of #evm_target_condition
+  # (a start date, and a due date or a version with a due date).
   #
-  # @param [object] proj project object
+  # @param [Project] proj project object
   # @param [Hash, nil] condition fieldname(symbol) condition value, nil is no condition
-  # @return [Issue] issue object
+  # @return [ActiveRecord::Relation<Issue>] issues
   def evm_issues(proj, condition = nil)
     project_issues(proj).
       where(evm_target_condition).
       where(condition)
   end
 
-  # Get descendants parent issue
+  # Get the issues of a parent issue: the issue itself and its descendants
+  # that are targets (#evm_target_condition), when the parent issue is a target too.
   #
-  # @param [Numeric] issue_id selected issue
-  # @return [Issue] descendants issues
+  # @param [Integer] issue_id selected issue
+  # @return [ActiveRecord::Relation<Issue>] the issue and its descendants
   def parent_issues(issue_id)
     Issue.joins(ancestor_join).
       where(evm_target_condition).
@@ -80,10 +81,11 @@ module IssueDataFetcher
   end
 
   # Get spent time of project.
-  # Include descendants project.require inputted start date and due date.
+  # Include descendants project. Only the spent time of the issues of #evm_issues.
   #
   # @param [Project] proj project
-  # @return [Hash] Two column,spent_on,sum of hours
+  # @param [Hash, nil] condition fieldname(symbol) condition value, nil is no condition
+  # @return [Hash{Date => Float}] spent_on => sum of hours
   def evm_costs(proj, condition = nil)
     project_issues(proj).
       where(evm_target_condition).
@@ -92,10 +94,10 @@ module IssueDataFetcher
       group(:spent_on).sum(:hours)
   end
 
-  # Get spent time of parent issue
+  # Get spent time of parent issue (of the issues of #parent_issues)
   #
-  # @param [Numeric] issue_id selected issue
-  # @return [Hash] Two column,spent_on,sum of hours
+  # @param [Integer] issue_id selected issue
+  # @return [Hash{Date => Float}] spent_on => sum of hours
   def parent_issue_costs(issue_id)
     Issue.joins(ancestor_join).
       where(evm_target_condition).

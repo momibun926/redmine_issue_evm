@@ -7,18 +7,26 @@ class EvmparentissuesController < EvmBreakdownController
 
   private
 
+  # (see EvmBreakdownController#breakdown_param)
   def breakdown_param
     :selected_parent_issue_id
   end
 
+  # (see EvmBreakdownController#selectable_options)
+  # @return [ActiveRecord::Relation<Issue>] top-level issues of the project that have children
   def selectable_options
     selectable_parent_issues_list(@project)
   end
 
+  # Only the parent issues of the list may be selected.
+  #
+  # @return [Array<String>] ids of the issues
   def offered_ids
     @selectable_options.map { |issue| issue.id.to_s }
   end
 
+  # (see EvmBreakdownController#evm_inputs_for)
+  # The issues are the parent issue and its descendants; the description is its subject.
   def evm_inputs_for(id)
     [parent_issues(id), parent_issue_costs(id), Issue.find(id).subject]
   end

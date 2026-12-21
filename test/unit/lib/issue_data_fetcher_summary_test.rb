@@ -1,67 +1,10 @@
 require File.expand_path("issue_data_fetcher_scenario", __dir__)
 
-# Tests of IssueDataFetcher (lib/issue_data_fetcher.rb), part 2: incomplete issues, project metrics and
+# Tests of IssueDataFetcher (lib/issue_data_fetcher.rb), part 2: project metrics and
 # counts, the issue tree and journals, and the difference from a baseline.
 # See IssueDataFetcherScenario for the data.
 class IssueDataFetcherSummaryTest < ActiveSupport::TestCase
   include IssueDataFetcherScenario
-
-  # "Closed" of the fixtures of Redmine (is_closed)
-  CLOSED_STATUS = 5
-
-  # ---- incomplete issues ------------------------------------------------------
-
-  def test_incomplete_issues_are_the_open_issues_due_by_the_basis_date_earliest_due_date_first
-    expected = [@sub, @issue1, @child1].map(&:id)
-
-    assert_equal expected, @fetcher.incomplete_project_issues(@project, Date.new(2026, 1, 20)).map(&:id)
-  end
-
-  def test_incomplete_issues_leave_out_the_issues_due_after_the_basis_date
-    assert_equal ids(:sub), @fetcher.incomplete_project_issues(@project, Date.new(2026, 1, 8)).map(&:id)
-    assert_empty @fetcher.incomplete_project_issues(@project, Date.new(2026, 1, 7))
-  end
-
-  def test_an_issue_closed_before_the_basis_date_is_complete_and_one_closed_after_it_is_not
-    update_issue_columns(@sub, status_id: CLOSED_STATUS, closed_on: Time.utc(2026, 1, 12, 3))
-    update_issue_columns(@issue1, status_id: CLOSED_STATUS, closed_on: Time.utc(2026, 1, 25, 3))
-
-    assert_equal ids(:issue1, :child1), @fetcher.incomplete_project_issues(@project, Date.new(2026, 1, 20)).map(&:id).sort
-  end
-
-  def test_an_issue_closed_on_the_basis_date_is_complete
-    update_issue_columns(@child1, status_id: CLOSED_STATUS, closed_on: Time.utc(2026, 1, 20, 12))
-
-    assert_not_includes @fetcher.incomplete_project_issues(@project, Date.new(2026, 1, 20)).map(&:id), @child1.id
-  end
-
-  # A status made a closed one after the issues were closed, or imported issues: closed
-  # without closed_on. They are finished, not incomplete.
-  def test_a_closed_issue_without_the_closed_date_is_complete
-    update_issue_columns(@sub, status_id: CLOSED_STATUS, closed_on: nil)
-
-    assert_not_includes @fetcher.incomplete_project_issues(@project, Date.new(2026, 1, 20)).map(&:id), @sub.id
-  end
-
-  # Closed once and opened again: the closed date stays, but the issue is not finished.
-  def test_a_reopened_issue_is_incomplete
-    update_issue_columns(@sub, status_id: 2, closed_on: Time.utc(2026, 1, 12, 3))
-
-    assert_includes @fetcher.incomplete_project_issues(@project, Date.new(2026, 1, 20)).map(&:id), @sub.id
-  end
-
-  def test_the_overdue_issues_are_those_due_before_the_basis_date
-    issues = @fetcher.incomplete_project_issues(@project, Date.new(2026, 1, 20))
-
-    # sub (due 01-08) and issue1 (01-09) are overdue; child1 is due on the basis date
-    assert_equal 2, @fetcher.overdue_issue_count(issues, Date.new(2026, 1, 20))
-  end
-
-  def test_an_issue_with_100_percent_done_is_complete
-    update_issue_columns(@issue1, done_ratio: 100)
-
-    assert_not_includes @fetcher.incomplete_project_issues(@project, Date.new(2026, 1, 20)).map(&:id), @issue1.id
-  end
 
   # ---- project metrics and counts --------------------------------------------
 

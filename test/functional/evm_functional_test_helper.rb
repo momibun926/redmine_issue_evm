@@ -47,7 +47,7 @@ module EvmFunctionalTestSupport
                                     fixed_version: version)
     @issue2 = create_scenario_issue(project, "Publish the recipes", [Date.new(2026, 1, 12), Date.new(2026, 1, 16)], 20,
                                     tracker_id: 2, status_id: 5, done_ratio: 100)
-    record_progress(@issue1, 50, Time.utc(2026, 1, 7, 3))
+    record_change(@issue1, { done_ratio: 50 }, Time.utc(2026, 1, 7, 3))
     update_issue_columns(@issue2, closed_on: Time.utc(2026, 1, 14, 3))
     create_time_entry(@issue1, Date.new(2026, 1, 6), 8)
     create_time_entry(@issue1, Date.new(2026, 1, 7), 8)
@@ -68,11 +68,12 @@ module EvmFunctionalTestSupport
                     estimated_hours: hours }.merge(attributes))
   end
 
-  # Change the done ratio with a journal entry created at the given time
-  def record_progress(issue, done_ratio, time)
+  # Change attributes of an issue (done_ratio, status_id, ...) with a journal
+  # entry created at the given time
+  def record_change(issue, attributes, time)
     issue.reload
     issue.init_journal(User.find(2))
-    issue.done_ratio = done_ratio
+    issue.attributes = attributes
     issue.save!
     issue.journals.last.update_columns(created_on: time) # rubocop:disable Rails/SkipsModelValidations
   end
@@ -95,6 +96,15 @@ module EvmFunctionalTestSupport
     end
     baseline.save!
     baseline
+  end
+
+  # A parent issue in the week of 2026-01-19 (estimated hours: `hours`, nil for none) with one
+  # child of 8h. Returns the parent, reloaded.
+  def create_parent_with_child(subject, hours)
+    parent = create_scenario_issue(@project, subject, [Date.new(2026, 1, 19), Date.new(2026, 1, 23)], hours)
+    create_scenario_issue(@project, "#{subject} child", [Date.new(2026, 1, 19), Date.new(2026, 1, 20)], 8,
+                          parent_issue_id: parent.id)
+    parent.reload
   end
 
   # The link with the label (a link of class "icon") has the icon, a symbol of the sprite of
@@ -124,6 +134,12 @@ module EvmFunctionalTestSupport
     @controller.instance_variable_get("@#{name}")
   end
 
+  # The ids of the issues of each list of a page of the risk issues
+  # (EvmincompletesController, EvmoverrunsController)
+  def listed_risk_issue_ids
+    controller_ivar(:risk_issues).transform_values { |issues| issues.map(&:id) }
+  end
+
   # The project's EVM plugin setting, as a project member would have saved it.
   def create_evm_setting(attributes = {}, project = @project)
     Evmsetting.create!({ project_id: project.id, user_id: 2,
@@ -131,5 +147,31 @@ module EvmFunctionalTestSupport
                          view_issuelist: true, etc_method: "method2", basis_hours: 8,
                          threshold_spi: 0.9, threshold_cpi: 0.9, threshold_cr: 0.9,
                          region: "jp" }.merge(attributes))
+  end
+end
+
+# The reports of the scenario project, for the tests of the pages of the reports.
+module EvmReportTestSupport
+  private
+
+  # A report of the project, of the baseline @baseline if there is one, written by user 3 on 2026-01-09.
+  # The attributes override these values (project_id, created_on, ...).
+  def create_report(status_date, text, attributes = {})
+    ProjectEvmreport.create!({ project_id: @project.id, status_date: status_date, report_text: text,
+                               baseline_id: @baseline&.id, evm_bac: 1.0, author_id: 3, create_user_id: 3,
+                               update_user_id: 3, created_on: Time.utc(2026, 1, 9),
+                               updated_on: Time.utc(2026, 1, 9) }.merge(attributes))
+  end
+
+  # Values of the main page's report link (hours); working_hours 8h per day
+  def new_report_params
+    { project_id: @project.id, baseline_id: @baseline.id, status_date: "2026-01-08", working_hours: 8,
+      bac: 60, pv: 32, ev: 20, ac: 16, sv: -12, cv: 4 }
+  end
+
+  # The fields of the report form, as they are sent to create or update a report
+  def report_params(status_date)
+    { baseline_id: @baseline.id, status_date: status_date, report_text: "new text",
+      evm_bac: 7.5, evm_pv: 4.0, evm_ev: 2.5, evm_ac: 2.0, evm_sv: -1.5, evm_cv: 0.5 }
   end
 end

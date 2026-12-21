@@ -1,10 +1,11 @@
+import os
 import sys
 from playwright.sync_api import sync_playwright
 
 BASE = "http://127.0.0.1:3000"
 P = "/projects/ecommerce"
 D = "basis_date=2026-12-16"
-OUT = "/home/claude/shot/png/"
+OUT = os.environ.get("EVM_SHOT_OUT", "/home/claude/shot/png/")  # ends with "/"
 
 def login(page):
     page.goto(BASE + "/login")
@@ -63,6 +64,9 @@ with sync_playwright() as p:
             page.screenshot(path=OUT + name + ".png")
         elif name == "screenshot_main5":
             go(page, f"{P}/evmincompletes?{D}")
+            page.screenshot(path=OUT + name + ".png", full_page=True)
+        elif name == "screenshot_overrun":
+            go(page, f"{P}/evmoverruns?{D}")
             page.screenshot(path=OUT + name + ".png", full_page=True)
         elif name == "screenshot_version":
             breakdown(page, "evmversions", "selected_version_id", True, pick=[0])

@@ -46,12 +46,4 @@ class EvmsControllerParentHoursTest < Redmine::ControllerTest
 
     assert_equal bac_before + 6 + 8, controller_ivar(:project_evm).bac
   end
-
-  private
-
-  def create_parent_with_child(subject, hours)
-    parent = create_scenario_issue(@project, subject, [Date.new(2026, 1, 19), Date.new(2026, 1, 23)], hours)
-    create_scenario_issue(@project, "#{subject} child", [Date.new(2026, 1, 19), Date.new(2026, 1, 20)], 8,
-                          parent_issue_id: parent.id)
-  end
 end

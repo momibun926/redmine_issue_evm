@@ -1,9 +1,11 @@
-# evm setting model
+# evm setting model: the EVM setting of a project (one for each project).
 class Evmsetting < ApplicationRecord
   # Indicators that are judged (late / caution / good).
   # SV and CV are thresholds in hours, the others are ratios.
   INDICATORS = %i[sv cv spi cpi cr].freeze
+  # Indicators judged on hours
   HOUR_INDICATORS = %i[sv cv].freeze
+  # Indicators judged on ratios
   RATIO_INDICATORS = %i[spi cpi cr].freeze
 
   # "Late" is when the value is at or below the threshold, "caution" is when
@@ -11,17 +13,26 @@ class Evmsetting < ApplicationRecord
   # The late thresholds of the ratios are the columns threshold_spi, ... that
   # every setting has; the others are null until they are set.
   DEFAULT_LATE = { sv: -16.0, cv: -16.0 }.freeze
-  DEFAULT_CAUTION = { sv: 0.0, cv: 0.0, spi: 1.0, cpi: 1.0, cr: 1.0 }.freeze
+  # The caution thresholds when the setting has none
+  DEFAULT_CAUTION = { sv: -8.0, cv: -8.0, spi: 0.95, cpi: 0.95, cr: 0.95 }.freeze
 
+  # Color schemes of the judgement
   COLOR_SCHEMES = %w[standard colorblind mono].freeze
+  # The color scheme when the setting has none
   DEFAULT_COLOR_SCHEME = "standard".freeze
+  # Units the values are shown in
   DISPLAY_UNITS = %w[hour day].freeze
+  # The unit when the setting has none
   DEFAULT_DISPLAY_UNIT = "hour".freeze
 
   # Relations
   belongs_to :project
 
   # Validate
+  # A project has at most one setting (the index on project_id is unique too,
+  # see 012_add_unique_index_to_evmsettings.rb).
+  validates :project_id, uniqueness: true, allow_nil: true
+
   validates :etc_method,
             presence: true
 
@@ -41,8 +52,11 @@ class Evmsetting < ApplicationRecord
             presence: true,
             numericality: { greater_than: 0, less_than_or_equal_to: 0.99 }
 
+  # SV and CV are judged on hours behind the plan or over the budget, which
+  # are negative. A positive threshold would judge a project ahead of the
+  # plan as late, so only zero and negative values are allowed.
   validates :threshold_sv, :threshold_cv, :caution_sv, :caution_cv,
-            numericality: true,
+            numericality: { less_than_or_equal_to: 0 },
             allow_nil: true
 
   validates :caution_spi, :caution_cpi, :caution_cr,

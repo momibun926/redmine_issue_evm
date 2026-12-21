@@ -32,13 +32,13 @@ module ChartDataMaker
   # Create data for display chart for chartjs.
   #
   # 1. basis EVM data for chart
-  # 2. You chseck forecast option is on, add follows data
+  # 2. When the forecast option is on, add the following data
   # * BAC top line
   # * EAC top line
   # * forecast AC (forecast finish date)
   # * forecast EV (forecast finish date)
   #
-  # @param [CalculateEvm] evm evm calculation object
+  # @param [CalculateEvmLogic::CalculateEvm] evm evm calculation object
   # @return [Hash{Symbol => Array}] labels and the values of each series, one for each label
   def evm_chart_data(evm)
     plot_data = Hash.new { |h, k| h[k] = [] }
@@ -52,7 +52,7 @@ module ChartDataMaker
   # Add the EVM chart series (PV, AC, EV, ...) of each date in the chart duration.
   #
   # @param [Hash] plot_data series of chart, kind => values of each date
-  # @param [CalculateEvm] evm evm calculation object
+  # @param [CalculateEvmLogic::CalculateEvm] evm evm calculation object
   # @param [Hash] duration start date and end date for chart
   def add_evm_plot_data(plot_data, evm, duration)
     evm_data_source = create_evm_chart_data_source(evm)
@@ -77,7 +77,7 @@ module ChartDataMaker
   # Add the forecast series (BAC, EAC top line, forecast AC and EV) of each date in the chart duration.
   #
   # @param [Hash] plot_data series of chart, kind => values of each date
-  # @param [CalculateEvm] evm evm calculation object
+  # @param [CalculateEvmLogic::CalculateEvm] evm evm calculation object
   # @param [Hash] duration start date and end date for chart
   def add_forecast_plot_data(plot_data, evm, duration)
     forecast_data_source = create_forecast_chart_data_source(evm, duration)
@@ -90,8 +90,8 @@ module ChartDataMaker
 
   # Create data for display performance chart.
   #
-  # @param [CalculateEvm] evm evm calculation object
-  # @return [Hash] data for performance chart
+  # @param [CalculateEvmLogic::CalculateEvm] evm evm calculation object
+  # @return [Hash{Symbol => Array}] labels, and spi, cpi and cr of each label
   def performance_chart_data(evm)
     source = performance_chart_source(evm)
     dates = performance_chart_dates(evm)
@@ -127,9 +127,9 @@ module ChartDataMaker
 
   # create forecast data
   #
-  # @param [CalculateEvm] evm evm object
+  # @param [CalculateEvmLogic::CalculateEvm] evm evm object
   # @param [Hash] chart_duration start date and end date for chart
-  # @return [Hash] forechat data fro chart
+  # @return [Hash{Symbol => Hash}] bac, eac, ac_forecast and ev_forecast: the two ends (date => value) of each line
   def create_forecast_chart_data_source(evm, chart_duration)
     start_date = chart_duration[:start_date]
     end_date = chart_duration[:end_date]
@@ -145,10 +145,10 @@ module ChartDataMaker
     }
   end
 
-  # create evm chart data sourcea
+  # create evm chart data source
   #
-  # @param [CalculateEvm] evm evm object
-  # @return [Hash] evm data for chart
+  # @param [CalculateEvmLogic::CalculateEvm] evm evm object
+  # @return [Hash{Symbol => Hash}] pv_actual, pv_baseline, pv_daily, ev, ac and eac_daily: date => value
   def create_evm_chart_data_source(evm)
     adjust_date = chart_adjust_date(evm)
     ev_hash = evm.ev.cumulative_at(adjust_date)
@@ -161,7 +161,7 @@ module ChartDataMaker
 
   # PV data of actual (and baseline) for chart. Always within due date.
   #
-  # @param [CalculateEvm] evm evm object
+  # @param [CalculateEvmLogic::CalculateEvm] evm evm object
   # @return [Hash] pv_actual, and pv_baseline when baseline is selected
   def pv_chart_data_source(evm)
     data_source = { pv_actual: evm.pv_actual.cumulative_at(evm.pv_actual.due_date) }
@@ -169,16 +169,17 @@ module ChartDataMaker
     data_source
   end
 
-  # calculate daily EAC
+  # calculate daily EAC: AC + (BAC - EV) / CPI of each date of EV.
   #
   # @param [Numeric] bac BAC
   # @param [Hash] ev_hash EV adjusted for chart
   # @param [Hash] ac_hash AC adjusted for chart
-  # @return [Hash] EAC daily
+  # @return [Hash{Date => Float}] EAC daily (no value on a date without AC)
   def calculate_eac_daily(bac, ev_hash, ac_hash)
     temp_hash = {}
     ev_hash.each do |ev_date, ev_value|
       ac_value = ac_hash.select { |ac_date, _value| ac_date <= ev_date }.values.max
+      # EV / AC: calculate_spi only divides its first value by the second
       cpi_value = calculate_spi(ev_value, ac_value)
       temp_hash[ev_date] = ac_value + ((bac - ev_value) / cpi_value) unless cpi_value.nil?
     end

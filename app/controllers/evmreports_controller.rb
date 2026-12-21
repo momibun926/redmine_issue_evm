@@ -1,4 +1,6 @@
 # Evm Reports controller.
+# This controller provides the report pages: the reports of the EVM of the
+# project on a status date (one for each date), written from the main page.
 #
 class EvmreportsController < BaseevmController
   # menu
@@ -20,7 +22,8 @@ class EvmreportsController < BaseevmController
     previous_report_and_baseline_data
   end
 
-  # Create of report
+  # Form of a new report, with the EVM values the main page hands over and the
+  # text of the previous report
   #
   def new
     @evm_report = ProjectEvmreport.new
@@ -41,7 +44,7 @@ class EvmreportsController < BaseevmController
     previous_report_and_baseline_data
   end
 
-  # Create report
+  # Create report (the other reports of the same status date are deleted)
   #
   def create
     @evm_report = build_report
@@ -159,7 +162,9 @@ class EvmreportsController < BaseevmController
     params.expect(project_evmreport: [:baseline_id, :report_text, :status_date, *EVM_REPORT_VALUES.keys])
   end
 
-  # Get previous report and baseline
+  # Get previous report and baseline: the baseline of the report (@evmbaseline)
+  # and the latest report before its status date (@evm_report_prev, a new one
+  # when there is none).
   #
   def previous_report_and_baseline_data
     @evmbaseline = Evmbaseline.where(id: @evm_report.baseline_id).first

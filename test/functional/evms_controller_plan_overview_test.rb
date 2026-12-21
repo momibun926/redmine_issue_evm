@@ -57,16 +57,6 @@ class EvmsControllerPlanOverviewTest < Redmine::ControllerTest
     end
   end
 
-  def test_the_old_cards_of_the_basic_information_and_the_baseline_are_gone
-    create_evm_setting
-    create_latest_baseline
-
-    get :index, params: { project_id: @project.id, basis_date: "2026-01-08" }
-
-    assert_select ".evm-div-col-basic", 0
-    assert_select ".evm-div-col-baseline", 0
-  end
-
   def test_without_a_baseline_there_are_no_variance_badges
     create_evm_setting
 

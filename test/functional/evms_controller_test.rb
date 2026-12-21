@@ -72,14 +72,14 @@ class EvmsControllerTest < Redmine::ControllerTest
   end
 
   def test_the_cfg_param_has_the_judgement_of_the_setting
-    create_evm_setting(threshold_sv: -8, caution_spi: 0.95, color_scheme: "mono", display_unit: "day")
+    create_evm_setting(threshold_sv: -12, caution_spi: 0.97, color_scheme: "mono", display_unit: "day")
 
     get :index, params: { project_id: @project.id, basis_date: "2026-01-08" }
 
     cfg_param = controller_ivar(:cfg_param)
-    assert_equal(-8.0, cfg_param[:limit_sv])
+    assert_equal(-12.0, cfg_param[:limit_sv])
     assert_equal(-16.0, cfg_param[:limit_cv])
-    assert_equal [0.95, 1.0, 0.0], [cfg_param[:caution_spi], cfg_param[:caution_cpi], cfg_param[:caution_sv]]
+    assert_equal [0.97, 0.95, -8.0], [cfg_param[:caution_spi], cfg_param[:caution_cpi], cfg_param[:caution_sv]]
     assert_equal %w[mono day], [cfg_param[:color_scheme], cfg_param[:display_unit]]
   end
 
@@ -99,23 +99,12 @@ class EvmsControllerTest < Redmine::ControllerTest
     assert_equal({}, controller_ivar(:baseline_variance_amounts))
   end
 
-  # The incomplete issues have a page of their own (EvmincompletesController).
-  def test_the_main_page_has_no_tab_of_the_incomplete_issues
-    create_evm_setting
-
-    get :index, params: { project_id: @project.id, basis_date: "2026-01-20" }
-
-    assert_nil controller_ivar(:incomplete_issues)
-    assert_select "table.issue", 0
-    assert_select "label.tab-label", text: I18n.t(:subtitle_evm_incomplete_issues), count: 0
-  end
-
   def test_the_main_page_links_to_the_incomplete_issues_with_the_basis_date
     create_evm_setting
 
     get :index, params: { project_id: @project.id, basis_date: "2026-01-20" }
 
-    assert_select ".evm-section-status a[href^=?][href*=?]", "/projects/#{@project.to_param}/evmincompletes",
+    assert_select ".evm-section-status .evm-links a[href^=?][href*=?]", "/projects/#{@project.to_param}/evmincompletes",
                   "basis_date=2026-01-20", 1
   end
 

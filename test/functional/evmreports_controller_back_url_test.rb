@@ -5,6 +5,7 @@ require File.expand_path("evm_functional_test_helper", __dir__)
 class EvmreportsControllerBackUrlTest < Redmine::ControllerTest
   tests EvmreportsController
   include EvmFunctionalTestSupport
+  include EvmReportTestSupport
 
   def setup
     sign_in_as_project_member
@@ -55,7 +56,7 @@ class EvmreportsControllerBackUrlTest < Redmine::ControllerTest
   # ---- the pages: the form keeps the page, the back link goes to it ------------
 
   def test_the_forms_of_new_and_edit_keep_the_page_they_were_opened_from
-    { new: new_params, edit: { project_id: @project.id, id: @report.id } }.each do |action, params|
+    { new: new_report_params, edit: { project_id: @project.id, id: @report.id } }.each do |action, params|
       get action, params: params.merge(back_url: main_page)
 
       assert_select "form input[type=hidden][name=back_url][value=?]", main_page, 1, action.to_s
@@ -63,7 +64,7 @@ class EvmreportsControllerBackUrlTest < Redmine::ControllerTest
   end
 
   def test_new_goes_back_to_the_main_page_it_was_opened_from
-    get :new, params: new_params.merge(back_url: main_page)
+    get :new, params: new_report_params.merge(back_url: main_page)
 
     assert_select "a.icon-arrow-narrow-left[href=?]", main_page
     assert_link_icon back_label(:label_nav_main), "arrow-narrow-left"
@@ -118,22 +119,5 @@ class EvmreportsControllerBackUrlTest < Redmine::ControllerTest
   # Where a change goes: the list, with the page that its "Back" goes to
   def list_with_back_url(path)
     "/projects/#{@project.id}/evmreports?back_url=#{CGI.escape(path)}"
-  end
-
-  def create_report(status_date, text)
-    ProjectEvmreport.create!(project_id: @project.id, status_date: status_date, report_text: text,
-                             baseline_id: @baseline.id, evm_bac: 1.0, author_id: 3, create_user_id: 3,
-                             update_user_id: 3, created_on: Time.utc(2026, 1, 9), updated_on: Time.utc(2026, 1, 9))
-  end
-
-  # Values of the main page's report link (hours); working_hours 8h per day
-  def new_params
-    { project_id: @project.id, baseline_id: @baseline.id, status_date: "2026-01-08", working_hours: 8,
-      bac: 60, pv: 32, ev: 20, ac: 16, sv: -12, cv: 4 }
-  end
-
-  def report_params(status_date)
-    { baseline_id: @baseline.id, status_date: status_date, report_text: "new text",
-      evm_bac: 7.5, evm_pv: 4.0, evm_ev: 2.5, evm_ac: 2.0, evm_sv: -1.5, evm_cv: 0.5 }
   end
 end

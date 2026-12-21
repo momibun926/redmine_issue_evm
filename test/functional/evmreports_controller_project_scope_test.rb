@@ -5,13 +5,14 @@ require File.expand_path("evm_functional_test_helper", __dir__)
 class EvmreportsControllerProjectScopeTest < Redmine::ControllerTest
   tests EvmreportsController
   include EvmFunctionalTestSupport
+  include EvmReportTestSupport
 
   def setup
     sign_in_as_project_member
     create_evm_setting
     @private_project = create_private_project
-    @private = create_report(@private_project)
-    @member = create_report(Project.find(1))
+    @private = create_report(Date.new(2026, 1, 8), "text", project_id: @private_project.id)
+    @member = create_report(Date.new(2026, 1, 8), "text", project_id: 1)
   end
 
   def test_show_and_edit_do_not_find_a_report_of_another_project
@@ -54,19 +55,11 @@ class EvmreportsControllerProjectScopeTest < Redmine::ControllerTest
   end
 
   def test_update_keeps_the_report_in_its_project
-    report = create_report(@project)
+    report = create_report(Date.new(2026, 1, 8), "text")
 
     patch :update, params: { project_id: @project.id, id: report.id,
                              project_evmreport: { project_id: @private_project.id, report_text: "changed" } }
 
     assert_equal [@project.id, "changed"], [report.reload.project_id, report.report_text]
-  end
-
-  private
-
-  def create_report(project)
-    ProjectEvmreport.create!(project_id: project.id, status_date: Date.new(2026, 1, 8), report_text: "text",
-                             evm_bac: 1.0, author_id: 3, create_user_id: 3, update_user_id: 3,
-                             created_on: Time.utc(2026, 1, 9), updated_on: Time.utc(2026, 1, 9))
   end
 end
