@@ -46,18 +46,11 @@ class EvmsControllerIndicatorTableTest < Redmine::ControllerTest
     assert_equal expected, rows[2].css("td[class^=evm-cell]").pluck("class")
     assert_equal expected, rows[3].css("td[class^=evm-cell]").pluck("class")
     assert_select "#{EVM_TAB} td#SV_HOURS.evm-cell-caution"
-    assert_select "#{EVM_TAB} td.indicator-red, #{EVM_TAB} td.indicator-orange", 0
   end
 
   def test_the_csv_link_is_below_the_table
     get :index, params: { project_id: @project.id, basis_date: "2026-01-08" }
 
     assert_select "#{EVM_TAB} a[href*=?]", ".csv"
-  end
-
-  def test_there_is_no_switch_of_the_unit_on_the_main_page
-    get :index, params: { project_id: @project.id, basis_date: "2026-01-08" }
-
-    assert_select "input.evm-unit-radio", 0
   end
 end

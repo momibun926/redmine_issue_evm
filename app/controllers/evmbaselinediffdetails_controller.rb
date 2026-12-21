@@ -1,7 +1,6 @@
 # Baseline difference detail controller.
-# This controller provide baseline difference detail view.
-#
-# 1. index
+# This controller provides the page of the issues whose plan differs from
+# the baseline: the new, modified and removed issues.
 #
 class EvmbaselinediffdetailsController < BaseevmController
   # menu
@@ -29,7 +28,7 @@ class EvmbaselinediffdetailsController < BaseevmController
 
   # Compare the issues of the project (include descendants) with the issues of the baseline.
   #
-  # @param [ActiveRecord::Relation] baselines issues of the baseline.
+  # @param [ActiveRecord::Relation<EvmbaselineIssue>] baselines issues of the baseline.
   def assign_differences(baselines)
     # plan of each issue now: issue id => dates and hours
     actual_issue = evm_issues(@project).to_h { |issue| [issue.id, plan_of(issue)] }
@@ -41,6 +40,8 @@ class EvmbaselinediffdetailsController < BaseevmController
     @remove_issues = diff_remove_issues(actual_issue, @baseline_issue)
   end
 
+  # The plan of an issue: what the comparison reads of it.
+  #
   # @param [Issue, EvmbaselineIssue] record an issue, or the issue of a baseline
   # @return [Hash] start_date, due_date and estimated_hours
   def plan_of(record)

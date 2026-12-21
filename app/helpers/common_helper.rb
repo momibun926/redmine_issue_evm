@@ -1,5 +1,5 @@
 # common helper.
-# this helper is common helper. called other helpers.
+# The helpers shared by the pages of the plugin: each helper of a page includes it.
 #
 module CommonHelper
   include EvmCardHelper
@@ -14,9 +14,11 @@ module CommonHelper
                     evmtrackers: [:label_nav_tracker, "evm-tracker", "redmine_issue_evm"] }.freeze
 
   # The pages to look into the cause of a delay, which the links at the top right
-  # of each of them switch between: the breakdown pages and the incomplete issues.
+  # of each of them switch between: the breakdown pages, the issues not started
+  # or not finished, and the issues over their estimate.
   INVESTIGATION_NAV = BREAKDOWN_NAV.merge(
-    evmincompletes: [:label_nav_incomplete, "evm-incomplete", "redmine_issue_evm"]
+    evmincompletes: [:label_nav_incomplete, "evm-incomplete", "redmine_issue_evm"],
+    evmoverruns: [:label_nav_overrun, "evm-overrun", "redmine_issue_evm"]
   ).freeze
 
   # The options of the main page that a link to another EVM page carries: the
@@ -118,14 +120,15 @@ module CommonHelper
   # the plugin, then the project and Redmine (added by Redmine).
   #
   # @param [Symbol, nil] page locale key of the page; nil for the main page
+  # @return [void]
   def evm_html_title(page = nil)
     html_title(*[page && l(page), l(:title_evm_tab)].compact)
   end
 
-  # create no date area
+  # create no data area: the "no data" message when there is nothing to show.
   #
-  # @param [String] no_data if nno data , true
-  # @return [String] html
+  # @param [Object] no_data what the page shows (issues, the selected ids, ...): the message is shown when it is blank
+  # @return [String, nil] html, nil when it is not blank
   def display_no_data(no_data)
     tag.p(l(:label_no_data), class: "nodata") if no_data.blank?
   end
@@ -164,10 +167,10 @@ module CommonHelper
       basisDate: (finished_date || basis_date).to_date.iso8601, basisDateLabel: basis_date_label(finished_date) }
   end
 
-  # forecast value of project finished
+  # A cell of a forecast value: "-" when the project is finished (it has no forecast).
   #
-  # @param [Date] finished_date finished date of project
-  # @param [Numeric] evm_value EVN value
+  # @param [Date, nil] finished_date finished date of project
+  # @param [Numeric] evm_value EVM value
   # @return [String] html
   def forecast_value_finished(finished_date, evm_value)
     value = finished_date.nil? ? evm_value : "-"
@@ -176,7 +179,7 @@ module CommonHelper
 
   # Label of the basis date line on the charts
   #
-  # @param [Date] finished_date project finished date
+  # @param [Date, nil] finished_date project finished date
   # @return [String] label name, "Basis date" or "Finished date"
   def basis_date_label(finished_date)
     finished_date.nil? ? l(:label_basis_date) : l(:label_finished_date)
@@ -192,41 +195,42 @@ module CommonHelper
     tag.p(value)
   end
 
-  # start date difference
+  # start date difference from the baseline
   #
   # @param [Date] actual_date actual date
-  # @param [Hash] option_value start date
+  # @param [Hash, nil] option_value plan of the issue in the baseline (start_date, ...); nil for no comparison
   # @return [String] html
   def diff_start_date(actual_date, option_value = nil)
     option_value.nil? ? format_date(actual_date) : diff_date(option_value[:start_date], actual_date)
   end
 
-  # due date difference
+  # due date difference from the baseline
   #
   # @param [Date] actual_date actual date
-  # @param [Hash] option_value due date
+  # @param [Hash, nil] option_value plan of the issue in the baseline (due_date, ...); nil for no comparison
   # @return [String] html
   def diff_due_date(actual_date, option_value = nil)
     option_value.nil? ? format_date(actual_date) : diff_date(option_value[:due_date], actual_date)
   end
 
-  # date difference
+  # date difference from the baseline: the date when they are the same,
+  # "baseline -> actual" otherwise (as #diff_estimate_hours).
   #
-  # @param [Date] after_date after_date
-  # @param [Date] before_date before date
+  # @param [Date, nil] baseline_date date in the baseline (shown before the arrow)
+  # @param [Date, nil] actual_date actual date (shown after the arrow)
   # @return [String] html
-  def diff_date(after_date, before_date = nil)
-    if before_date == after_date
-      format_date(after_date)
+  def diff_date(baseline_date, actual_date)
+    if baseline_date == actual_date
+      format_date(actual_date)
     else
-      tag.div("#{format_date(before_date)} -> #{format_date(after_date)}", class: "baseline_diff")
+      tag.div("#{format_date(baseline_date)} -> #{format_date(actual_date)}", class: "baseline_diff")
     end
   end
 
-  # estimate hours difference
+  # estimate hours difference from the baseline: "baseline -> actual" when they differ.
   #
   # @param [Numeric] actual_hours actual hours
-  # @param [Hash] option_value base hours
+  # @param [Hash, nil] option_value plan of the issue in the baseline (estimated_hours, ...); nil for no comparison
   # @return [String] html
   def diff_estimate_hours(actual_hours, option_value = nil)
     return actual_hours if option_value.nil?

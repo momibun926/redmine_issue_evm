@@ -1,0 +1,71 @@
+name: Bug report
+description: Something does not work, or a value looks wrong. (不具合の報告。日本語でも構いません)
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for the report. Before sending it, please look at the
+        [FAQ and troubleshooting](https://github.com/momibun926/redmine_issue_evm/blob/master/docs/en/faq.md)
+        ([日本語](https://github.com/momibun926/redmine_issue_evm/blob/master/docs/ja/faq.md)).
+        **Do not report a security problem here**: see [SECURITY.md](https://github.com/momibun926/redmine_issue_evm/blob/master/SECURITY.md).
+  - type: input
+    id: plugin_version
+    attributes:
+      label: Plugin version
+      description: Administration > Plugins
+      placeholder: "7.0.5"
+    validations:
+      required: true
+  - type: input
+    id: redmine_version
+    attributes:
+      label: Redmine version
+      description: Administration > Information
+      placeholder: "7.0.4.stable"
+    validations:
+      required: true
+  - type: input
+    id: ruby_version
+    attributes:
+      label: Ruby version
+      description: Administration > Information
+      placeholder: "4.0.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: database
+    attributes:
+      label: Database
+      options:
+        - PostgreSQL
+        - MySQL / MariaDB
+        - SQLite
+        - SQL Server
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: what_happened
+    attributes:
+      label: What happened
+      description: What you see, and what you expected to see. For a wrong value, which value (PV, EV, AC, BAC, SPI ...) and on which page.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: The issues (start date, due date, estimated time, spent time, parent issues) and the settings needed to see it.
+      placeholder: |
+        1. Make an issue with ...
+        2. Open the EVM tab
+        3. See ...
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Log or screenshots
+      description: The error in log/production.log, if there is one, and screenshots. Remove private data.
+      render: text

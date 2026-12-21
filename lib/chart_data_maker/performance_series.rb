@@ -4,7 +4,7 @@ module ChartDataMaker
   module PerformanceSeries
     # SPI, CPI and CR of each date for performance chart.
     #
-    # @param [Array] dates all dates on the chart
+    # @param [Array<Date>] dates all dates on the chart
     # @param [Hash] new_ev EV of all dates
     # @param [Hash] new_ac AC of all dates
     # @param [Hash] new_pv PV of all dates
@@ -19,7 +19,7 @@ module ChartDataMaker
 
     # EV, AC and PV of all dates for performance chart.
     #
-    # @param [CalculateEvm] evm evm calculation object
+    # @param [CalculateEvmLogic::CalculateEvm] evm evm calculation object
     # @return [Array] EV, AC and PV hash. Key:Date, Value:cumulative value of each days
     def performance_chart_source(evm)
       adjust_date = chart_adjust_date(evm)
@@ -28,10 +28,11 @@ module ChartDataMaker
        complement_evm_value(evm.pv.cumulative)]
     end
 
-    # EVM value of Each date. for performance chart.
+    # EVM value of each date, for performance chart: the days without a value
+    # between two dates are filled on a straight line.
     #
-    # @param [Hash] evm_hash EVM hash
-    # @return [Hash] EVM value of All date
+    # @param [Hash{Date => Numeric}] evm_hash cumulative EVM values, ascending date
+    # @return [Hash{Date => Numeric}] EVM value of every date from the first to the last
     def complement_evm_value(evm_hash)
       before_date = evm_hash.keys.min
       before_value = evm_hash[before_date]
@@ -61,8 +62,8 @@ module ChartDataMaker
 
     # round function for evm value
     #
-    # @param [number] evm_value EVM hash value
-    # @return [number] rounded EVM value or nil
+    # @param [Numeric, nil] evm_value EVM value
+    # @return [Numeric, nil] rounded EVM value (to two decimals) or nil
     def evm_round(evm_value)
       evm_value.presence&.round(2)
     end
@@ -71,7 +72,7 @@ module ChartDataMaker
     #
     # @param [Numeric] ev_value EV value at the day
     # @param [Numeric] pv_value PV value at the day
-    # @return [float] SPI
+    # @return [Float, nil] SPI (EV / PV), nil when a value is missing
     def calculate_spi(ev_value, pv_value)
       if ev_value.nil? || pv_value.nil?
         nil
@@ -84,7 +85,7 @@ module ChartDataMaker
     #
     # @param [Numeric] ev_value EV value at the day
     # @param [Numeric] ac_value AC value at the day
-    # @return [float] CPI
+    # @return [Float, nil] CPI (EV / AC), nil when a value is missing
     def calculate_cpi(ev_value, ac_value)
       if ev_value.nil? || ac_value.nil?
         nil
@@ -98,7 +99,7 @@ module ChartDataMaker
     # @param [Numeric] ev_value EV value at the day
     # @param [Numeric] ac_value AC value at the day
     # @param [Numeric] pv_value PV value at the day
-    # @return [float] CR
+    # @return [Float, nil] CR (SPI * CPI), nil when a value is missing
     def calculate_cr(ev_value, ac_value, pv_value)
       if ev_value.nil? || ac_value.nil? || pv_value.nil?
         nil

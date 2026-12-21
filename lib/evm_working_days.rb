@@ -21,11 +21,11 @@ module EvmWorkingDays
   # the region (holidays gem) are left out; when no day is left, all the days
   # are working days.
   #
-  # @param [Date] start_date start date of issue
-  # @param [Date] end_date end date of issue
+  # @param [Date] start_date first date (included)
+  # @param [Date] end_date last date (included)
   # @param [Boolean] exclude_holiday leave out the non-working days and holidays?
   # @param [String] region region of the holidays
-  # @return [Array] working days
+  # @return [Array<Date>] working days
   def working_days(start_date, end_date, exclude_holiday, region)
     issue_days = (start_date..end_date).to_a
     if exclude_holiday
@@ -34,6 +34,25 @@ module EvmWorkingDays
     else
       issue_days
     end
+  end
+
+  # The date a number of working days after (or, when negative, before) a date.
+  # When exclude_holiday is off, every day is a working day.
+  #
+  # @param [Date] date date to count from (not counted)
+  # @param [Integer] days working days to move
+  # @param [Boolean] exclude_holiday leave out the non-working days and holidays?
+  # @param [String] region region of the holidays
+  # @return [Date] the date reached
+  def shift_working_days(date, days, exclude_holiday, region)
+    return date + days unless exclude_holiday
+
+    step = days.negative? ? -1 : 1
+    days.abs.times do
+      date += step
+      date += step while evm_non_working_day?(date) || public_holiday?(date, region)
+    end
+    date
   end
 
   # Whether a date is one of the non-working days of the week set in Redmine.

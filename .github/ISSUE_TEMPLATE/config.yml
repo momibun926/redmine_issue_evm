@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Report a security problem
+    url: https://github.com/momibun926/redmine_issue_evm/security/advisories/new
+    about: "Please report vulnerabilities privately, not in a public issue."
+  - name: User guide and FAQ
+    url: https://github.com/momibun926/redmine_issue_evm/blob/master/docs/en/index.md
+    about: "How to use the plugin, and answers to common questions. (日本語: docs/ja/index.md)"

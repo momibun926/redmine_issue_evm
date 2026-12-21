@@ -1,6 +1,6 @@
 # redmine_issue_evm User Guide
 
-This guide explains how to use the EVM plugin (redmine_issue_evm 7.0.4, for Redmine 7.0 or later). For installation, see the [README](../../README.md).
+This guide explains how to use the EVM plugin (redmine_issue_evm 7.0.5, for Redmine 7.0 or later). For installation, see the [README](../../README.md).
 
 [日本語](../ja/index.md)
 
@@ -13,6 +13,7 @@ This guide explains how to use the EVM plugin (redmine_issue_evm 7.0.4, for Redm
 | Use baselines or project reports | [Going further](advanced.md) |
 | Use the EVM values from Excel or other services (REST API) | [Going further](advanced.md#7-rest-api-use-the-evm-values-from-excel-and-other-services) |
 | Look up what each screen does | [Feature reference](features.md) |
+| See all the pages and how they link to each other | [Pages and navigation](screens.md) |
 | Fix wrong values or a screen that does not show | [FAQ and troubleshooting](faq.md) |
 
 ## What the plugin does (overview)

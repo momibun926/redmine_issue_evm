@@ -1,4 +1,5 @@
-# baseline model
+# baseline model: a snapshot of the plan (start date, due date and estimated
+# hours of each issue) of a project, with its issues in EvmbaselineIssue.
 class Evmbaseline < ApplicationRecord
   # Relations
   belongs_to :author, class_name: "User"
@@ -7,30 +8,41 @@ class Evmbaseline < ApplicationRecord
   # Validate
   validates :subject, presence: true
 
+  # The baselines of a project, the newest first. The first one is the latest,
+  # which the EVM pages use when no baseline is selected.
+  scope :newest_first, ->(project) { where(project_id: project.id).order(created_on: :desc) }
+
+  # The latest baseline of a project.
+  #
+  # @param [Project] project project
+  # @return [Evmbaseline, nil] the latest baseline, nil when the project has none
+  def self.latest_of(project)
+    newest_first(project).first
+  end
+
   # Minimum start date of baseline.
   #
-  # @return [date] minimum of start date
+  # @return [Date, nil] minimum of start date (nil when the baseline has no issues)
   def minimum_start_date
     evmbaselineIssues.minimum(:start_date)
   end
 
   # maximum due date of baseline.
   #
-  # @return [date] maximum of due date
+  # @return [Date, nil] maximum of due date (nil when the baseline has no issues)
   def maximum_due_date
     evmbaselineIssues.maximum(:due_date)
   end
 
   # BAC of baseline.
   #
-  # @return [Numeric] BAC of baseline
+  # @return [Numeric] BAC of baseline (total estimated hours, to 0.1 hour)
   def bac
     evmbaselineIssues.sum(:estimated_hours).round(1)
   end
 
   # for activity page.
-  # rubocop:disable-next Layout/LineLength
-  acts_as_event title: Proc.new { |o| o.created_on < o.updated_on ? l(:label_activity_message_edit) : l(:label_activity_message_new) },
+  acts_as_event title: :activity_title,
                 description: :description,
                 datetime: :updated_on,
                 type: Proc.new { |o| "evmbaseline-#{o.created_on < o.updated_on ? 'edit' : 'new'}" },
@@ -45,9 +57,16 @@ class Evmbaseline < ApplicationRecord
   acts_as_searchable columns: ["#{table_name}.subject", "#{table_name}.description"],
                      preload: :project,
                      date_column: :updated_on
-  # scope
+  # scope: the baselines of the projects the user may view them in
   scope :visible,
         lambda { |*args|
           joins(:project).where(Project.allowed_to_condition(args.shift || User.current, :view_evmbaselines, *args))
         }
+
+  # Title on the activity page: edited when it was updated after it was created.
+  #
+  # @return [String] title
+  def activity_title
+    l(created_on < updated_on ? :label_activity_message_edit : :label_activity_message_new)
+  end
 end

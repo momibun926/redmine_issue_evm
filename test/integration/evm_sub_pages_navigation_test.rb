@@ -13,22 +13,23 @@ class EvmSubPagesNavigationTest < Redmine::IntegrationTest
     log_user("jsmith", "jsmith")
   end
 
-  def test_a_page_to_look_into_a_delay_has_the_main_page_and_the_five_pages_to_switch_between
+  def test_a_page_to_look_into_a_delay_has_the_main_page_and_the_six_pages_to_switch_between
     get "/projects/#{@project.id}/evmversions", params: { basis_date: "2026-01-08" }
 
     assert_response :success
-    assert_select "div.contextual a", 6
+    assert_select "div.contextual a", 7
     assert_select "div.contextual a[href=?]", "/projects/#{@project.to_param}/evms?basis_date=2026-01-08"
     assert_select "div.contextual a.evm-current[aria-current=page][href^=?]", "/projects/#{@project.to_param}/evmversions"
     assert_select "div.contextual a[href^=?]", "/projects/#{@project.to_param}/evmtrackers?basis_date=2026-01-08"
     assert_select "div.contextual a[href^=?]", "/projects/#{@project.to_param}/evmincompletes?basis_date=2026-01-08"
+    assert_select "div.contextual a[href^=?]", "/projects/#{@project.to_param}/evmoverruns?basis_date=2026-01-08"
   end
 
   def test_the_incomplete_issues_are_one_of_the_pages_to_switch_between
     get "/projects/#{@project.id}/evmincompletes", params: { basis_date: "2026-01-08" }
 
     assert_response :success
-    assert_select "div.contextual a", 6
+    assert_select "div.contextual a", 7
     assert_select "div.contextual a.evm-current[aria-current=page][href^=?]", "/projects/#{@project.to_param}/evmincompletes"
     assert_select "div.contextual a[href^=?]", "/projects/#{@project.to_param}/evmversions?basis_date=2026-01-08"
   end

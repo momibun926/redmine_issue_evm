@@ -1,5 +1,5 @@
 # Baseline controller.
-# This controller provide baseline view.
+# This controller provides the baseline pages.
 #
 # 1. index, new, show, edit, update, create, destroy
 #
@@ -13,14 +13,14 @@ class EvmbaselinesController < BaseevmController
   # display baseline list
   #
   def index
-    @evm_baselines = Evmbaseline.where(project_id: @project.id).order(created_on: :DESC)
+    @evm_baselines = Evmbaseline.newest_first(@project)
   end
 
   # View of Baseline
   #
   def show; end
 
-  # Create of baseline
+  # Form of a new baseline, with the dates and BAC of the project now
   #
   def new
     @evm_baselines = Evmbaseline.new
@@ -59,7 +59,7 @@ class EvmbaselinesController < BaseevmController
   #
   def destroy
     @evm_baselines.destroy
-    # update status
+    # update status: the newest of the rest becomes current
     mark_baselines_old
     promote_latest_baseline
     redirect_to_list(l(:notice_successful_delete))
@@ -88,7 +88,7 @@ class EvmbaselinesController < BaseevmController
 
   # New baseline of the project, by the current user.
   #
-  # @return [Evmbaseline] new baseline (state: current), without issues
+  # @return [Evmbaseline] new baseline (state: current), without issues. It is not saved.
   def new_baseline
     evm_baselines = Evmbaseline.new(evm_baseline_params)
     evm_baselines.project_id = @project.id
@@ -134,7 +134,8 @@ class EvmbaselinesController < BaseevmController
     Version.where(id: issues.select(:fixed_version_id)).maximum(:effective_date)
   end
 
-  # Dates and hours of the project's issues, shown in the form of a new baseline.
+  # Dates and hours of the project's issues, shown in the form of a new baseline
+  # (@start_date, @due_date and @bac).
   def assign_new_form_values
     issues = evm_issues(@project)
     @start_date = issues.minimum(:start_date)
@@ -160,7 +161,7 @@ class EvmbaselinesController < BaseevmController
 
   # Mark the baselines of the project as old.
   #
-  # @param [Evmbaseline] except baseline that is kept as it is
+  # @param [Evmbaseline, nil] except baseline that is kept as it is
   def mark_baselines_old(except: nil)
     baselines = Evmbaseline.where(project_id: @project.id)
     baselines = baselines.where.not(id: except.id) if except
@@ -169,7 +170,7 @@ class EvmbaselinesController < BaseevmController
 
   # Mark the newest baseline of the project as current.
   def promote_latest_baseline
-    evm_baselines = Evmbaseline.where(project_id: @project.id).order(created_on: :desc).limit(1).first
+    evm_baselines = Evmbaseline.latest_of(@project)
     return if evm_baselines.blank?
 
     evm_baselines.state = l(:label_current_baseline)

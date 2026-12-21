@@ -1,4 +1,5 @@
-# View Listener
+# View Listener: adds the style sheet of the plugin to every page and the
+# EVM box to the overview page of a project (loaded from init.rb).
 #
 class EvmHookViewListener < Redmine::Hook::ViewListener
   include IssueDataFetcher
@@ -15,11 +16,14 @@ class EvmHookViewListener < Redmine::Hook::ViewListener
   # View hooks
   # view_projects_show_left
   #
-  # Display EVM on overview page
+  # Display EVM on overview page, calculated with the latest baseline.
+  #
+  # @param [Hash] context context of the hook (:project, :controller, ...)
+  # @return [String] HTML of the partial hooks/view_projects_show_left
   def view_projects_show_left(context)
     evm_setting = Evmsetting.find_by(project_id: context[:project].id)
     locals = evm_setting.present? ? overview_locals(context[:project], evm_setting) : {}
-    # rendar partial view
+    # render partial view
     context[:controller].send(:render_to_string,
                               partial: "hooks/view_projects_show_left",
                               locals: { project: context[:project],

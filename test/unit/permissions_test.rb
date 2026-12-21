@@ -11,6 +11,7 @@ class PermissionsTest < ActiveSupport::TestCase
     assert_not_includes permission.actions, "require/member"
     assert_includes permission.actions, "evms/index"
     assert_includes permission.actions, "evmincompletes/index"
+    assert_includes permission.actions, "evmoverruns/index"
     assert_includes permission.actions, "evmparenthours/index"
   end
 

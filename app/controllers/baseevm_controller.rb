@@ -1,9 +1,9 @@
 # Base controller.
-# This controller provide common functions.
+# This controller provides common functions.
 #
 # 1. before actions
 # 2. read common setting of this plugin
-# 3. default parameter
+# 3. basis date and "Back" link of the request
 #
 class BaseevmController < ApplicationController
   include IssueDataFetcher
@@ -33,7 +33,8 @@ class BaseevmController < ApplicationController
     @evm_back_url = EvmBackUrl.safe_path(params[:back_url], Redmine::Utils.relative_url_root)
   end
 
-  # find common setting
+  # find common setting: the EVM setting of the project (@evm_setting) and
+  # the options built from it (@cfg_param, empty without the setting).
   #
   def find_common_setting
     # check view setting
@@ -68,7 +69,7 @@ class BaseevmController < ApplicationController
     requested_basis_date || User.current.time_to_date(Time.current)
   end
 
-  # find project object
+  # find project object (404 when it does not exist)
   #
   def find_project
     @project = Project.find(params.expect(:project_id))

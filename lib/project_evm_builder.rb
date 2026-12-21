@@ -10,12 +10,14 @@
 module ProjectEvmBuilder
   # @param [Project] project project (descendants are included, same as
   #   evm_issues/evm_costs).
-  # @param [Hash] cfg_param EVM calculation options (see CalculateEvm#initialize).
+  # @param [Hash] cfg_param EVM calculation options (see CalculateEvmLogic::CalculateEvm#initialize).
   #   Only :baseline_id is read directly here; the rest is forwarded as-is.
-  # @return [CalculateEvm] project-level EVM
-  def build_project_evm(project, cfg_param)
-    baselines = BaselineDataFetcher.project_baseline(cfg_param[:baseline_id])
-    issues = evm_issues(project)
+  # @param [Enumerable<Issue>] issues target issues of EVM: give them when the
+  #   caller has read them already (the main page uses them for the hidden risks too)
+  # @param [Enumerable<EvmbaselineIssue>, nil] baselines issues of the selected baseline, likewise
+  # @return [CalculateEvmLogic::CalculateEvm] project-level EVM
+  def build_project_evm(project, cfg_param, issues: evm_issues(project),
+                        baselines: BaselineDataFetcher.project_baseline(cfg_param[:baseline_id]))
     actual_cost = evm_costs(project)
     # Fully qualified, not bare CalculateEvm.new: Ruby resolves a bare
     # *constant* lexically (by where the code is textually written), unlike

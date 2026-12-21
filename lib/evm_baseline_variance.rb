@@ -7,7 +7,7 @@ module EvmBaselineVariance
   # Amounts of the variance of the baseline and the actual plan: how much
   # BAC and the due date of the project have moved.
   #
-  # @param [CalculateEvm] project_evm evm object of project
+  # @param [CalculateEvmLogic::CalculateEvm] project_evm evm object of project
   # @param [Numeric] working_hours basis hours of a day
   # @param [Boolean] exclude_holiday count the due date difference in working days?
   # @param [String] region region of the holidays

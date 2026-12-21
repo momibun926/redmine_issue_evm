@@ -46,7 +46,8 @@ class EvmBreakdownController < BaseevmController
     @cfg_param[:display_chart] = params[:display_chart].present?
   end
 
-  # ---- template methods: every subclass implements these four ----
+  # ---- template methods: every subclass implements breakdown_param,
+  # selectable_options and evm_inputs_for; offered_ids is optional ----
 
   # @return [Symbol] the request/cfg_param key holding the selected id(s)
   def breakdown_param
@@ -66,13 +67,15 @@ class EvmBreakdownController < BaseevmController
   end
 
   # @param [String] id one selected id, as received from params
-  # @return [Array(Issue, Hash, String)] issues, costs and EVM description for that id
+  # @return [Array(ActiveRecord::Relation<Issue>, Hash{Date => Float}, Object)] issues, costs and EVM
+  #   description (shown with to_s) for that id
   def evm_inputs_for(id)
     raise NotImplementedError, "#{self.class} must implement #evm_inputs_for"
   end
 
   # ---- shared implementation ----
 
+  # @return [String, Array<String>, nil] the selected id(s) of the request
   def selected_ids
     @cfg_param[breakdown_param]
   end

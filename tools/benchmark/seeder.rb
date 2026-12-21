@@ -65,6 +65,7 @@ module EvmBenchmark
       create_baseline
     end
 
+    # The project, with the modules the pages need and every tracker.
     def create_project
       @project = Project.create!(name: "EVM benchmark", identifier: PROJECT_IDENTIFIER, is_public: false,
                                  enabled_module_names: %w[issue_tracking time_tracking Issuevm],
@@ -86,6 +87,7 @@ module EvmBenchmark
       @trackers = @project.trackers.order(:position).to_a
     end
 
+    # The versions, their due dates 45 days apart (the first one is in the past).
     def create_versions
       @versions = Array.new(VERSION_COUNT) do |i|
         Version.create!(project: @project, name: "Release #{i + 1}", effective_date: @today + ((i - 1) * 45))
@@ -225,6 +227,7 @@ module EvmBenchmark
       JournalDetail.insert_all(details)
     end
 
+    # Time entries, in one INSERT.
     def insert_time_entries
       return if @time_rows.empty?
 
@@ -242,6 +245,7 @@ module EvmBenchmark
       Time.utc(date.year, date.month, date.day, hour)
     end
 
+    # The EVM setting of the project (the holidays of Japan left out).
     def create_setting
       Evmsetting.create!(project_id: @project.id, user_id: @admin.id, view_forecast: true, view_performance: true,
                          view_issuelist: true, etc_method: "method2", basis_hours: 8, threshold_spi: 0.9,

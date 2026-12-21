@@ -16,6 +16,12 @@ In this plugin the unit is hours. (The lower row of the tables is in days: hours
 
 In short: PV is "how much should be done by now", EV is "how much is actually done", and AC is "how much time it actually took".
 
+What the calculation is based on:
+
+- **Issues in the calculation**: the issues of the project and its subprojects that have a start date and a due date (or, without a due date, a version that has one). The other issues are listed on **Exclude issues**, linked from the main page.
+- **Working days**: when "Exclude non-working days" is on in the common setting, the non-working days of Redmine (**Administration > Settings > Issue tracking**, "Non-working days") and the public holidays of the region of "Regions to get a holiday" are left out. When it is off, every day is a working day. An issue whose whole period is non-working days counts all of its days. The spreading of PV, SAC, AT, ES and the forecast finish date are counted in these working days.
+- **Parent issues**: the estimated time of a parent issue itself is counted in BAC and PV like any issue. A parent earns no EV of its own, because its descendants earn their own (so nothing is counted twice). Put estimated time on the child issues only (see the [FAQ](faq.md)).
+
 ## 2. Variances and performance
 
 | Value | Calculation | How to read it |
@@ -28,7 +34,7 @@ In short: PV is "how much should be done by now", EV is "how much is actually do
 | **CPI** | EV ÷ AC | Below 1 means over. 0.8 means "one hour of work produces only 0.8 hours of progress" |
 | **CR** | SPI × CPI | Combined schedule and cost performance. 1 or more is good |
 
-SV, CV, SPI, CPI and CR are judged by the thresholds of the common setting and shown by color, symbol and text on the cards and in the cells of the tables. At or below the late threshold they are **Behind** (CV and CPI: **Over budget**, CR: **At risk**); above it but below the caution threshold (`1.0` for SPI, CPI and CR, `0` for SV and CV, unless you change them) they are **Slightly behind** (**Slightly over**, **Watch**). Nothing is judged before anything is planned by the status date (PV 0).
+SV, CV, SPI, CPI and CR are judged by the thresholds of the common setting and shown by color, symbol and text on the cards and in the cells of the tables. At or below the late threshold they are **Behind** (CV and CPI: **Over budget**, CR: **At risk**); above it but below the caution threshold (`0.95` for SPI, CPI and CR, `-8` hours for SV and CV, unless you change them) they are **Slightly behind** (**Slightly over**, **Watch**). Nothing is judged before anything is planned by the status date (PV 0).
 
 ## 3. Forecasts
 
@@ -63,6 +69,8 @@ SV and SPI are in units of time (effort), so they do not tell you "how many days
 | **TEAC** | SAC ÷ TPI. Total duration if the current pace continues |
 | **TVAC** | SAC − TEAC. Negative means the project is expected to finish that many days late |
 
+ES is the working days before the day on which the cumulative PV goes above the current EV, plus the part of that day that EV has reached (the standard way; when that day is day C+1, ES = C + (EV − PV<sub>C</sub>) ÷ (PV<sub>C+1</sub> − PV<sub>C</sub>)). ES and TV are given to 0.1 day.
+
 ## 5. Reading the charts
 
 ### EVM Charts
@@ -71,7 +79,7 @@ Shows the cumulative PV, EV and AC by date.
 
 - If the **EV line is below the PV line**, you are behind schedule. If the **AC line is above the EV line**, you are over cost.
 - When a baseline is used, the baseline's PV is also shown. The gap to the current PV is the change in the plan (added issues, changed due dates).
-- When "Show forecast line" is enabled in the common setting, forecast lines up to completion are shown too.
+- When "Show forecast line" is enabled in the common setting, forecast lines up to completion are shown too. They end on the **forecast finish date**: the due date plus the days needed to do the remaining work (PV − EV) at the current SPI (in days of "Basis hours of day", rounded). When the due date has passed, the remaining work of the whole plan (the PV of the plan − EV) is counted from the basis date. With holidays excluded, the days are working days. While EV is still 0 it is the due date; when everything is done, the day the last issue was finished.
 - The daily EAC (the faint dashed line) is extremely large on the first days, when EV and AC are still small. So that it does not squeeze the other lines, the vertical axis stops at 1.5 times the largest of the other values, and the part above it is cut at the top, with a note below the chart.
 
 ### Performance Charts

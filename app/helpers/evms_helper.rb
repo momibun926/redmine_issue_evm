@@ -1,4 +1,4 @@
-# evms helper.
+# evms helper: the helpers of the main page (with EvmStatusHelper and EvmPlanHelper).
 module EvmsHelper
   include CommonHelper
   include EvmStatusHelper
@@ -32,8 +32,8 @@ module EvmsHelper
 
   # The name of the baseline of the calculation, in bold, on top of the tables and the chart.
   #
-  # @param [ActiveRecord::Relation] baseline selectable baselines of the project
-  # @param [Numeric] baseline_id baseline id, blank when no baseline is used
+  # @param [ActiveRecord::Relation<Evmbaseline>] baseline selectable baselines of the project
+  # @param [Integer, String, nil] baseline_id baseline id, blank when no baseline is used
   # @return [String] html
   def used_baseline_tag(baseline, baseline_id)
     tag.strong(used_baseline_name(baseline, baseline_id), class: "used-baseline")
@@ -41,8 +41,8 @@ module EvmsHelper
 
   # Get used baseline name
   #
-  # @param [Evmbaseline] baseline baseline
-  # @param [Numeric] baseline_id baseline id, blank when no baseline is used
+  # @param [ActiveRecord::Relation<Evmbaseline>] baseline selectable baselines of the project
+  # @param [Integer, String, nil] baseline_id baseline id, blank when no baseline is used
   # @return [String] "Baseline name : subject of the baseline", or "none" in place of the subject
   def used_baseline_name(baseline, baseline_id)
     name = baseline_id.present? ? baseline.find(baseline_id).subject : l(:label_baseline_none)
@@ -52,7 +52,7 @@ module EvmsHelper
   # The cards of the plan overview: the project period first, then BAC, PV,
   # EV and AC in the unit of the setting (the other unit below).
   #
-  # @param [CalculateEvm] project_evm EVM of the project
+  # @param [CalculateEvmLogic::CalculateEvm] project_evm EVM of the project
   # @param [Hash] project_metrics IssueDataFetcher#project_metrics
   # @param [Hash] cfg_param params (:working_hours, :display_unit)
   # @return [String] html
@@ -64,7 +64,7 @@ module EvmsHelper
   # A card of BAC, PV, EV or AC.
   #
   # @param [Symbol] name :bac, :pv, :ev or :ac
-  # @param [CalculateEvm] project_evm EVM of the project
+  # @param [CalculateEvmLogic::CalculateEvm] project_evm EVM of the project
   # @param [Hash] cfg_param params (:working_hours, :display_unit)
   # @return [String] html
   def plan_value_card(name, project_evm, cfg_param)
@@ -77,7 +77,7 @@ module EvmsHelper
   # The card of the project period: the planned dates, the days to the due
   # date, the target issues and the state of the project.
   #
-  # @param [CalculateEvm] project_evm EVM of the project
+  # @param [CalculateEvmLogic::CalculateEvm] project_evm EVM of the project
   # @param [Hash] project_metrics IssueDataFetcher#project_metrics
   # @return [String] html
   def project_period_card(project_evm, project_metrics)
@@ -103,7 +103,7 @@ module EvmsHelper
                              total: project_metrics[:total_issue_ids])].join(" · ")
   end
 
-  # @param [CalculateEvm] project_evm EVM of the project
+  # @param [CalculateEvmLogic::CalculateEvm] project_evm EVM of the project
   # @param [Hash] project_metrics IssueDataFetcher#project_metrics
   # @return [String] the state of the project, and the finished date
   def project_state_text(project_evm, project_metrics)
@@ -150,8 +150,9 @@ module EvmsHelper
 
   # project status
   #
-  # @param [Array] status status of EV and status of PV
-  # @return [String] Project status
+  # @param [Array<Symbol>] status status of EV and status of PV
+  #   (locale keys, see CalculateEvmLogic::CalculateEvm#project_state)
+  # @return [String] Project status, the names joined with ","
   def project_status(status)
     l(status).join(",")
   end

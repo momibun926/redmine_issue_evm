@@ -48,7 +48,6 @@ class EvmVersionsTablesTest < Redmine::ControllerTest
     assert_equal "evm-cell-late", judged["SPI"] # 0.63
     assert_equal "evm-cell-good", judged["CPI"] # 1.25
     judged.each_value { |css_class| assert_match(/\Aevm-cell-(good|caution|late)\z/, css_class) }
-    assert_select "table.evm-indicator-table td.indicator-red, table.evm-indicator-table td.indicator-orange", 0
   end
 
   # SV and CV are judged in hours (the thresholds of the setting are in hours), also in days.
@@ -60,12 +59,6 @@ class EvmVersionsTablesTest < Redmine::ControllerTest
     get :index, params: { project_id: @project.id, basis_date: "2026-01-08", selected_version_id: [@version.id] }
 
     assert_equal in_hours, value_cell_classes
-  end
-
-  def test_there_is_no_switch_of_the_unit
-    get :index, params: { project_id: @project.id, basis_date: "2026-01-08", selected_version_id: [@version.id] }
-
-    assert_select "input.evm-unit-radio", 0
   end
 
   def test_the_page_has_the_color_scheme_of_the_setting

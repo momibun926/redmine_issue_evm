@@ -1,5 +1,5 @@
 # Calculation AC class.
-# AC calculate Spent time of pv issues.
+# AC is the spent time of the issues of the calculation.
 #
 class CalculateAc < BaseCalculateEvm
   # min date of spent time (exclude basis date)
@@ -10,7 +10,7 @@ class CalculateAc < BaseCalculateEvm
   # Constructor
   #
   # @param [Date] basis_date basis date.
-  # @param [costs] costs calculation of AC.
+  # @param [Hash{Date => Numeric}] costs spent hours of each date (spent_on => hours)
   def initialize(basis_date, costs)
     super(basis_date)
     # daily AC

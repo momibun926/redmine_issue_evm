@@ -1,4 +1,4 @@
-# setting controller
+# setting controller: the EVM setting of the project (one for each project).
 class EvmsettingsController < BaseevmController
   # menu
   menu_item :issuevm
@@ -38,7 +38,7 @@ class EvmsettingsController < BaseevmController
     end
   end
 
-  # Update baseline
+  # Update setting
   #
   def update
     @evm_settings = @evm_setting
@@ -76,11 +76,13 @@ class EvmsettingsController < BaseevmController
                             display_unit].freeze
   private_constant :PERMITTED_ATTRIBUTES
 
+  # Go to the new setting when the project has none yet.
   # The setting of the project is read by BaseevmController#find_common_setting.
   def redirect_to_new_without_setting
     redirect_to new_project_evmsetting_path(@project) if @evm_setting.blank?
   end
 
+  # Go to the setting of the project when it has one already.
   def redirect_to_edit_with_setting
     redirect_to edit_project_evmsetting_path(@project, @evm_setting) if @evm_setting.present?
   end

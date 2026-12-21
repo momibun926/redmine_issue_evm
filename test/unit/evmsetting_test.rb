@@ -19,31 +19,41 @@ class EvmsettingTest < ActiveSupport::TestCase
     assert_equal(-16.0, setting.late_threshold(:cv))
     assert_equal 0.9, setting.late_threshold(:spi)
     cautions = Evmsetting::INDICATORS.map { |name| setting.caution_threshold(name) }
-    assert_equal [0.0, 0.0, 1.0, 1.0, 1.0], cautions
+    assert_equal [-8.0, -8.0, 0.95, 0.95, 0.95], cautions
     assert_equal "standard", setting.color_scheme_name
     assert_equal "hour", setting.display_unit_name
   end
 
   def test_a_value_of_the_setting_is_used
-    setting = build_setting(threshold_sv: -8, caution_sv: 4, caution_cpi: 0.95, color_scheme: "mono",
+    setting = build_setting(threshold_sv: -8, caution_sv: -4, caution_cpi: 0.95, color_scheme: "mono",
                             display_unit: "day")
 
     assert_equal(-8.0, setting.late_threshold(:sv))
-    assert_equal 4.0, setting.caution_threshold(:sv)
+    assert_equal(-4.0, setting.caution_threshold(:sv))
     assert_equal 0.95, setting.caution_threshold(:cpi)
     assert_equal "mono", setting.color_scheme_name
     assert_equal "day", setting.display_unit_name
   end
 
-  def test_the_hours_of_sv_and_cv_may_be_negative_or_positive
-    setting = build_setting(threshold_sv: -24, caution_sv: -1, threshold_cv: -2.5, caution_cv: 3)
+  def test_the_hours_of_sv_and_cv_may_be_zero_or_negative
+    setting = build_setting(threshold_sv: -24, caution_sv: -1, threshold_cv: -2.5, caution_cv: 0)
 
     assert setting.valid?, setting.errors.full_messages.to_sentence
   end
 
+  def test_the_hours_of_sv_and_cv_may_not_be_positive
+    %i[threshold_sv threshold_cv caution_sv caution_cv].each do |name|
+      setting = build_setting(name => 16)
+
+      assert_not setting.valid?, name
+      assert setting.errors.of_kind?(name, :less_than_or_equal_to), name
+    end
+  end
+
   def test_the_caution_of_the_hours_has_to_be_above_the_late_value
     assert_not build_setting(caution_sv: -20).valid?, "below the default late value of SV (-16 h)"
-    assert_not build_setting(threshold_cv: 2, caution_cv: 2).valid?, "equal to the late value"
+    assert_not build_setting(threshold_cv: -2, caution_cv: -2).valid?, "equal to the late value"
+    assert_not build_setting(threshold_sv: -8).valid?, "at the default caution value of SV (-8 h)"
     assert build_setting(threshold_cv: -20, caution_cv: -18).valid?
   end
 
@@ -71,6 +81,26 @@ class EvmsettingTest < ActiveSupport::TestCase
     assert build_setting(color_scheme: "", display_unit: "").valid?
     assert_not build_setting(color_scheme: "neon").valid?
     assert_not build_setting(display_unit: "week").valid?
+  end
+
+  def test_a_project_may_not_have_two_settings
+    build_setting.save!
+    setting = build_setting
+
+    assert_not setting.valid?
+    assert setting.errors.of_kind?(:project_id, :taken)
+  end
+
+  def test_another_project_may_have_its_own_setting
+    build_setting.save!
+
+    assert build_setting(project_id: 2).valid?
+  end
+
+  def test_the_database_refuses_a_second_setting_of_a_project
+    build_setting.save!
+
+    assert_raises(ActiveRecord::RecordNotUnique) { build_setting.save!(validate: false) }
   end
 
   private

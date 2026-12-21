@@ -8,6 +8,7 @@ class ActivitiesControllerEvmIconsTest < Redmine::ControllerTest
 
   tests ActivitiesController
   include EvmFunctionalTestSupport
+  include EvmReportTestSupport
 
   def setup
     sign_in_as_project_member
@@ -17,8 +18,8 @@ class ActivitiesControllerEvmIconsTest < Redmine::ControllerTest
     @edited.update!(updated_on: 1.day.ago)
     # the same time for the creation and the last update, or the event is one of an edit
     created_on = 2.days.ago
-    create_report("report", created_on, created_on)
-    create_report("edited report", 3.days.ago, 1.day.ago)
+    create_report(created_on.to_date, "report", created_on: created_on, updated_on: created_on)
+    create_report(3.days.ago.to_date, "edited report", created_on: 3.days.ago, updated_on: 1.day.ago)
   end
 
   def test_the_events_point_at_the_symbols_of_the_sprite_of_the_plugin
@@ -45,13 +46,5 @@ class ActivitiesControllerEvmIconsTest < Redmine::ControllerTest
     symbols = File.read(File.expand_path("../../assets/images/icons.svg", __dir__)).scan(/\sid="icon--([^"]+)"/).flatten
 
     assert_empty EVENT_TYPES - symbols
-  end
-
-  private
-
-  def create_report(text, created_on, updated_on)
-    ProjectEvmreport.create!(project_id: @project.id, status_date: created_on.to_date, report_text: text,
-                             baseline_id: @baseline.id, evm_bac: 1.0, author_id: 3, create_user_id: 3,
-                             update_user_id: 3, created_on: created_on, updated_on: updated_on)
   end
 end

@@ -14,7 +14,7 @@ module EvIssueReader
   #
   # @param [Array<Issue>] issues target issues of EVM
   # @param [Date] basis_date basis date
-  # @return [Hash{Integer => Array<Journal>}] journals of each issue, oldest first
+  # @return [Hash{Integer => Array<DoneRatio>}] done ratio changes of each issue, oldest first
   def ev_journals_by_issue(issues, basis_date)
     preload_statuses(issues)
     ids = issues.select { |issue| issue.closed? || issue.done_ratio.positive? }.map(&:id)
@@ -36,12 +36,12 @@ module EvIssueReader
 
   private
 
-  # Done ratio journals of an issue, from the journals read in one query
-  # by #calculate_earned_value (see EvIssueReader#ev_journals_by_issue).
+  # Done ratio changes of an issue, from the journals read in one query
+  # by CalculateEv#calculate_earned_value (see #ev_journals_by_issue).
   #
   # @param [Issue] issue target issue
   # @param [Date] _basis_date basis date (the journals are read until then already)
-  # @return [Array<Journal>] journals, oldest first
+  # @return [Array<DoneRatio>] done ratio changes, oldest first
   def journals_of(issue, _basis_date)
     @journals_by_issue.fetch(issue.id, [])
   end
@@ -57,6 +57,8 @@ module EvIssueReader
   # calculation reads nothing else of them, and a project has thousands of
   # these rows.
   #
+  # @param [Array<Integer>] issue_ids ids of the issues
+  # @param [Date] basis_date basis date (the journals until the end of it are read)
   # @return [Array<Array>] issue id, journal id, created_on and the new done ratio of each row
   def done_ratio_journals(issue_ids, basis_date)
     Journal.where(journalized_type: "Issue", journalized_id: issue_ids,

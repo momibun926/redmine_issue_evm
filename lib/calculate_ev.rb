@@ -1,19 +1,20 @@
 # Calculation EV class.
-# EV calculate estimate time of finished issue
+# EV earns the estimated hours of each issue by the changes of its done ratio
+# (and all of them on the date it was closed).
 #
 class CalculateEv < BaseCalculateEvm
   # the journals of the done ratio
   include EvIssueReader
 
-  # min date of spent time (exclude basis date)
+  # first date with earned value (exclude basis date)
   attr_reader :min_date
-  # max date of spent time (exclude basis date)
+  # last date with earned value (exclude basis date)
   attr_reader :max_date
 
   # Constructor
   #
   # @param [Date] basis_date basis date.
-  # @param [Issue] issues calculation of EV.
+  # @param [Array<Issue>] issues issues for calculation of EV.
   def initialize(basis_date, issues)
     super(basis_date)
     # daily EV
@@ -46,7 +47,7 @@ class CalculateEv < BaseCalculateEvm
     # no issue
     return :no_work if @issue_count.zero?
 
-    # bac <= basis date is finished
+    # cumulative EV on the basis date reaches BAC
     return :finished if calc_pv.present? && calc_pv.bac <= @cumulative[@basis_date]
 
     # basis date is before max ev date(latest finished issue)
@@ -61,14 +62,14 @@ class CalculateEv < BaseCalculateEvm
   private
 
   # Calculate EV.
-  # 1.closed issue
-  # 2.progless issue (setted done ratio)
+  # 1. closed issue
+  # 2. progress issue (set done ratio)
   #
   # A parent issue earns nothing of its own here: its children are issues of
   # the calculation too and each of them earns its own estimated hours, so
   # crediting the parent with them again would count them twice.
   #
-  # @param [Issue] issues target issues of EVM
+  # @param [Array<Issue>] issues target issues of EVM
   # @param [Date] basis_date basis date of option
   # @return [Hash] EV hash. Key:Date, Value:EV of each days
   def calculate_earned_value(issues, basis_date)
@@ -94,7 +95,7 @@ class CalculateEv < BaseCalculateEvm
     # 1.closed issue
     if issue.closed?
       add_closed_issue_earned_value(issue, basis_date, temp_ev)
-    # 2.progless issue (setted done ratio)
+    # 2. progress issue (set done ratio)
     elsif issue.done_ratio.positive?
       create_ev_from_journals(issue, basis_date, temp_ev)
     else
@@ -115,13 +116,13 @@ class CalculateEv < BaseCalculateEvm
     temp_ev
   end
 
-  # create ev value from Ratio of journals
+  # Add EV of an issue from the changes of its done ratio.
   #
   # @param [Issue] issue target issue record
   # @param [Date] basis_date basis date
-  # @param [Hash] ev_hash EV hash
-  # @param [datetime] closed_dt closed datetime of issue
-  # @return [Hash] ratio in journals
+  # @param [Hash] ev_hash EV hash. It is updated.
+  # @param [Date, nil] closed_dt closed date of the issue (nil when it is not closed)
+  # @return [Hash] EV hash. Key:Date, Value:EV of each days
   def create_ev_from_journals(issue, basis_date, ev_hash, closed_dt = nil)
     temp_ev = ev_hash
     journals = journals_of(issue, basis_date)
@@ -134,11 +135,11 @@ class CalculateEv < BaseCalculateEvm
     temp_ev
   end
 
-  # Ratio of journals
+  # Done ratio of each date, from the journals.
   #
-  # @param [Array<DoneRatio>] jnls done ratio changes of the issue
-  # @param [datetime] closed_dt closed datetime of issue
-  # @return [Hash] ratio in journals
+  # @param [Array<DoneRatio>] jnls done ratio changes of the issue, oldest first
+  # @param [Date, nil] closed_dt closed date of the issue (its ratio is 100)
+  # @return [Hash{Date => Integer}] done ratio of each date
   def daily_done_ratio(jnls, closed_dt = nil)
     ratio_hash = {}
     jnls.each do |jnl|
@@ -149,11 +150,12 @@ class CalculateEv < BaseCalculateEvm
     ratio_hash
   end
 
-  # Create ev from ratio
+  # Add EV from the done ratio of each date: each date earns the estimated
+  # hours times the rise of the ratio since the previous date.
   #
-  # @param [float] estimate_hours estimate hours of issue
-  # @param [Hash] ev_hash EV
-  # @param [Hash] ratio_date_hash ration each day
+  # @param [Float] estimate_hours estimated hours of the issue
+  # @param [Hash] ev_hash EV hash. It is updated.
+  # @param [Hash{Date => Integer}] ratio_date_hash done ratio of each date
   # @return [Hash] EV hash
   def create_ev_from_ratio(estimate_hours, ev_hash, ratio_date_hash)
     temp = ev_hash

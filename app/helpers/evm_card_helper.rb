@@ -7,6 +7,7 @@
 # The colors are CSS variables of .evm-page (assets/stylesheets/issue_evm.css),
 # and evm_page_class adds the color scheme of the setting.
 module EvmCardHelper
+  # The states of a judgement, the best first
   JUDGEMENT_STATES = %i[good caution late].freeze
   # The words of a judgement by what the indicator is about: the schedule (SV,
   # SPI), the cost (CV, CPI) or both (CR), e.g. "behind" or "over budget".
@@ -64,7 +65,7 @@ module EvmCardHelper
   # planned (see #evm_planned?).
   #
   # @param [Symbol] indicator :sv, :cv, :spi, :cpi or :cr
-  # @param [CalculateEvm] evm EVM
+  # @param [CalculateEvmLogic::CalculateEvm] evm EVM
   # @param [Hash] cfg_param params (limit_* and caution_*)
   # @param [Numeric] hours hours of the unit of the table (1, or the hours of a day)
   # @param [String, nil] id id of the cell
@@ -77,7 +78,7 @@ module EvmCardHelper
   # Whether the values can be judged: something is planned by the basis date (PV is not 0).
   # Before that, SPI, CPI and CR are 0.0 and SV and CV are 0, which tell nothing (not "late").
   #
-  # @param [CalculateEvm] evm EVM
+  # @param [CalculateEvmLogic::CalculateEvm] evm EVM
   # @return [Boolean] true when PV is more than 0
   def evm_planned?(evm)
     evm.today_pv.to_f.positive?
@@ -119,13 +120,15 @@ module EvmCardHelper
   # @param [String] value the large value
   # @param [Hash] options :caption (after the name), :unit (after the value),
   #   :sub (the line below), :badge (html at the right of the name),
-  #   :kind (bac, pv, ev, ac, or a judgement state: the color of the top line)
+  #   :kind (bac, pv, ev, ac, or a judgement state: the color of the top line),
+  #   :extra (html at the bottom of the card)
   # @return [String] html
   def evm_card(name, value, options = {})
     tag.div(class: ["evm-card", options[:kind] && "evm-card-#{options[:kind]}"]) do
       safe_join([evm_card_head(name, options[:caption], options[:badge]),
                  evm_card_value(value, options[:unit]),
-                 evm_card_sub(options[:sub])].compact)
+                 evm_card_sub(options[:sub]),
+                 options[:extra]].compact)
     end
   end
 
@@ -164,12 +167,21 @@ module EvmCardHelper
 
   private
 
+  # A badge: the symbol and the text.
+  #
+  # @param [Symbol] kind a key of BADGE_SYMBOLS (the class and the symbol)
+  # @param [String] text text
+  # @return [String] html
   def evm_badge(kind, text)
     tag.span(class: "evm-badge evm-badge-#{kind}") do
       safe_join([evm_badge_symbol(kind), text])
     end
   end
 
+  # The symbol of a badge (SVG).
+  #
+  # @param [Symbol] kind a key of BADGE_SYMBOLS
+  # @return [String] html
   def evm_badge_symbol(kind)
     tag.svg(viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": 3,
             "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": true) do
@@ -177,6 +189,12 @@ module EvmCardHelper
     end
   end
 
+  # The head of a card: the name, the caption and the badge.
+  #
+  # @param [String] name name of the value
+  # @param [String, nil] caption text after the name
+  # @param [String, nil] badge html at the right
+  # @return [String] html
   def evm_card_head(name, caption, badge)
     tag.div(class: "evm-card-head") do
       label = tag.span { safe_join([tag.span(name, class: "evm-card-name"), caption.presence], " ") }
@@ -184,12 +202,21 @@ module EvmCardHelper
     end
   end
 
+  # The large value of a card, with its unit.
+  #
+  # @param [String] value the value
+  # @param [String, nil] unit unit
+  # @return [String] html
   def evm_card_value(value, unit)
     tag.div(class: "evm-card-value") do
       unit.blank? ? value : safe_join([value, tag.span(" #{unit}", class: "evm-card-unit")])
     end
   end
 
+  # The line below the value of a card.
+  #
+  # @param [String, nil] sub the line
+  # @return [String, nil] html, nil when there is none
   def evm_card_sub(sub)
     tag.div(sub, class: "evm-card-sub") if sub.present?
   end

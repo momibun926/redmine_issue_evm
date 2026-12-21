@@ -44,10 +44,11 @@ module EvmBenchmark
 
     # [name, exclude holidays, use the baseline] of each case
     def cases
-      names = %i[overview main versions assignees trackers parents_few parents_all]
+      names = %i[overview main risk_pages versions assignees trackers parents_few parents_all]
       names.product([true, false], [false, true]).map { |name, holiday, baseline| [name, holiday, baseline] }
     end
 
+    # The first line of the output: what the project has, and how it is measured.
     def header
       issues = project_issues(@project)
       "Project #{@project.identifier}: #{issues.count} issues " \
@@ -68,6 +69,8 @@ module EvmBenchmark
       runs.min_by { |run| run[:wall] }.merge(name: name, holiday: use_holiday, baseline: use_baseline)
     end
 
+    # The options of the calculation of a case: those of the setting, today, and the holidays
+    # and the baseline of the case.
     def cfg_param(use_holiday, use_baseline)
       cfg_param_from_setting(@setting).merge(basis_date: User.current.time_to_date(Time.current),
                                              exclude_holiday: use_holiday,
@@ -80,22 +83,44 @@ module EvmBenchmark
     end
 
     # The main page (EvmsController#index): the values, the charts and the other information.
+    # As the page does, the issues and the baseline are read once and shared by
+    # the calculation and the hidden risks (EvmsController#create_evm_data).
     def calculate_main(cfg)
-      evm = build_project_evm(@project, cfg)
+      issues = evm_issues(@project).to_a
+      baselines = BaselineDataFetcher.project_baseline(cfg[:baseline_id])&.to_a
+      evm = build_project_evm(@project, cfg, issues: issues, baselines: baselines)
       ChartDataMaker.evm_chart_data(evm)
       ChartDataMaker.performance_chart_data(evm)
       project_metrics(@project, evm)
-      main_page_counts(cfg)
+      main_page_counts
       baseline_variance_amounts(evm, cfg[:working_hours], cfg[:exclude_holiday], cfg[:region])
+      EvmHiddenRisks.new(issues, baselines, cfg[:basis_date])
+    end
+
+    # The delays and overruns that the totals of SV and CV can hide, read from
+    # the records (the pages of their issues read them on their own).
+    def hidden_risks(cfg)
+      EvmHiddenRisks.new(evm_issues(@project), BaselineDataFetcher.project_baseline(cfg[:baseline_id]),
+                         cfg[:basis_date])
+    end
+
+    # The pages of the issues not started or not finished, and over their estimate
+    # (EvmRiskIssuesController): the same groups, and what their lists show loaded.
+    def calculate_risk_pages(cfg)
+      risks = hidden_risks(cfg)
+      issues = EvmHiddenRisks::GROUPS.flat_map { |group| risks.public_send(group).issues }
+      return if issues.empty?
+
+      ActiveRecord::Associations::Preloader.new(records: issues,
+                                                associations: %i[project assigned_to fixed_version priority]).call
     end
 
     # The counts the main page shows beside the values.
-    def main_page_counts(cfg)
+    def main_page_counts
       count_version_list(@project)
       count_assignee_list(@project)
       count_tracker_list(@project)
       selectable_parent_issues_list(@project).to_a.size
-      overdue_issue_count(incomplete_project_issues(@project, cfg[:basis_date]), cfg[:basis_date])
       exclude_issue_count(@project)
     end
 
@@ -136,11 +161,13 @@ module EvmBenchmark
       calculate_parents(cfg, nil)
     end
 
+    # The page of the parent issues with the first parents selected (all of them when limit is nil).
     def calculate_parents(cfg, limit)
       ids = selectable_parent_issues_list(@project).limit(limit).pluck(:id)
       ids.each { |id| calculate_breakdown(cfg, parent_issues(id), parent_issue_costs(id)) }
     end
 
+    # The EVM of an item of a breakdown page (EvmBreakdownController#create_evm_data).
     def calculate_breakdown(cfg, issues, costs)
       CalculateEvmLogic::CalculateEvm.new(nil, issues, costs, cfg)
     end
@@ -154,6 +181,7 @@ module EvmBenchmark
       [COLUMNS.map(&:first), *rows].map { |row| table_line(row) }.join("\n")
     end
 
+    # A line of the table: the texts aligned to the left, the numbers to the right.
     def table_line(row)
       cells = row.each_with_index.map do |cell, i|
         width = COLUMNS[i].last

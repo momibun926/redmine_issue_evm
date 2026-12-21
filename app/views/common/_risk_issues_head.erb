@@ -1,0 +1,8 @@
+<%# The head of a page of the issues that the totals of SV and CV can hide: the page, what it lists,
+    the basis date and, with a baseline, that the plan of the baseline judges the issues. %>
+<h3><%= l(heading) %></h3>
+<p class="evm-note"><%= l(text) %></p>
+<p><%= l(:label_basis_date) %>: <%= format_date(@basis_date) %></p>
+<% if baseline %>
+  <p class="evm-note evm-risk-baseline-note"><%= l(:text_risk_baseline_note, name: baseline.subject) %></p>
+<% end %>

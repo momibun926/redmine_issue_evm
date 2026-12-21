@@ -10,7 +10,7 @@ on:
 
 jobs:
   test:
-    name: RuboCop and tests (Redmine 7.0.2, Ruby 4.0, PostgreSQL)
+    name: RuboCop and tests (Redmine 7.0.4, Ruby 4.0, PostgreSQL)
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
@@ -42,7 +42,7 @@ jobs:
         uses: actions/checkout@v6
         with:
           repository: redmine/redmine
-          ref: 7.0.2
+          ref: 7.0.4
           path: redmine
 
       - name: Check out the plugin

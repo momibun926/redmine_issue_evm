@@ -1,4 +1,4 @@
-# View setting
+# EVM setting of a project
 #
 class CreateEvmsettings < ActiveRecord::Migration[4.2]
   # 1st create

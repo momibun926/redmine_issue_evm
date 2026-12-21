@@ -1,7 +1,6 @@
 # Exclude EVM controller.
-# This controller provide exclude evm view.
-#
-# 1. Exclude issue of calculation EVM
+# This controller provides the page of the issues the EVM is not calculated
+# from (no start date, or no due date and no version with a due date).
 #
 class EvmexcludesController < BaseevmController
   # menu

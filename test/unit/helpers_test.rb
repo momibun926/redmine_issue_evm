@@ -6,7 +6,7 @@ require File.expand_path("../test_helper", __dir__)
 # "undefined method" only when it is rendered.
 class HelpersTest < ActiveSupport::TestCase
   # Base classes, without pages of their own
-  BASE_CONTROLLERS = %w[baseevm evm_breakdown].freeze
+  BASE_CONTROLLERS = %w[baseevm evm_breakdown evm_risk_issues].freeze
 
   def test_every_controller_with_pages_has_a_helper_with_common_helper
     controllers = Dir[File.expand_path("../../app/controllers/*_controller.rb", __dir__)].map do |path|

@@ -4,6 +4,7 @@ require File.expand_path("evm_functional_test_helper", __dir__)
 # edit / create / update / destroy).
 class EvmreportsControllerTest < Redmine::ControllerTest
   include EvmFunctionalTestSupport
+  include EvmReportTestSupport
 
   def setup
     sign_in_as_project_member
@@ -42,7 +43,7 @@ class EvmreportsControllerTest < Redmine::ControllerTest
   # ---- new ---------------------------------------------------------------
 
   def test_new_converts_the_evm_values_from_hours_to_days
-    get :new, params: new_params
+    get :new, params: new_report_params
 
     assert_response :success
     report = controller_ivar(:evm_report)
@@ -54,7 +55,7 @@ class EvmreportsControllerTest < Redmine::ControllerTest
   end
 
   def test_new_starts_from_the_text_of_the_latest_earlier_report
-    get :new, params: new_params
+    get :new, params: new_report_params
 
     assert_equal "report of the 5th", controller_ivar(:evm_report).report_text
     assert_equal @previous, controller_ivar(:evm_report_prev)
@@ -62,7 +63,7 @@ class EvmreportsControllerTest < Redmine::ControllerTest
   end
 
   def test_new_without_an_earlier_report_starts_with_an_empty_text
-    get :new, params: new_params.merge(status_date: "2026-01-01")
+    get :new, params: new_report_params.merge(status_date: "2026-01-01")
 
     assert_response :success
     assert_nil controller_ivar(:evm_report).report_text
@@ -180,24 +181,5 @@ class EvmreportsControllerTest < Redmine::ControllerTest
       delete :destroy, params: { project_id: @project.id, id: @same_day.id }
     end
     assert_response :forbidden
-  end
-
-  private
-
-  def create_report(status_date, text)
-    ProjectEvmreport.create!(project_id: @project.id, status_date: status_date, report_text: text,
-                             baseline_id: @baseline.id, evm_bac: 1.0, author_id: 3, create_user_id: 3,
-                             update_user_id: 3, created_on: Time.utc(2026, 1, 9), updated_on: Time.utc(2026, 1, 9))
-  end
-
-  # Values of the main page's report link (hours); working_hours 8h per day
-  def new_params
-    { project_id: @project.id, baseline_id: @baseline.id, status_date: "2026-01-08", working_hours: 8,
-      bac: 60, pv: 32, ev: 20, ac: 16, sv: -12, cv: 4 }
-  end
-
-  def report_params(status_date)
-    { project_id: @project.id, baseline_id: @baseline.id, status_date: status_date, report_text: "new text",
-      evm_bac: 7.5, evm_pv: 4.0, evm_ev: 2.5, evm_ac: 2.0, evm_sv: -1.5, evm_cv: 0.5 }
   end
 end

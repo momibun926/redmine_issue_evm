@@ -1,0 +1,23 @@
+name: Feature request
+description: An idea to make the plugin better. (機能の要望。日本語でも構いません)
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What you want to do
+      description: The situation and the problem, in the way you manage your project. (What do you want to know or do that you cannot now?)
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+      description: How the plugin could help. A sketch or a screenshot is welcome.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: What you do now
+      description: How you work around it today, if you do.

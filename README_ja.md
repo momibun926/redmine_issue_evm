@@ -7,12 +7,21 @@
 使い方、機能の説明、一番シンプルな運用方法は、[利用ガイド](docs/ja/index.md)を参照してください。
 
 # バージョンと動作環境
-* プラグインのバージョン: 7.0.4
+* プラグインのバージョン: 7.0.5
 * **Redmine 7.0 以上専用**です。
 
 このプラグインはRedmine 7の機能(SVGアイコンなど)を利用しています。Redmine 7より前のバージョンでは動作しません。
 
 # 重要な変更点
+## 7.0.5: マイグレーション、しきい値の初期値、アーンドスケジュール
+**7.0.4 から更新する場合は、確認してください。**
+
+* **マイグレーションを実行**（`bundle exec rake redmine:plugins:migrate NAME=redmine_issue_evm RAILS_ENV=production`。「インストール」を参照）して、Redmine を再起動してください。新しいマイグレーション（012）は、共通設定のプロジェクトの索引を一意にします。**設定が2つ以上あるプロジェクトがあると、何も変えずに止まります**。プロジェクトごとに1つだけ残して、もう一度実行してください（エラーのメッセージにプロジェクトが出ます）。
+* **注意のしきい値の初期値が変わりました**: SV・CV は −8 h（以前は 0）、SPI・CPI・CR は 0.95（以前は 1.0）。注意の欄を空欄のまま使っているプロジェクトは、判定が変わります。SV・CV のしきい値は 0 以下だけになりました。**プラスの値が入っている設定や、SV・CV の遅れを −8 以上にして注意を空欄にしている設定は、次に保存するときにエラーになります。**
+* SV・CV の札に、合計に隠れる遅れ・超過を出し、チケットの一覧（「未着手・未完了チケット」と、新しい「予定超過チケット」）へリンクします。期日が基準日当日の未完了チケットと親チケットは、未完了の一覧に出なくなりました。
+* **ES・TV を補間する**ようにしました（0.1 日単位）。TPI・TEAC・TVAC の値が変わり、REST API の `es`・`tv` は小数になります。完了予想日は、休日を除外する設定のとき、作業日で数えます。
+* 詳しくは [CHANGELOG_ja.md](CHANGELOG_ja.md) を見てください。
+
 ## 7.0.4: 親チケットの EV が変わります（マイグレーションは不要）
 **7.0.3 から更新する場合は、確認してください。**
 
@@ -91,7 +100,7 @@
 * 日毎のEAC
 * 内訳（バージョン別など）は、選んだ対象ごとのEVM値の表を並べて表示（チャートはオプションで表示）
 * 計算対象にならなかったチケットの一覧
-* 未完了チケット（期日を過ぎても終わっていないチケット）の一覧
+* 未着手・未完了チケット（期日を過ぎても終わっていない・開始日を過ぎても着手していないチケット）と、予定超過チケット（予定工数を超えたチケット）の一覧
 * 概要ページにEVM値のサマリーを表示
 
 ## 基本情報の表示
@@ -101,7 +110,8 @@
 * 計算対象となっているチケットの件数
 * ベースラインとの差異（BAC と期限の差の数値つき）とそのチケットのリスト
 * SV・CV・SPI・CPI・CR の判定を、色・記号・文字で表示（文字は指標ごと。例: SV・SPI は「予定どおり・やや遅れ・遅れ」、CV・CPI は「予算内・やや超過・超過」、CR は「健全・注意・要対策」）。EVM値の表のセルも同じ色
-* 内訳ごとの項目の数、期日を過ぎた未完了チケットの件数、計算から除外されているチケットの件数
+* SV・CV の合計では相殺されて見えない遅れ・超過（期日超過・未完了、開始日超過・未着手、予定超過・完了／未完了）の件数と合計
+* 内訳ごとの項目の数、未着手・未完了チケットと予定超過チケットの件数、計算から除外されているチケットの件数
 * EVM(PV,EV,AC)のチャート表示。予測のチャートはプロジェクトが完了すると表示されません。
 
 ## ベースライン
@@ -345,7 +355,7 @@ curl -H "X-Redmine-API-Key: <APIアクセスキー>" "https://redmine.example.co
                "spi": 0.63, "cpi": 1.25, "cr": 0.79, "etc": 32.0, "eac": 48.0, "vac": 12.0, "tcpi": 0.9 },
     "days": { "bac": 7.5, "complete_ev": 33.3, "pv": 4.0, "ev": 2.5, "ac": 2.0, "sv": -1.5, "cv": 0.5,
               "spi": 0.63, "cpi": 1.25, "cr": 0.79, "etc": 4.0, "eac": 6.0, "vac": 1.5, "tcpi": 0.9 },
-    "earned_schedule": { "sac": 12, "es": 2, "at": 4, "tv": -2, "tpi": 0.5, "teac": 24, "tvac": -12 }
+    "earned_schedule": { "sac": 12, "es": 2.0, "at": 4, "tv": -2.0, "tpi": 0.5, "teac": 24, "tvac": -12 }
   }
 }
 ```
@@ -373,8 +383,11 @@ curl -H "X-Redmine-API-Key: <APIアクセスキー>" "https://redmine.example.co
 **メインページ-EVM値の説明（モーダル）**
 ![evm sample screenshot](./images/screenshot_explanation.png "explanation")
 
-**未完了チケット**
+**未着手・未完了チケット**
 ![evm sample screenshot](./images/screenshot_main5.png "overview")
+
+**予定超過チケット**
+![evm sample screenshot](./images/screenshot_overrun.png "overrun issues")
 
 **バージョン別**
 ![evm sample screenshot](./images/screenshot_version.png "versions")
@@ -401,34 +414,15 @@ curl -H "X-Redmine-API-Key: <APIアクセスキー>" "https://redmine.example.co
 ## 開発環境
 以下の環境で開発とテストをしています。
 
-* Redmine 7.0.2
+* Redmine 7.0.4
 * Ruby 4.0.0
-* Rails 8.1.3
+* Rails 8.1.4.1
 * PostgreSQL
 
-## テスト
-テストは `test/` にあります。`[redmine_root]` で実行します（Redmineのテスト用データベースを用意してください）。
-
-```
-bundle exec rake redmine:plugins:test NAME=redmine_issue_evm RAILS_ENV=test
-```
-
-## コーディングスタイル
-RuboCop（RuboCop 1.72以上、rubocop-rails、rubocop-performance）でチェックしています。プラグインのフォルダで実行してください。設定は `.rubocop.yml` にあります。
-
-```
-rubocop
-```
-
-## 自動テスト（GitHub Actions）
-ブランチ master と redmine7 へのpushとプルリクエストのたびに、GitHub Actions がRuboCop、自動読み込みのチェック、テストを実行します（Redmine 7.0.2、Ruby 4.0、PostgreSQL）。設定は `.github/workflows/tests.yml` にあります。結果はリポジトリの「Actions」タブで見られます。同じタブから手動でも実行できます。
-
 ## 開発への参加
-1. Fork it
-2. Create your feature branch (git checkout -b my-new-feature)
-3. Commit your changes (git commit -am 'Add some feature')
-4. Push to the branch (git push origin my-new-feature)
-5. Create new Pull Request
+バグ報告、翻訳、プルリクエストを歓迎します。テストと RuboCop の実行方法、ブランチ、コーディング規約、翻訳、コードリファレンス（YARD）は [CONTRIBUTING_ja.md](CONTRIBUTING_ja.md) にあります。プラグインのつくり（EVMの計算とテーブル）は [docs/dev/architecture_ja.md](docs/dev/architecture_ja.md)、テストの動かし方と書き方は [docs/dev/testing_ja.md](docs/dev/testing_ja.md) にあります。セキュリティの問題の報告は [SECURITY_ja.md](SECURITY_ja.md) を見てください。
+
+ブランチ master と redmine7 へのpushとプルリクエストのたびに、GitHub Actions が RuboCop、自動読み込みのチェック、テストを実行します（`.github/workflows/tests.yml`）。結果はリポジトリの「Actions」タブで見られます。
 
 # 対応言語と翻訳
 英語、日本語、中国語、チェコ語、スペイン語、ポルトガル語に対応しています。

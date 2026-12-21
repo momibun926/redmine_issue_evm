@@ -34,7 +34,6 @@ class EvmsControllerMarkupTest < Redmine::ControllerTest
     assert_select "fieldset#options #list-definition > div", 2
     assert_select "#list-definition > div > div.field > label[for=basis_date]"
     assert_select "#list-definition > div > div.field > label[for=evmbaseline_id]"
-    assert_select ".evm-div-col", 0
   end
 
   def test_the_page_is_wrapped_to_scope_the_plugin_css

@@ -52,7 +52,7 @@ class EvmSettingParamBuilderTest < ActiveSupport::TestCase
     cfg_param = cfg_param_from_setting(@setting)
 
     assert_equal [-16.0, -16.0], [cfg_param[:limit_sv], cfg_param[:limit_cv]]
-    assert_equal [0.0, 0.0, 1.0, 1.0, 1.0],
+    assert_equal [-8.0, -8.0, 0.95, 0.95, 0.95],
                  cfg_param.values_at(*CAUTION_KEYS)
     assert_equal "standard", cfg_param[:color_scheme]
     assert_equal "hour", cfg_param[:display_unit]
@@ -61,8 +61,8 @@ class EvmSettingParamBuilderTest < ActiveSupport::TestCase
   def test_maps_the_judgement_values_of_the_setting
     @setting.threshold_sv = -8.0
     @setting.threshold_cv = -4.0
-    @setting.caution_sv = 2.0
-    @setting.caution_cv = 1.0
+    @setting.caution_sv = -2.0
+    @setting.caution_cv = -1.0
     @setting.caution_spi = 0.95
     @setting.caution_cpi = 0.97
     @setting.caution_cr = 0.99
@@ -71,7 +71,7 @@ class EvmSettingParamBuilderTest < ActiveSupport::TestCase
     cfg_param = cfg_param_from_setting(@setting)
 
     assert_equal [-8.0, -4.0], [cfg_param[:limit_sv], cfg_param[:limit_cv]]
-    assert_equal [2.0, 1.0, 0.95, 0.97, 0.99],
+    assert_equal [-2.0, -1.0, 0.95, 0.97, 0.99],
                  cfg_param.values_at(*CAUTION_KEYS)
     assert_equal "mono", cfg_param[:color_scheme]
     assert_equal "day", cfg_param[:display_unit]

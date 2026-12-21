@@ -4,16 +4,15 @@
 <%= render partial: "/common/contextual", locals: { project: @project, cfg_param: @cfg_param, switch: true } %>
 <section>
   <h2><%= l(:title_evm_tab) %></h2>
-  <section>
-    <h3>
-      <%= l(:subtitle_evm_incomplete_issues) %>
-      <span class="evm-overdue-count"><%= l(:label_overdue_count, count: @overdue_count) %></span>
-    </h3>
-    <p><%= l(:label_basis_date) %>: <%= format_date(@basis_date) %></p>
-    <%= render partial: "/common/issue_list", locals: { issues: @incomplete_issues, option_value: {} } %>
-    <p>
-      <%= evm_back_link(project_evms_path(@project, @back_param)) %>
-    </p>
-  </section>
+  <%= render partial: "/common/risk_issues_head",
+             locals: { heading: :label_nav_incomplete, text: :text_incomplete_issues, baseline: @baseline } %>
+  <% @risk_issues.each do |group, issues| %>
+    <%= render layout: "/common/risk_issues_section", locals: { group: group, issues: issues } do %>
+      <%= render partial: "/common/issue_list", locals: { issues: issues, option_value: {} } %>
+    <% end %>
+  <% end %>
+  <p>
+    <%= evm_back_link(project_evms_path(@project, @back_param)) %>
+  </p>
 </section>
 </div>

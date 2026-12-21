@@ -25,11 +25,14 @@ bundle exec rake redmine_issue_evm:benchmark:cleanup RAILS_ENV=development
   have as many items as a real project. The random numbers have a fixed seed, so the data is the
   same every time. No other project is touched.
 * `run` prints the number of SQL queries, the time and the CPU time of the project overview, the
-  main page and the breakdown pages (versions, assignees, trackers, and parent issues with a few
-  and with all of them selected), with and without the holidays and the baseline (`REPEAT=5`
-  changes how often each case is measured; the fastest is printed).
+  main page (with the delays and overruns of the cards of SV and CV), the pages of those issues
+  (`risk_pages`: the issues not started or not finished, and over their estimate) and the
+  breakdown pages (versions, assignees, trackers, and parent issues with a few and with all of
+  them selected), with and without the holidays and the baseline (`REPEAT=5` changes how often
+  each case is measured; the fastest is printed).
 * `stages` prints the same for each step of the main page (reading the issues, the costs and the
-  baseline, the EV, AC and PV calculations, the data of the charts, the counts).
+  baseline, the EV, AC and PV calculations, the data of the charts, the counts, and the delays
+  and overruns of the cards of SV and CV).
   `HOLIDAYS=off` and `BASELINE=no` change the case.
 * `cleanup` deletes the project and everything in it, and the five users.
 
@@ -48,8 +51,9 @@ Takes the screen samples of the README and of the user guide again, from a Redmi
    sample data (the project "E-commerce Site", seen on 2026-12-16), compiles the assets and
    starts the server on `127.0.0.1:3000`.
 3. `python3 tools/screenshots/shoot.py screenshot_main1 screenshot_explanation ...` — takes the
-   pictures with Playwright and Chrome, 1920 px wide, into `OUT` (edit it at the top of the
-   script). The names are those of `images/`.
+   pictures with Playwright and Chrome, 1920 px wide, into `OUT` (the environment variable
+   `EVM_SHOT_OUT`, a folder ending with `/`, or the default at the top of the script). The names
+   are those of `images/` (`screenshot_overrun` is the page of the issues over their estimate).
 4. Copy the pictures into `images/` and look at them before committing.
 
 When the stylesheet or the script of the plugin changes, `reset.sh` compiles the assets again:

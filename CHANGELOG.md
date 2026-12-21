@@ -2,6 +2,38 @@
 
 日本語: [CHANGELOG_ja.md](CHANGELOG_ja.md)
 
+## 7.0.5 (2026-12-21) - the delays and overruns that the totals hide, the pages of their issues, and the earned schedule
+
+**Upgrading from 7.0.4: a migration is required.** Run `bundle exec rake redmine:plugins:migrate NAME=redmine_issue_evm RAILS_ENV=production`, then restart Redmine (and run `bin/rails assets:precompile RAILS_ENV=production` if you use it, because the stylesheet changed). Clear the cache of your browser.
+
+**Check the common setting of your projects** (see "Changed"): the default caution thresholds changed, and a positive threshold of SV or CV is no longer accepted.
+
+### Migration
+* `012_add_unique_index_to_evmsettings` makes the index on `evmsettings.project_id` unique: a project has one EVM setting. **The migration stops, and changes nothing, when a project already has two or more settings**: it does not choose which one to delete. The error message names the projects; keep one setting for each of them, delete the others and migrate again. It can be rolled back (`VERSION=11`).
+
+### Added
+* The cards of **SV and CV** show the delays and overruns that their totals can hide. SV and CV are sums over the issues, so an issue that is late is offset by one that is ahead, and an issue over its estimate by one under it: the total can look good while a dangerous delay is there. Two rows on each card count those issues on their own, with their total in the unit of the setting: SV "Overdue, not finished" and "Past start, not started", CV "Over estimate, finished" and "Over estimate, not finished". A row stands out only when the card is judged good although it has such an issue. The status on the basis date is read from the history of the issue; with a baseline, the start date, due date and estimated time of the baseline are used. Parent issues are not counted.
+* A new page, **Issues over estimate**, lists the issues with more spent time until the basis date than their estimate, finished and not finished, with a column of the spent time until the basis date. Each row of the CV card links to its list.
+* A page that lists the pages of the plugin, with a site map and a diagram of the moves between them, in the user guide (`docs/en/screens.md`), and the basis of the calculation in "Reading EVM" (`evm-basics.md`).
+
+### Changed
+* **The default caution thresholds** (when the field is empty): SV and CV **−8 h** (was 0), SPI, CPI and CR **0.95** (was 1.0). **A project that leaves the caution fields empty is judged differently**: for example, an SPI of 0.97 was "Slightly behind" and is now "On track". **A setting with a late threshold of SV or CV at −8 or above and an empty caution field cannot be saved as it is any more**: the caution field gets the error "must be greater than" the late threshold. Enter a caution value to save it.
+* **The thresholds of SV and CV** (late and caution) accept only zero or negative values: SV and CV below zero are behind the plan or over the budget, so a positive threshold judged a project ahead of the plan as late. **A setting that has a positive value now gets an error the next time it is saved.** The error names the field as the page does ("SV (late)" and so on).
+* "Incomplete issues" is now **Issues not started or not finished**, with two lists: overdue and not finished, and past the start date but not started. Each row of the SV card links to its list. The lists are made from the same judgement as the rows of the cards, so their counts are always the same; the links of the main page show the count of the two rows of each card. **An issue due on the basis date and not finished, and a parent issue, are no longer listed** (an issue due today is not late yet). With a baseline, the issues are judged on its plan (a note says so).
+* The **baseline variance band** of the main page has the color and the frame of "late", with a warning icon at its left, when BAC, the due date or the schedule differs from the baseline: the plan needs correcting (a new baseline, or the issues added taken out).
+* On the page of the baseline variance, the start and due dates of a modified issue are shown as "baseline -> now", the same as its estimated time (they were "now -> baseline").
+
+### Fixed
+* **The earned schedule (ES)** is interpolated as the standard defines it: the working days before the day on which the PV goes above EV, plus the part of that day that EV has earned. It was the whole days up to the last day with the PV at or below EV, so it could be up to a day off. **ES and TV are now to 0.1 day, and TPI, TEAC and TVAC change. The `es` and `tv` of the REST API are decimals now.** A day of the plan without PV (a weekday without issues) counts as a day of the plan.
+* **The forecast finish date** counts the rest of the days as working days when the holidays are left out by the setting. They were added as calendar days, so the delay looked smaller.
+* The explanation of the EVM values: ES, AT, SPI and CPI ("below 1", not "1 or less"), CV and VAC (a typo) in Japanese; the completion ratio (EV ÷ BAC) in English, Czech, Spanish and Portuguese; ETC in every language (its formula follows the common setting); PV is "until the basis date", not "until today".
+
+### Performance
+* The main page reads the issues and the baseline once, and shares them between the calculation and the rows of SV and CV (they were read two or three times). With 1000 issues it reads the database 24 times instead of 30, and the rows of SV and CV take about a third less time.
+
+### Other
+* The documentation for developers: CONTRIBUTING, SECURITY, templates of issues and pull requests, the architecture, the data model and the tests (`docs/dev/`). The comments of the source were reviewed, the tests were tidied and cspell checks the spelling.
+
 ## 7.0.4 (2026-12-18) - performance, a warning for parent issues, the charts, and the explanation in a dialog
 
 ### Added

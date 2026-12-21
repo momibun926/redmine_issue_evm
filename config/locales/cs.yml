@@ -9,7 +9,12 @@
   label_nav_parent_issue: Rodičovské úkoly
   label_nav_tracker: Fronty
   label_nav_exclude: Nezahrnuté úkoly
-  label_nav_incomplete: "Nedokončené úkoly"
+  label_nav_incomplete: "Nezahájené a nedokončené úkoly"
+  label_nav_overrun: "Úkoly nad odhad"
+  text_incomplete_issues: "Úkoly po termínu, které nejsou dokončené, a úkoly po datu začátku, které mají stále výchozí stav své fronty (nezahájené), k datu reportu. Součet SV je může skrýt, vyrovnané jinými úkoly v předstihu. Nadřazené úkoly nejsou zahrnuty."
+  text_overrun_issues: "Úkoly, jejichž strávený čas do data reportu je vyšší než odhadovaný čas. Součet CV je může skrýt, vyrovnané jinými úkoly pod odhadem. Nadřazené úkoly nejsou zahrnuty."
+  text_risk_baseline_note: "Posouzeno podle dat začátku, termínů a odhadovaného času Baseline „%{name}“ (seznam ukazuje současné hodnoty úkolů)."
+  label_spent_until_basis_date: "Strávený čas do data reportu"
   label_nav_baseline_history: "Historie Baseline"
   label_nav_evm_setting: Obecná nastavení
   label_nav_report: Report projektu
@@ -18,10 +23,8 @@
   label_open_evm: "Otevřít EVM"
 
   # Main page
-  subtitle_evm_summary: Shrnutí
   subtitle_evm_indicator: Hodnoty EVM
   subtitle_es_indicator: Harmonogram hodnoty
-  subtitle_evm_incomplete_issues: Zpožděné úkoly
   subtitle_evm_exclude_issues: Nezahrnuté úkoly
   label_nav_parent_hours: "Nadřazené úkoly s odhadovaným časem"
   subtitle_evm_parent_hours: "Nadřazené úkoly s odhadovaným časem"
@@ -29,7 +32,11 @@
   text_parent_hours_alert: "%{count} úkolů, celkem %{hours}."
   label_parent_hours_show: "Zobrazit úkoly"
   text_parent_hours_explanation: "Nadřazený úkol je nadpis pro své podúkoly, které nesou práci, proto by neměl mít odhadovaný čas. Odhadovaný čas těchto úkolů se do BAC a PV počítá tak, jak je. Pokud se % hotovo nadřazeného úkolu počítá z podúkolů, hodiny nadřazeného úkolu nevytvářejí EV. Přesuňte práci do podúkolu a odhadovaný čas nadřazeného úkolu nechte prázdný."
-  label_overdue_count: "Po termínu: %{count}"
+  label_risk_overdue: "Po termínu, nedokončené"
+  label_risk_not_started: "Po začátku, nezahájené"
+  label_risk_overrun_closed: "Nad odhad, dokončené"
+  label_risk_overrun_open: "Nad odhad, nedokončené"
+  label_risk_count: "%{count} úkolů"
   subtitle_evm_modify_issues: Změněné úkoly
   subtitle_evm_new_issues: Nové úkoly
   subtitle_evm_remove_issues: Odstraněné úkoly
@@ -44,9 +51,8 @@
 
   # Indicator project metrics
   indicator_duration: Plánované trvání
-  indicator_status: Stav
-  indicator_difference: Zbývá pracovních dní
   indicator_baseline_variance: Odchylky od Baseline
+  label_baseline_changed_alert: "Plán se liší od Baseline"
   indicator_bac: Celkový rozpočet
   indicator_due_date: Datum dokončení projektu
   indicator_schedule: Harmonogram
@@ -105,7 +111,6 @@
   label_baseline_edit: Upravit Baseline
   label_baseline_create: Nová Baseline
   label_baseline_version: Historie Baseline
-  label_baseline_set: Nastavení Baseline
   label_baseline_start_date: Start
   label_baseline_due_date: Konec
   label_baseline_bac: BAC
@@ -116,7 +121,6 @@
   # common setting page
   label_setting_create: Vytvořte nastavení EVM
   label_setting_edit: Upravte nastavení EVM
-  label_setting_set: Nastavení EVM
   label_basis_hours_of_day: Základní počet hodin denně
   label_evm_graph: Graf
   label_exclude_non_working_days: Vyloučit dny volna
@@ -129,9 +133,19 @@
   label_calc_method3: Pesimisticky
 
   label_judgement: "Hodnocení (SV, CV, SPI, CPI, CR)"
-  text_judgement: "SV a CV se zadávají v hodinách (h), SPI, CPI a CR jako poměr. Hodnota rovná nebo nižší než práh zpoždění je zpoždění, hodnota nižší než práh pozornosti je pozornost. Prázdné pole znamená výchozí hodnotu."
+  text_judgement: "SV a CV se zadávají v hodinách (h), SPI, CPI a CR jako poměr. Hodnota rovná nebo nižší než práh zpoždění je zpoždění, hodnota nižší než práh pozornosti je pozornost. Prahy SV a CV jsou nula nebo záporné. Prázdné pole znamená výchozí hodnotu."
   label_judgement_caution: "Pozornost (pod)"
   label_judgement_late: "Zpoždění (rovno nebo pod)"
+  field_threshold_sv: "SV (zpoždění)"
+  field_threshold_cv: "CV (zpoždění)"
+  field_threshold_spi: "SPI (zpoždění)"
+  field_threshold_cpi: "CPI (zpoždění)"
+  field_threshold_cr: "CR (zpoždění)"
+  field_caution_sv: "SV (pozornost)"
+  field_caution_cv: "CV (pozornost)"
+  field_caution_spi: "SPI (pozornost)"
+  field_caution_cpi: "CPI (pozornost)"
+  field_caution_cr: "CR (pozornost)"
   label_color_scheme: "Barevné schéma"
   label_color_scheme_standard: "Standardní"
   label_color_scheme_colorblind: "Pro poruchy barevného vidění"
@@ -212,10 +226,10 @@
   explanation_cpi: Hodnota nad 1 znamená, že využití zdrojů je lepší, než plánované. Pod 1 naopak horší.
   explanation_cr: Celková výkonnost projektu = SPI * CPI
   explanation_tpi: Index časové výkonnosti. Nad 1 jsme před plánem, pod 1 za plánem.
-  explanation_complete: Procento dokončení plánované k datu reportu.
+  explanation_complete: Procento dokončené práce vůči BAC (EV / BAC).
   explanation_eac: Předpokládané náklady na konci projektu.
   explanation_teac: Jak dlouho bude projekt trvat při udržení současné výkonnosti.
-  explanation_etc: Předpokládané náklady na dokončení projektu = (BAC－EV) / CPI
+  explanation_etc: "Předpokládané náklady na dokončení projektu. Metoda se volí v nastavení: BAC－EV, (BAC－EV) / CPI, nebo (BAC－EV) / CR"
   explanation_vac: Rozdíl plánovaných a předpokládaných celkových nákladů = BAC－EAC
   explanation_tvac: O kolik dní dříve (+), nebo později (-) projekt skončí?
   explanation_difference_end_date: Rozdíl mezi plánovaným a předpokládaným datem dokončení projektu.

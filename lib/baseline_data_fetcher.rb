@@ -9,10 +9,10 @@ module BaselineDataFetcher
   module_function
 
   # Get Issues of Baseline.(start date, due date, estimated hours)
-  # When baseline_id is nil,latest baseline of project.
+  # The caller decides the baseline (the selected one, or Evmbaseline.latest_of).
   #
-  # @param [Numeric] baseline_id baseline id
-  # @return [EvmBaseline] evmbaselines
+  # @param [Numeric, nil] baseline_id baseline id
+  # @return [ActiveRecord::Relation<EvmbaselineIssue>, nil] issues of the baseline, nil when baseline_id is blank
   def project_baseline(baseline_id)
     Evmbaseline.where(id: baseline_id).first.evmbaselineIssues if baseline_id.present?
   end
@@ -20,9 +20,8 @@ module BaselineDataFetcher
   # get selectable list of baseline
   #
   # @param [Project] proj project object
-  # @return [EvmBaseline] baselines
+  # @return [ActiveRecord::Relation<Evmbaseline>] baselines, the newest first
   def selectable_baseline_list(proj)
-    Evmbaseline.where(project_id: proj.id).
-      order(created_on: :DESC)
+    Evmbaseline.newest_first(proj)
   end
 end

@@ -9,7 +9,12 @@
   label_nav_parent_issue: Problemas principales
   label_nav_tracker: Seguimientos
   label_nav_exclude: Excluir problemas
-  label_nav_incomplete: "Problemas incompletos"
+  label_nav_incomplete: "Problemas sin comenzar o sin terminar"
+  label_nav_overrun: "Problemas sobre lo estimado"
+  text_incomplete_issues: "Los problemas vencidos y sin terminar, y los problemas con la fecha de inicio pasada que siguen en el estado por defecto de su tipo (sin comenzar), en la fecha de estado. El total de SV puede ocultarlos, compensados por otros problemas adelantados. No incluye los problemas padre."
+  text_overrun_issues: "Los problemas cuyo tiempo dedicado hasta la fecha de estado supera el tiempo estimado. El total de CV puede ocultarlos, compensados por otros problemas por debajo de lo estimado. No incluye los problemas padre."
+  text_risk_baseline_note: "Se evalúa con las fechas de inicio, fechas de fin y tiempo estimado de la línea base \"%{name}\" (la lista muestra los valores actuales de los problemas)."
+  label_spent_until_basis_date: "Tiempo dedicado hasta la fecha de estado"
   label_nav_baseline_history: "Historial de línea base"
   label_nav_evm_setting: "Configuración común"
   label_nav_report: Informe del proyecto
@@ -18,10 +23,8 @@
   label_open_evm: "Abrir EVM"
 
   # Main page
-  subtitle_evm_summary: Resumen
   subtitle_evm_indicator: Elementos de gestión del valor ganado
   subtitle_es_indicator: "Programación ganada"
-  subtitle_evm_incomplete_issues: Problemas incompletos
   subtitle_evm_exclude_issues: Excluir problemas
   label_nav_parent_hours: "Problemas padre con tiempo estimado"
   subtitle_evm_parent_hours: "Problemas padre con tiempo estimado"
@@ -29,7 +32,11 @@
   text_parent_hours_alert: "%{count} problema(s), %{hours} en total."
   label_parent_hours_show: "Ver los problemas"
   text_parent_hours_explanation: "Un problema padre es un título para sus problemas hijos, que llevan el trabajo, por lo que no debe tener tiempo estimado. El tiempo estimado de estos problemas se cuenta tal cual en BAC y PV. Cuando el % completado de un problema padre se calcula a partir de sus hijos, las horas del padre no generan EV. Pase el trabajo a un problema hijo y deje vacío el tiempo estimado del padre."
-  label_overdue_count: "Vencidos: %{count}"
+  label_risk_overdue: "Vencidos, sin terminar"
+  label_risk_not_started: "Iniciados, sin comenzar"
+  label_risk_overrun_closed: "Sobre lo estimado, terminados"
+  label_risk_overrun_open: "Sobre lo estimado, sin terminar"
+  label_risk_count: "%{count} problemas"
   subtitle_evm_modify_issues: Modificar problemas
   subtitle_evm_new_issues: Problemas nuevos
   subtitle_evm_remove_issues: Eliminar problemas
@@ -44,9 +51,8 @@
 
   # Indicator project metrics
   indicator_duration: Duración planificada
-  indicator_status: Estado
-  indicator_difference: Días de trabajo hasta la fecha de vencimiento
   indicator_baseline_variance: "Variación de línea base"
+  label_baseline_changed_alert: "El plan difiere de la línea base"
   indicator_bac: BAC
   indicator_due_date: Fecha de vencimiento del proyecto
   indicator_schedule: "Programación"
@@ -105,7 +111,6 @@
   label_baseline_edit: "Editar línea base"
   label_baseline_create: "Nueva línea base"
   label_baseline_version: "Historial de la línea base"
-  label_baseline_set: "Configuración de la línea base"
   label_baseline_start_date: Fecha de inicio
   label_baseline_due_date: Fecha de entrega
   label_baseline_bac: BAC
@@ -116,7 +121,6 @@
   # common setting page
   label_setting_create: "Crear configuración de EVM"
   label_setting_edit: "Editar configuración de EVM"
-  label_setting_set: "Configuración de EVM"
   label_basis_hours_of_day: "Horas básicas del día"
   label_evm_graph: "Gráfico"
   label_exclude_non_working_days: "Excluir días no laborables"
@@ -129,9 +133,19 @@
   label_calc_method3: Pessimista
 
   label_judgement: "Evaluación (SV, CV, SPI, CPI, CR)"
-  text_judgement: "SV y CV se indican en horas (h); SPI, CPI y CR como razón. Un valor igual o inferior al umbral de retraso es retraso; un valor inferior al umbral de atención es atención. Vacío significa el valor por defecto."
+  text_judgement: "SV y CV se indican en horas (h); SPI, CPI y CR como razón. Un valor igual o inferior al umbral de retraso es retraso; un valor inferior al umbral de atención es atención. Los umbrales de SV y CV son cero o negativos. Vacío significa el valor por defecto."
   label_judgement_caution: "Atención (por debajo de)"
   label_judgement_late: "Retraso (igual o inferior a)"
+  field_threshold_sv: "SV (retraso)"
+  field_threshold_cv: "CV (retraso)"
+  field_threshold_spi: "SPI (retraso)"
+  field_threshold_cpi: "CPI (retraso)"
+  field_threshold_cr: "CR (retraso)"
+  field_caution_sv: "SV (atención)"
+  field_caution_cv: "CV (atención)"
+  field_caution_spi: "SPI (atención)"
+  field_caution_cpi: "CPI (atención)"
+  field_caution_cr: "CR (atención)"
   label_color_scheme: "Combinación de colores"
   label_color_scheme_standard: "Estándar"
   label_color_scheme_colorblind: "Para daltonismo"
@@ -214,10 +228,10 @@
   explanation_cpi: "Por encima de 1 indica que la eficiencia en el uso de los recursos asignados al proyecto es buena. Por debajo de 1 indica que la eficiencia en el uso de los recursos asignados al proyecto no es buena."
   explanation_cr: "Desempeño del proyecto. SPI * CPI"
   explanation_tpi: "Índice de desempeño temporal, si TPI es mayor que 1, entonces el proyecto está por delante del programa y si es menor que 1, entonces el proyecto está detrás del programa."
-  explanation_complete: "Porcentaje de trabajo planificado para ser completado en la fecha de informe."
+  explanation_complete: "Porcentaje del trabajo completado respecto a BAC (EV / BAC)."
   explanation_eac: "Estimación de costo al final del proyecto (EAC)."
   explanation_teac: "El trabajo restante se realizará manteniendo la misma tasa de trabajo para el resto del proyecto."
-  explanation_etc: "El costo estimado requerido para completar el resto del proyecto. (BAC－EV) / CPI"
+  explanation_etc: "El costo estimado requerido para completar el resto del proyecto. El método se elige en la configuración: BAC－EV, (BAC－EV) / CPI o (BAC－EV) / CR"
   explanation_vac: "La variación en el presupuesto total al final del proyecto. BAC－EAC"
   explanation_tvac: "La Variación de Tiempo al Completarse (TVAC) brinda una indicación de la cantidad estimada de tiempo en que se completará el proyecto antes o después del programa"
   explanation_difference_end_date: "Diferencia de plan al final del día y previsión de finalización del día."

@@ -23,8 +23,11 @@ module EvmOrphanRecords
     end
   end
 
+  # The records to delete, for each table.
   # Baseline issues come first: their scope looks at which baselines
   # survive, so it must be built before the baselines are deleted.
+  #
+  # @return [Hash{String => ActiveRecord::Relation}] table name => records
   def scopes
     baseline_ids = without_project(Evmbaseline).pluck(:id)
     { "evmbaseline_issues" => baseline_issues_without_baseline(baseline_ids),
@@ -33,10 +36,18 @@ module EvmOrphanRecords
       "project_evmreports" => without_project(ProjectEvmreport) }
   end
 
+  # Records whose project no longer exists (or is not set).
+  #
+  # @param [Class] model model with project_id
+  # @return [ActiveRecord::Relation] records
   def without_project(model)
     model.where.not(project_id: Project.select(:id)).or(model.where(project_id: nil))
   end
 
+  # Baseline issues whose baseline no longer exists, is not set, or is one of the orphan baselines.
+  #
+  # @param [Array<Integer>] orphan_baseline_ids ids of the baselines to delete
+  # @return [ActiveRecord::Relation<EvmbaselineIssue>] baseline issues
   def baseline_issues_without_baseline(orphan_baseline_ids)
     surviving = Evmbaseline.where.not(id: orphan_baseline_ids).select(:id)
     EvmbaselineIssue.where.not(evmbaseline_id: surviving).or(EvmbaselineIssue.where(evmbaseline_id: nil))

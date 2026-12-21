@@ -36,7 +36,8 @@ class EvmContextualIconsTest < Redmine::ControllerTest
     label_nav_assignee: "user",
     label_nav_parent_issue: "evm-parent-issue",
     label_nav_tracker: "evm-tracker",
-    label_nav_incomplete: "evm-incomplete"
+    label_nav_incomplete: "evm-incomplete",
+    label_nav_overrun: "evm-overrun"
   }.freeze
 
   tests EvmversionsController

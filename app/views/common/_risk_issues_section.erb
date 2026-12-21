@@ -1,0 +1,8 @@
+<%# A list of a group of EvmHiddenRisks: its name and count (the rows of the cards link here by the id). %>
+<section class="evm-risk-issues" id="evm-risk-<%= group %>">
+  <h4>
+    <%= l(:"label_risk_#{group}") %>
+    <span class="<%= issues.any? ? "evm-count-late" : "evm-count" %>"><%= l(:label_risk_count, count: issues.size) %></span>
+  </h4>
+  <%= yield %>
+</section>

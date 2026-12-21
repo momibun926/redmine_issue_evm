@@ -4,7 +4,7 @@ module CalculateEvmLogic
   module CsvExport
     # Create data for csv export.
     #
-    # @return [Hash] csv data
+    # @return [String] csv text: a row of the dates, then rows of PV, EV and AC
     def to_csv
       Redmine::Export::CSV.generate do |csv|
         # date range
@@ -22,7 +22,7 @@ module CalculateEvmLogic
 
     # Dates of csv export, from the first to the last date of PV, EV and AC.
     #
-    # @return [Array] dates
+    # @return [Array<Date>] dates
     def csv_date_range
       csv_min_date = [@ev.min_date, @ac.min_date, @pv.start_date].min
       csv_max_date = [@ev.max_date, @ac.max_date, @pv.due_date].max

@@ -5,13 +5,13 @@
 # EvmHookViewListener#view_projects_show_left (the project overview), so that
 # both pass the same options -- holidays, region, ETC method and so on -- to
 # the calculation. The ETC method goes under :etc_method, the key
-# CalculateEvm reads.
+# CalculateEvmLogic::CalculateEvm reads.
 module EvmSettingParamBuilder
   # @param [Evmsetting] evm_setting the project's EVM plugin settings record
   # @return [Hash] cfg_param: the display options BaseevmController's views
   #   read (:limit_spi,
   #   :limit_cpi, :limit_cr, the judgement of SV and CV and the cautions,
-  #   :color_scheme, :display_unit) plus every option CalculateEvm#initialize
+  #   :color_scheme, :display_unit) plus every option CalculateEvmLogic::CalculateEvm#initialize
   #   accepts (:forecast, :etc_method, :working_hours, :exclude_holiday,
   #   :region). Callers still need to add their own request-specific keys
   #   (:basis_date, :baseline_id, ...) on top of this.
@@ -61,7 +61,7 @@ module EvmSettingParamBuilder
       # plugin setting: calculation evm
       etc_method: evm_setting.etc_method,
       working_hours: evm_setting.basis_hours,
-      # plugin setting: holyday region
+      # plugin setting: holiday region
       exclude_holiday: evm_setting.exclude_holidays,
       region: evm_setting.region
     }

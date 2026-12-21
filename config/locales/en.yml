@@ -9,7 +9,12 @@
   label_nav_parent_issue: Parent issues
   label_nav_tracker: Trackers
   label_nav_exclude: Exclude issues
-  label_nav_incomplete: "Incomplete issues"
+  label_nav_incomplete: "Issues not started or not finished"
+  label_nav_overrun: "Issues over estimate"
+  text_incomplete_issues: "The issues that are past their due date and not finished, and the issues that are past their start date but still have the default status of their tracker (not started), on the basis date. The total of SV can hide them, offset by other issues ahead of the plan. Parent issues are not included."
+  text_overrun_issues: "The issues whose spent time until the basis date is more than their estimated time. The total of CV can hide them, offset by other issues under their estimate. Parent issues are not included."
+  text_risk_baseline_note: "Judged on the start dates, due dates and estimated time of the baseline \"%{name}\" (the list shows the values of the issues now)."
+  label_spent_until_basis_date: "Spent time until the basis date"
   label_nav_baseline_history: "Baseline history"
   label_nav_evm_setting: Common setting
   label_nav_report: Project report
@@ -18,10 +23,8 @@
   label_open_evm: "Open EVM"
 
   # Main page
-  subtitle_evm_summary: Summary
   subtitle_evm_indicator: Elements of Earned Value Management
   subtitle_es_indicator: Earned Schedule
-  subtitle_evm_incomplete_issues: Incomplete Issues
   subtitle_evm_exclude_issues: Exclude issues
   label_nav_parent_hours: "Parent issues with estimated time"
   subtitle_evm_parent_hours: "Parent issues with estimated time"
@@ -29,7 +32,11 @@
   text_parent_hours_alert: "%{count} issue(s), %{hours} in total."
   label_parent_hours_show: "Show the issues"
   text_parent_hours_explanation: "A parent issue is a heading for its children, which carry the work, so it should not hold estimated time. The estimated time of these issues is counted in BAC and PV as it is. When the % Done of a parent issue is calculated from its children, the hours of the parent earn no EV. Move the work to a child issue and empty the estimated time of the parent."
-  label_overdue_count: "Overdue: %{count}"
+  label_risk_overdue: "Overdue, not finished"
+  label_risk_not_started: "Past start, not started"
+  label_risk_overrun_closed: "Over estimate, finished"
+  label_risk_overrun_open: "Over estimate, not finished"
+  label_risk_count: "%{count} issues"
   subtitle_evm_modify_issues: Modify issues
   subtitle_evm_new_issues: New issues
   subtitle_evm_remove_issues: Remove issues
@@ -44,9 +51,8 @@
 
   # Indicator project metrics
   indicator_duration: Planned duration
-  indicator_status: Status
-  indicator_difference: Working days of to due date
   indicator_baseline_variance: Baseline variance
+  label_baseline_changed_alert: "The plan differs from the baseline"
   indicator_bac: BAC
   indicator_due_date: Due date of project
   indicator_schedule: Schedule
@@ -105,7 +111,6 @@
   label_baseline_edit: Edit Baseline
   label_baseline_create: New Baseline
   label_baseline_version: Baseline History
-  label_baseline_set: Baseline setting
   label_baseline_start_date: Start Date
   label_baseline_due_date: Due Date
   label_baseline_bac: BAC
@@ -116,7 +121,6 @@
   # common setting page
   label_setting_create: Create EVM setting
   label_setting_edit: Edit EVM setting
-  label_setting_set: EVM setting
   label_basis_hours_of_day: Basis hours of day
   label_evm_graph: Chart
   label_exclude_non_working_days: Exclude non-working days
@@ -129,9 +133,19 @@
   label_calc_method3: Pessimistic
 
   label_judgement: "Judgement (SV, CV, SPI, CPI, CR)"
-  text_judgement: "SV and CV are in hours (h), SPI, CPI and CR are ratios. A value at or below the late threshold is late, a value below the caution threshold is caution. Empty means the default."
+  text_judgement: "SV and CV are in hours (h), SPI, CPI and CR are ratios. A value at or below the late threshold is late, a value below the caution threshold is caution. The thresholds of SV and CV are zero or negative. Empty means the default."
   label_judgement_caution: "Caution (below)"
   label_judgement_late: "Late (at or below)"
+  field_threshold_sv: "SV (late)"
+  field_threshold_cv: "CV (late)"
+  field_threshold_spi: "SPI (late)"
+  field_threshold_cpi: "CPI (late)"
+  field_threshold_cr: "CR (late)"
+  field_caution_sv: "SV (caution)"
+  field_caution_cv: "CV (caution)"
+  field_caution_spi: "SPI (caution)"
+  field_caution_cpi: "CPI (caution)"
+  field_caution_cr: "CR (caution)"
   label_color_scheme: "Color scheme"
   label_color_scheme_standard: "Standard"
   label_color_scheme_colorblind: "For color vision deficiency"
@@ -201,27 +215,27 @@
   explanation_forecast: Forecast
 
   # Explanation
-  explanation_bac: Total budget allocated to the project.
-  explanation_sac: This is the original planned completion duration (date) of the project.
+  explanation_bac: "Budget at completion: total estimated hours of the issues (of the baseline, when a baseline is used)."
+  explanation_sac: "Schedule at completion: the planned duration of the project in days, from the planned start date to the planned due date."
   explanation_pv: Total cost of the work scheduled/planned as of a reporting date.
   explanation_ev: Total cost of the work completed/performed as of a reporting date. When the progress rate is set, recorded on change date.
-  explanation_es: This duration from the beginning of the project to the date on which the PV should have been equal to the current value of EV.
+  explanation_es: "Earned schedule: the duration from the beginning of the project to the date on which the PV should have been equal to the current value of EV."
   explanation_ac: Total cost taken to complete the work as of a reporting date.
-  explanation_at: This is the duration from the beginning of the project to status date.
-  explanation_sv: Positive Schedule Variance Indicates we are ahead of schedule. Negative Schedule Variance Indicates we are behind of schedule.
-  explanation_cv: Positive Cost Variance Indicates the project is under budget. Negative Cost Variance Indicates the project is over budget.
-  explanation_tv: If TV value is negative, the project is behind schedule and if it is positive, it is ahead of schedule.
-  explanation_spi: Above 1 indicates project team is very efficient in utilizing the time allocated to the project. Below 1 indicates project team is less efficient in utilizing the time allocated to the project.
-  explanation_cpi: Above 1 indicates efficiency in utilizing the resources allocated to the project is good. Below 1 indicates efficiency in utilizing the resources allocated to the project is not good.
-  explanation_cr: Project performance. SPI * CPI
-  explanation_tpi: Time performance index, If TPI is greater than 1, then the project is ahead of schedule and if it is less than 1, then the project is behind schedule.
-  explanation_complete: The percentage of work which was planned to be completed by the Reporting Date.
-  explanation_eac: Estimate At Completion (EAC) is the estimated cost of the project at the end of the project.
-  explanation_teac: The remaining work will be performed while maintaining the same rate of doing work for the rest of the project
-  explanation_etc: The estimated cost required to complete the remainder of the project. (BAC－EV) / CPI
-  explanation_vac: The variance on the total budget at the end of the project. BAC－EAC
-  explanation_tvac: The Time Variance at Completion (TVAC) gives an indication of the estimated amount of time that the project will be completed ahead or behind schedule
-  explanation_difference_end_date: Difference of plan at the end of day and forecast end of day.
+  explanation_at: "Actual time: the duration from the beginning of the project to the basis date (to the finished date, when the project is finished)."
+  explanation_sv: Schedule variance (EV - PV). Positive indicates we are ahead of schedule. Negative indicates we are behind schedule.
+  explanation_cv: Cost variance (EV - AC). Positive indicates the project is under budget. Negative indicates the project is over budget.
+  explanation_tv: Time variance (ES - AT). If TV value is negative, the project is behind schedule and if it is positive, it is ahead of schedule.
+  explanation_spi: Schedule performance index (EV / PV). Above 1 indicates the project is ahead of schedule. Below 1 indicates the project is behind schedule.
+  explanation_cpi: Cost performance index (EV / AC). Above 1 indicates the project is under budget. Below 1 indicates the project is over budget.
+  explanation_cr: Critical ratio (SPI * CPI). 1 or more is good.
+  explanation_tpi: Time performance index (ES / AT). If TPI is greater than 1, then the project is ahead of schedule and if it is less than 1, then the project is behind schedule.
+  explanation_complete: The percentage of the work completed, against BAC (EV / BAC).
+  explanation_eac: "Estimate at completion (AC + ETC): the estimated cost of the project at the end of the project."
+  explanation_teac: "Time estimate at completion (SAC / TPI): the estimated duration of the project, if the rest of the work is performed at the same rate."
+  explanation_etc: "The estimated cost required to complete the remainder of the project. The method is chosen in the settings. Optimistic: BAC - EV, Normal: (BAC - EV) / CPI, Pessimistic: (BAC - EV) / CR"
+  explanation_vac: The variance on the total budget at the end of the project (BAC - EAC). Negative indicates the project is over budget.
+  explanation_tvac: "Time variance at completion (SAC - TEAC): the estimated number of days that the project will be completed ahead (positive) or behind (negative) schedule."
+  explanation_difference_end_date: Difference between the forecast finish date and the planned due date, in calendar days. Positive indicates a delay.
   explanation_tcpi: Showing the efficiency at which the resources on the project should be utilized for the remainder of the project.
 
   # Permission
