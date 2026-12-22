@@ -4,6 +4,16 @@
 
 チケットの開始日、期日、予定工数、作業時間を利用してEVM値の計算とチャートを表示する機能を提供しています。期日が入力されず、バージョンの期日がある場合は、期日としてバージョンの期日を利用します。EVMを使うと、プロジェクトの進捗と状況を把握し、今後のパフォーマンスを予測できます。
 
+[![Tests](https://github.com/momibun926/redmine_issue_evm/actions/workflows/tests.yml/badge.svg?branch=master)](https://github.com/momibun926/redmine_issue_evm/actions/workflows/tests.yml)
+[![Latest Release](https://img.shields.io/github/v/release/momibun926/redmine_issue_evm)](https://github.com/momibun926/redmine_issue_evm/releases)
+[![Redmine](https://img.shields.io/badge/Redmine-7.x-B32024?logo=redmine&logoColor=white)](https://www.redmine.org/)
+[![License](https://img.shields.io/github/license/momibun926/redmine_issue_evm)](LICENSE)
+[![Screenshots](https://img.shields.io/badge/Demo-Screenshots-2ea44f?logo=github)](#画面サンプル)
+
+[English](README.md) | [日本語](README_ja.md)
+
+EVM（アーンドバリューマネジメント）の指標、チャート、色分けした判定で、プロジェクトの進捗とコストの状況を見えるようにする、Redmine 7 用のプラグインです。
+
 使い方、機能の説明、一番シンプルな運用方法は、[利用ガイド](docs/ja/index.md)を参照してください。
 
 # バージョンと動作環境
