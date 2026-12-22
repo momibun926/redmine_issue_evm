@@ -90,7 +90,7 @@ English: [CHANGELOG.md](CHANGELOG.md)
 
 ### そのほかの変更
 * 未完了チケットは、タブから独立した画面になりました。
-* メイン画面の「ベースラインを使用しない」を廃止しました（REST API の `baseline=none` は使えます）。README の「重要な変更点」を参照してください。
+* メイン画面の「ベースラインを使用しない」を廃止しました（REST API の `baseline=none` は使えます）。[バージョンアップのときに確認すること](docs/ja/upgrading.md) を参照してください。
 * 6言語（cs、en、es、ja、pt、zh）にラベルを足しました（`label_back_to`、`label_open_evm`、`label_nav_baseline_history`（`label_nav_baseline_setting` の後継）など）。
 * 修正: プロジェクト概要の EVM 欄が出ない不具合（フックを `init.rb` で読み込む）。
 * 修正: 指標の表を id ではなく class `evm-indicator-table` にしました（古い id を使った自作の CSS は、直してください）。

@@ -90,7 +90,7 @@
 
 ### Other changes
 * Incomplete issues is a page of its own (it was a tab).
-* The choice "Not use" of the baseline is removed from the main page (`baseline=none` of the REST API still works). See "Important changes" of the README.
+* The choice "Not use" of the baseline is removed from the main page (`baseline=none` of the REST API still works). See [Upgrading](docs/en/upgrading.md).
 * New label keys in the 6 locales (cs, en, es, ja, pt, zh), for example `label_back_to`, `label_open_evm`, `label_nav_baseline_history` (it replaces `label_nav_baseline_setting`).
 * Fixed: the EVM box on the project overview was not shown (the hook is loaded in `init.rb`).
 * Fixed: the indicator tables are marked with the class `evm-indicator-table` instead of an id (a custom stylesheet that used the old id must be changed).

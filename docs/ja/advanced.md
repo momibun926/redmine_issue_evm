@@ -128,7 +128,7 @@ h3. 対策
 
 ## 7. REST API（Excelや他のサービスからEVM値を使う）
 
-EVMタブの表と同じ値（BAC・PV・EV・AC・SV・CV・SPI・CPI・CR・ETC・EAC・VAC・TCPI、ES値）を、JSON または XML で取得できます。Excelに取り込んで独自の集計表を作る、複数のプロジェクトの値を一覧にする、チャットツールに毎週通知する、といった使い方ができます。パラメータと応答の項目の一覧は、[README](../../README_ja.md#rest-api) を参照してください。
+EVMタブの表と同じ値（BAC・PV・EV・AC・SV・CV・SPI・CPI・CR・ETC・EAC・VAC・TCPI、ES値）を、JSON または XML で取得できます。Excelに取り込んで独自の集計表を作る、複数のプロジェクトの値を一覧にする、チャットツールに毎週通知する、といった使い方ができます。パラメータと応答の項目の一覧は、[REST API の仕様](rest-api.md) を参照してください。
 
 ### 準備
 
