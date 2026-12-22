@@ -80,8 +80,11 @@ bundle exec ruby -Itest plugins/redmine_issue_evm/test/unit/locales_test.rb
 
   ```
   cd plugins/redmine_issue_evm
-  BUNDLE_GEMFILE=../../Gemfile bundle exec rubocop
+  BUNDLE_GEMFILE=../../Gemfile bundle exec rubocop --ignore-parent-exclusion
   ```
+
+  Always give `--ignore-parent-exclusion`: Redmine's `.rubocop.yml` excludes `plugins/`, so
+  without it no file is inspected (`0 files inspected`).
 
   If a cop has to be turned off for a line, use `# rubocop:disable` on that line only and say why.
 * **Autoloading**: Redmine loads the plugin with Zeitwerk, so the file name must match the class or

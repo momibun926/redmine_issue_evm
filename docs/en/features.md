@@ -106,6 +106,15 @@ The issues counted in the four rows below the cards of SV and CV (hidden delays 
 
 With a baseline, its start dates, due dates and estimated time judge the issues, and a note above the lists says so (the dates and hours in the lists are those of the issues now).
 
+## Updating issues from the lists
+
+On the pages with lists of issues (Issues not started or not finished, Issues over estimate, Parent issues with estimated time, Exclude issues and Baseline variance details), the issues are updated as in the issue list of Redmine.
+
+- Select issues with the check boxes at the left of the rows. The check box of the heading selects all issues of that list. Issues of several lists of a page can be selected together
+- Right click, or the "…" button at the end of a row, opens the menu of Redmine (change the status, assignee, target version and so on, or bulk edit). What you can do follows your permissions in Redmine. Delete is not in the menu
+- A value changed from the menu brings you back to the same page. After an update on the **Bulk edit** screen you are taken to the issue list of the project, as from the roadmap of Redmine
+- After an update, the EVM values and the lists show the new contents (baselines do not change)
+
 ## When you use baselines
 
 When you work with baselines, **making the baseline again whenever the plan changes** is what keeps the evaluation of the project right. When you add issues or change the plan (due dates, estimated time), make a new baseline (or delete the added issues if they are not needed).

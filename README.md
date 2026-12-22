@@ -72,7 +72,7 @@ The pages are in English, Japanese, Chinese, Czech, Spanish and Portuguese.
 </details>
 
 # Requirements
-* Plugin version: 7.0.5
+* Plugin version: 7.0.6
 * **Redmine 7.0 or later.** The plugin uses the features of Redmine 7 (for example, the SVG icons) and does not work with earlier versions.
 * For Redmine 5 or 6, use version 6.0.2 (the [redmine6](https://github.com/momibun926/redmine_issue_evm/tree/redmine6) branch).
 

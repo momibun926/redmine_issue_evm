@@ -1,6 +1,6 @@
 # redmine_issue_evm 利用ガイド
 
-このガイドは、EVMプラグイン（redmine_issue_evm 7.0.5、Redmine 7.0 以上）の使い方をまとめたものです。インストール手順は [README](../../README_ja.md) を参照してください。
+このガイドは、EVMプラグイン（redmine_issue_evm 7.0.6、Redmine 7.0 以上）の使い方をまとめたものです。インストール手順は [README](../../README_ja.md) を参照してください。
 
 [English](../en/index.md)
 

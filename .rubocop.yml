@@ -29,11 +29,17 @@ Rails/SkipsModelValidations:
   Exclude:
     - "app/controllers/evmbaselines_controller.rb"
     - "tools/benchmark/*"
+    - "tools/userope/*"
 
 Rails/ApplicationRecord:
   Enabled: false
 
 Rails/CreateTableWithTimestamps:
+  Exclude:
+    - "db/migrate/*"
+
+# The migrations are applied already: the columns are not changed to satisfy a cop
+Rails/ThreeStateBooleanColumn:
   Exclude:
     - "db/migrate/*"
 
@@ -70,6 +76,7 @@ Metrics/BlockLength:
   Exclude:
     - "init.rb"
     - "lib/tasks/evm_benchmark.rake"
+    - "lib/tasks/evm_userope.rake"
 
 # Migrations are long by nature (see Metrics/MethodLength below)
 
@@ -277,16 +284,19 @@ Performance/Sum: # (new in 1.8)
 Performance/BigDecimalWithNumericArgument: # (new in 1.7)
   Enabled: true
 
-# The tool that makes the data of the measurement (tools/benchmark/) is long by nature
+# The tools that make data (tools/benchmark/, tools/userope/) are long by nature
 Metrics/AbcSize:
   Exclude:
     - "tools/benchmark/*"
+    - "tools/userope/*"
 
 Metrics/MethodLength:
   Exclude:
     - "db/migrate/*"
     - "tools/benchmark/*"
+    - "tools/userope/*"
 
 Metrics/ClassLength:
   Exclude:
     - "tools/benchmark/*"
+    - "tools/userope/*"

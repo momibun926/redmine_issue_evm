@@ -1,9 +1,9 @@
 # tools
 
 Tools for working on the plugin. They are not used by Redmine when the plugin runs: they are run
-by hand, in a development environment. (The rake tasks of the benchmark are in
-`lib/tasks/evm_benchmark.rake`, because Redmine reads the rake tasks of a plugin only from
-`lib/tasks`; that file loads the classes below.)
+by hand, in a development environment. (The rake tasks are in
+`lib/tasks/evm_benchmark.rake` and `lib/tasks/evm_userope.rake`, because Redmine reads the rake
+tasks of a plugin only from `lib/tasks`; those files load the classes below.)
 
 ## benchmark — how long the EVM calculation takes
 
@@ -37,6 +37,30 @@ bundle exec rake redmine_issue_evm:benchmark:cleanup RAILS_ENV=development
 * `cleanup` deletes the project and everything in it, and the five users.
 
 The views are not rendered: what is measured is what the controllers calculate.
+
+## userope — data for checking the screens by hand
+
+Makes the project `evm-userope` anew, in a **development** environment (the tasks stop in
+production), to operate the screens with (close issues, set done ratios, spend time, make
+baselines).
+
+```
+bundle exec rake redmine_issue_evm:userope:create RAILS_ENV=development
+bundle exec rake redmine_issue_evm:userope:cleanup RAILS_ENV=development
+```
+
+* `create` deletes the project of the last run, with everything in it, and makes it again around
+  today (`DATE=2026-12-22` uses another day). No other project is touched. Redmine needs its
+  default data (roles, statuses, priorities, time entry activities).
+* 100 issues, each two days (weekends and holidays are not left out) and estimated at 16 hours,
+  within a week before and after the day. 50 belong to 5 versions (10 each), 25 are the children
+  of 5 parents (5 each) and 25 have neither, so the project has 105 issues. 3 assignees (users
+  `evm-userope-user-1` to `-3`) and 5 trackers in turn (when Redmine has fewer than 5,
+  `Userope tracker 1`, ... are added with the workflow of the first one).
+* The issues that start in the first six days are closed on their due date, with 16 hours spent
+  on that day. No done ratio is set. The EVM setting is made (the holidays are not left out); a
+  baseline is not.
+* `cleanup` deletes the project, the three users and the added trackers.
 
 ## screenshots — the pictures of `images/`
 

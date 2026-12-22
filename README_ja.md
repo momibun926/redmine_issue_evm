@@ -72,7 +72,7 @@ EVM値つきのプロジェクト報告、プロジェクトの概要ページ�
 </details>
 
 # 動作環境
-* プラグインのバージョン: 7.0.5
+* プラグインのバージョン: 7.0.6
 * **Redmine 7.0 以上専用**です。Redmine 7 の機能（SVGアイコンなど）を利用しているため、それより前のバージョンでは動作しません。
 * Redmine 5・6 では、バージョン 6.0.2（[redmine6](https://github.com/momibun926/redmine_issue_evm/tree/redmine6) ブランチ）を使ってください。
 

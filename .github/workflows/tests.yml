@@ -8,6 +8,10 @@ on:
     branches: [master, redmine7, modernUI]
   workflow_dispatch:
 
+# The workflow only reads the repository (checkout).
+permissions:
+  contents: read
+
 jobs:
   test:
     name: RuboCop and tests (Redmine 7.0.4, Ruby 4.0, PostgreSQL)
@@ -78,11 +82,13 @@ jobs:
 
       # Run from the plugin folder so that the plugin's .rubocop.yml is used,
       # with Redmine's Gemfile (it has RuboCop in its test group).
+      # --ignore-parent-exclusion: Redmine's .rubocop.yml excludes plugins/**,
+      # so without it no file of the plugin is inspected (and the step passes).
       - name: RuboCop
         working-directory: redmine/plugins/redmine_issue_evm
         env:
           BUNDLE_GEMFILE: ${{ github.workspace }}/redmine/Gemfile
-        run: bundle exec rubocop
+        run: bundle exec rubocop --ignore-parent-exclusion
 
       - name: Autoload check
         run: bin/rails zeitwerk:check

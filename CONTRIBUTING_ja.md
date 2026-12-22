@@ -67,8 +67,10 @@ bundle exec ruby -Itest plugins/redmine_issue_evm/test/unit/locales_test.rb
 
   ```
   cd plugins/redmine_issue_evm
-  BUNDLE_GEMFILE=../../Gemfile bundle exec rubocop
+  BUNDLE_GEMFILE=../../Gemfile bundle exec rubocop --ignore-parent-exclusion
   ```
+
+  `--ignore-parent-exclusion` は必ず付けます。Redmine の `.rubocop.yml` が `plugins/` を除外しているため、付けないと1ファイルも検査されません（`0 files inspected`）。
 
   ある行だけ cop を無効にする必要があるときは、その行だけに `# rubocop:disable` を付け、理由を書きます。
 * **自動読み込み**: Redmine はプラグインを Zeitwerk で読み込むので、ファイル名とクラス名・モジュール名を合わせます（`lib/evm_hidden_risks.rb` なら `EvmHiddenRisks`）。Redmine のフォルダで `bin/rails zeitwerk:check` を実行して確かめます。

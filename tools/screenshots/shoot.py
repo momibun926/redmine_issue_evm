@@ -1,3 +1,5 @@
+# Takes the screen samples of images/ with a headless Chrome, from the Redmine that reset.sh
+# started. The arguments are the names of the pictures (see tools/README.md).
 import os
 import sys
 from playwright.sync_api import sync_playwright
@@ -7,6 +9,7 @@ P = "/projects/ecommerce"
 D = "basis_date=2026-12-16"
 OUT = os.environ.get("EVM_SHOT_OUT", "/home/claude/shot/png/")  # ends with "/"
 
+# Log in as the administrator of the sample data.
 def login(page):
     page.goto(BASE + "/login")
     page.fill("#username", "admin")
@@ -14,15 +17,19 @@ def login(page):
     page.click("#login-submit")
     page.wait_for_load_state("networkidle")
 
+# Open a page and wait until it is drawn (the charts are loaded after the page).
 def go(page, url):
     page.goto(BASE + url)
     page.wait_for_load_state("networkidle")
     page.wait_for_timeout(800)
 
+# Open or close the box of the options (its title switches it).
 def open_options(page):
     page.click("#options legend")
     page.wait_for_timeout(300)
 
+# A page of a breakdown (by version, assignee, ...): choose items of the list `field` (all,
+# or those at the positions `pick`), with the chart when `chart` is true, and apply.
 def breakdown(page, path, field, chart, pick=None):
     go(page, f"{P}/{path}?{D}")
     open_options(page)
@@ -35,6 +42,7 @@ def breakdown(page, path, field, chart, pick=None):
     page.wait_for_timeout(1200)
     open_options(page)
 
+# Show a tab of the trend section of the main page; returns the box of the section.
 def trend(page, tab):
     go(page, f"{P}/evms?{D}")
     page.click(f"label[for=TAB-0{tab}]")

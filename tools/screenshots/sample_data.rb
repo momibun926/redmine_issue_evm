@@ -8,6 +8,7 @@ Setting.default_language = "en"
 Setting.login_required = "1"
 Setting.app_title = "Redmine"
 
+# The user of a login, made when there is none.
 def user(login, first, last)
   User.find_by(login: login) || User.create!(login: login, firstname: first, lastname: last, mail: "#{login}@example.com",
                                             password: "password123", password_confirmation: "password123",
@@ -35,8 +36,10 @@ closed = IssueStatus.find_by!(name: "Closed")
 in_progress = IssueStatus.find_by!(name: "In Progress")
 activity = TimeEntryActivity.first
 
+# A date of 2026, the year of the sample data
 def d(month, day) = Date.new(2026, month, day)
 
+# An issue with the usual priority and the status "New".
 def make_issue(project, subject, tracker, author, attrs = {})
   Issue.create!({ project: project, subject: subject, tracker: tracker, author: author, priority: IssuePriority.default,
                   status: IssueStatus.find_by!(name: "New") }.merge(attrs))
@@ -62,6 +65,7 @@ def progress(issue, ratio, date, user, status: nil)
   Issue.where(id: issue.id).update_all(columns)
 end
 
+# spent time of an issue: per_day is a list of [date, hours]
 def spend(issue, user, activity, per_day)
   per_day.each do |date, hours|
     TimeEntry.create!(project: issue.project, issue: issue, user: user, author: user, spent_on: date, hours: hours,

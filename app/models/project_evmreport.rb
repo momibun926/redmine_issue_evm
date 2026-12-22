@@ -9,7 +9,7 @@ class ProjectEvmreport < ApplicationRecord
   # Kept: the association is not required by default in the models of this plugin (records can
   # be saved without the user, too), so the presence of the project is checked here.
   validates :project_id,
-            presence: true
+            presence: true # rubocop:disable Rails/RedundantPresenceValidationOnBelongsTo
 
   validates :status_date,
             presence: true

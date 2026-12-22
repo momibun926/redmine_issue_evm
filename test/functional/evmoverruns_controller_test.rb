@@ -41,10 +41,10 @@ class EvmoverrunsControllerTest < Redmine::ControllerTest
     get :index, params: { project_id: @project.id, basis_date: "2026-01-20" }
 
     headers = css_select("#evm-risk-overrun_open table.issue thead th").map(&:text)
-    assert_equal [I18n.t(:field_estimated_hours), I18n.t(:label_spent_until_basis_date)], headers.last(2)
+    assert_equal [I18n.t(:field_estimated_hours), I18n.t(:label_spent_until_basis_date)], headers[-3, 2]
     cells = css_select("#evm-risk-overrun_open table.issue tbody tr td").map(&:text)
-    assert_equal 11, cells.size
-    assert_equal %w[40.0 46.0], cells.last(2)
+    assert_equal 13, cells.size
+    assert_equal %w[40.0 46.0], cells[-3, 2]
   end
 
   def test_the_page_is_one_of_the_pages_to_switch_between

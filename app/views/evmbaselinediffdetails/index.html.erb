@@ -9,18 +9,20 @@
 <section>
   <h2><%= l(:title_evm_tab) %></h2>
   <h3><%= l(:indicator_baseline_variance) %></h3>
-  <section>
-    <h4><%= l(:subtitle_evm_modify_issues) %></h4>
-    <%= render partial: "/common/issue_list", locals: { issues: @modify_issues, option_value: @baseline_issue } %>
-  </section>
-  <section>
-    <h4><%= l(:subtitle_evm_new_issues) %></h4>
-    <%= render partial: "/common/issue_list", locals: { issues: @new_issues, option_value: {}} %>
-  </section>
-  <section>
-    <h4><%= l(:subtitle_evm_remove_issues) %></h4>
-    <%= render partial: "/common/issue_list", locals: { issues: @remove_issues, option_value: {} } %>
-  </section>
+  <%= evm_issue_list_form do %>
+    <section>
+      <h4><%= l(:subtitle_evm_modify_issues) %></h4>
+      <%= render partial: "/common/issue_list", locals: { issues: @modify_issues, option_value: @baseline_issue } %>
+    </section>
+    <section>
+      <h4><%= l(:subtitle_evm_new_issues) %></h4>
+      <%= render partial: "/common/issue_list", locals: { issues: @new_issues, option_value: {}} %>
+    </section>
+    <section>
+      <h4><%= l(:subtitle_evm_remove_issues) %></h4>
+      <%= render partial: "/common/issue_list", locals: { issues: @remove_issues, option_value: {} } %>
+    </section>
+  <% end %>
   <%= evm_back_link(evm_main_page_path(@project, @cfg_param)) %>
 </section>
 </div>
