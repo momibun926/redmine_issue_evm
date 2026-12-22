@@ -106,13 +106,14 @@ class EvmincompletesControllerTest < Redmine::ControllerTest
     assert_response :not_found
   end
 
-  def test_every_row_holds_the_ten_cells_of_the_issue_list
+  def test_every_row_holds_the_cells_of_the_issue_list
     get :index, params: { project_id: @project.id, basis_date: "2026-01-20" }
 
     rows = css_select("#evm-risk-overdue table.issue tbody tr")
     assert_equal 1, rows.size
     assert_includes rows.first["class"].to_s.split, "issue"
-    assert_equal 10, rows.first.css("td").size
+    # the ten columns, the check box at the left and the button of the context menu at the right
+    assert_equal 12, rows.first.css("td").size
   end
 
   def test_without_a_basis_date_it_is_today

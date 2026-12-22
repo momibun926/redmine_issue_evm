@@ -6,9 +6,11 @@
   <h2><%= l(:title_evm_tab) %></h2>
   <%= render partial: "/common/risk_issues_head",
              locals: { heading: :label_nav_overrun, text: :text_overrun_issues, baseline: @baseline } %>
-  <% @risk_issues.each do |group, issues| %>
-    <%= render layout: "/common/risk_issues_section", locals: { group: group, issues: issues } do %>
-      <%= render partial: "/common/overrun_issue_list", locals: { issues: issues, hidden_risks: @hidden_risks } %>
+  <%= evm_issue_list_form do %>
+    <% @risk_issues.each do |group, issues| %>
+      <%= render layout: "/common/risk_issues_section", locals: { group: group, issues: issues } do %>
+        <%= render partial: "/common/overrun_issue_list", locals: { issues: issues, hidden_risks: @hidden_risks } %>
+      <% end %>
     <% end %>
   <% end %>
   <p>

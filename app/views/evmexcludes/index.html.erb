@@ -4,7 +4,9 @@
   <h2><%= l(:title_evm_tab) %></h2>
   <section>
     <h3><%= l(:subtitle_evm_exclude_issues) %></h3>
-    <%= render partial: "/common/issue_list", locals: { issues: @exclude_issues, option_value: {} } %>
+    <%= evm_issue_list_form do %>
+      <%= render partial: "/common/issue_list", locals: { issues: @exclude_issues, option_value: {} } %>
+    <% end %>
     <p>
       <%= evm_back_link(evm_main_page_path(@project, @cfg_param)) %>
     </p>

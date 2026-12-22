@@ -3,6 +3,10 @@
   <table class="list issue">
     <thead>
       <tr>
+        <th class="checkbox hide-when-print">
+          <%= check_box_tag "check_all", "", false, id: nil, class: "toggle-selection",
+                            title: "#{l(:button_check_all)} / #{l(:button_uncheck_all)}" %>
+        </th>
         <th>#</th>
         <th><%=l(:issue_parent_id)%></th>
         <th><%=l(:field_project)%></th>
@@ -13,11 +17,13 @@
         <th><%=l(:field_start_date)%></th>
         <th><%=l(:field_due_date)%></th>
         <th><%=l(:field_estimated_hours)%></th>
+        <th class="buttons hide-when-print"></th>
       </tr>
     </thead>
     <tbody>
       <% issues.each do |issue| %>
-        <tr id="issue-<%= issue.id %>" class="<%= cycle("odd", "even") %> <%= issue.css_classes %>">
+        <tr id="issue-<%= issue.id %>" class="hascontextmenu <%= cycle("odd", "even") %> <%= issue.css_classes %>">
+          <td class="checkbox hide-when-print"><%= check_box_tag("ids[]", issue.id, false, id: nil) %></td>
           <td><%=link_to(issue.id, issue_path(issue))%></td>
           <td><%=issue.parent_id%></td>
           <td><%=issue.project%></td>
@@ -28,6 +34,7 @@
           <td><%=diff_start_date(issue.start_date, option_value[issue.id])%></td>
           <td><%=diff_due_date(issue.due_date, option_value[issue.id])%></td>
           <td><%=diff_estimate_hours(issue.estimated_hours, option_value[issue.id])%></td>
+          <td class="buttons hide-when-print"><%= link_to_context_menu %></td>
         </tr>
       <% end %>
     </tbody>

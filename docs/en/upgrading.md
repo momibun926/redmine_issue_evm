@@ -10,6 +10,12 @@ What to check when you upgrade the plugin, the newest version first. Read every 
 2. Run steps (2) to (5) of "Installation" of the [README](../../README.md#installation) again: the gems, the migration, the assets and the restart. A step with nothing to do does no harm.
 3. Reload the page with Ctrl+F5 if the icons or the layout look wrong.
 
+## 7.0.6: update issues from the issue lists (no migration)
+**If you upgrade from 7.0.5, you only have to restart Redmine.**
+
+* The issue lists of the plugin's pages have check boxes and the context menu of Redmine, so that issues are updated in bulk (see [Screens and features](features.md)). The EVM values are calculated as before.
+* No migration is needed.
+
 ## 7.0.5: a migration, the default thresholds, and the earned schedule
 **If you upgrade from 7.0.4, check this.**
 

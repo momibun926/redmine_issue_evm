@@ -3,6 +3,7 @@
 #
 module CommonHelper
   include EvmCardHelper
+  include EvmIssueListHelper
 
   # Series of the charts named with words (see #evm_chart_series_labels).
   EVM_CHART_WORD_SERIES = %i[pv_baseline eac_daily ac_forecast ev_forecast pv_daily].freeze

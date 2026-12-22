@@ -21,8 +21,8 @@ class EvmsControllerHiddenRisksTest < Redmine::ControllerTest
 
     assert_response :success
     sv, cv = css_select(".evm-section-status .evm-card").first(2)
-    assert_equal(%w[overdue not_started], sv.css(".evm-risk").map { |row| row["data-risk"] })
-    assert_equal(%w[overrun_closed overrun_open], cv.css(".evm-risk").map { |row| row["data-risk"] })
+    assert_equal(%w[overdue not_started], sv.css(".evm-risk").pluck("data-risk"))
+    assert_equal(%w[overrun_closed overrun_open], cv.css(".evm-risk").pluck("data-risk"))
   end
 
   def test_a_row_has_the_count_and_the_hours

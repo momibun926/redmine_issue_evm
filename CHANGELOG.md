@@ -2,7 +2,17 @@
 
 日本語: [CHANGELOG_ja.md](CHANGELOG_ja.md)
 
-## 7.0.5 (2026-12-21) - the delays and overruns that the totals hide, the pages of their issues, and the earned schedule
+## 7.0.6 (2026-12-22) - update issues from the issue lists
+
+**Upgrading from 7.0.5: no migration.** Replace the files and restart Redmine.
+
+### Added
+* The **issue lists of the plugin's pages** (issues not started or not finished, issues over estimate, parent issues with estimated time, issues excluded from the calculation, and the baseline variance) are updated in the same way as the issue list of Redmine: check boxes, and the context menu of Redmine (right click, or the button at the end of a row). Issues can be selected from several lists of one page. A change made from the menu comes back to the same page; an update on the **Bulk edit** page goes to the issue list of the project, as from Redmine's roadmap. Deleting is not in the menu. The permissions are those of Redmine.
+
+### Other
+* For developers: `rake redmine_issue_evm:userope:create` and `cleanup` make and delete data for checking the screens by hand (development only, see `tools/README.md`).
+
+2026-12-21) - the delays and overruns that the totals hide, the pages of their issues, and the earned schedule
 
 **Upgrading from 7.0.4: a migration is required.** Run `bundle exec rake redmine:plugins:migrate NAME=redmine_issue_evm RAILS_ENV=production`, then restart Redmine (and run `bin/rails assets:precompile RAILS_ENV=production` if you use it, because the stylesheet changed). Clear the cache of your browser.
 
