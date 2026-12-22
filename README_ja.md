@@ -1,4 +1,4 @@
-# Redmine Issue EVM
+# EVMによる進捗管理（Redmine Issue Evm plugin）
 
 [![Tests](https://github.com/momibun926/redmine_issue_evm/actions/workflows/tests.yml/badge.svg?branch=master)](https://github.com/momibun926/redmine_issue_evm/actions/workflows/tests.yml)
 [![Latest Release](https://img.shields.io/github/v/release/momibun926/redmine_issue_evm)](https://github.com/momibun926/redmine_issue_evm/releases)
