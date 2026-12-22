@@ -4,16 +4,15 @@
 
 This plugin calculates the EVM (Earned Value Management) values of your projects from the start date, due date, estimated time and spent time of the issues, and shows them with charts. EVM helps you to track the progress and status of a project and to forecast its future performance.
 
-[![CI](https://github.com/momibun926/redmine_issue_evm/actions/workflows/ci.yml/badge.svg)](https://github.com/momibun926/redmine_issue_evm/actions)
+[![Tests](https://github.com/momibun926/redmine_issue_evm/actions/workflows/tests.yml/badge.svg?branch=master)](https://github.com/momibun926/redmine_issue_evm/actions/workflows/tests.yml)
 [![Latest Release](https://img.shields.io/github/v/release/momibun926/redmine_issue_evm)](https://github.com/momibun926/redmine_issue_evm/releases)
 [![Redmine](https://img.shields.io/badge/Redmine-7.x-B32024?logo=redmine&logoColor=white)](https://www.redmine.org/)
 [![License](https://img.shields.io/github/license/momibun926/redmine_issue_evm)](LICENSE)
 [![Screenshots](https://img.shields.io/badge/Demo-Screenshots-2ea44f?logo=github)](#screenshots)
 
-[English](README.md) | [日本語](README.ja.md)
+[English](README.md) | [日本語](README_ja.md)
 
-A Redmine 7 plugin that visualizes project progress and cost performance using Earned Value Management (EVM) metrics, charts, and risk heatmaps.
-
+A Redmine 7 plugin that visualizes project progress and cost performance using Earned Value Management (EVM) metrics, charts, and color-coded status indicators.
 
 For how to use the plugin, what each feature does and the simplest way to run it, see the [User Guide](docs/en/index.md).
 
