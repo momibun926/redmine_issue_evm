@@ -10,10 +10,13 @@ This guide explains how to use the EVM plugin (redmine_issue_evm 7.0.5, for Redm
 | --- | --- |
 | Just start using it | [Getting started with the minimum setup](quick-start.md) |
 | Understand the EVM values and charts | [Reading EVM](evm-basics.md) |
+| See how PV, EV and AC are calculated, with examples | [How EVM is calculated](calculation.md) |
 | Use baselines or project reports | [Going further](advanced.md) |
 | Use the EVM values from Excel or other services (REST API) | [Going further](advanced.md#7-rest-api-use-the-evm-values-from-excel-and-other-services) |
+| Look up the parameters and fields of the REST API | [REST API](rest-api.md) |
 | Look up what each screen does | [Feature reference](features.md) |
 | See all the pages and how they link to each other | [Pages and navigation](screens.md) |
+| Upgrade from an earlier version | [Upgrading](upgrading.md) |
 | Fix wrong values or a screen that does not show | [FAQ and troubleshooting](faq.md) |
 
 ## What the plugin does (overview)

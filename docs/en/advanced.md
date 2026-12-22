@@ -128,7 +128,7 @@ You can change the common setting at any time from **Common setting** at the top
 
 ## 7. REST API (use the EVM values from Excel and other services)
 
-The values of the table on the EVM tab (BAC, PV, EV, AC, SV, CV, SPI, CPI, CR, ETC, EAC, VAC, TCPI, and the ES values) can be read as JSON or XML. You can load them into Excel to make your own summary, list the values of several projects, or post them to a chat tool every week. For the full list of parameters and fields, see the [README](../../README.md#rest-api).
+The values of the table on the EVM tab (BAC, PV, EV, AC, SV, CV, SPI, CPI, CR, ETC, EAC, VAC, TCPI, and the ES values) can be read as JSON or XML. You can load them into Excel to make your own summary, list the values of several projects, or post them to a chat tool every week. For the full list of parameters and fields, see the [REST API reference](rest-api.md).
 
 ### Preparation
 
