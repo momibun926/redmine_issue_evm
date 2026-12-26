@@ -48,7 +48,7 @@
             <td><%=issue.assigned_to%></td>
             <td><%=issue.status%></td>
             <td><%=diff_start_date(issue.start_date, plan)%></td>
-            <td><%=diff_due_date(issue.due_date, plan)%></td>
+            <td><%=diff_due_date(issue.due_date || plan&.dig(:version_due_date), plan)%></td>
             <td><%=diff_estimate_hours(issue.estimated_hours, plan)%></td>
             <td class="evm-earned-hours"><%=values.earned_value_of(issue)%></td>
             <td class="evm-spent-hours"><%=values.spent_hours_of(issue) || "N/A"%></td>

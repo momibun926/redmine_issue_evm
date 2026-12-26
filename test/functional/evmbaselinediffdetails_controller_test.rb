@@ -70,6 +70,40 @@ class EvmbaselinediffdetailsControllerTest < Redmine::ControllerTest
     assert_empty controller_ivar(:remove_issues)
   end
 
+  # The baseline holds the due date of the version for an issue without one.
+  def test_an_issue_planned_on_the_date_of_its_version_is_not_modified
+    update_issue_columns(@issue1, due_date: nil)
+    same = create_baseline("version date", Time.utc(2026, 1, 2),
+                           [[@issue1, Date.new(2026, 1, 5), Date.new(2026, 1, 16), 40.0]])
+
+    get :index, params: { project_id: @project.id, baseline_id: same.id }
+
+    assert_empty controller_ivar(:modify_issues)
+  end
+
+  def test_a_changed_date_of_the_version_is_shown_as_the_baseline_then_now
+    update_issue_columns(@issue1, due_date: nil)
+    changed = create_baseline("old version date", Time.utc(2026, 1, 2),
+                              [[@issue1, Date.new(2026, 1, 5), Date.new(2026, 1, 9), 40.0]])
+
+    with_settings date_format: "%Y-%m-%d" do
+      get :index, params: { project_id: @project.id, baseline_id: changed.id }
+    end
+
+    assert_equal [@issue1.id], controller_ivar(:modify_issues).map(&:id)
+    assert_equal ["2026-01-09 -> 2026-01-16"], css_select("tr#issue-#{@issue1.id} div.baseline_diff").map(&:text)
+  end
+
+  def test_the_date_of_the_version_is_not_marked_when_another_value_changed
+    update_issue_columns(@issue1, due_date: nil)
+    changed = create_baseline("other hours", Time.utc(2026, 1, 2),
+                              [[@issue1, Date.new(2026, 1, 5), Date.new(2026, 1, 16), 30.0]])
+
+    get :index, params: { project_id: @project.id, baseline_id: changed.id }
+
+    assert_equal ["30.0 -> 40.0"], css_select("tr#issue-#{@issue1.id} div.baseline_diff").map(&:text)
+  end
+
   def test_a_baseline_issue_that_was_deleted_is_left_out_of_the_removed_issues
     deleted = create_scenario_issue(@project, "Deleted later", [Date.new(2026, 1, 5), Date.new(2026, 1, 6)], 4)
     baseline = create_baseline("with deleted", Time.utc(2026, 1, 2),

@@ -168,6 +168,8 @@ Opened from **Check the variance from the baseline** on the main page. Compares 
 | New issues | Issues that entered the calculation after the baseline |
 | Remove issues | Issues in the baseline that are no longer in the calculation |
 
+An issue without a due date is compared with the due date of its target version (the baseline records that date too). It is not a difference as long as the date of the version has not changed. When it has changed, the due date column shows "due date in the baseline -> due date of the version now".
+
 ## Baseline setting
 
 | Page | Content |
