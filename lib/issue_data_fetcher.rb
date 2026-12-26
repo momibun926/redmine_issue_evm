@@ -7,8 +7,6 @@ module IssueDataFetcher
   include SelectableLists
   include ProjectSummary
   include BaselineDiff
-  # What the EV calculation reads: the statuses of the issues and the journals of the done ratio.
-  include EvIssueReader
 
   # Condition of the issues the EVM is calculated from: an issue that has
   # a start date, and a due date or, when it has none, a version that has

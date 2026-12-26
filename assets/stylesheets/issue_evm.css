@@ -101,11 +101,6 @@
     columns: 1;
   }
 }
-@media print {
-  .evm-explanation-dialog {
-    display: none;
-  }
-}
 
 /*** sidebar ***/
 .evm-page dl.evm-explanation {

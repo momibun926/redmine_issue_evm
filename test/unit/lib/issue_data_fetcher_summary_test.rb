@@ -81,9 +81,14 @@ class IssueDataFetcherSummaryTest < ActiveSupport::TestCase
 
   # ---- issue tree and journals -----------------------------------------------
 
+  # The reader of the journals that CalculateEv includes
+  def reader
+    @reader ||= Class.new { include EvIssueReader }.new
+  end
+
   # The journals of one issue, as issue_journals_by_issue returns them
   def journals_of(issue, basis_date)
-    @fetcher.issue_journals_by_issue([issue.id], basis_date).fetch(issue.id, [])
+    reader.issue_journals_by_issue([issue.id], basis_date).fetch(issue.id, [])
   end
 
   def test_the_journals_are_the_done_ratio_changes_until_the_end_of_the_basis_date_oldest_first
@@ -114,7 +119,7 @@ class IssueDataFetcherSummaryTest < ActiveSupport::TestCase
     create_journal(@issue2, Time.utc(2026, 1, 20, 3), done_ratio: %w[40 70])
     basis_date = Date.new(2026, 1, 15)
 
-    journals = @fetcher.issue_journals_by_issue([@issue1.id, @issue2.id, @dated.id], basis_date)
+    journals = reader.issue_journals_by_issue([@issue1.id, @issue2.id, @dated.id], basis_date)
 
     [@issue1, @issue2].each do |issue|
       assert_equal journals_of(issue, basis_date).map(&:id), journals[issue.id].map(&:id)
@@ -123,7 +128,7 @@ class IssueDataFetcherSummaryTest < ActiveSupport::TestCase
   end
 
   def test_issue_journals_by_issue_is_empty_without_issues
-    assert_no_queries { assert_equal({}, @fetcher.issue_journals_by_issue([], Date.new(2026, 1, 15))) }
+    assert_no_queries { assert_equal({}, reader.issue_journals_by_issue([], Date.new(2026, 1, 15))) }
   end
 
   # ---- difference from a baseline --------------------------------------------
