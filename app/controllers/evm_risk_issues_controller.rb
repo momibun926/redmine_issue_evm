@@ -7,19 +7,9 @@
 # one of the request, or the latest, as the main page does).
 class EvmRiskIssuesController < BaseevmController
   # Permission: view_evms (init.rb), same as the main EVM page
-  before_action :authorize, :find_risk_baseline
+  before_action :authorize, :find_view_baseline
 
   private
-
-  # The baseline of the request; the latest of the project when none is given.
-  # A baseline of another project is not found.
-  # The links from the EVM pages carry baseline_id (CommonHelper#evm_view_params);
-  # evmbaseline_id, the name on the main page, is read too.
-  def find_risk_baseline
-    id = params[:baseline_id].presence || params[:evmbaseline_id].presence
-    @baseline = id ? Evmbaseline.find_by(id: id, project_id: @project.id) : Evmbaseline.latest_of(@project)
-    render_404 if id && @baseline.nil?
-  end
 
   # The issues of each group on the basis date (@hidden_risks), and the
   # options that the links of the page carry.

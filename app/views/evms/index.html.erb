@@ -22,15 +22,7 @@
              locals: { project: @project, report_param: @report_param, explanation: true } %>
   <%# Content of view option %>
   <% content_for :additional_option do %>
-    <%# The baseline of the calculation (the latest unless another is selected). A project that
-        has baselines always uses one; without baselines, there is nothing to select. %>
-    <% if @selectable_baseline.present? %>
-      <%= evm_option_row(label_tag(:evmbaseline_id, l(:label_baseline_use))) do %>
-        <%= select_tag :evmbaseline_id,
-                       options_from_collection_for_select(@selectable_baseline, :id, :subject,
-                                                          @cfg_param[:baseline_id]) %>
-      <% end %>
-    <% end %>
+    <%= evm_baseline_option(:evmbaseline_id, @selectable_baseline, @cfg_param[:baseline_id]) %>
   <% end %>
   <%# view option %>
   <%= render partial: "/common/option_field"%>

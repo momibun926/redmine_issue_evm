@@ -104,7 +104,8 @@ flowchart TD
   (`EvmsController`) and the overview box (`EvmHookViewListener`) both use it, so they show the same
   numbers.
 * The breakdown pages (`EvmBreakdownController` and its four subclasses) build one `CalculateEvm`
-  per version, assignee, parent issue or tracker, from the issues of that item.
+  per version, assignee, parent issue or tracker, from the issues of that item and, with a baseline,
+  the plan of those issues in the baseline (an empty list when the baseline plans none of them).
 
 ### 4.2 The classes
 

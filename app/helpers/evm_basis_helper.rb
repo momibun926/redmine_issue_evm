@@ -1,5 +1,5 @@
 # What the values of a page are based on: the basis date and the baseline, as two tags
-# on top of the page.
+# on top of the page, and the option to select the baseline.
 module EvmBasisHelper
   # The tags of the basis date and of the baseline.
   #
@@ -13,6 +13,21 @@ module EvmBasisHelper
       items << evm_basis_item(l(:label_basis_baseline), baseline || l(:label_baseline_none), "evm-basis-baseline")
     end
     tag.div(safe_join(items, " "), class: "evm-basis")
+  end
+
+  # The option of the baseline of the calculation (the latest unless another is selected).
+  # A project that has baselines always uses one; without baselines, there is nothing to select.
+  #
+  # @param [Symbol] field name of the parameter
+  # @param [ActiveRecord::Relation<Evmbaseline>] baselines selectable baselines of the project
+  # @param [Integer, String, nil] baseline_id id of the baseline of the page
+  # @return [String, nil] html, nil without baselines
+  def evm_baseline_option(field, baselines, baseline_id)
+    return if baselines.blank?
+
+    evm_option_row(label_tag(field, l(:label_baseline_use))) do
+      select_tag(field, options_from_collection_for_select(baselines, :id, :subject, baseline_id))
+    end
   end
 
   private

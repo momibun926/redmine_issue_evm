@@ -51,7 +51,7 @@ A project that has baselines is always calculated with a baseline (there is no c
 
 > A project that does not use baselines is always calculated from the current issues, as long as no baseline is created.
 
-> The breakdown pages (versions, assignees, parent issues and trackers) do not use baselines. They are always calculated from the current issues.
+> The breakdown pages (versions, assignees, parent issues and trackers) are calculated with the same baseline (see [Features](features.md)).
 
 ## 2. Project reports (record the status regularly)
 

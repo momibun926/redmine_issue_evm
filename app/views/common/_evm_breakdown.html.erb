@@ -32,6 +32,7 @@
 <%= render partial: "/common/contextual", locals: { project: @project, cfg_param: cfg_param, switch: true } %>
 <%# Content of view option %>
 <% content_for :additional_option do %>
+  <%= evm_baseline_option(:baseline_id, @selectable_baseline, cfg_param[:baseline_id]) %>
   <%# selectable list %>
   <%= evm_option_row(label_tag(select_field, select_legend)) do %>
     <%= select_tag select_field, select_options, { multiple: true, size: 5 } %>
@@ -45,8 +46,7 @@
 <%= render partial: "/common/option_field" %>
 <%# contents %>
 <section>
-  <%# These pages do not calculate with a baseline, also when the main page does. %>
-  <%= evm_basis(cfg_param[:basis_date], baseline: l(:label_basis_baseline_unused)) %>
+  <%= evm_basis(cfg_param[:basis_date], baseline: @baseline&.subject) %>
   <%= display_no_data(cfg_param[select_field]) %>
   <% if evm_data.present? && !cfg_param[:display_chart] %>
     <h4><%= l(:subtitle_evm_indicator) %></h4>

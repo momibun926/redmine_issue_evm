@@ -14,7 +14,8 @@ module ProjectEvmBuilder
   #   Only :baseline_id is read directly here; the rest is forwarded as-is.
   # @param [Enumerable<Issue>] issues target issues of EVM: give them when the
   #   caller has read them already (the main page uses them for the hidden risks too)
-  # @param [Enumerable<EvmbaselineIssue>, nil] baselines issues of the selected baseline, likewise
+  # @param [Enumerable<EvmbaselineIssue>, nil] baselines issues of the selected baseline, likewise.
+  #   A baseline without issues is not used: the issues now are the plan
   # @return [CalculateEvmLogic::CalculateEvm] project-level EVM
   def build_project_evm(project, cfg_param, issues: evm_issues(project),
                         baselines: BaselineDataFetcher.project_baseline(cfg_param[:baseline_id]))
@@ -26,6 +27,6 @@ module ProjectEvmBuilder
     # This module is defined at the top level, not lexically inside
     # CalculateEvmLogic, so an unqualified CalculateEvm would raise
     # NameError here regardless of what includes ProjectEvmBuilder.
-    CalculateEvmLogic::CalculateEvm.new(baselines, issues, actual_cost, cfg_param)
+    CalculateEvmLogic::CalculateEvm.new(baselines.presence, issues, actual_cost, cfg_param)
   end
 end

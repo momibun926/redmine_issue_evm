@@ -14,7 +14,6 @@
   text_incomplete_issues: "Los problemas vencidos y sin terminar, y los problemas con la fecha de inicio pasada que siguen en el estado por defecto de su tipo (sin comenzar), en la fecha de estado. El total de SV puede ocultarlos, compensados por otros problemas adelantados. No incluye los problemas padre."
   text_overrun_issues: "Los problemas cuyo tiempo dedicado hasta la fecha de estado supera el tiempo estimado. El total de CV puede ocultarlos, compensados por otros problemas por debajo de lo estimado. No incluye los problemas padre."
   label_basis_baseline: "Línea base"
-  label_basis_baseline_unused: "No se usa (se calcula con las peticiones actuales)"
   label_spent_until_basis_date: "Tiempo dedicado hasta la fecha de estado (AC)"
   label_ev_until_basis_date: "Valor ganado hasta la fecha de estado (EV)"
   label_parent_mark: "Padre"

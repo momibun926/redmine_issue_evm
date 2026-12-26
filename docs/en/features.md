@@ -41,7 +41,7 @@ Open **Options** at the top of the page to change what is shown, then click **Ap
 | Option | Page | What it does |
 | --- | --- | --- |
 | Status date | all | The date the values are calculated for. When you first open the page, it is today's date on your browser (device) |
-| Baseline for the EVM values | Project | Shown only when there are baselines. The latest baseline unless you choose another. A project that has baselines is always calculated with one of them |
+| Baseline for the EVM values | Project, the four breakdown pages | Shown only when there are baselines. The latest baseline unless you choose another. A project that has baselines is always calculated with one of them |
 | Selection | the four breakdown pages | Choose versions, assignees, parent issues or trackers (several can be chosen) |
 | Show the EVM chart | the four breakdown pages | Shows a table and the EVM chart for each chosen item. Off at first (one table, to compare the items) |
 
@@ -49,7 +49,7 @@ Open **Options** at the top of the page to change what is shown, then click **Ap
 
 EVM for the whole project, including subprojects.
 
-The **status date** and the **baseline** of the values ("None" when no baseline is used) are always shown below the options, as two tags. The four breakdown pages and the pages that list issues show them in the same way (the breakdown pages do not use a baseline, so they say "Not used (calculated from the current issues)"; the pages of the excluded issues and of the parent issues with estimated time show the status date only).
+The **status date** and the **baseline** of the values ("None" when no baseline is used) are always shown below the options, as two tags. The four breakdown pages and the pages that list issues show them in the same way (the pages of the excluded issues and of the parent issues with estimated time show the status date only).
 
 The page has three parts; the **?** mark next to the heading of each part explains it. The colors of the judgement follow the **Color scheme** of the common setting, and the large values are in its **Unit of the large values** (the other unit below).
 
@@ -91,7 +91,14 @@ The dialog that **Explanation** at the top right opens.
 
 ## Versions / Assignees / Parent issues / Trackers
 
-Shows the EVM values (BAC, % Complete, PV, EV, AC, SV, CV, SPI, CPI, CR) of the chosen items in one table, a row for each item, so that the items can be compared. The values are in the **Unit of the large values** of the common setting (hours or days; the unit is written below the table), and the table can be copied into a spreadsheet as it is. The cells of SV, CV, SPI, CPI and CR are in the colors of the judgement of the cards of the main page (SV and CV judged in hours; no color for an item with PV 0), and SPI, CPI and CR have two decimals. With the option **Show the EVM chart**, each item is shown on its own instead, with its table and its chart. Baselines are not used; the values come from the current issues.
+Shows the EVM values (BAC, % Complete, PV, EV, AC, SV, CV, SPI, CPI, CR) of the chosen items in one table, a row for each item, so that the items can be compared. The values are in the **Unit of the large values** of the common setting (hours or days; the unit is written below the table), and the table can be copied into a spreadsheet as it is. The cells of SV, CV, SPI, CPI and CR are in the colors of the judgement of the cards of the main page (SV and CV judged in hours; no color for an item with PV 0), and SPI, CPI and CR have two decimals. With the option **Show the EVM chart**, each item is shown on its own instead, with its table and its chart.
+
+In a project with baselines, the values are calculated with the same baseline as the main page. It comes from the main page, and the option **Baseline for the EVM values** changes it. A baseline does not record the assignee, the version, the tracker or the parent issue, so **the issues are split by what they are now, and only the plan (BAC and PV) comes from the baseline**.
+
+- An issue whose assignee (or version, ...) has changed counts for the one it has now, with its plan in the baseline.
+- An issue added after the baseline is not in BAC and PV, but it is in EV and AC. An item with only such issues has BAC and PV 0, and "-" for SPI and CR.
+- An issue deleted or excluded after the baseline is in no item, so the total of BAC can be smaller than on the main page.
+- The chart (when shown) has a line for the PV of the baseline. The estimated working hours per day of the assignees are those of the issues now.
 
 - **Versions**: calculated from the issues of this project (and its subprojects) with that target version. For a version that another project shares, the issues of the other projects are not included.
 - **Assignees**: calculated for each assignee. Issues with no assignee are grouped as "no assigned". The chart (when shown) has the estimated working hours per day and a line for "Basis hours of day".

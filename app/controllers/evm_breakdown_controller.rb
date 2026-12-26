@@ -13,7 +13,7 @@ class EvmBreakdownController < BaseevmController
   # Permission: view_evms (init.rb), same as the main EVM page.
   # Unlike menu_item, before_action is inherited, so this covers all four
   # subclasses.
-  before_action :authorize
+  before_action :authorize, :find_view_baseline
 
   # View of the breakdown page.
   #
@@ -40,6 +40,9 @@ class EvmBreakdownController < BaseevmController
   # Set the options of the view request to the cfg_param.
   def assign_view_options
     @cfg_param[:basis_date] = basis_date_or_today
+    # The baseline of the calculation, as on the main page: the one of the request, or the latest
+    @selectable_baseline = BaselineDataFetcher.selectable_baseline_list(@project)
+    @cfg_param[:baseline_id] = @baseline&.id
     @cfg_param[breakdown_param] = params[breakdown_param]
     # The EVM chart of each selected id is shown only when asked (default off):
     # without it, the tables of the values are seen with little scrolling.
@@ -88,18 +91,48 @@ class EvmBreakdownController < BaseevmController
     offered.nil? || Array(selected_ids).all? { |id| offered.include?(id.to_s) }
   end
 
+  # The plan of the issues in the baseline of the page, read once for all the selected ids.
+  #
+  # @return [Hash{Integer => Array<EvmbaselineIssue>}, nil] issue id => its rows. nil without a
+  #   baseline, or when the baseline has no issues at all (the issues now are the plan, as on the main page)
+  def baseline_issues_by_id
+    return @baseline_issues_by_id if defined?(@baseline_issues_by_id)
+
+    @baseline_issues_by_id = @baseline&.evmbaselineIssues.to_a.group_by(&:issue_id).presence
+  end
+
+  # The plan of the issues of an item in the baseline.
+  #
+  # @param [Array<Issue>] issues issues of the item
+  # @return [Array<EvmbaselineIssue>, nil] empty when the baseline plans none of them, nil without a baseline
+  def baseline_plan_of(issues)
+    plans = baseline_issues_by_id
+    plans && issues.flat_map { |issue| plans.fetch(issue.id, []) }
+  end
+
   # Create evm data
   #
-  # 1. evm data
+  # 1. evm data: a baseline does not keep the assignee, the version and so on, so the issues are
+  #    split by what they are now, and the baseline gives the plan (BAC and PV) of those issues
   # 2. chart data (only when the chart is shown)
   #
   def create_evm_data
     Array(selected_ids).each do |id|
       issues, costs, description = evm_inputs_for(id)
-      evm = CalculateEvmLogic::CalculateEvm.new(nil, issues, costs, @cfg_param)
+      issues = issues.to_a
+      evm = CalculateEvmLogic::CalculateEvm.new(baseline_plan_of(issues), issues, costs, @cfg_param)
       evm.description = description
       @evm_data[id] = evm
-      @evm_chart_data[id] = ChartDataMaker.evm_chart_data(evm) if @cfg_param[:display_chart]
+      @evm_chart_data[id] = breakdown_chart_data(evm) if @cfg_param[:display_chart]
     end
+  end
+
+  # The chart of an item. The hours of each day are the load of the assignee, so they
+  # are those of the issues now, also with a baseline.
+  #
+  # @param [CalculateEvmLogic::CalculateEvm] evm EVM of the item
+  # @return [Hash{Symbol => Array}] see ChartDataMaker.evm_chart_data
+  def breakdown_chart_data(evm)
+    ChartDataMaker.evm_chart_data(evm).merge(pv_daily: ChartDataMaker.pv_actual_daily_data(evm))
   end
 end

@@ -25,18 +25,102 @@ module EvmBreakdownItemsContract
   end
 end
 
-# What the values of a breakdown page are based on.
-module EvmBreakdownBasisContract
-  # The basis date and the baseline are on top, also when nothing is selected yet. The project
-  # has a baseline, which these pages do not use.
-  def test_the_basis_date_and_the_baseline_are_on_top_of_the_page
-    create_baseline("Plan", Time.utc(2026, 1, 1), [[@issue1, Date.new(2026, 1, 5), Date.new(2026, 1, 9), 40.0]])
-
+# The baseline of a breakdown page: it gives the plan (BAC and PV) of the issues of each item, as
+# on the main page. The first selected value is the item of issue 1, the second that of issue 2.
+module EvmBreakdownBaselineContract
+  def test_without_baselines_the_page_says_none_and_offers_none
     get :index, params: { project_id: @project.id, basis_date: "2026-01-08" }
 
-    assert_select ".evm-basis-date .evm-basis-value",
-                  text: ApplicationController.helpers.format_date(Date.new(2026, 1, 8))
-    assert_select ".evm-basis-baseline .evm-basis-value", text: I18n.t(:label_basis_baseline_unused)
+    assert_equal [ApplicationController.helpers.format_date(Date.new(2026, 1, 8)), I18n.t(:label_baseline_none)], shown_basis
+    assert_select "select#baseline_id", 0
+  end
+
+  # The baseline plans issue 1 with 30h until 01-08. Issue 2 was added after it.
+  def test_the_latest_baseline_gives_the_plan_of_each_item
+    create_plan("Old", 1, 10.0)
+    create_plan("Latest", 2, 30.0)
+
+    get_items
+
+    assert_equal "Latest", shown_basis.last
+    assert_equal([[30.0, 30.0, 20.0, 16.0], [0.0, 0.0, 0.0, 0.0]],
+                 items.map { |evm| [evm.bac, evm.today_pv, evm.today_ev, evm.today_ac] })
+    assert_nil items.last.today_spi
+  end
+
+  def test_the_baseline_of_the_request_is_used_and_goes_along_with_the_links
+    old = create_plan("Old", 1, 10.0)
+    create_plan("Latest", 2, 30.0)
+
+    get_items(baseline_id: old.id)
+
+    assert_equal [10.0, 0.0], items.map(&:bac)
+    assert_equal "Old", shown_basis.last
+    assert_select "select#baseline_id option[selected]", text: "Old"
+    assert_select "a[href*='evmincompletes'][href*='baseline_id=#{old.id}']"
+  end
+
+  # As on the main page: the issues now are the plan.
+  def test_a_baseline_without_issues_is_not_the_plan
+    create_baseline("Empty", Time.utc(2026, 1, 1), [])
+
+    get_items
+
+    assert_equal [40.0, 20.0], items.map(&:bac)
+  end
+
+  def test_a_baseline_of_another_project_is_not_found
+    other = create_baseline("Other", Time.utc(2026, 1, 1), [], Project.find(1))
+
+    get_items(baseline_id: other.id)
+
+    assert_response :not_found
+  end
+
+  # Issue 2 (20h, closed on 01-14) is not in the baseline: there is no BAC to reach, so the item is
+  # not finished, and the chart goes on to the basis date.
+  def test_an_item_that_the_baseline_did_not_plan_is_not_finished
+    create_plan("Plan", 1, 30.0)
+
+    get_items(basis_date: "2026-01-20", display_chart: "true")
+
+    evm = items.last
+    assert_equal [0.0, 20.0, 4.0], [evm.bac, evm.today_ev, evm.today_ac]
+    assert_nil evm.finished_date
+    data = controller_ivar(:evm_chart_data)[selected_values.last.to_s]
+    assert_equal 20.0, data[:ev][data[:labels].index("2026-01-20")]
+  end
+
+  # The hours of a day are the load now (issue 1: 8h a day), not those of the baseline.
+  def test_the_chart_has_the_baseline_and_the_hours_of_a_day_of_the_issues_now
+    create_plan("Plan", 1, 30.0)
+
+    get_items(display_chart: "true")
+
+    data = controller_ivar(:evm_chart_data)[selected_values.first.to_s]
+    index = data[:labels].index("2026-01-08")
+    assert_equal([30.0, 32.0, 8.0], %i[pv_baseline pv_actual pv_daily].map { |kind| data[kind][index] })
+  end
+
+  private
+
+  def create_plan(subject, day, hours)
+    create_baseline(subject, Time.utc(2026, 1, day), [[@issue1, Date.new(2026, 1, 5), Date.new(2026, 1, 8), hours]])
+  end
+
+  # The page with the two items
+  def get_items(options = {})
+    get :index, params: { project_id: @project.id, basis_date: "2026-01-08",
+                          selected_param => selected_values }.merge(options)
+  end
+
+  def items
+    controller_ivar(:evm_data).values
+  end
+
+  # The basis date and the name of the baseline on top of the page
+  def shown_basis
+    css_select(".evm-basis .evm-basis-value").map(&:text)
   end
 end
 
@@ -51,7 +135,7 @@ end
 module EvmBreakdownContract
   def self.included(base)
     base.include EvmFunctionalTestSupport
-    base.include EvmBreakdownBasisContract
+    base.include EvmBreakdownBaselineContract
     base.include EvmBreakdownItemsContract
   end
 

@@ -71,11 +71,21 @@ const PV = line("pv_actual", "PV", COLORS.pv)
 const EV = line("ev", "EV", COLORS.ev)
 const AC = line("ac", "AC", COLORS.ac)
 
+// The PV of the baseline.
+function baselineLine(data) {
+  return line("pv_baseline", word(data, "pv_baseline", "Baseline"), COLORS.baseline, { pointRadius: 0, borderWidth: 1.5 })
+}
+
+// The same for the breakdowns: only when a baseline is used.
+function breakdownBaseline(data) {
+  return ((data.series || {}).pv_baseline || []).length > 0 ? [baselineLine(data)] : []
+}
+
 // Series of each kind of chart, in the order of the legend.
 const SERIES = {
   project: (data) => [
     PV, EV, AC,
-    line("pv_baseline", word(data, "pv_baseline", "Baseline"), COLORS.baseline, { pointRadius: 0, borderWidth: 1.5 }),
+    baselineLine(data),
     dashedLine("bac", "BAC", COLORS.bac),
     // Hidden at first: a click on the legend shows it (see EvmChartController#limitAxis)
     forecastLine(EAC_DAILY, word(data, EAC_DAILY, "Daily EAC"), COLORS.bac, { hidden: true }),
@@ -87,9 +97,9 @@ const SERIES = {
       dataset: { type: "bar", label: word(data, "pv_daily", "PV Daily"), borderColor: faint(COLORS.pv, 0.25),
                  backgroundColor: faint(COLORS.pv, 0.25), borderWidth: 1, order: 1 } }
   ],
-  basic: () => [PV, EV, AC],
+  basic: (data) => [PV, EV, AC, ...breakdownBaseline(data)],
   assignee: (data) => [
-    PV, EV, AC,
+    PV, EV, AC, ...breakdownBaseline(data),
     line("pv_daily", data.pvDailyLabel, faint(COLORS.pv, 0.25),
          { borderWidth: 1, pointRadius: 0, stepped: true, spanGaps: false, fill: "origin", order: 1 })
   ],

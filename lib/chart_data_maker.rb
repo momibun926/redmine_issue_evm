@@ -49,6 +49,14 @@ module ChartDataMaker
     PLOT_DATA_KIND.index_with { |kind| plot_data[kind] }
   end
 
+  # The estimated hours of each day of the EVM chart, of the issues now (not of the baseline).
+  #
+  # @param [CalculateEvmLogic::CalculateEvm] evm evm calculation object
+  # @return [Array<Float, nil>] hours, one for each label of the chart
+  def pv_actual_daily_data(evm)
+    chart_dates(evm).map { |date| evm_round(evm.pv_actual.daily[date]) }
+  end
+
   # Add the EVM chart series (PV, AC, EV, ...) of each date in the chart duration.
   #
   # @param [Hash] plot_data series of chart, kind => values of each date

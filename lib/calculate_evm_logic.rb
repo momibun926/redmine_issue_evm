@@ -32,6 +32,7 @@ module CalculateEvmLogic
     # Constructor
     #
     # @param [Array<EvmbaselineIssue>, nil] baselines issues of the selected baseline (nil when none).
+    #   Empty: a baseline is selected, but it plans none of the issues (BAC and PV are 0).
     # @param [Array<Issue>] issues target issues
     # @param [Hash{Date => Numeric}] costs spent time of each date.
     # @param [Hash] options calculationEVM options.
@@ -45,9 +46,11 @@ module CalculateEvmLogic
       assign_options(options)
       calculate_ev_ac_pv(baselines, issues, costs)
       # Finished date is set when project is finished
-      @finished_date = check_finished_date(@ev, @pv)
-      # Forecast is invalid when project is finished
-      @forecast = false if @finished_date.present?
+      # (work that the baseline did not plan has no BAC to reach)
+      unplanned = !baselines.nil? && baselines.empty?
+      @finished_date = check_finished_date(@ev, @pv) unless unplanned
+      # Forecast is invalid when project is finished, or without a plan
+      @forecast = false if unplanned || @finished_date.present?
       # project state, EV and PV
       ev_state = @ev.state(@pv)
       @project_state = [ev_state]
@@ -170,7 +173,7 @@ module CalculateEvmLogic
       # PV Actual
       @pv_actual = CalculatePv.new(@basis_date, issues, @region, @exclude_holiday)
       # PV Baseline or PV actual
-      @pv_baseline = CalculatePv.new(@basis_date, baselines, @region, @exclude_holiday) if baselines.present?
+      @pv_baseline = CalculatePv.new(@basis_date, baselines, @region, @exclude_holiday) unless baselines.nil?
       @pv = @pv_baseline || @pv_actual
     end
   end
