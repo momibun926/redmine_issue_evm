@@ -186,7 +186,7 @@ erDiagram
 | `project_id` | プロジェクト |
 | `subject`、`description` | 名前と説明 |
 | `based_on` | 計画を保存した基準の日 |
-| `state` | 現在のベースラインか、古いベースラインか。**保存したユーザーの言語の文字列で入ります**（ロケールのキー `label_current_baseline`・`label_old_baseline` から） |
+| `state` | 使っていません（以前は「現在」か「古い」かを、保存したユーザーの言語の文字列で入れていました）。いちばん新しいベースライン（`created_on`）が現在のもので、一覧は表示のときに決めます |
 | `author_id`、`created_on`、`updated_on` | 作った人と日時 |
 | `update_id` | 使っていません |
 

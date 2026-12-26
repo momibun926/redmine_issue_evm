@@ -87,7 +87,7 @@ module EvmFunctionalTestSupport
   # [issue, start_date, due_date, estimated_hours].
   def create_baseline(subject, created_on, plans, project = @project)
     baseline = Evmbaseline.new(project_id: project.id, subject: subject, description: "#{subject} description",
-                               state: "current", author_id: 2, based_on: created_on.to_date,
+                               author_id: 2, based_on: created_on.to_date,
                                created_on: created_on, updated_on: created_on)
     plans.each do |issue, start_date, due_date, hours|
       baseline.evmbaselineIssues << EvmbaselineIssue.new(issue_id: issue.id, start_date: start_date,

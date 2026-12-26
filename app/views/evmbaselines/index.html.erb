@@ -32,7 +32,8 @@
         </tr>
       </thead>
       <tbody>
-        <% @evm_baselines.each do |baseline| %>
+        <%# The newest baseline is the current one, in the language of the reader (the column "state" is not used). %>
+        <% @evm_baselines.each_with_index do |baseline, index| %>
           <tr class="<%= ["baseline", ("evm-highlight" if baseline.id == highlight_id)].compact.join(" ") %>">
             <td class="subject"><%= link_to baseline.subject, {controller: :evms, action: :index, evmbaseline_id: baseline.id} %></td>
             <td class="description"><%= textilizable truncate_lines(baseline.description, length: 50) %></td>
@@ -40,7 +41,7 @@
             <td class="bac"><%= baseline.bac %></td>
             <td class="strat_date"><%= format_date(baseline.minimum_start_date) %></td>
             <td class="due_date"><%= format_date(baseline.maximum_due_date) %></td>
-            <td class="status"><%= baseline.state %></td>
+            <td class="status"><%= l(index.zero? ? :label_current_baseline : :label_old_baseline) %></td>
             <td class="author"><%= baseline.author %></td>
             <td class="created_on"><%= format_time(baseline.created_on) %></td>
             <td class="updated_on"><%= format_time(baseline.updated_on) %></td>

@@ -36,8 +36,7 @@ class EvmbaselinesController < BaseevmController
   #
   def create
     @evm_baselines = new_baseline
-    # Save, and the earlier baselines are old from now on
-    if save_current_baseline(@evm_baselines)
+    if save_with_issues(@evm_baselines)
       redirect_to_list(l(:notice_successful_create), @evm_baselines)
     else
       assign_new_form_values
@@ -59,9 +58,6 @@ class EvmbaselinesController < BaseevmController
   #
   def destroy
     @evm_baselines.destroy
-    # update status: the newest of the rest becomes current
-    mark_baselines_old
-    promote_latest_baseline
     redirect_to_list(l(:notice_successful_delete))
   end
 
@@ -88,11 +84,10 @@ class EvmbaselinesController < BaseevmController
 
   # New baseline of the project, by the current user.
   #
-  # @return [Evmbaseline] new baseline (state: current), without issues. It is not saved.
+  # @return [Evmbaseline] new baseline without issues. It is not saved.
   def new_baseline
     evm_baselines = Evmbaseline.new(evm_baseline_params)
     evm_baselines.project_id = @project.id
-    evm_baselines.state = l(:label_current_baseline)
     evm_baselines.author_id = User.current.id
     evm_baselines.updated_on = Time.now.utc
     evm_baselines
@@ -143,38 +138,17 @@ class EvmbaselinesController < BaseevmController
     @bac = issues.sum(:estimated_hours).to_f
   end
 
-  # Save the baseline as the current one; the other baselines of the project become old.
-  # When it cannot be saved (e.g. no subject), the baselines are left as they were.
+  # Save the baseline with a copy of the plan of the issues. Nothing is saved when it
+  # cannot be saved (e.g. no subject).
   #
   # @param [Evmbaseline] evm_baselines new baseline
   # @return [Boolean] true if it was saved
-  def save_current_baseline(evm_baselines)
+  def save_with_issues(evm_baselines)
     Evmbaseline.transaction do
       saved = evm_baselines.save
-      if saved
-        insert_baseline_issues(evm_baselines)
-        mark_baselines_old(except: evm_baselines)
-      end
+      insert_baseline_issues(evm_baselines) if saved
       saved
     end
-  end
-
-  # Mark the baselines of the project as old.
-  #
-  # @param [Evmbaseline, nil] except baseline that is kept as it is
-  def mark_baselines_old(except: nil)
-    baselines = Evmbaseline.where(project_id: @project.id)
-    baselines = baselines.where.not(id: except.id) if except
-    baselines.update_all(state: l(:label_old_baseline))
-  end
-
-  # Mark the newest baseline of the project as current.
-  def promote_latest_baseline
-    evm_baselines = Evmbaseline.latest_of(@project)
-    return if evm_baselines.blank?
-
-    evm_baselines.state = l(:label_current_baseline)
-    evm_baselines.save
   end
 
   # Strong parameter

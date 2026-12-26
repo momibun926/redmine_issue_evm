@@ -209,7 +209,7 @@ the unique index on `project_id` of migration 012 keep it so). The EVM pages nee
 | `project_id` | The project. |
 | `subject`, `description` | Name and description. |
 | `based_on` | The date the plan was saved for. |
-| `state` | Whether it is the current or an old baseline. **The text is stored in the language of the user who saved it** (from the locale keys `label_current_baseline` / `label_old_baseline`). |
+| `state` | Not used (it used to say whether the baseline was the current or an old one, in the language of the user who saved it). The newest baseline (`created_on`) is the current one; the list decides it when it is shown. |
 | `author_id`, `created_on`, `updated_on` | Who made it, and when. |
 | `update_id` | Not used. |
 

@@ -141,8 +141,8 @@ Evmsetting.create!(project_id: project.id, user_id: admin.id, view_forecast: tru
                    color_scheme: "standard", display_unit: "hour")
 
 # baselines: the first plan, and the re-plan after the list page took longer
-def baseline(project, subject, description, created, rows, state)
-  b = Evmbaseline.new(project_id: project.id, subject: subject, description: description, state: state,
+def baseline(project, subject, description, created, rows)
+  b = Evmbaseline.new(project_id: project.id, subject: subject, description: description,
                       author_id: User.find_by!(login: "admin").id, based_on: created.to_date,
                       created_on: created, updated_on: created)
   rows.each do |issue, start, due, hours|
@@ -158,9 +158,9 @@ initial = [row.(:db), row.(:list, nil, d(12, 7), 16), row.(:search), row.(:cart_
 replan = [row.(:db), row.(:list), row.(:search), row.(:cart_api), row.(:cart_page),
           row.(:gateway, nil, d(12, 17), 28), row.(:checkout), row.(:mail), row.(:testing),
           row.(:import, nil, d(12, 28)), row.(:login)]
-baseline(project, "Initial plan", "The plan agreed at the kick-off.", Time.utc(2026, 11, 27, 9), initial, "old")
+baseline(project, "Initial plan", "The plan agreed at the kick-off.", Time.utc(2026, 11, 27, 9), initial)
 baseline(project, "Re-plan (12/07)", "The product list page needs 8h more; the checkout page moves to Release 1.1.",
-         Time.utc(2026, 12, 7, 9), replan, "current")
+         Time.utc(2026, 12, 7, 9), replan)
 
 ProjectEvmreport.create!(project_id: project.id, status_date: d(12, 9), baseline_id: Evmbaseline.last.id,
                          report_text: "Catalog and cart API are done. The list page was one day late.",

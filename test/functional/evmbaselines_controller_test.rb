@@ -11,8 +11,6 @@ class EvmbaselinesControllerTest < Redmine::ControllerTest
                            [[@issue1, Date.new(2026, 1, 5), Date.new(2026, 1, 9), 40.0]])
     @latest = create_baseline("latest baseline", Time.utc(2026, 1, 3),
                               [[@issue1, Date.new(2026, 1, 5), Date.new(2026, 1, 9), 30.0]])
-    @old.update!(state: I18n.t(:label_old_baseline))
-    @latest.update!(state: I18n.t(:label_current_baseline))
   end
 
   def test_index_lists_the_baselines_newest_first
@@ -20,6 +18,17 @@ class EvmbaselinesControllerTest < Redmine::ControllerTest
 
     assert_response :success
     assert_equal [@latest.id, @old.id], controller_ivar(:evm_baselines).map(&:id)
+  end
+
+  # The column "state" has the texts of the earlier versions, in the language of who saved it
+  def test_index_shows_the_newest_as_the_current_one_in_the_language_of_the_reader
+    @old.update!(state: "saved text")
+    User.find(2).update!(language: "ja")
+
+    get :index, params: { project_id: @project.id }
+
+    states = css_select("table.versions td.status").map(&:text)
+    assert_equal %i[label_current_baseline label_old_baseline].map { |key| I18n.t(key, locale: :ja) }, states
   end
 
   def test_index_lists_only_the_baselines_of_the_project
@@ -91,7 +100,6 @@ class EvmbaselinesControllerTest < Redmine::ControllerTest
     baseline = Evmbaseline.find_by!(subject: "new baseline")
     assert_equal @project.id, baseline.project_id
     assert_equal 2, baseline.author_id
-    assert_equal I18n.t(:label_current_baseline), baseline.state
     assert_equal "d", baseline.description
     assert_equal Date.new(2026, 1, 8), baseline.based_on
     assert_in_delta Time.now.utc, baseline.updated_on, 60
@@ -103,10 +111,10 @@ class EvmbaselinesControllerTest < Redmine::ControllerTest
     assert_equal [true, true], issues.map(&:leaf)
   end
 
-  def test_create_marks_the_earlier_baselines_of_the_project_as_old
+  def test_a_new_baseline_is_the_current_one_of_the_list
     post :create, params: { project_id: @project.id, evmbaseline: { subject: "new baseline", based_on: "2026-01-08" } }
 
-    assert_equal [I18n.t(:label_old_baseline)] * 2, [@old.reload.state, @latest.reload.state]
+    assert_equal ["new baseline"], current_baselines
   end
 
   def test_create_without_a_subject_shows_the_form_again_with_the_error_and_saves_nothing
@@ -121,13 +129,6 @@ class EvmbaselinesControllerTest < Redmine::ControllerTest
     assert_select "input#bac[value=?]", "60.0"
     assert_select "input#start_date[value=?]", "2026-01-05"
     assert_select "input#due_date[value=?]", "2026-01-16"
-  end
-
-  def test_a_failed_create_leaves_the_current_baseline_as_it_was
-    post :create, params: { project_id: @project.id, evmbaseline: { subject: "", based_on: "2026-01-08" } }
-
-    assert_equal [I18n.t(:label_old_baseline), I18n.t(:label_current_baseline)],
-                 [@old.reload.state, @latest.reload.state]
   end
 
   # ---- update ------------------------------------------------------------
@@ -154,7 +155,7 @@ class EvmbaselinesControllerTest < Redmine::ControllerTest
 
   # ---- destroy -----------------------------------------------------------
 
-  def test_destroy_deletes_the_baseline_with_its_issues_and_promotes_the_newest_one
+  def test_destroy_deletes_the_baseline_with_its_issues_and_the_newest_one_is_current
     assert_difference "Evmbaseline.count", -1 do
       assert_difference "EvmbaselineIssue.count", -1 do
         delete :destroy, params: { project_id: @project.id, id: @latest.id }
@@ -164,26 +165,16 @@ class EvmbaselinesControllerTest < Redmine::ControllerTest
     assert_redirected_to "/projects/#{@project.id}/evmbaselines"
     assert_equal I18n.t(:notice_successful_delete), flash[:notice]
     assert_nil Evmbaseline.find_by(id: @latest.id)
-    assert_equal I18n.t(:label_current_baseline), @old.reload.state
+    assert_equal ["old baseline"], current_baselines
   end
 
-  def test_destroy_promotes_the_newest_of_the_remaining_baselines
+  def test_destroy_leaves_the_other_baselines_as_they_were
     middle = create_baseline("middle baseline", Time.utc(2026, 1, 2), [])
 
     delete :destroy, params: { project_id: @project.id, id: @latest.id }
 
-    assert_equal [I18n.t(:label_old_baseline), I18n.t(:label_current_baseline)],
-                 [@old.reload.state, middle.reload.state]
-  end
-
-  def test_destroy_does_not_promote_a_baseline_of_another_project
-    other = create_baseline("other project", Time.utc(2026, 1, 10), [], Project.find(1))
-    other.update!(state: "other state")
-
-    delete :destroy, params: { project_id: @project.id, id: @latest.id }
-
-    assert_equal "other state", other.reload.state
-    assert_equal I18n.t(:label_current_baseline), @old.reload.state
+    assert_equal ["middle baseline"], current_baselines
+    assert_equal Time.utc(2026, 1, 2), middle.reload.updated_on
   end
 
   def test_destroying_the_only_baseline_leaves_none
@@ -219,5 +210,17 @@ class EvmbaselinesControllerTest < Redmine::ControllerTest
     get :index, params: { project_id: @project.id }
 
     assert_response :forbidden
+  end
+
+  private
+
+  # Names of the baselines that the list shows as the current one
+  def current_baselines
+    get :index, params: { project_id: @project.id }
+
+    current = css_select("table.versions tr.baseline").select do |row|
+      row.at("td.status").text == I18n.t(:label_current_baseline)
+    end
+    current.map { |row| row.at("td.subject").text }
   end
 end
