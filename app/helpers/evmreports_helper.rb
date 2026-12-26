@@ -14,23 +14,25 @@ module EvmreportsHelper
   # EVM(Status date) Difference: the working days from the previous status date
   # to the status date (both included).
   #
-  # @param [Date, String] status_date report date
+  # @param [Date, String, nil] status_date report date (nil: it was not a date)
   # @param [Date, String, nil] prev_status_date previously reported date
   # @param [Boolean] exclude_holiday leave out the non-working days and holidays?
   # @param [String] region region of the holidays
-  # @return [Integer, nil] number of working days, nil without a previous report
+  # @return [Integer, nil] number of working days, nil without a previous report or a status date
   def evm_report_status_date_difference(status_date, prev_status_date, exclude_holiday, region)
-    return if prev_status_date.nil?
+    return if status_date.nil? || prev_status_date.nil?
 
     working_days(prev_status_date.to_date, status_date.to_date, exclude_holiday, region).size
   end
 
   # EVM Difference
   #
-  # @param [Numeric] report_value reported value
+  # @param [Numeric, nil] report_value reported value
   # @param [Numeric, nil] prev_report_value previously reported value
-  # @return [Float, String] Difference (to 0.1), "" without a previous value
+  # @return [Float, String] Difference (to 0.1), "" without one of the values
   def evm_report_difference(report_value, prev_report_value)
-    prev_report_value.nil? ? "" : (report_value - prev_report_value).to_f.round(1)
+    return "" if report_value.nil? || prev_report_value.nil?
+
+    (report_value - prev_report_value).to_f.round(1)
   end
 end

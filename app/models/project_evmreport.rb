@@ -17,6 +17,12 @@ class ProjectEvmreport < ApplicationRecord
   validates :report_text,
             presence: true
 
+  # The EVM values of a report (days). They are finite numbers: the range leaves out a number
+  # too large for a float ("1e999", which becomes Infinity).
+  EVM_VALUES = %i[evm_bac evm_pv evm_ev evm_ac evm_sv evm_cv].freeze
+
+  validates(*EVM_VALUES, numericality: { in: -Float::MAX..Float::MAX }, allow_nil: true)
+
   # for activity page.
   acts_as_event title: :activity_title,
                 description: :report_text,
@@ -37,9 +43,9 @@ class ProjectEvmreport < ApplicationRecord
   scope :list,
         ->(project_id) { where(project_id: project_id).order(status_date: :DESC).order(created_on: :DESC) }
 
-  # scope: the reports before a status date
+  # scope: the reports before a status date (none without a status date)
   scope :previous,
-        ->(status_date) { where(status_date: ...status_date) }
+        ->(status_date) { status_date ? where(status_date: ...status_date) : none }
 
   # scope: the reports of the projects the user may view them in
   scope :visible,
@@ -47,6 +53,19 @@ class ProjectEvmreport < ApplicationRecord
           joins(:project).where(Project.allowed_to_condition(args.shift || User.current,
                                                              :view_project_evmreports, *args))
         }
+
+  # Set the EVM values from hours, in days of working hours. They stay as they are without
+  # working hours: there is nothing to divide by.
+  #
+  # @param [Hash] hours bac, pv, ev, ac, sv and cv in hours (numbers, or strings as a request gives them)
+  # @param [Numeric] working_hours hours per day
+  def assign_evm_hours(hours, working_hours)
+    return unless working_hours.positive?
+
+    EVM_VALUES.each do |attribute|
+      self[attribute] = hours[attribute.to_s.delete_prefix("evm_")].to_f.fdiv(working_hours).round(1)
+    end
+  end
 
   # Title on the activity page: edited when it was updated after it was created.
   #

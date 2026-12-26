@@ -9,6 +9,8 @@ class EvmreportsController < BaseevmController
   before_action :authorize
   # The report of the project in the URL: one of another project is not found
   before_action :find_report, only: %i[show edit update destroy]
+  # The baseline of the request must be one of the project in the URL, too
+  before_action :check_baseline, only: %i[new create update]
   # index for evm report
   #
   def index
@@ -26,11 +28,9 @@ class EvmreportsController < BaseevmController
   # text of the previous report
   #
   def new
-    @evm_report = ProjectEvmreport.new
-    @evm_report.project_id = @project.id
-    @evm_report.baseline_id = params[:baseline_id]
-    @evm_report.status_date = params[:status_date]
-    assign_evm_values_in_days(@evm_report)
+    @evm_report = ProjectEvmreport.new(project_id: @project.id, baseline_id: params[:baseline_id],
+                                       status_date: params[:status_date])
+    @evm_report.assign_evm_hours(params, params[:working_hours].to_f)
     # previous report and baseline
     previous_report_and_baseline_data
     # Set previous report text
@@ -100,22 +100,14 @@ class EvmreportsController < BaseevmController
     render_404 unless @evm_report
   end
 
-  # EVM values of a report (attribute) and the request parameter holding it (hours)
-  EVM_REPORT_VALUES = { evm_bac: :bac,
-                        evm_pv: :pv,
-                        evm_ev: :ev,
-                        evm_ac: :ac,
-                        evm_sv: :sv,
-                        evm_cv: :cv }.freeze
-  private_constant :EVM_REPORT_VALUES
-
-  # Set the EVM values of the request (hours) to the report, in days of working hours.
+  # A baseline that is not of this project is not found. The baseline that the report already has is
+  # let through, whatever it is: the form sends it back, and it may have been deleted since.
   #
-  # @param [ProjectEvmreport] evm_report new report
-  def assign_evm_values_in_days(evm_report)
-    EVM_REPORT_VALUES.each do |attribute, param|
-      evm_report[attribute] = params[param].to_f.fdiv(params[:working_hours].to_f).round(1)
-    end
+  def check_baseline
+    id = action_name == "new" ? params[:baseline_id] : evm_report_params[:baseline_id]
+    return if id.blank? || id.to_s == @evm_report&.baseline_id.to_s
+
+    render_404 unless Evmbaseline.exists?(id: id, project_id: @project.id)
   end
 
   # New report of the project of the URL (whatever project the form says), by the current user.
@@ -159,15 +151,15 @@ class EvmreportsController < BaseevmController
   # Strong parameter
   #
   def evm_report_params
-    params.expect(project_evmreport: [:baseline_id, :report_text, :status_date, *EVM_REPORT_VALUES.keys])
+    params.expect(project_evmreport: [:baseline_id, :report_text, :status_date, *ProjectEvmreport::EVM_VALUES])
   end
 
   # Get previous report and baseline: the baseline of the report (@evmbaseline)
   # and the latest report before its status date (@evm_report_prev, a new one
-  # when there is none).
+  # when there is none). A baseline of another project is left out, as a deleted one.
   #
   def previous_report_and_baseline_data
-    @evmbaseline = Evmbaseline.where(id: @evm_report.baseline_id).first
+    @evmbaseline = Evmbaseline.find_by(id: @evm_report.baseline_id, project_id: @project.id)
     previous_report = ProjectEvmreport.list(@project.id).previous(@evm_report.status_date).first
     @evm_report_prev = previous_report || ProjectEvmreport.new
   end
