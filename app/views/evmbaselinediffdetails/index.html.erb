@@ -9,7 +9,7 @@
 <section>
   <h2><%= l(:title_evm_tab) %></h2>
   <h3><%= l(:indicator_baseline_variance) %></h3>
-  <%= render partial: "/common/issue_list_notes", locals: { values: @list_values, show_basis_date: true } %>
+  <%= render partial: "/common/issue_list_notes", locals: { values: @list_values, show_basis_date: true, baseline: @baseline.subject } %>
   <%= evm_issue_list_form do %>
     <section>
       <h4><%= l(:subtitle_evm_modify_issues) %></h4>

@@ -30,6 +30,12 @@ class EvmbaselinediffdetailsControllerTest < Redmine::ControllerTest
     assert_equal @baseline.id.to_s, controller_ivar(:cfg_param)[:baseline_id]
   end
 
+  def test_the_baseline_of_the_comparison_is_named_on_top_of_the_page
+    get :index, params: { project_id: @project.id, baseline_id: @baseline.id }
+
+    assert_select ".evm-basis-baseline .evm-basis-value", text: @baseline.subject
+  end
+
   # The dates and the estimated hours of a modified issue read the same way: the baseline, then now.
   def test_a_modified_issue_shows_the_baseline_then_the_actual_plan
     changed = create_baseline("changed", Time.utc(2026, 1, 2),

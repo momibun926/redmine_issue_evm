@@ -1,8 +1,8 @@
 <%# Above the lists of a page: the basis date of the EV and the AC (show_basis_date, for the pages
-    that do not say it already), and that the AC is the total of all users, for a user who may view
-    their own spent time only. %>
+    that do not say it already; baseline: the name of the baseline of the page, if it has one),
+    and that the AC is the total of all users, for a user who may view their own spent time only. %>
 <% if local_assigns[:show_basis_date] %>
-  <p><%= l(:label_basis_date) %>: <%= format_date(values.basis_date) %></p>
+  <%= evm_basis(values.basis_date, baseline: local_assigns.fetch(:baseline, false)) %>
 <% end %>
 <% if values.spent_hours_beyond_own? %>
   <p class="evm-note evm-spent-total-note"><%= l(:text_spent_hours_of_all_users) %></p>

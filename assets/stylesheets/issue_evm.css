@@ -168,9 +168,38 @@
   color: red;
 }
 
-/*** for the incomplete and overrun issues: the name of the baseline, next to the basis date ***/
-.evm-page .evm-risk-baseline {
-  margin-left: 1.5em;
+/*** the basis date and the baseline on top of the pages: a tag each, the name in white on the
+     color of the plugin, the value in bold ***/
+.evm-page .evm-basis {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  margin: 10px 0 14px;
+}
+.evm-page .evm-basis-item {
+  display: inline-flex;
+  max-width: 100%;
+  overflow: hidden;
+  border: 1px solid var(--evm-accent);
+  border-radius: 8px;
+  background: var(--evm-surface);
+}
+.evm-page .evm-basis-name {
+  flex: none;
+  display: flex;
+  align-items: center;
+  padding: 5px 10px;
+  background: var(--evm-accent);
+  color: var(--evm-on-accent);
+  font-size: 12px;
+  font-weight: 700;
+}
+.evm-page .evm-basis-value {
+  padding: 5px 12px;
+  color: var(--evm-text);
+  font-size: 15px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
 }
 
 /*** for the issue lists: fixed widths, so that the columns of the lists of a page line up.

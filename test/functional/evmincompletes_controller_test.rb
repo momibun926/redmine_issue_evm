@@ -77,7 +77,7 @@ class EvmincompletesControllerTest < Redmine::ControllerTest
     get :index, params: { project_id: @project.id, basis_date: "2026-01-13", baseline_id: baseline.id }
 
     assert_equal({ overdue: [], not_started: [@issue1.id] }, listed_risk_issue_ids)
-    assert_select "p span.evm-risk-baseline", text: I18n.t(:label_risk_baseline, name: "Plan")
+    assert_select ".evm-basis-baseline .evm-basis-value", text: "Plan"
   end
 
   # As the main page: the latest baseline when none is given.
@@ -92,10 +92,11 @@ class EvmincompletesControllerTest < Redmine::ControllerTest
     assert_equal [@issue1.id], listed_risk_issue_ids[:not_started]
   end
 
-  def test_without_baselines_no_baseline_is_named
+  def test_without_baselines_the_page_says_none
     get :index, params: { project_id: @project.id, basis_date: "2026-01-20" }
 
-    assert_select ".evm-risk-baseline", 0
+    assert_select ".evm-basis-date .evm-basis-value", text: ApplicationController.helpers.format_date(Date.new(2026, 1, 20))
+    assert_select ".evm-basis-baseline .evm-basis-value", text: I18n.t(:label_baseline_none)
   end
 
   def test_a_baseline_of_another_project_is_not_found

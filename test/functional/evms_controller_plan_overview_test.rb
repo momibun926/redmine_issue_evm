@@ -66,9 +66,9 @@ class EvmsControllerPlanOverviewTest < Redmine::ControllerTest
 
     get :index, params: { project_id: @project.id, basis_date: "2026-01-08" }
 
-    line = css_select(".evm-page > p.evm-basis").sole
-    assert line.text.start_with?("#{I18n.t(:label_basis_date)}: #{format_date(Date.new(2026, 1, 8))} ")
-    assert_select "p.evm-basis .evm-risk-baseline", text: I18n.t(:label_risk_baseline, name: "latest")
+    texts = css_select(".evm-page > .evm-basis .evm-basis-item").map { |item| item.css("span").map(&:text) }
+    assert_equal [[I18n.t(:label_basis_date), format_date(Date.new(2026, 1, 8))],
+                  [I18n.t(:label_basis_baseline), "latest"]], texts
   end
 
   def test_without_a_baseline_the_line_above_the_cards_says_none
@@ -76,7 +76,7 @@ class EvmsControllerPlanOverviewTest < Redmine::ControllerTest
 
     get :index, params: { project_id: @project.id, basis_date: "2026-01-08" }
 
-    assert_select "p.evm-basis .evm-risk-baseline", text: I18n.t(:label_risk_baseline, name: I18n.t(:label_baseline_none))
+    assert_select ".evm-basis-baseline .evm-basis-value", text: I18n.t(:label_baseline_none)
   end
 
   def test_without_a_baseline_there_are_no_variance_badges

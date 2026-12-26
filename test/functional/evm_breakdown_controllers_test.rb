@@ -25,6 +25,21 @@ module EvmBreakdownItemsContract
   end
 end
 
+# What the values of a breakdown page are based on.
+module EvmBreakdownBasisContract
+  # The basis date and the baseline are on top, also when nothing is selected yet. The project
+  # has a baseline, which these pages do not use.
+  def test_the_basis_date_and_the_baseline_are_on_top_of_the_page
+    create_baseline("Plan", Time.utc(2026, 1, 1), [[@issue1, Date.new(2026, 1, 5), Date.new(2026, 1, 9), 40.0]])
+
+    get :index, params: { project_id: @project.id, basis_date: "2026-01-08" }
+
+    assert_select ".evm-basis-date .evm-basis-value",
+                  text: ApplicationController.helpers.format_date(Date.new(2026, 1, 8))
+    assert_select ".evm-basis-baseline .evm-basis-value", text: I18n.t(:label_basis_baseline_unused)
+  end
+end
+
 # Contract shared by the four "EVM by assignee / version / tracker / parent
 # issue" pages, which are all EvmBreakdownController#index. A test class
 # including it defines:
@@ -36,6 +51,7 @@ end
 module EvmBreakdownContract
   def self.included(base)
     base.include EvmFunctionalTestSupport
+    base.include EvmBreakdownBasisContract
     base.include EvmBreakdownItemsContract
   end
 
