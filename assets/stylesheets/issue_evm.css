@@ -633,13 +633,32 @@
 .evm-page .evm-separator {
   color: var(--evm-border);
 }
-/*** the actions at the top right of the main page ***/
-.evm-page .evm-page-actions {
+/*** the links at the top right of the main page and of the sub pages: on a narrow screen the
+     links wrap, not the title at their left (250px is for the longest title of the languages).
+     On a smartphone the links have the whole width, and the title is below them. ***/
+.evm-page h2 {
+  /* a box as wide as its text: it goes below the links when it does not fit beside them */
+  display: flow-root;
+  width: max-content;
+  max-width: 100%;
+}
+.evm-page .evm-page-actions,
+.evm-page .evm-sub-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
   gap: 6px 14px;
+  max-width: calc(100% - 250px);
+}
+.evm-page .evm-sub-actions {
+  gap: 4px 10px;
+}
+@media screen and (max-width: 600px) {
+  .evm-page .evm-page-actions,
+  .evm-page .evm-sub-actions {
+    max-width: 100%;
+  }
 }
 .evm-page .evm-primary-button {
   background: var(--evm-accent);
