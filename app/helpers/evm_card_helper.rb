@@ -69,14 +69,15 @@ module EvmCardHelper
   # @param [Hash] cfg_param params (limit_* and caution_*)
   # @param [Numeric] hours hours of the unit of the table (1, or the hours of a day)
   # @param [String, nil] id id of the cell
-  # @return [String] html <td class="evm-cell-late">value</td>
+  # @return [String] html <td class="evm-cell-late">value</td> ("-" when it cannot be calculated)
   def evm_judged_cell(indicator, evm, cfg_param, hours: 1, id: nil)
     state = evm_judgement(indicator, evm.public_send(:"today_#{indicator}"), cfg_param) if evm_planned?(evm)
-    tag.td(evm.public_send(:"today_#{indicator}", hours), class: state && "evm-cell-#{state}", id: id)
+    tag.td(evm.public_send(:"today_#{indicator}", hours) || "-", class: state && "evm-cell-#{state}", id: id)
   end
 
   # Whether the values can be judged: something is planned by the basis date (PV is not 0).
-  # Before that, SPI, CPI and CR are 0.0 and SV and CV are 0, which tell nothing (not "late").
+  # Before that, there is no plan to be late against. (SPI, CPI and CR are not judged either when
+  # they cannot be calculated, see #evm_judgement.)
   #
   # @param [CalculateEvmLogic::CalculateEvm] evm EVM
   # @return [Boolean] true when PV is more than 0

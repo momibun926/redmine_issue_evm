@@ -30,14 +30,10 @@ module CalculateEvmLogic
     # the efficiency of the time utilized on the project.
     #
     # @param [Numeric] hours hours per day
-    # @return [Numeric] EV / PV on basis date
+    # @return [Numeric, nil] EV / PV on basis date. nil when PV is 0.
     def today_spi(hours = 1)
-      spi = if today_ev(hours).zero? || today_pv(hours).zero?
-              0.0
-            else
-              today_ev(hours) / today_pv(hours)
-            end
-      spi.round(2)
+      pv = today_pv(hours)
+      (today_ev(hours) / pv).round(2) unless pv.zero?
     end
 
     # Time Performance Indicator
@@ -58,23 +54,20 @@ module CalculateEvmLogic
     # the efficiency of the utilization of the resources on the project.
     #
     # @param [Numeric] hours hours per day
-    # @return [Numeric] EV / AC on basis date
+    # @return [Numeric, nil] EV / AC on basis date. nil when AC is 0.
     def today_cpi(hours = 1)
-      cpi = if today_ev(hours).zero? || today_ac(hours).zero?
-              0.0
-            else
-              today_ev(hours) / today_ac(hours)
-            end
-      cpi.round(2)
+      ac = today_ac(hours)
+      (today_ev(hours) / ac).round(2) unless ac.zero?
     end
 
     # Critical ratio
     #
     # @param [Numeric] hours hours per day
-    # @return [Numeric] SPI * CPI
+    # @return [Numeric, nil] SPI * CPI. nil when one of them cannot be calculated.
     def today_cr(hours = 1)
-      cr = today_spi(hours) * today_cpi(hours)
-      cr.round(2)
+      spi = today_spi(hours)
+      cpi = today_cpi(hours)
+      (spi * cpi).round(2) if spi && cpi
     end
 
     # To Complete Cost Performance Indicator

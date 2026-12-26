@@ -34,7 +34,7 @@ What the calculation is based on:
 | **CPI** | EV ÷ AC | Below 1 means over. 0.8 means "one hour of work produces only 0.8 hours of progress" |
 | **CR** | SPI × CPI | Combined schedule and cost performance. 1 or more is good |
 
-SV, CV, SPI, CPI and CR are judged by the thresholds of the common setting and shown by color, symbol and text on the cards and in the cells of the tables. At or below the late threshold they are **Behind** (CV and CPI: **Over budget**, CR: **At risk**); above it but below the caution threshold (`0.95` for SPI, CPI and CR, `-8` hours for SV and CV, unless you change them) they are **Slightly behind** (**Slightly over**, **Watch**). Nothing is judged before anything is planned by the status date (PV 0).
+SV, CV, SPI, CPI and CR are judged by the thresholds of the common setting and shown by color, symbol and text on the cards and in the cells of the tables. At or below the late threshold they are **Behind** (CV and CPI: **Over budget**, CR: **At risk**); above it but below the caution threshold (`0.95` for SPI, CPI and CR, `-8` hours for SV and CV, unless you change them) they are **Slightly behind** (**Slightly over**, **Watch**). Nothing is judged before anything is planned by the status date (PV 0). A value that cannot be calculated is shown as "-" and is not judged (SPI when PV is 0, CPI when AC is 0, CR in either case).
 
 ## 3. Forecasts
 
@@ -88,6 +88,6 @@ Shows SPI, CPI and CR over time, up to the basis date. Only the days on which PV
 
 ## 6. Common misreadings
 
-- **Without logged spent time, CPI is not calculated** (when AC is 0, CPI is shown as 0). When CPI is 0, ETC is also 0, and EAC equals AC.
+- **Without logged spent time, CPI is not calculated** (when AC is 0, CPI and CR are shown as "-"). When CPI is "-" or 0, ETC, EAC and VAC are "-" with every calculation method, and the chart has no line of EAC and of the AC forecast.
 - **EV hardly grows until issues are closed.** If you do not use % Done, EV jumps on the day a large issue is closed. Splitting issues into pieces of one to three days makes the chart closer to reality.
 - **Issues without estimated time add nothing to PV or EV.** If only spent time is logged on them, only AC grows and CPI goes down.

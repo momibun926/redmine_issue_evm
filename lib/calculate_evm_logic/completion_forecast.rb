@@ -7,11 +7,13 @@ module CalculateEvmLogic
     # to complete the remainder of the project.
     #
     # @param [Numeric] hours hours per day
-    # @return [Numeric] (BAC - EV) / divisor of the ETC method (see #etc_div_value). 0.0 when CPI or CR is 0.
+    # @return [Numeric, nil] (BAC - EV) / divisor of the ETC method (see #etc_div_value). nil when CPI
+    #   is 0 or cannot be calculated, whatever the method (there is no cost to forecast from), and
+    #   when the divisor is.
     def etc(hours = 1)
-      return 0.0 if today_cpi(hours).zero? || today_cr(hours).zero?
-
       div_value = etc_div_value(hours)
+      return if [today_cpi(hours), div_value].any? { |value| value.nil? || value.zero? }
+
       etc = (bac(hours) - today_ev(hours)) / div_value
       etc.round(1)
     end
@@ -21,10 +23,10 @@ module CalculateEvmLogic
     # at the end of the project.
     #
     # @param [Numeric] hours hours per day
-    # @return [Numeric] AC + ETC
+    # @return [Numeric, nil] AC + ETC. nil without ETC.
     def eac(hours = 1)
-      eac = today_ac(hours) + etc(hours)
-      eac.round(1)
+      etc = etc(hours)
+      (today_ac(hours) + etc).round(1) if etc
     end
 
     # Time estimate at completion (TEAC).
@@ -42,10 +44,10 @@ module CalculateEvmLogic
     # on the total budget at the end of the project.
     #
     # @param [Numeric] hours hours per day
-    # @return [Numeric] BAC - EAC
+    # @return [Numeric, nil] BAC - EAC. nil without EAC.
     def vac(hours = 1)
-      vac = bac(hours) - eac(hours)
-      vac.round(1)
+      eac = eac(hours)
+      (bac(hours) - eac).round(1) if eac
     end
 
     # Time Variance at Completion (TVAC)
@@ -70,6 +72,7 @@ module CalculateEvmLogic
     #
     # @return [Date, nil] End of project date. nil when there is no pace to
     #   forecast it from: work has been done, but SPI is 0 (to 2 decimals)
+    #   or cannot be calculated
     def forecast_finish_date
       # already finished project
       return @ev.max_date if format("%.1f", complete_ev) == "100.0"
@@ -81,7 +84,7 @@ module CalculateEvmLogic
       return @basis_date if @basis_date < @pv.start_date
 
       # no pace: the rest days cannot be divided by SPI
-      return if today_spi.zero?
+      return if today_spi.to_f.zero?
 
       @pv.due_date < @basis_date ? overdue_forecast_finish_date : in_progress_forecast_finish_date
     end
@@ -101,7 +104,7 @@ module CalculateEvmLogic
     # method1 is 1.0, method2 is CPI, method3 is CR (SPI * CPI). Others are CPI.
     #
     # @param [Numeric] hours hours per day
-    # @return [Numeric] divisor
+    # @return [Numeric, nil] divisor. nil when CPI or CR cannot be calculated.
     def etc_div_value(hours = 1)
       case @etc_method
       when "method1"

@@ -34,8 +34,8 @@
         <td><%= evm.today_ac %></td>
         <td><%= evm.today_sv %></td>
         <td><%= evm.today_cv %></td>
-        <td><%= evm.today_spi %></td>
-        <td><%= evm.today_cpi %></td>
+        <td><%= evm.today_spi || "-" %></td>
+        <td><%= evm.today_cpi || "-" %></td>
       </tr>
       <tr>
         <td><%= evm.bac(working_hours) %></td>
@@ -44,8 +44,8 @@
         <td><%= evm.today_ac(working_hours) %></td>
         <td><%= evm.today_sv(working_hours) %></td>
         <td><%= evm.today_cv(working_hours) %></td>
-        <td><%= evm.today_spi(working_hours) %></td>
-        <td><%= evm.today_cpi(working_hours) %></td>
+        <td><%= evm.today_spi(working_hours) || "-" %></td>
+        <td><%= evm.today_cpi(working_hours) || "-" %></td>
       </tr>
       </table>
     </div>

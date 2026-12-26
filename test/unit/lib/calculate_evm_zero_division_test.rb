@@ -12,10 +12,10 @@ class CalculateEvmZeroDivisionTest < ActiveSupport::TestCase
     FakeIssue.new(start_date, due_date, hours, 100, closed_on.in_time_zone + 3.hours, false, [])
   end
 
-  def build(issues, basis_date, costs = {})
+  def build(issues, basis_date, costs = {}, etc_method: "method2")
     CalculateEvmLogic::CalculateEvm.new(nil, issues, costs,
                                         basis_date: basis_date, working_hours: 8, forecast: true,
-                                        etc_method: "method2", exclude_holiday: false, region: nil)
+                                        etc_method: etc_method, exclude_holiday: false, region: nil)
   end
 
   def assert_no_forecast_lines(evm)
@@ -33,7 +33,7 @@ class CalculateEvmZeroDivisionTest < ActiveSupport::TestCase
   end
 
   def test_no_forecast_finish_date_when_spi_rounds_to_zero
-    evm = build(tiny_progress_issues, Date.new(2026, 1, 9))
+    evm = build(tiny_progress_issues, Date.new(2026, 1, 9), { Date.new(2026, 1, 6) => 1.0 })
 
     assert_equal 0.0, evm.today_spi
     assert_equal 0.5, evm.today_ev
@@ -41,17 +41,48 @@ class CalculateEvmZeroDivisionTest < ActiveSupport::TestCase
   end
 
   def test_no_forecast_finish_date_when_spi_rounds_to_zero_after_the_due_date
-    assert_no_forecast_lines(build(tiny_progress_issues, Date.new(2026, 1, 20)))
+    assert_no_forecast_lines(build(tiny_progress_issues, Date.new(2026, 1, 20), { Date.new(2026, 1, 6) => 1.0 }))
   end
 
-  def test_no_forecast_finish_date_when_there_is_ev_but_no_pv_yet
+  # EV 8h of BAC 16h, before anything is planned
+  def early_work_issues
     later = [Date.new(2026, 2, 2), Date.new(2026, 2, 6)]
-    issues = [open_issue(nil), closed_issue(8, Date.new(2026, 1, 6), *later), open_issue(8, *later)]
-    evm = build(issues, Date.new(2026, 1, 7))
+    [open_issue(nil), closed_issue(8, Date.new(2026, 1, 6), *later), open_issue(8, *later)]
+  end
 
-    assert_equal 0.0, evm.today_pv
-    assert_equal 8.0, evm.today_ev
+  def test_spi_and_cr_are_nil_and_no_forecast_finish_date_when_there_is_ev_but_no_pv_yet
+    evm = build(early_work_issues, Date.new(2026, 1, 7), { Date.new(2026, 1, 6) => 4.0 })
+
+    assert_equal [0.0, 8.0], [evm.today_pv, evm.today_ev]
+    assert_equal [nil, 2.0, nil], [evm.today_spi, evm.today_cpi, evm.today_cr]
+    assert_equal [nil, 2.0, nil], [evm.today_spi(8), evm.today_cpi(8), evm.today_cr(8)]
     assert_no_forecast_lines(evm)
+  end
+
+  # Only the pessimistic method divides by CR
+  def test_etc_without_cr_is_nil_only_for_the_method_that_divides_by_it
+    results = %w[method1 method2 method3].map do |method|
+      build(early_work_issues, Date.new(2026, 1, 7), { Date.new(2026, 1, 6) => 4.0 }, etc_method: method).etc
+    end
+
+    assert_equal [8.0, 4.0, nil], results
+  end
+
+  def test_cpi_and_cr_are_nil_without_spent_time_and_there_is_no_eac_to_draw
+    evm = build([open_issue(8), closed_issue(8, Date.new(2026, 1, 6))], Date.new(2026, 1, 7))
+    data = ChartDataMaker.evm_chart_data(evm)
+
+    assert_equal [nil, nil], [evm.today_cpi, evm.today_cr]
+    assert evm.today_spi.positive?
+    assert_empty data[:eac].compact
+    assert_empty data[:ac_forecast].compact
+    assert_not_empty data[:ev_forecast].compact
+  end
+
+  def test_the_ratios_are_zero_when_only_ev_is_zero
+    evm = build([open_issue(8)], Date.new(2026, 1, 7), { Date.new(2026, 1, 6) => 4.0 })
+
+    assert_equal [0.0, 0.0, 0.0], [evm.today_spi, evm.today_cpi, evm.today_cr]
   end
 
   def test_daily_eac_has_no_value_on_the_days_without_ev_and_ac

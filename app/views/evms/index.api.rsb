@@ -4,7 +4,7 @@ evm = @project_evm
 baseline = @selectable_baseline.detect { |b| b.id.to_s == @cfg_param[:baseline_id].to_s }
 working_hours = @cfg_param[:working_hours]
 # ETC, EAC, VAC and TCPI are not given once the project is finished (shown as "-" on the page).
-# TCPI and TPI are nil too when their divisor is 0.
+# A ratio is nil too when its divisor is 0, and so are ETC, EAC and VAC without CPI.
 finished = evm.finished_date.present?
 
 api.evm do

@@ -184,7 +184,7 @@ in
 4. **Home > Close & Load** puts a table of "Indicator, Hours, Days" on the sheet. To get new values, use **Data > Refresh All**.
 
 - For the values without a baseline, change `baseline = "latest"` to `baseline = "none"`. For the values of a past day, add the status date: `Query = [baseline = "latest", basis_date = "2026-11-01"]`.
-- When the project is finished, ETC, EAC, VAC and TCPI are empty (shown as "-" on the EVM tab).
+- When the project is finished, ETC, EAC, VAC and TCPI are empty (shown as "-" on the EVM tab). So are the values that cannot be calculated, such as CPI without spent time.
 - **Caution**: the API access key is saved in the workbook. Do not give a workbook with your key to others; when you share a workbook, have each person put in their own key. If a key leaks, reset it on the My account page and the old key stops working.
 
 ### From other services and scripts

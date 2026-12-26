@@ -31,6 +31,26 @@ class EvmsControllerZeroDivisionTest < Redmine::ControllerTest
     show "2026-01-08"
   end
 
+  def test_cpi_cr_and_the_forecasts_are_dashes_without_spent_time
+    create_closed_issue("Done", [Date.new(2026, 1, 5), Date.new(2026, 1, 9)], 8)
+    create_issue("Open", [Date.new(2026, 1, 5), Date.new(2026, 1, 9)], 8)
+
+    show "2026-01-07"
+
+    # CPI, CR, EAC, ETC and VAC, of the hours and of the days
+    rows = css_select("table.evm-indicator-table").first.css("tr").drop(2)
+    cells = rows.flat_map { |row| row.css("td").to_a.last(7)[1..5] }
+    texts = cells.map { |cell| cell.text.strip }
+    assert_equal ["-"] * 10, texts
+    assert_empty cells.pluck("class").compact.grep(/evm-cell/)
+    # the cards of CPI and CR show "-" without a judgement
+    %w[CPI CR].each do |name|
+      card = css_select(".evm-cards-status .evm-card").find { |c| c.at(".evm-card-name").text == name }
+      assert_equal "-", card.at(".evm-card-value").text.strip
+      assert_nil card.at(".evm-badge")
+    end
+  end
+
   def test_tcpi_is_a_dash_when_ac_has_reached_bac
     done = create_closed_issue("Done", [Date.new(2026, 1, 5), Date.new(2026, 1, 9)], 8)
     create_issue("Open", [Date.new(2026, 1, 5), Date.new(2026, 1, 9)], 8)

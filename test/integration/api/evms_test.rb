@@ -121,6 +121,23 @@ class EvmsApiTest < Redmine::ApiTest::Base
     assert_nil evm["hours"]["tcpi"]
   end
 
+  def test_the_ratios_and_the_forecasts_without_spent_time_are_null
+    TimeEntry.where(project_id: @project.id).delete_all
+
+    get evms_path(basis_date: "2026-01-08"), headers: credentials("jsmith", "jsmith")
+
+    assert_response :success
+    evm = response.parsed_body["evm"]
+    without_cpi = %w[cpi cr etc eac vac]
+    %w[hours days].each do |unit|
+      assert_in_delta 0.63, evm[unit]["spi"]
+      without_cpi.each do |key|
+        assert evm[unit].key?(key)
+        assert_nil evm[unit][key], "#{unit} #{key}"
+      end
+    end
+  end
+
   def test_xml
     get evms_path(format: "xml", basis_date: "2026-01-08", baseline: "none"), headers: credentials("jsmith")
 

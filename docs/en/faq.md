@@ -45,9 +45,9 @@ AC includes **only the time logged on the issues in the calculation**. These are
 - Time logged on the project without choosing an issue
 - Time logged on issues left out of the calculation (issues without a start date or due date)
 
-### CPI is 0, or ETC is 0
+### CPI or ETC is "-"
 
-With no spent time logged (AC is 0), CPI is 0 and so is ETC. They are calculated once spent time is logged. When EV is 0, SPI and CPI are 0 as well.
+With no spent time logged (AC is 0), CPI cannot be calculated: it is "-", and so are CR, ETC, EAC and VAC. They are calculated once spent time is logged. While EV is 0, CPI is 0 even with spent time, and ETC, EAC and VAC are "-". SPI is "-" while nothing is planned by the status date (PV is 0).
 
 ### I set % Done, but EV did not grow
 

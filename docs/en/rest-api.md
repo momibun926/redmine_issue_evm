@@ -55,6 +55,6 @@ curl -H "X-Redmine-API-Key: <API access key>" "https://redmine.example.com/proje
 * `hours` is in hours, `days` in person-days (divided by `working_hours`, the "Basis hours of day" of the common setting).
 * `ev_state`: `no_work` (no finished issues), `progress` or `finished`. `plan_state`: `before_plan`, `within_duration` or `overdue`.
 * When the project is finished (`finished_date` is given), `etc`, `eac`, `vac`, `tcpi`, `teac` and `tvac` are `null` ("-" on the page).
-* A value that cannot be calculated because its divisor is 0 is `null` too ("-" on the page): `tcpi` when AC equals BAC, `tpi` when the project was finished before its planned start date (`at` is 0).
+* A value that cannot be calculated because its divisor is 0 is `null` too ("-" on the page): `spi` when PV is 0, `cpi` when AC is 0, `cr` in either case, `etc`, `eac` and `vac` when `cpi` is `null` or 0, `tcpi` when AC equals BAC, `tpi` when the project was finished before its planned start date (`at` is 0).
 * When there are no issues to calculate, `no_data` is `true` and there are no values such as `hours`.
 * Errors (status 422, `{"errors": [...]}`): `baseline` other than `latest` or `none`, `basis_date` that is not a date, or no common setting in the project.

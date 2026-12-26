@@ -151,10 +151,10 @@ module ChartDataMaker
   # @param [CalculateEvmLogic::CalculateEvm] evm evm object
   # @param [Numeric] today_value value on the basis date
   # @param [Date, nil] finish_date forecast finish date
-  # @param [Numeric] finish_value value on the forecast finish date
-  # @return [Hash{Date => Numeric}] date => value, empty (no line) without a forecast finish date
+  # @param [Numeric, nil] finish_value value on the forecast finish date
+  # @return [Hash{Date => Numeric}] date => value, empty (no line) without a forecast finish date or a value on it
   def forecast_line(evm, today_value, finish_date, finish_value)
-    return {} if finish_date.nil?
+    return {} if finish_date.nil? || finish_value.nil?
 
     { evm.basis_date => today_value, finish_date => finish_value }
   end

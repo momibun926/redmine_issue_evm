@@ -55,6 +55,6 @@ curl -H "X-Redmine-API-Key: <APIアクセスキー>" "https://redmine.example.co
 * `hours` は時間、`days` は人日（共通設定の「一日の基準時間」`working_hours` で割った値）。
 * `ev_state`: `no_work`（完了したチケットなし）、`progress`、`finished`。`plan_state`: `before_plan`（計画前）、`within_duration`（計画期間中）、`overdue`（期日超過）。
 * プロジェクトが完了している（`finished_date` がある）ときは、`etc`・`eac`・`vac`・`tcpi`・`teac`・`tvac` は `null`（画面では「-」）。
-* 分母が 0 で計算できない値も `null` です（画面では「-」）。`tcpi` は AC が BAC と同じとき、`tpi` は予定開始日より前に完了して `at` が 0 のときです。
+* 分母が 0 で計算できない値も `null` です（画面では「-」）。`spi` は PV が 0 のとき、`cpi` は AC が 0 のとき、`cr` はそのどちらかのとき、`etc`・`eac`・`vac` は `cpi` が `null` か 0 のとき、`tcpi` は AC が BAC と同じとき、`tpi` は予定開始日より前に完了して `at` が 0 のときです。
 * 計算対象のチケットがないときは `no_data` が `true` で、`hours` などの値はありません。
 * エラー（ステータス 422、`{"errors": [...]}`）: `baseline` が `latest`・`none` 以外、`basis_date` が日付でない、プロジェクトに共通設定がない。

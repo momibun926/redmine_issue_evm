@@ -95,12 +95,18 @@ class CalculateEvmScenariosTest < ActiveSupport::TestCase
     assert_equal 12.0, evm.etc
   end
 
-  def test_etc_is_zero_when_there_is_nothing_to_divide_by
-    # no work done and no cost yet -> CPI is 0, so ETC/EAC are reported as 0
-    evm = build(in_progress_issue(0, []), Date.new(2026, 1, 3), {})
+  def test_etc_eac_vac_are_nil_without_cpi_whatever_the_method
+    %w[method1 method2 method3].each do |method|
+      # no cost yet: CPI cannot be calculated; cost but no work done: CPI is 0
+      no_cost = build(in_progress_issue, Date.new(2026, 1, 3), {}, method)
+      no_work = build(in_progress_issue(0, []), Date.new(2026, 1, 3), @costs, method)
 
-    assert_equal 0.0, evm.etc
-    assert_equal 0.0, evm.eac
+      assert_equal [nil, 0.0], [no_cost.today_cpi, no_work.today_cpi]
+      [no_cost, no_work].each do |evm|
+        assert_equal [nil, nil, nil], [evm.etc, evm.eac, evm.vac], method
+        assert_equal [nil, nil, nil], [evm.etc(8), evm.eac(8), evm.vac(8)], method
+      end
+    end
   end
 
   # ---- forecast_finish_date / delay --------------------------------------

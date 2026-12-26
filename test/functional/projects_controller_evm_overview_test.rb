@@ -38,6 +38,16 @@ class ProjectsControllerEvmOverviewTest < Redmine::ControllerTest
     assert_empty evm_heading.css("a.icon-zoom-in")
   end
 
+  def test_ratios_that_cannot_be_calculated_are_dashes
+    TimeEntry.where(project_id: @project.id).delete_all
+
+    get :show, params: { id: @project.id }
+
+    rows = css_select("div.issues.box table.evm-indicator-table tr").drop(1)
+    last_cells = rows.map { |row| row.css("td").last.text }
+    assert_equal ["-", "-"], last_cells
+  end
+
   private
 
   # The boxes of Redmine have a link of the same kind, so the heading of the EVM box is looked up.
