@@ -77,7 +77,7 @@ class EvmincompletesControllerTest < Redmine::ControllerTest
     get :index, params: { project_id: @project.id, basis_date: "2026-01-13", baseline_id: baseline.id }
 
     assert_equal({ overdue: [], not_started: [@issue1.id] }, listed_risk_issue_ids)
-    assert_select ".evm-basis-baseline .evm-basis-value", text: "Plan"
+    assert_select ".evm-basis-baseline strong", text: "Plan"
   end
 
   # An issue without a due date is due on the date of its version, and the baseline holds that date.
@@ -115,8 +115,8 @@ class EvmincompletesControllerTest < Redmine::ControllerTest
   def test_without_baselines_the_page_says_none
     get :index, params: { project_id: @project.id, basis_date: "2026-01-20" }
 
-    assert_select ".evm-basis-date .evm-basis-value", text: ApplicationController.helpers.format_date(Date.new(2026, 1, 20))
-    assert_select ".evm-basis-baseline .evm-basis-value", text: I18n.t(:label_baseline_none)
+    assert_select ".evm-basis-date strong", text: ApplicationController.helpers.format_date(Date.new(2026, 1, 20))
+    assert_select ".evm-basis-baseline strong", text: I18n.t(:label_baseline_none)
   end
 
   def test_a_baseline_of_another_project_is_not_found

@@ -59,24 +59,35 @@ class EvmsControllerPlanOverviewTest < Redmine::ControllerTest
     end
   end
 
-  # On top of the page, also while the options are closed
-  def test_the_basis_date_and_the_baseline_are_above_the_cards
+  # On the right of the title of the page, also while the options are closed
+  def test_the_basis_date_and_the_baseline_are_beside_the_title
     create_evm_setting
     create_latest_baseline
 
     get :index, params: { project_id: @project.id, basis_date: "2026-01-08" }
 
-    texts = css_select(".evm-page > .evm-basis .evm-basis-item").map { |item| item.css("span").map(&:text) }
-    assert_equal [[I18n.t(:label_basis_date), format_date(Date.new(2026, 1, 8))],
-                  [I18n.t(:label_basis_baseline), "latest"]], texts
+    date = format_date(Date.new(2026, 1, 8))
+    assert_equal ["#{I18n.t(:label_basis_date)}: #{date}", "#{I18n.t(:label_basis_baseline)}: latest"],
+                 css_select(".evm-page h2 > .evm-basis > .evm-basis-item").map(&:text)
   end
 
-  def test_without_a_baseline_the_line_above_the_cards_says_none
+  # The style sheet cuts a long name: all of it is in the title attribute
+  def test_the_whole_name_of_the_baseline_is_in_the_title_attribute
+    create_evm_setting
+    name = "Re-plan after the change of the scope " * 5
+    create_latest_baseline.update!(subject: name.strip)
+
+    get :index, params: { project_id: @project.id, basis_date: "2026-01-08" }
+
+    assert_equal name.strip, css_select("h2 .evm-basis-baseline").first["title"]
+  end
+
+  def test_without_a_baseline_the_title_says_none
     create_evm_setting
 
     get :index, params: { project_id: @project.id, basis_date: "2026-01-08" }
 
-    assert_select ".evm-basis-baseline .evm-basis-value", text: I18n.t(:label_baseline_none)
+    assert_select ".evm-basis-baseline strong", text: I18n.t(:label_baseline_none)
   end
 
   def test_without_a_baseline_there_are_no_variance_badges

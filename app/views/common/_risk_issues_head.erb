@@ -1,5 +1,5 @@
-<%# The head of a page of the issues that the totals of SV and CV can hide: the page, what it lists,
-    the basis date and the baseline (the plan of the baseline judges the issues). %>
+<%# The head of a page of the issues that the totals of SV and CV can hide: the title
+    with the basis date and the baseline (its plan judges the issues), the page, and what it lists. %>
+<%= evm_title(@basis_date, baseline: baseline&.subject) %>
 <h3><%= l(heading) %></h3>
 <p class="evm-note"><%= l(text) %></p>
-<%= evm_basis(@basis_date, baseline: baseline&.subject) %>

@@ -1,7 +1,7 @@
 <div class="evm-page">
 <% evm_html_title(:label_nav_parent_hours) %>
 <section>
-  <h2><%= l(:title_evm_tab) %></h2>
+  <%= evm_title(@list_values.basis_date) %>
   <section>
     <h3><%= l(:subtitle_evm_parent_hours) %></h3>
     <p><%= l(:text_parent_hours_explanation) %></p>
@@ -10,7 +10,7 @@
         <strong><%= parent_hours_text(@parent_hours) %></strong>
       </p>
     <% end %>
-    <%= render partial: "/common/issue_list_notes", locals: { values: @list_values, show_basis_date: true } %>
+    <%= render partial: "/common/issue_list_notes", locals: { values: @list_values } %>
     <%= evm_issue_list_form do %>
       <%= render partial: "/common/issue_list", locals: { issues: @parent_issues, values: @list_values } %>
     <% end %>

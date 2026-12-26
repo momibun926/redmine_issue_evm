@@ -43,10 +43,9 @@
   <% end %>
 <% end %>
 <%# view option %>
-<%= render partial: "/common/option_field" %>
+<%= render partial: "/common/option_field", locals: { baseline_name: @baseline&.subject } %>
 <%# contents %>
 <section>
-  <%= evm_basis(cfg_param[:basis_date], baseline: @baseline&.subject) %>
   <%= display_no_data(cfg_param[select_field]) %>
   <% if evm_data.present? && !cfg_param[:display_chart] %>
     <h4><%= l(:subtitle_evm_indicator) %></h4>

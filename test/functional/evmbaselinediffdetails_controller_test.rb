@@ -33,7 +33,7 @@ class EvmbaselinediffdetailsControllerTest < Redmine::ControllerTest
   def test_the_baseline_of_the_comparison_is_named_on_top_of_the_page
     get :index, params: { project_id: @project.id, baseline_id: @baseline.id }
 
-    assert_select ".evm-basis-baseline .evm-basis-value", text: @baseline.subject
+    assert_select ".evm-basis-baseline strong", text: @baseline.subject
   end
 
   # The dates and the estimated hours of a modified issue read the same way: the baseline, then now.

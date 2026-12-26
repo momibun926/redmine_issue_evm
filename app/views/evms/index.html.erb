@@ -25,9 +25,8 @@
     <%= evm_baseline_option(:evmbaseline_id, @selectable_baseline, @cfg_param[:baseline_id]) %>
   <% end %>
   <%# view option %>
-  <%= render partial: "/common/option_field"%>
-  <%# the basis date and the baseline of the values, also when the options are closed %>
-  <%= evm_basis(@cfg_param[:basis_date], baseline: baseline_subject(@selectable_baseline, @cfg_param[:baseline_id])) %>
+  <%= render partial: "/common/option_field",
+             locals: { baseline_name: baseline_subject(@selectable_baseline, @cfg_param[:baseline_id]) } %>
   <%# the explanation of the terms (the button at the top right opens it) %>
   <%= render partial: "/evms/explanation" %>
   <%# plan overview %>

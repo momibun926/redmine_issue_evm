@@ -120,7 +120,7 @@ module EvmBreakdownBaselineContract
 
   # The basis date and the name of the baseline on top of the page
   def shown_basis
-    css_select(".evm-basis .evm-basis-value").map(&:text)
+    css_select("h2 .evm-basis strong").map(&:text)
   end
 end
 

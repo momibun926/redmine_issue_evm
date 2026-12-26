@@ -24,6 +24,12 @@
   color: inherit;
   text-decoration: none;
 }
+/* the whole name of the baseline: it cannot be looked up on paper */
+.evm-page .evm-basis-item {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
 /* the first page: the cards */
 .evm-page .evm-section {
   margin: 8px 0 12px;

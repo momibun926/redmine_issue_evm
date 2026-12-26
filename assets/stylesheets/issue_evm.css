@@ -168,38 +168,36 @@
   color: red;
 }
 
-/*** the basis date and the baseline on top of the pages: a tag each, the name in white on the
-     color of the plugin, the value in bold ***/
+/*** the basis date and the baseline, on the right of the title of the pages. A long name of a
+     baseline is cut (the title attribute has all of it) ***/
+.evm-page .evm-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 20px;
+}
 .evm-page .evm-basis {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 10px;
-  margin: 10px 0 14px;
+  gap: 0 16px;
+  min-width: 0;
+  color: var(--evm-text);
+  font-size: 14px;
+  font-weight: 400;
 }
 .evm-page .evm-basis-item {
-  display: inline-flex;
-  max-width: 100%;
+  max-width: 380px;
   overflow: hidden;
-  border: 1px solid var(--evm-accent);
-  border-radius: 8px;
-  background: var(--evm-surface);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.evm-page .evm-basis-name {
-  flex: none;
-  display: flex;
-  align-items: center;
-  padding: 5px 10px;
-  background: var(--evm-accent);
-  color: var(--evm-on-accent);
-  font-size: 12px;
-  font-weight: 700;
-}
-.evm-page .evm-basis-value {
-  padding: 5px 12px;
-  color: var(--evm-text);
-  font-size: 15px;
-  font-weight: 700;
-  overflow-wrap: anywhere;
+/* a phone has no mouse to see the title attribute with: the whole name, on as many lines as it takes */
+@media screen and (max-width: 600px) {
+  .evm-page .evm-basis-item {
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
 }
 
 /*** for the issue lists: fixed widths, so that the columns of the lists of a page line up.

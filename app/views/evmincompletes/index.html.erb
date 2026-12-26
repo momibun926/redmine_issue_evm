@@ -3,7 +3,6 @@
 <%# contextual %>
 <%= render partial: "/common/contextual", locals: { project: @project, cfg_param: @cfg_param, switch: true } %>
 <section>
-  <h2><%= l(:title_evm_tab) %></h2>
   <%= render partial: "/common/risk_issues_head",
              locals: { heading: :label_nav_incomplete, text: :text_incomplete_issues, baseline: @baseline } %>
   <%= render partial: "/common/issue_list_notes", locals: { values: @list_values } %>
