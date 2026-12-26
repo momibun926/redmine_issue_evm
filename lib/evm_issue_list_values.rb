@@ -60,12 +60,15 @@ class EvmIssueListValues
 
   private
 
+  # @param [Project] project project
+  # @return [Boolean] true when a role of the user in the project views the spent time of all users
   def views_all_time_entries?(project)
     @user.allowed_to?(:view_time_entries, project) do |role, _user|
       role.time_entries_visibility == "all"
     end
   end
 
+  # Load what the lists show of the issues, once for all of them.
   def preload_issues
     return if @issues.empty?
 

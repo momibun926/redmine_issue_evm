@@ -53,7 +53,7 @@ When a later version of the plugin adds a migration, run `redmine:plugins:migrat
 
 ## 3. Run the tests
 
-All of them, the same way as GitHub Actions (about 600 tests; a few minutes):
+All of them, the same way as GitHub Actions (about 680 tests; a few minutes):
 
 ```
 RAILS_ENV=test bundle exec ruby -Itest -e 'Dir["plugins/redmine_issue_evm/test/**/*_test.rb"].sort.each { |f| require File.expand_path(f) }'

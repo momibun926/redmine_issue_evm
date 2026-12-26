@@ -10,9 +10,8 @@
 # selected, the start date, due date and estimated hours of an issue in it
 # are those of the baseline, as in the PV.
 #
-#   overdue         not finished, due before the basis date (as the
-#                   incomplete issues page counts the overdue ones):
-#                   the estimated hours
+#   overdue         not finished, due before the basis date (an issue due on
+#                   the basis date is not late yet): the estimated hours
 #   not_started     not finished and not overdue, started on or before the
 #                   basis date, but its status on the basis date is still the
 #                   default status of its tracker: the estimated hours

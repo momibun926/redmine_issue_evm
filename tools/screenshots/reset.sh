@@ -1,6 +1,6 @@
 #!/bin/bash
 # Makes the database of the Redmine that the screenshots are taken from again, with the sample
-# data, and starts the server. See tools/screenshots/README.md (it is not for a Redmine with
+# data, and starts the server. See tools/README.md (it is not for a Redmine with
 # data of your own: everything in the database is deleted).
 set -e
 cd "${REDMINE_ROOT:?set REDMINE_ROOT to the Redmine the screenshots are taken from}"

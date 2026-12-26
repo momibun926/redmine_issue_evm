@@ -16,6 +16,8 @@ words:
   - bordercolor
   - calcetc
   - chartjs
+  - colgroup
+  - contextmenu
   - cputime
   - cwday
   - cweek
@@ -48,9 +50,11 @@ words:
   - givable
   - gteq
   - hajime
+  - hascontextmenu
   - hotwired
   - hrefs
   - importmap
+  - incompletes
   - isready
   - issuelist
   - issuevm

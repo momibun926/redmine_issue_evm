@@ -47,7 +47,7 @@
 
 ## 3. テストを動かす
 
-全部（GitHub Actions と同じ方法。約600件、数分かかります）:
+全部（GitHub Actions と同じ方法。約680件、数分かかります）:
 
 ```
 RAILS_ENV=test bundle exec ruby -Itest -e 'Dir["plugins/redmine_issue_evm/test/**/*_test.rb"].sort.each { |f| require File.expand_path(f) }'

@@ -185,8 +185,8 @@ A solid line is a relation declared in the models; a dotted line is an id the ta
 
 ### evmsettings: the common setting of a project
 
-One record per project (read with `Evmsetting.find_by(project_id:)`; the database does not enforce
-it). The EVM pages need it: without it, the main page goes to the setting page.
+One record per project (read with `Evmsetting.find_by(project_id:)`; a validation of the model and
+the unique index on `project_id` of migration 012 keep it so). The EVM pages need it: without it, the main page goes to the setting page.
 
 | Column | Meaning |
 | --- | --- |
