@@ -62,12 +62,6 @@ ja:
   indicator_bac: BAC
   indicator_due_date: プロジェクトの期限
   indicator_schedule: スケジュール
-  progress: 作業中です
-  finished: プロジェクトは完了しています
-  overdue: 期日を過ぎています
-  no_work: 完了しているタスクがありません
-  before_plan: プジェクト開始日前です
-  within_duration: プロジェクト期間内です
   more_difference_details: "ベースラインとの差異を確認"
 
   # Indicator table header

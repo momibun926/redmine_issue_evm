@@ -632,8 +632,10 @@
 /*** the actions at the top right of the main page ***/
 .evm-page .evm-page-actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 14px;
+  justify-content: flex-end;
+  gap: 6px 14px;
 }
 .evm-page .evm-primary-button {
   background: var(--evm-accent);

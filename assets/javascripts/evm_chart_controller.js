@@ -4,7 +4,7 @@
 // app/javascript/controllers/reports/details_controller.js): a Stimulus
 // controller that reads its data from a <template> as JSON and loads
 // Chart.js lazily from Redmine's importmap. The markup is made by
-// CommonHelper#evm_chart_tag:
+// EvmChartHelper#evm_chart_tag:
 //
 //   <div data-controller="evm-chart" data-evm-chart-kind-value="project">
 //     <template data-evm-chart-target="data">{"labels": [...], "series": {...}, ...}</template>

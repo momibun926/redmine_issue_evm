@@ -58,7 +58,7 @@ module EvmsHelper
   # @return [String] html
   def plan_overview_cards(project_evm, project_metrics, cfg_param)
     cards = %i[bac pv ev ac].map { |name| plan_value_card(name, project_evm, cfg_param) }
-    tag.div(safe_join([project_period_card(project_evm, project_metrics)] + cards), class: "evm-cards evm-cards-plan")
+    tag.div(safe_join([project_period_card(project_metrics)] + cards), class: "evm-cards evm-cards-plan")
   end
 
   # A card of BAC, PV, EV or AC.
@@ -75,17 +75,15 @@ module EvmsHelper
   end
 
   # The card of the project period: the planned dates, the days to the due
-  # date, the target issues and the state of the project.
+  # date and the target issues.
   #
-  # @param [CalculateEvmLogic::CalculateEvm] project_evm EVM of the project
   # @param [Hash] project_metrics IssueDataFetcher#project_metrics
   # @return [String] html
-  def project_period_card(project_evm, project_metrics)
+  def project_period_card(project_metrics)
     tag.div(class: "evm-card evm-card-period") do
       safe_join([tag.div(tag.span(l(:indicator_duration), class: "evm-card-name"), class: "evm-card-head"),
                  tag.div(project_period_text(project_metrics), class: "evm-card-value evm-card-value-text"),
-                 tag.div(project_period_sub(project_metrics), class: "evm-card-sub"),
-                 tag.div(project_state_text(project_evm, project_metrics), class: "evm-card-sub")])
+                 tag.div(project_period_sub(project_metrics), class: "evm-card-sub")])
     end
   end
 
@@ -101,13 +99,6 @@ module EvmsHelper
     [l(:label_days_to_due, count: project_metrics[:due_date_difference]),
      l(:label_target_issues, target: project_metrics[:target_issue_ids],
                              total: project_metrics[:total_issue_ids])].join(" · ")
-  end
-
-  # @param [CalculateEvmLogic::CalculateEvm] project_evm EVM of the project
-  # @param [Hash] project_metrics IssueDataFetcher#project_metrics
-  # @return [String] the state of the project, and the finished date
-  def project_state_text(project_evm, project_metrics)
-    [project_status(project_metrics[:state]), format_date(project_evm.finished_date)].compact_blank.join(" ")
   end
 
   # The thresholds of late of SPI, CPI and CR, for the performance chart
@@ -146,14 +137,5 @@ module EvmsHelper
   def signed_number(value)
     number = (value.to_f % 1).zero? ? value.to_i : value.to_f
     number.positive? ? "+#{number}" : number.to_s
-  end
-
-  # project status
-  #
-  # @param [Array<Symbol>] status status of EV and status of PV
-  #   (locale keys, see CalculateEvmLogic::CalculateEvm#project_state)
-  # @return [String] Project status, the names joined with ","
-  def project_status(status)
-    l(status).join(",")
   end
 end

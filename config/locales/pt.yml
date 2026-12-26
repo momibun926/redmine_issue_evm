@@ -60,12 +60,6 @@ pt:
   indicator_bac: BAC
   indicator_due_date: Data de vencimento do projecto
   indicator_schedule: Cronograma
-  progress: Trabalho em curso
-  finished: Acabado
-  overdue: Vencido
-  no_work: Nenhuma questão acabada
-  before_plan: Antes da data de início do projecto
-  within_duration: Dentro do período do projecto
   more_difference_details: "Verificar a diferença com a linha de base"
 
   # Indicator table header

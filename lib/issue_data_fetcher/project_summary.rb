@@ -121,16 +121,15 @@ module IssueDataFetcher
       }
     end
 
-    # Plan, actual start date and state of the project.
+    # Plan and actual start date of the project.
     #
     # @param [CalculateEvmLogic::CalculateEvm] evm EVM calculation of the project
-    # @return [Hash] plan start date, plan due date, actual start date, state and rest days to due date
+    # @return [Hash] plan start date, plan due date, actual start date and rest days to due date
     def plan_metrics(evm)
       {
         plan_start_date: evm.pv.start_date,
         plan_due_date: evm.pv.due_date,
         actual_start_date: [evm.ac.min_date, evm.ev.min_date].min,
-        state: evm.project_state,
         # Rest days to due date
         due_date_difference: evm.pv.rest_days
       }

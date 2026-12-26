@@ -69,10 +69,13 @@ module EvmCardHelper
   # @param [Hash] cfg_param params (limit_* and caution_*)
   # @param [Numeric] hours hours of the unit of the table (1, or the hours of a day)
   # @param [String, nil] id id of the cell
+  # @yieldparam [Numeric, nil] value the value in the unit of the table (block: to format it)
   # @return [String] html <td class="evm-cell-late">value</td> ("-" when it cannot be calculated)
   def evm_judged_cell(indicator, evm, cfg_param, hours: 1, id: nil)
     state = evm_judgement(indicator, evm.public_send(:"today_#{indicator}"), cfg_param) if evm_planned?(evm)
-    tag.td(evm.public_send(:"today_#{indicator}", hours) || "-", class: state && "evm-cell-#{state}", id: id)
+    value = evm.public_send(:"today_#{indicator}", hours)
+    value = yield(value) if block_given?
+    tag.td(value || "-", class: state && "evm-cell-#{state}", id: id)
   end
 
   # Whether the values can be judged: something is planned by the basis date (PV is not 0).

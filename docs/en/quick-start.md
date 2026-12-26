@@ -71,7 +71,7 @@ When you open the EVM tab, it shows the values as of today. Look at these first:
 | --- | --- |
 | **SPI** and **SV** (cards of "Status against the plan") | Below 1 (SPI) or below 0 (SV) means behind schedule. The card says **Slightly behind** or **Behind** by color, symbol and text |
 | **CPI** and **CV** (same cards) | Below 1 (CPI) or below 0 (CV) means the work is taking more time than planned. The card says **Slightly over** or **Over budget** |
-| **Project period** (card of "Plan overview") | The overall state, such as "Within the project period" or "Over due date" |
+| **Project period** (card of "Plan overview") | The planned start and due dates, the days left to the due date, and the number of the issues in the calculation |
 | **The four rows below the cards of SV and CV** (Overdue, not finished and so on) | Delays and overruns that the totals offset and hide. Even when the card says on track, a row that stands out needs a look. The name of a row opens the list of its issues |
 | **Issues not started or not finished** and **Issues over estimate** (links below the cards of "Status against the plan") | Issues past their due date and not finished or past their start date and not started, and issues over their estimate: the place to start looking for the cause of a delay |
 

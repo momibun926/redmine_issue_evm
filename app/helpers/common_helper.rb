@@ -4,10 +4,8 @@
 module CommonHelper
   include EvmBreakdownHelper
   include EvmCardHelper
+  include EvmChartHelper
   include EvmIssueListHelper
-
-  # Series of the charts named with words (see #evm_chart_series_labels).
-  EVM_CHART_WORD_SERIES = %i[pv_baseline eac_daily ac_forecast ev_forecast pv_daily].freeze
 
   # The breakdown pages: controller => [label, icon, sprite of the plugin?]
   BREAKDOWN_NAV = { evmversions: [:label_nav_version, "package", nil],
@@ -135,40 +133,6 @@ module CommonHelper
     tag.p(l(:label_no_data), class: "nodata") if no_data.blank?
   end
 
-  # A chart drawn by the evm-chart Stimulus controller
-  # (assets/javascripts/evm_chart_controller.js), the same way as the charts
-  # of Redmine itself: the data is in a template, as JSON.
-  #
-  # @param [String] kind "project", "basic", "assignee" or "performance"
-  # @param [Hash] data labels, series and the options of the kind of chart
-  # @return [String] html
-  def evm_chart_tag(kind, data)
-    data = data.merge(seriesLabels: evm_chart_series_labels)
-    tag.div(class: "evm-chart", data: { controller: "evm-chart", evm_chart_kind_value: kind }) do
-      tag.template(data.to_json, data: { evm_chart_target: "data" }) +
-        tag.canvas(width: 900, height: 200, data: { evm_chart_target: "canvas" })
-    end
-  end
-
-  # Names of the series in the legend of the charts that are words, not
-  # abbreviations (PV, EV, AC, BAC, EAC, SPI, CPI and CR stay as they are).
-  #
-  # @return [Hash] key of the series => name
-  def evm_chart_series_labels
-    EVM_CHART_WORD_SERIES.index_with { |key| l(:"label_chart_#{key}") }
-  end
-
-  # Data of a chart of EVM values (see #evm_chart_tag).
-  #
-  # @param [Hash] chart_data labels and series (see ChartDataMaker.evm_chart_data)
-  # @param [Date] basis_date date of the vertical line: the finished date, or the basis date
-  # @param [Date, nil] finished_date finished date of the project, if finished
-  # @return [Hash] data
-  def evm_chart_data(chart_data, basis_date, finished_date)
-    { labels: chart_data[:labels], series: chart_data.except(:labels),
-      basisDate: (finished_date || basis_date).to_date.iso8601, basisDateLabel: basis_date_label(finished_date) }
-  end
-
   # A cell of a forecast value: "-" when the project is finished (it has no forecast)
   # or when the value cannot be calculated.
   #
@@ -178,14 +142,6 @@ module CommonHelper
   def forecast_value_finished(finished_date, evm_value)
     value = finished_date.nil? ? evm_value : nil
     tag.td(value || "-")
-  end
-
-  # Label of the basis date line on the charts
-  #
-  # @param [Date, nil] finished_date project finished date
-  # @return [String] label name, "Basis date" or "Finished date"
-  def basis_date_label(finished_date)
-    finished_date.nil? ? l(:label_basis_date) : l(:label_finished_date)
   end
 
   # Unit of the ES values, shown below the ES table

@@ -54,6 +54,8 @@ class EvmsControllerPlanOverviewTest < Redmine::ControllerTest
     assert_select ".evm-card-period" do
       assert_select ".evm-card-value", text: /#{Regexp.escape(format_date(Date.new(2026, 1, 5)))}/
       assert_select ".evm-card-sub", text: /#{Regexp.escape(I18n.t(:label_target_issues, target: 2, total: 2))}/
+      # no state of the project ("Work in progress" and so on)
+      assert_select ".evm-card-sub", 1
     end
   end
 

@@ -43,6 +43,16 @@ class EvmChartsTest < Redmine::ControllerTest
     assert_equal I18n.t(:label_basis_date), data["basisDateLabel"]
   end
 
+  def test_the_charts_have_a_text_for_screen_readers
+    get :index, params: { project_id: @project.id, basis_date: "2026-01-08" }
+
+    texts = css_select(".evm-chart canvas[role=img]").pluck("aria-label")
+    first, last, basis_date = [5, 19, 8].map { |day| ApplicationController.helpers.format_date(Date.new(2026, 1, day)) }
+    assert_equal "#{I18n.t(:subtitle_evm_chart_main)}, #{first} – #{last}, #{I18n.t(:label_basis_date)}: #{basis_date}",
+                 texts.first
+    assert texts.last.start_with?("#{I18n.t(:subtitle_evm_chart_performance)}, ")
+  end
+
   def test_the_performance_chart_has_spi_cpi_and_cr
     get :index, params: { project_id: @project.id, basis_date: "2026-01-08" }
 

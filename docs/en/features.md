@@ -55,7 +55,7 @@ The page has three parts; the **?** mark next to the heading of each part explai
 
 | Item | Content |
 | --- | --- |
-| Project period (the first card) | Planned start date to due date, the days left to the due date, the target issues (in the calculation / all), and the state of the project (Work in progress, Finished, Over due date, ...) with the finished date |
+| Project period (the first card) | Planned start date to due date, the days left to the due date, and the target issues (in the calculation / all). When the project is finished, the finished date is at the vertical line of the chart |
 | BAC / PV / EV / AC | Cards of the values as of the status date. The EV card also shows the completion rate |
 | Baseline variance | Changed / Not changed for BAC, the due date of the project and the schedule, against the baseline in use. A change of BAC shows its amount (for example `+40 h (+5 days)`), a change of the due date the days it moved (working days when the non-working days are excluded) and the dates. When any of them has changed, the band has the color of "late" and a warning icon at its left (see "When you use baselines" below). Without a baseline: "There is no baseline" (to those who have a permission of the baselines) |
 | Review the plan (the row of links) | **Exclude issues** (with their count), **Check the variance from the baseline** (the variance details), **New Baseline** and **Baseline history** (these two with their permission) |
@@ -87,7 +87,7 @@ The dialog that **Explanation** at the top right opens.
 
 ## Versions / Assignees / Parent issues / Trackers
 
-Shows the EVM values (BAC, % Complete, PV, EV, AC, SV, CV, SPI, CPI, CR) of the chosen items in one table, a row for each item, so that the items can be compared. The values are in the **Unit of the large values** of the common setting (hours or days; the unit is written below the table), and the table can be copied into a spreadsheet as it is. The cells of SV, CV, SPI, CPI and CR are in the colors of the judgement of the cards of the main page (SV and CV judged in hours; no color for an item with PV 0). With the option **Show the EVM chart**, each item is shown on its own instead, with its table and its chart. Baselines are not used; the values come from the current issues.
+Shows the EVM values (BAC, % Complete, PV, EV, AC, SV, CV, SPI, CPI, CR) of the chosen items in one table, a row for each item, so that the items can be compared. The values are in the **Unit of the large values** of the common setting (hours or days; the unit is written below the table), and the table can be copied into a spreadsheet as it is. The cells of SV, CV, SPI, CPI and CR are in the colors of the judgement of the cards of the main page (SV and CV judged in hours; no color for an item with PV 0), and SPI, CPI and CR have two decimals. With the option **Show the EVM chart**, each item is shown on its own instead, with its table and its chart. Baselines are not used; the values come from the current issues.
 
 - **Versions**: calculated from the issues of this project (and its subprojects) with that target version. For a version that another project shares, the issues of the other projects are not included.
 - **Assignees**: calculated for each assignee. Issues with no assignee are grouped as "no assigned". The chart (when shown) has the estimated working hours per day and a line for "Basis hours of day".
@@ -141,7 +141,7 @@ When you work with baselines, **making the baseline again whenever the plan chan
 
 Without it:
 
-- BAC (the plan of the baseline) and EV (the work done on the issues now) do not match. EV grows with the issues added after the baseline, and the project can be shown as finished while issues are still open
+- BAC (the plan of the baseline) and EV (the work done on the issues now) do not match. EV grows with the issues added after the baseline, and the project can be treated as finished while issues are still open (ETC, EAC, VAC and TCPI are "-", and the vertical line of the chart is at the finished date)
 - The hidden delays and overruns (the rows below the cards and their lists) are judged with the start dates, due dates and estimated time of the baseline. When they differ from the plan now, an issue can be shown late when it is not, or the other way round
 
 When the band "Baseline variance" of the main page has the color of "late" and a warning icon, the plan differs from the baseline. Look at it with **Check the variance from the baseline**, and correct it.

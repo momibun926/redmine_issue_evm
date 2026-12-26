@@ -26,6 +26,7 @@ class EvmVersionsTablesTest < Redmine::ControllerTest
                  rows[0].css("th").map(&:text).values_at(0, 1, 3, 4, 5)
     assert_equal %w[40.0 32.0 20.0 16.0], rows[1].css("td").map(&:text).values_at(1, 3, 4, 5)
     assert_match(/Release 1\z/, rows[1].at_css("td.evm-item-name").text)
+    rows[1].css("td").to_a.last(3).each { |cell| assert_match(/\A\d+\.\d\d\z/, cell.text) }
     assert_select "p.evm-value-unit", text: I18n.t(:text_values_in_unit, unit: I18n.t(:label_display_unit_hour))
   end
 

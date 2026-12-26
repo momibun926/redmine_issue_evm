@@ -41,7 +41,7 @@
     <td><%= evm.today_ev(hours) %></td>
     <td><%= evm.today_ac(hours) %></td>
     <% %i[sv cv spi cpi cr].each do |indicator| %>
-      <%= evm_judged_cell(indicator, evm, cfg_param, hours: hours) %>
+      <%= evm_breakdown_cell(indicator, evm, cfg_param, hours) %>
     <% end %>
   </tr>
   <% end %>

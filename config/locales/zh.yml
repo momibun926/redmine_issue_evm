@@ -61,12 +61,6 @@ zh:
   indicator_bac: BAC
   indicator_due_date: 项目截止日期
   indicator_schedule: 进度计划
-  progress: 进行中
-  finished: 已完成
-  overdue: 已超过截止日期
-  no_work: 没有已完成的工作项
-  before_plan: 项目开始日期之前
-  within_duration: 在项目期间内
   more_difference_details: "确认与基线的差异"
 
   # Indicator table header

@@ -60,12 +60,6 @@
   indicator_bac: Celkový rozpočet
   indicator_due_date: Datum dokončení projektu
   indicator_schedule: Harmonogram
-  progress: Probíhá
-  finished: Dokončeno
-  overdue: " jsme po termínu"
-  no_work: Žádné dokončené úkoly
-  before_plan: " jsme před začátkem projektu"
-  within_duration: " jsme v období průběhu projektu"
   more_difference_details: "Zkontrolovat odchylku od základního plánu"
 
   # Indicator table header
