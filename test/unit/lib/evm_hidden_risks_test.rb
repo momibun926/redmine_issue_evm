@@ -111,6 +111,22 @@ class EvmHiddenRisksTest < ActiveSupport::TestCase
     assert_group [1, 6.0], risks.overrun_open
   end
 
+  # An issue added after the baseline (issue 1) is not counted, as in SV and CV.
+  def test_only_the_issues_of_the_baseline_are_counted
+    baseline = create_baseline("Plan", Time.utc(2026, 1, 1),
+                               [[@issue2, Date.new(2026, 1, 12), Date.new(2026, 1, 16), 2]])
+
+    risks = EvmHiddenRisks.new(issues, baseline.evmbaselineIssues, Date.new(2026, 1, 20))
+
+    assert_group [0, 0.0], risks.overdue
+    assert_equal [@issue2.id], risks.overrun_closed.issues.map(&:id) # 4h spent of 2h
+  end
+
+  # As the EVM values: the issues now are the plan.
+  def test_a_baseline_without_issues_is_not_used
+    assert_group [1, 40.0], EvmHiddenRisks.new(issues, [], Date.new(2026, 1, 12)).overdue
+  end
+
   # The pages of the issues list the issues of the groups: the oldest date of the plan first.
   def test_a_group_holds_its_issues_and_the_spent_time_of_each
     later = create_scenario_issue(@project, "Later", [Date.new(2026, 1, 6), Date.new(2026, 1, 10)], 5)

@@ -91,6 +91,15 @@ class EvmincompletesControllerTest < Redmine::ControllerTest
     assert_equal "2026-01-16 -> 2026-01-23", due_date_cell_of_issue1
   end
 
+  # Issue 1 is overdue, but it was added after the baseline.
+  def test_an_issue_that_is_not_in_the_baseline_is_not_listed
+    create_baseline("Plan", Time.utc(2026, 1, 1), [[@issue2, Date.new(2026, 1, 12), Date.new(2026, 1, 16), 20.0]])
+
+    get :index, params: { project_id: @project.id, basis_date: "2026-01-20" }
+
+    assert_equal({ overdue: [], not_started: [] }, listed_risk_issue_ids)
+  end
+
   # As the main page: the latest baseline when none is given.
   def test_without_a_baseline_in_the_request_the_latest_is_used
     create_baseline("Old", Time.utc(2026, 1, 1), [[@issue1, Date.new(2026, 1, 5), Date.new(2026, 1, 9), 40.0]])

@@ -7,8 +7,8 @@
 #
 # Everything is judged on the basis date. Only leaf issues are counted (a
 # parent issue earns no EV of its own, see CalculateEv). When a baseline is
-# selected, the start date, due date and estimated hours of an issue in it
-# are those of the baseline, as in the PV.
+# selected, only its issues are counted, as in SV and CV, and their start date,
+# due date and estimated hours are those of the baseline, as in the PV.
 #
 #   overdue         not finished, due before the basis date (an issue due on
 #                   the basis date is not late yet): the estimated hours
@@ -70,12 +70,14 @@ class EvmHiddenRisks
   # Constructor
   #
   # @param [Enumerable<Issue>] issues target issues of EVM (see IssueDataFetcher#evm_issues)
-  # @param [Enumerable<EvmbaselineIssue>, nil] baselines issues of the selected baseline, nil for none
+  # @param [Enumerable<EvmbaselineIssue>, nil] baselines issues of the selected baseline, nil for none.
+  #   A baseline without issues is not used, as in the EVM values
   # @param [Date] basis_date basis date
   def initialize(issues, baselines, basis_date)
     @basis_date = basis_date
     @baseline_plans = Array(baselines).index_by(&:issue_id)
-    leaves = Array(issues).select(&:leaf?)
+    planned = @baseline_plans.empty? ? issues : issues.select { |issue| @baseline_plans.key?(issue.id) }
+    leaves = planned.select(&:leaf?)
     ActiveRecord::Associations::Preloader.new(records: leaves, associations: %i[status tracker]).call if leaves.any?
     GROUPS.each { |group| instance_variable_set(:"@#{group}", Group.new) }
     count_delays(leaves)
@@ -174,7 +176,7 @@ class EvmHiddenRisks
     closed || issue.done_ratio.to_i >= 100
   end
 
-  # Start date of an issue (of the baseline when the issue is in it).
+  # Start date of an issue (of the baseline when one is used).
   #
   # @param [Issue] issue issue
   # @return [Date, nil] start date
@@ -182,7 +184,7 @@ class EvmHiddenRisks
     @baseline_plans[issue.id]&.start_date || issue.start_date
   end
 
-  # Due date of an issue (of the baseline when the issue is in it), or of its version.
+  # Due date of an issue (of the baseline when one is used), or of its version.
   #
   # @param [Issue] issue issue
   # @return [Date, nil] due date
@@ -193,7 +195,7 @@ class EvmHiddenRisks
     issue.due_date || version_due_date(issue.fixed_version_id)
   end
 
-  # Estimated hours of an issue (of the baseline when the issue is in it).
+  # Estimated hours of an issue (of the baseline when one is used).
   #
   # @param [Issue] issue issue
   # @return [Float] hours (0.0 when not estimated)

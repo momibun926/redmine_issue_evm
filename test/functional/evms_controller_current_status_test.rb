@@ -110,6 +110,18 @@ class EvmsControllerCurrentStatusTest < Redmine::ControllerTest
                   text: I18n.t(:label_risk_count, count: 1)
   end
 
+  # Issue 1 (overdue) was added after the baseline: the card, the link and the list leave it out.
+  def test_with_a_baseline_only_its_issues_are_counted
+    create_evm_setting
+    create_baseline("Plan", Time.utc(2026, 1, 1), [[@issue2, Date.new(2026, 1, 12), Date.new(2026, 1, 16), 20.0]])
+
+    get :index, params: { project_id: @project.id, basis_date: "2026-01-20" }
+
+    assert_equal 0, controller_ivar(:hidden_risks).overdue.count
+    assert_select ".evm-section-status .evm-links a[href*=?]", "evmincompletes",
+                  text: /#{Regexp.escape(I18n.t(:label_risk_count, count: 0))}/
+  end
+
   # The names of the rows of the cards link to their lists on the pages of the issues.
   def test_the_rows_of_the_cards_link_to_their_lists
     create_evm_setting

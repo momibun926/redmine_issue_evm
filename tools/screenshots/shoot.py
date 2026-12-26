@@ -71,7 +71,8 @@ with sync_playwright() as p:
             page.wait_for_timeout(600)
             page.screenshot(path=OUT + name + ".png")
         elif name == "screenshot_main5":
-            go(page, f"{P}/evmincompletes?{D}")
+            # two days later than the other pictures, when both lists have issues
+            go(page, f"{P}/evmincompletes?basis_date=2026-12-18")
             page.screenshot(path=OUT + name + ".png", full_page=True)
         elif name == "screenshot_overrun":
             go(page, f"{P}/evmoverruns?{D}")
