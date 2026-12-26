@@ -31,8 +31,8 @@ class ProjectEvmBuilderTest < ActiveSupport::TestCase
       @issues
     end
 
-    def evm_costs(project)
-      @calls << [:evm_costs, project]
+    def evm_costs(project, condition = nil)
+      @calls << [:evm_costs, project, condition].compact
       @costs
     end
   end
@@ -102,6 +102,29 @@ class ProjectEvmBuilderTest < ActiveSupport::TestCase
     assert_same evm.pv_baseline, evm.pv
     assert_equal 20.0, evm.bac             # the baseline's BAC
     assert_equal 10.0, evm.pv_actual.bac   # the actual plan is still available
+  end
+
+  # The EV and the AC are of the issues of the baseline, as BAC and PV.
+  def test_with_a_baseline_only_its_issues_are_counted
+    @issue.id = 1
+    added = @issue.dup.tap { |issue| issue.id = 2 }
+    rows = [FakeIssue.new(Date.new(2026, 1, 1), Date.new(2026, 1, 10), 20.0).tap { |row| row.id = 1 }]
+    host = Host.new([@issue, added], @costs)
+
+    evm = host.build_project_evm(@project, @cfg_param, baselines: rows)
+
+    assert_equal 8.0, evm.today_ev # 40% of the 20h of the baseline
+    assert_equal [:evm_costs, @project, { id: [1] }], host.calls.last
+  end
+
+  def test_a_baseline_without_issues_is_not_used
+    host = Host.new([@issue], @costs)
+
+    evm = host.build_project_evm(@project, @cfg_param, baselines: [])
+
+    assert_nil evm.pv_baseline
+    assert_equal [10.0, 4.0], [evm.bac, evm.today_ev]
+    assert_equal [:evm_costs, @project], host.calls.last
   end
 
   def test_forwards_the_calculation_options_to_calculate_evm

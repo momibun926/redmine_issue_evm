@@ -25,8 +25,12 @@ FakeJournal = Struct.new(:created_on, :ratio)
 #
 # - journal_entries: array of FakeJournal, returned by the CalculateEv#journals_of test
 #   seam below.
+# - id: the same for an issue and its row in a baseline (nil in the tests of one issue).
 FakeIssue = Struct.new(:start_date, :due_date, :estimated_hours, :done_ratio,
-                       :closed_on, :has_children, :journal_entries) do
+                       :closed_on, :has_children, :journal_entries, :id) do
+  # the row of an issue in a baseline (EvmbaselineIssue) names its issue so
+  alias_method :issue_id, :id
+
   def closed?
     !closed_on.nil?
   end

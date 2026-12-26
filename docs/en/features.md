@@ -93,10 +93,10 @@ The dialog that **Explanation** at the top right opens.
 
 Shows the EVM values (BAC, % Complete, PV, EV, AC, SV, CV, SPI, CPI, CR) of the chosen items in one table, a row for each item, so that the items can be compared. The values are in the **Unit of the large values** of the common setting (hours or days; the unit is written below the table), and the table can be copied into a spreadsheet as it is. The cells of SV, CV, SPI, CPI and CR are in the colors of the judgement of the cards of the main page (SV and CV judged in hours; no color for an item with PV 0), and SPI, CPI and CR have two decimals. With the option **Show the EVM chart**, each item is shown on its own instead, with its table and its chart.
 
-In a project with baselines, the values are calculated with the same baseline as the main page. It comes from the main page, and the option **Baseline for the EVM values** changes it. A baseline does not record the assignee, the version, the tracker or the parent issue, so **the issues are split by what they are now, and only the plan (BAC and PV) comes from the baseline**.
+In a project with baselines, the values are calculated with the same baseline as the main page. It comes from the main page, and the option **Baseline for the EVM values** changes it. A baseline does not record the assignee, the version, the tracker or the parent issue, so **the issues are split by what they are now, and the plan comes from the baseline** (EV and AC count the issues of the baseline only, too).
 
 - An issue whose assignee (or version, ...) has changed counts for the one it has now, with its plan in the baseline.
-- An issue added after the baseline is not in BAC and PV, but it is in EV and AC. An item with only such issues has BAC and PV 0, and "-" for SPI and CR.
+- An issue added after the baseline is in none of BAC, PV, EV and AC. An item with only such issues has 0 for all the values, and "-" for SPI, CPI and CR.
 - An issue deleted or excluded after the baseline is in no item, so the total of BAC can be smaller than on the main page.
 - The chart (when shown) has a line for the PV of the baseline. The estimated working hours per day of the assignees are those of the issues now.
 
@@ -129,7 +129,7 @@ The pages with lists of issues (Issues not started or not finished, Issues over 
 | Parent | The mark **Parent** for an issue with children, or **Parent with estimate** in the color of a warning when it holds estimated time of its own. The page of the excluded issues has no marks |
 | Parent task | Number of the parent issue (a link to it) |
 | Version, Subject, Assignee, Status, Start date, Due date, Estimated time | The values of the issue now |
-| Earned value until the status date (EV) | EV of the issue until the status date, in hours. For an issue of the calculation, it is what the issue adds to the EV of the page. The EV of an excluded issue is not in the total |
+| Earned value until the status date (EV) | EV of the issue until the status date, in hours. For an issue of the calculation, it is what the issue adds to the EV of the page (calculated with the estimated time of the baseline on the pages that use one). The EV of an excluded issue, or of an issue added after the baseline, is not in the total |
 | Spent time until the status date (AC) | Spent time logged on the issue until the status date |
 
 - The widths of the columns do not depend on what the lists hold. Only the version and the subject get wider with the window (up to a Full HD display). A version or a subject that does not fit in its column is cut with "…"; point at it with the mouse to see all of it. It is not cut in print
@@ -152,8 +152,8 @@ When you work with baselines, **making the baseline again whenever the plan chan
 
 Without it:
 
-- BAC (the plan of the baseline) and EV (the work done on the issues now) do not match. EV grows with the issues added after the baseline, and the project can be treated as finished while issues are still open (ETC, EAC, VAC and TCPI are "-", and the vertical line of the chart is at the finished date)
-- The hidden delays and overruns (the rows below the cards and their lists) are judged with the start dates, due dates and estimated time of the baseline. When they differ from the plan now, an issue can be shown late when it is not, or the other way round
+- BAC, PV, EV and AC count the issues of the baseline only, with the estimated time of the baseline. **The progress and the spent time of the issues added after the baseline are in none of the values.** The project can be treated as finished while the added issues are still open (ETC, EAC, VAC and TCPI are "-", and the vertical line of the chart is at the finished date)
+- The hidden delays and overruns (the rows below the cards and their lists) are judged with the start dates, due dates and estimated time of the baseline. The issues added after the baseline are judged with their plan now and shown too (they are not in the totals). When they differ from the plan now, an issue can be shown late when it is not, or the other way round
 
 When the top line of the card "Baseline variance" of the main page has the color of "late" and the card has a warning icon, the plan differs from the baseline. Look at it with **Check the variance from the baseline**, and correct it.
 

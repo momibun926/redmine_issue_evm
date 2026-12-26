@@ -92,10 +92,10 @@ class ChartDataMakerTest < ActiveSupport::TestCase
     assert_equal "[2.0,4.0,6.0,8.0,10.0,12.0,14.0,16.0,18.0,20.0,null]", chart[:pv_baseline].to_json
     assert_equal "[2.0,4.0,6.0,8.0,10.0,null,null,null,null,null,null]", chart[:pv_actual].to_json
     assert_equal "[null,6.0,8.0,null,null,null,null,null,null,null,null]", chart[:ac].to_json
-    assert_equal "[null,4.0,4.0,null,null,null,null,null,null,null,null]", chart[:ev].to_json
-    # BAC is the baseline's (20h)
+    assert_equal "[null,8.0,8.0,null,null,null,null,null,null,null,null]", chart[:ev].to_json
+    # BAC is the baseline's (20h), and EV is 40% of it
     assert_equal "[20.0,null,null,null,null,null,null,null,null,null,20.0]", chart[:bac].to_json
-    assert_equal "[null,29.88,40.0,null,null,null,null,null,null,null,null]", chart[:eac_daily].to_json
+    assert_equal "[null,15.02,20.0,null,null,null,null,null,null,null,null]", chart[:eac_daily].to_json
   end
 
   def test_evm_chart_data_for_an_overdue_project_forecasts_beyond_the_due_date

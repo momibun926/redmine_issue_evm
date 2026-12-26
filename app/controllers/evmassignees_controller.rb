@@ -23,6 +23,6 @@ class EvmassigneesController < EvmBreakdownController
   def evm_inputs_for(id)
     # search condition ("" / nil selection means "no assignee")
     condition = id.blank? ? { assigned_to_id: nil } : { assigned_to_id: id }
-    [evm_issues(@project, condition), evm_costs(@project, condition), assignee_name(id)]
+    [evm_issues(@project, condition), evm_costs(@project, planned_only(condition)), assignee_name(id)]
   end
 end

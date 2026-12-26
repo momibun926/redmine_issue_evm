@@ -138,7 +138,8 @@ flowchart TD
 * **Hours and days**: every value is calculated in hours. Methods with a `hours` argument divide by
   it, so passing the basis hours of a day (`working_hours`) gives days.
 * **Baseline**: when a baseline is used, the PV and BAC come from the baseline issues
-  (`evmbaseline_issues`); EV and AC always come from the current issues and spent time. A project
+  (`evmbaseline_issues`). EV and AC count the current issues that are in the baseline only, and EV
+  uses the estimated time of the baseline. A project
   that has baselines always uses one (the selected one, or the latest).
 * **Parent issues**: a parent's own estimated time is counted in BAC and PV like any issue, but a
   parent earns no EV of its own (its descendants do; since 7.0.4). Estimated time should be on the

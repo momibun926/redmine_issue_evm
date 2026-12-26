@@ -216,9 +216,9 @@ pt:
   explanation_bac: Orçamento total atribuído ao projecto.
   explanation_sac: Esta é a duração original prevista para a conclusão (data) do projecto.
   explanation_pv: Custo total do trabalho programado/planejado a partir de uma data de relatório.
-  explanation_ev: Custo total do trabalho concluído/previsto a partir de uma data de relatório. Quando a taxa de progresso é definida, registada na data de alteração.
+  explanation_ev: "Custo total do trabalho concluído/previsto a partir de uma data de relatório. Quando a taxa de progresso é definida, registada na data de alteração. Com uma baseline: só as tarefas da baseline, com as suas horas estimadas."
   explanation_es: Esta duração desde o início do projecto até à data em que o VP deveria ter sido igual ao valor actual de VE.
-  explanation_ac: Custo total tomado para completar o trabalho a partir de uma data de relatório.
+  explanation_ac: "Custo total tomado para completar o trabalho a partir de uma data de relatório. Com uma baseline: só as tarefas da baseline."
   explanation_at: Esta é a duração desde o início do projecto até à data de estatuto.
   explanation_sv: Desvio Positivo do Calendário Indica que estamos adiantados em relação ao calendário. Desvio de Cronograma Negativo Indica que estamos atrasados em relação ao cronograma.
   explanation_cv: Desvio de Custos Positivo Indica que o projecto está abaixo do orçamento. Desvio de Custos Negativo Indica que o projecto está acima do orçamento.

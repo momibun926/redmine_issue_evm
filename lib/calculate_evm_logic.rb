@@ -32,9 +32,10 @@ module CalculateEvmLogic
     # Constructor
     #
     # @param [Array<EvmbaselineIssue>, nil] baselines issues of the selected baseline (nil when none).
-    #   Empty: a baseline is selected, but it plans none of the issues (BAC and PV are 0).
+    #   Empty: a baseline is selected, but it plans none of the issues (BAC, PV and EV are 0).
+    #   The EV counts the issues of the baseline only, with its estimated hours.
     # @param [Array<Issue>] issues target issues
-    # @param [Hash{Date => Numeric}] costs spent time of each date.
+    # @param [Hash{Date => Numeric}] costs spent time of each date (with a baseline, of its issues only).
     # @param [Hash] options calculationEVM options.
     # @option options [Numeric] working_hours hours per day.
     # @option options [Date] basis_date basis date.
@@ -167,7 +168,7 @@ module CalculateEvmLogic
     # @param [Hash{Date => Numeric}] costs spent time of each date.
     def calculate_ev_ac_pv(baselines, issues, costs)
       # EV
-      @ev = CalculateEv.new(@basis_date, issues)
+      @ev = CalculateEv.new(@basis_date, issues, baselines&.to_h { |row| [row.issue_id, row.estimated_hours] })
       # AC
       @ac = CalculateAc.new(@basis_date, costs)
       # PV Actual

@@ -15,8 +15,13 @@ class CalculateEv < BaseCalculateEvm
   #
   # @param [Date] basis_date basis date.
   # @param [Array<Issue>] issues issues for calculation of EV.
-  def initialize(basis_date, issues)
+  # @param [Hash{Integer => Numeric}, nil] planned_hours issue id => estimated hours in the baseline,
+  #   nil without a baseline. With it, only the issues of the baseline are counted, and they earn
+  #   the hours of the baseline, so that the EV is measured against the same plan as BAC and PV.
+  def initialize(basis_date, issues, planned_hours = nil)
     super(basis_date)
+    @planned_hours = planned_hours
+    issues = Array(issues).select { |issue| planned_hours.key?(issue.id) } if planned_hours
     # daily EV
     @daily = calculate_earned_value(issues, @basis_date)
     # minimum start date
@@ -43,6 +48,7 @@ class CalculateEv < BaseCalculateEvm
   # this class, one issue at a time (the issue lists of the pages show it).
   # An issue that is not a target of EVM (the excluded ones) has its EV too. A
   # closed issue without the date it was closed counts its done ratio only.
+  # An issue that is not in the baseline earns its own estimated hours here.
   #
   # @param [Array<Issue>] issues issues
   # @return [Hash{Integer => Float}] issue id => EV in hours
@@ -155,9 +161,17 @@ class CalculateEv < BaseCalculateEvm
       # Create date and ratio of journals
       daily_ratio = daily_done_ratio(journals, closed_dt)
       # create EV from ratio
-      temp_ev = create_ev_from_ratio(issue.estimated_hours.to_f, temp_ev, daily_ratio)
+      temp_ev = create_ev_from_ratio(hours_of(issue), temp_ev, daily_ratio)
     end
     temp_ev
+  end
+
+  # The hours that an issue earns: those of the baseline when the issue is in it.
+  #
+  # @param [Issue] issue issue
+  # @return [Float] hours (0.0 when not estimated)
+  def hours_of(issue)
+    (@planned_hours || {}).fetch(issue.id) { issue.estimated_hours }.to_f
   end
 
   # Done ratio of each date, from the journals.

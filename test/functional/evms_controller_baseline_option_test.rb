@@ -41,4 +41,16 @@ class EvmsControllerBaselineOptionTest < Redmine::ControllerTest
 
     assert_select "select#evmbaseline_id", 0
   end
+
+  # Issue 1 is 50% done with 16h spent; issue 2 (closed, 4h spent) was added after the baseline.
+  # The EV and the AC are of the work that the baseline planned, as BAC and PV.
+  def test_the_ev_and_the_ac_are_of_the_issues_of_the_baseline
+    create_evm_setting
+    create_baseline("Plan", Time.utc(2026, 1, 1), [[@issue1, Date.new(2026, 1, 5), Date.new(2026, 1, 9), 30.0]])
+
+    get :index, params: { project_id: @project.id, basis_date: "2026-01-20" }
+
+    evm = controller_ivar(:project_evm)
+    assert_equal [30.0, 30.0, 15.0, 16.0], [evm.bac, evm.today_pv, evm.today_ev, evm.today_ac]
+  end
 end

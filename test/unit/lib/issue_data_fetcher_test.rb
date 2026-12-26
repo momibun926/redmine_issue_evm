@@ -70,6 +70,7 @@ class IssueDataFetcherTest < ActiveSupport::TestCase
   def test_parent_issue_costs_are_the_hours_of_the_issue_and_its_descendants
     assert_equal({ Date.new(2026, 1, 19) => 3.0, Date.new(2026, 1, 21) => 2.0 }, @fetcher.parent_issue_costs(@parent.id))
     assert_equal({ Date.new(2026, 1, 19) => 3.0 }, @fetcher.parent_issue_costs(@child1.id))
+    assert_equal({ Date.new(2026, 1, 19) => 3.0 }, @fetcher.parent_issue_costs(@parent.id, { id: [@child1.id] }))
     assert_equal({}, @fetcher.parent_issue_costs(0))
   end
 

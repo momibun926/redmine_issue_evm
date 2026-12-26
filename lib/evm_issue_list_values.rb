@@ -19,8 +19,10 @@ class EvmIssueListValues
     @baseline_plans = baseline_plans
     @user = user
     preload_issues
-    # a new CalculateEv without issues: only its reading of one issue at a time is used
-    @earned = CalculateEv.new(basis_date, []).earned_value_by_issue(@issues)
+    # a new CalculateEv without issues: only its reading of one issue at a time is used.
+    # An issue with a plan in the baseline earns the hours of the plan, as in the EV of the pages.
+    planned_hours = baseline_plans.transform_values { |plan| plan[:estimated_hours] }
+    @earned = CalculateEv.new(basis_date, [], planned_hours).earned_value_by_issue(@issues)
     @spent = spent_hours_by_issue
   end
 

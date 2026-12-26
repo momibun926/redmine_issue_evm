@@ -23,6 +23,6 @@ class EvmtrackersController < EvmBreakdownController
   def evm_inputs_for(id)
     condition = { tracker_id: id }
     description = Tracker.where(id: id).pluck(:name).join(" ")
-    [evm_issues(@project, condition), evm_costs(@project, condition), description]
+    [evm_issues(@project, condition), evm_costs(@project, planned_only(condition)), description]
   end
 end

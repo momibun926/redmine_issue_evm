@@ -43,7 +43,7 @@ When you create a new baseline, it becomes "Latest" and the earlier ones become 
 
 ### What changes when there is a baseline
 
-- **The project's EVM page is calculated with the PV of the latest baseline** (EV and AC are calculated from the current issues). In other words, it shows how far you are against the original plan.
+- **The project's EVM page is calculated with the latest baseline**. BAC and PV are the plan of the baseline; EV and AC are the progress and the spent time of the issues of the baseline (EV with the estimated time of the baseline). The issues added after the baseline are in none of the values. In other words, it shows how far you are against the original plan.
 - **Baseline variance** appears in the plan overview, showing whether BAC, the due date of the project or the schedule has changed. **Check the variance from the baseline** opens the lists of new, modified and removed issues.
 - A line for the baseline's PV is added to the EVM chart.
 

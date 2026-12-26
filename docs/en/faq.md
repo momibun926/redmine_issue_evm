@@ -77,7 +77,7 @@ The summary on the overview page is always calculated for **today** with **the l
 
 ### The values changed after I created a baseline
 
-With a baseline, the project's EVM page is calculated with **the PV of the latest baseline**. Issues added after the baseline are not in PV. When the plan changes (added hours and so on), create a new baseline; writing the reason in its description lets you follow it later. See [Going further](advanced.md#1-baselines-record-the-plan-and-see-changes) for details.
+With a baseline, the project's EVM page is calculated with **the latest baseline**. Issues added after the baseline are in none of BAC, PV, EV and AC. When the plan changes (added hours and so on), create a new baseline; writing the reason in its description lets you follow it later. See [Going further](advanced.md#1-baselines-record-the-plan-and-see-changes) for details.
 
 ## Running the plugin
 

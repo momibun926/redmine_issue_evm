@@ -95,12 +95,14 @@ module IssueDataFetcher
   # Get spent time of parent issue (of the issues of #parent_issues)
   #
   # @param [Integer] issue_id selected issue
+  # @param [Hash, nil] condition fieldname(symbol) condition value, nil is no condition
   # @return [Hash{Date => Float}] spent_on => sum of hours
-  def parent_issue_costs(issue_id)
+  def parent_issue_costs(issue_id, condition = nil)
     Issue.joins(ancestor_join).
       where(evm_target_condition).
       where(evm_target_condition(ancestor_table)).
       where(ancestors: { id: issue_id }).
+      where(condition).
       joins(:time_entries).
       group(:spent_on).sum(:hours)
   end

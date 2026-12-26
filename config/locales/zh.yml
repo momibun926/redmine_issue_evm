@@ -217,9 +217,9 @@ zh:
   explanation_bac: Budget cost At Completion，完工预算：(BAC)全部工作的预算是多少？不改变成本基准，BAC就不会发生变化。
   explanation_sac: Schedule At Completion，完工进度：(SAC)项目最初计划的完工工期（日期）。
   explanation_pv: Planned Value，计划值：(PV)应该完成多少工作？
-  explanation_ev: Earned Value，挣值：(EV)完成了多少预算工作？
+  explanation_ev: "Earned Value，挣值：(EV)完成了多少预算工作？使用基线时：只计算基线中的问题，并使用基线的预期时间。"
   explanation_es: Earned Schedule，挣得进度：(ES)从项目开始到PV等于当前EV值的那一天的时长。
-  explanation_ac: Actual Cost，实际成本：(AC)完成工作的实际成本是多少？这里成本指代工作时间
+  explanation_ac: "Actual Cost，实际成本：(AC)完成工作的实际成本是多少？这里成本指代工作时间。使用基线时：只计算基线中的问题。"
   explanation_at: Actual Time，实际时间：(AT)从项目开始到基准日期的时长。
   explanation_sv: Schedule Variance，进度偏差：(SV)是指已完工程实际时间和已完工程计划时间之间的差异。当SV<0时，表示进度拖延；当SV=0时，表示实际与计划相符。当SV>0时，表示进度提前。计算公式：SV = EV-PV。
   explanation_cv: Cost Variance，成本偏差：当CV<0时，表示项目运行超出预算费用；当CV>0时，表示项目运行实际费用没有超出预算费用。此处费用用时间标识。计算公式：CV = EV-AC。

@@ -43,7 +43,8 @@ module EvmBreakdownBaselineContract
     get_items
 
     assert_equal "Latest", shown_basis.last
-    assert_equal([[30.0, 30.0, 20.0, 16.0], [0.0, 0.0, 0.0, 0.0]],
+    # EV: 50% of the 30h of the baseline (40h now)
+    assert_equal([[30.0, 30.0, 15.0, 16.0], [0.0, 0.0, 0.0, 0.0]],
                  items.map { |evm| [evm.bac, evm.today_pv, evm.today_ev, evm.today_ac] })
     assert_nil items.last.today_spi
   end
@@ -77,18 +78,17 @@ module EvmBreakdownBaselineContract
     assert_response :not_found
   end
 
-  # Issue 2 (20h, closed on 01-14) is not in the baseline: there is no BAC to reach, so the item is
-  # not finished, and the chart goes on to the basis date.
-  def test_an_item_that_the_baseline_did_not_plan_is_not_finished
+  # Issue 2 (20h, closed on 01-14, 4h spent) is not in the baseline: the item has no work of the
+  # plan, so all its values are 0. It is not finished either: there is no BAC to reach.
+  def test_an_item_that_the_baseline_did_not_plan_has_no_values
     create_plan("Plan", 1, 30.0)
 
     get_items(basis_date: "2026-01-20", display_chart: "true")
 
     evm = items.last
-    assert_equal [0.0, 20.0, 4.0], [evm.bac, evm.today_ev, evm.today_ac]
+    assert_equal [0.0, 0.0, 0.0, 0.0], [evm.bac, evm.today_pv, evm.today_ev, evm.today_ac]
+    assert_nil evm.today_cpi
     assert_nil evm.finished_date
-    data = controller_ivar(:evm_chart_data)[selected_values.last.to_s]
-    assert_equal 20.0, data[:ev][data[:labels].index("2026-01-20")]
   end
 
   # The hours of a day are the load now (issue 1: 8h a day), not those of the baseline.

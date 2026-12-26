@@ -35,6 +35,6 @@ class EvmversionsController < EvmBreakdownController
     version = Version.find(id)
     condition = { fixed_version_id: id }
     description = "#{version.project.name} #{version.name}"
-    [evm_issues(@project, condition), evm_costs(@project, condition), description]
+    [evm_issues(@project, condition), evm_costs(@project, planned_only(condition)), description]
   end
 end

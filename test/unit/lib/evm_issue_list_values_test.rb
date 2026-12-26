@@ -22,6 +22,14 @@ class EvmIssueListValuesTest < ActiveSupport::TestCase
     end
   end
 
+  # Issue 1: 50% of the 30h of the baseline. Issue 2 is not in it: its own 20h.
+  def test_an_issue_of_the_baseline_earns_the_hours_of_the_baseline
+    values = EvmIssueListValues.new([@issue1, @issue2].map(&:reload), Date.new(2026, 1, 20),
+                                    baseline_plans: { @issue1.id => { estimated_hours: 30.0 } })
+
+    assert_equal([15.0, 20.0], [@issue1, @issue2].map { |issue| values.earned_value_of(issue) })
+  end
+
   def test_the_spent_hours_until_the_basis_date
     values = values_on(Date.new(2026, 1, 6))
 

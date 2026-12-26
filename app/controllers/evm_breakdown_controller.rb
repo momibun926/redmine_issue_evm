@@ -70,8 +70,8 @@ class EvmBreakdownController < BaseevmController
   end
 
   # @param [String] id one selected id, as received from params
-  # @return [Array(ActiveRecord::Relation<Issue>, Hash{Date => Float}, Object)] issues, costs and EVM
-  #   description (shown with to_s) for that id
+  # @return [Array(ActiveRecord::Relation<Issue>, Hash{Date => Float}, Object)] issues, costs (of the
+  #   issues of the baseline only, see #planned_only) and EVM description (shown with to_s) for that id
   def evm_inputs_for(id)
     raise NotImplementedError, "#{self.class} must implement #evm_inputs_for"
   end
@@ -101,6 +101,15 @@ class EvmBreakdownController < BaseevmController
     @baseline_issues_by_id = @baseline&.evmbaselineIssues.to_a.group_by(&:issue_id).presence
   end
 
+  # The condition of the spent time of an item: with a baseline, of its issues only, as BAC, PV and EV.
+  #
+  # @param [Hash] condition condition of the issues of the item
+  # @return [Hash] condition
+  def planned_only(condition = {})
+    plans = baseline_issues_by_id
+    plans ? condition.merge(id: plans.keys) : condition
+  end
+
   # The plan of the issues of an item in the baseline.
   #
   # @param [Array<Issue>] issues issues of the item
@@ -113,7 +122,8 @@ class EvmBreakdownController < BaseevmController
   # Create evm data
   #
   # 1. evm data: a baseline does not keep the assignee, the version and so on, so the issues are
-  #    split by what they are now, and the baseline gives the plan (BAC and PV) of those issues
+  #    split by what they are now, and the baseline gives their plan. BAC, PV, EV and AC count the
+  #    issues of the baseline only
   # 2. chart data (only when the chart is shown)
   #
   def create_evm_data

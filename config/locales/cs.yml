@@ -213,9 +213,9 @@
   explanation_bac: Celkový rozpočet (náklady) projektu.
   explanation_sac: Původně plánovaná délka projektu ve dnech.
   explanation_pv: Celková cena plánované práce k datu reportu.
-  explanation_ev: Celková cena odvedené práce k datu reportu. Řídí se podle okamžiku, kdy byl u úkolu změněn údaj Hotovo %.
+  explanation_ev: "Celková cena odvedené práce k datu reportu. Řídí se podle okamžiku, kdy byl u úkolu změněn údaj Hotovo %. S baseline: jen úkoly z baseline, s jejími odhadovanými hodinami."
   explanation_es: Kdy má/mělo být podle plánu odvedeno současné množství práce? (Počet dní od začátku projektu)
-  explanation_ac: Celkové náklady k datu reportu.
+  explanation_ac: "Celkové náklady k datu reportu. S baseline: jen úkoly z baseline."
   explanation_at: Počet dní od začátku projektu do data reportu.
   explanation_sv: Jsme před (+), nebo za (-) plánem?
   explanation_cv: Jsme pod (+), nebo nad (-) plánovanými náklady?

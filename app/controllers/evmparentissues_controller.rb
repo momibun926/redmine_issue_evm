@@ -28,6 +28,6 @@ class EvmparentissuesController < EvmBreakdownController
   # (see EvmBreakdownController#evm_inputs_for)
   # The issues are the parent issue and its descendants; the description is its subject.
   def evm_inputs_for(id)
-    [parent_issues(id), parent_issue_costs(id), Issue.find(id).subject]
+    [parent_issues(id), parent_issue_costs(id, planned_only), Issue.find(id).subject]
   end
 end
