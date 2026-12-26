@@ -59,6 +59,26 @@ class EvmsControllerPlanOverviewTest < Redmine::ControllerTest
     end
   end
 
+  # On top of the page, also while the options are closed
+  def test_the_basis_date_and_the_baseline_are_above_the_cards
+    create_evm_setting
+    create_latest_baseline
+
+    get :index, params: { project_id: @project.id, basis_date: "2026-01-08" }
+
+    line = css_select(".evm-page > p.evm-basis").sole
+    assert line.text.start_with?("#{I18n.t(:label_basis_date)}: #{format_date(Date.new(2026, 1, 8))} ")
+    assert_select "p.evm-basis .evm-risk-baseline", text: I18n.t(:label_risk_baseline, name: "latest")
+  end
+
+  def test_without_a_baseline_the_line_above_the_cards_says_none
+    create_evm_setting
+
+    get :index, params: { project_id: @project.id, basis_date: "2026-01-08" }
+
+    assert_select "p.evm-basis .evm-risk-baseline", text: I18n.t(:label_risk_baseline, name: I18n.t(:label_baseline_none))
+  end
+
   def test_without_a_baseline_there_are_no_variance_badges
     create_evm_setting
 

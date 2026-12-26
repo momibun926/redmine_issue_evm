@@ -49,6 +49,8 @@ Open **Options** at the top of the page to change what is shown, then click **Ap
 
 EVM for the whole project, including subprojects.
 
+The **status date** and the **baseline** of the values ("None" when no baseline is used) are always shown below the options.
+
 The page has three parts; the **?** mark next to the heading of each part explains it. The colors of the judgement follow the **Color scheme** of the common setting, and the large values are in its **Unit of the large values** (the other unit below).
 
 **Plan overview**

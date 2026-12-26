@@ -45,8 +45,26 @@ module EvmsHelper
   # @param [Integer, String, nil] baseline_id baseline id, blank when no baseline is used
   # @return [String] "Baseline name : subject of the baseline", or "none" in place of the subject
   def used_baseline_name(baseline, baseline_id)
-    name = baseline_id.present? ? baseline.find(baseline_id).subject : l(:label_baseline_none)
-    "#{l(:label_baseline)} : #{name}"
+    "#{l(:label_baseline)} : #{baseline_subject(baseline, baseline_id)}"
+  end
+
+  # The line on top of the main page: the basis date and the baseline of the values,
+  # as on the pages of the issues (common/_risk_issues_head).
+  #
+  # @param [ActiveRecord::Relation<Evmbaseline>] baseline selectable baselines of the project
+  # @param [Hash] cfg_param params (:basis_date, :baseline_id)
+  # @return [String] html
+  def basis_of_values(baseline, cfg_param)
+    name = tag.span(l(:label_risk_baseline, name: baseline_subject(baseline, cfg_param[:baseline_id])),
+                    class: "evm-risk-baseline")
+    tag.p(safe_join(["#{l(:label_basis_date)}: #{format_date(cfg_param[:basis_date])}", name], " "), class: "evm-basis")
+  end
+
+  # @param [ActiveRecord::Relation<Evmbaseline>] baseline selectable baselines of the project
+  # @param [Integer, String, nil] baseline_id baseline id, blank when no baseline is used
+  # @return [String] the subject of the baseline, or "none"
+  def baseline_subject(baseline, baseline_id)
+    baseline_id.present? ? baseline.find(baseline_id).subject : l(:label_baseline_none)
   end
 
   # The cards of the plan overview: the project period first, then BAC, PV,
