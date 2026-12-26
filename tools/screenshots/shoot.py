@@ -88,5 +88,21 @@ with sync_playwright() as p:
         elif name == "screenshot_tracker":
             breakdown(page, "evmtrackers", "selected_tracker_id", False, pick=[0, 1])
             page.screenshot(path=OUT + name + ".png", full_page=True)
+        elif name == "screenshot_new_baseline":
+            # the based-on date is today by default: the date of the other pictures is given
+            go(page, f"{P}/evmbaselines/new")
+            page.fill("#evmbaseline_subject", "Re-plan (12/16)")
+            page.fill("#evmbaseline_based_on", "2026-12-16")
+            page.fill("#evmbaseline_description", "Added: the rounding bug (4h) and performance tuning (12h). "
+                      "The payment gateway needs 4h more.")
+            page.wait_for_timeout(300)
+            page.screenshot(path=OUT + name + ".png", full_page=True)
+        elif name == "screenshot_history_baseline":
+            go(page, f"{P}/evmbaselines")
+            page.screenshot(path=OUT + name + ".png", full_page=True)
+        elif name == "screenshot_common_setting":
+            # the setting that sample_data.rb made: the only one of the database
+            go(page, f"{P}/evmsettings/1/edit")
+            page.screenshot(path=OUT + name + ".png", full_page=True)
         print(name, page.title(), flush=True)
     browser.close()
