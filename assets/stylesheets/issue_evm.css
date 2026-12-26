@@ -43,6 +43,8 @@
 .evm-chart {
   position: relative;
   aspect-ratio: 4.5;
+  /* the box does not grow with the chart: the chart is larger for a moment when it is printed */
+  min-height: 0;
 }
 /* the note under a chart (the daily EAC cut by the upper limit of the axis) */
 .evm-page .evm-chart-note {

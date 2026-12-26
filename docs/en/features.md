@@ -83,6 +83,8 @@ The page has three parts; the **?** mark next to the heading of each part explai
 
 ![Main page](../../images/screenshot_main1.png)
 
+**Print (save as a PDF)**: printed from the browser, the main page is two pages of A4 landscape. The first page has the cards of "Plan overview" and "Status against the plan" (with the title, the status date, the baseline and the warnings), the second the EVM chart of "Trend and forecast", whichever tab is selected. The links, the options and the buttons are not printed. The orientation and the background colors need no setting in the print dialog.
+
 The dialog that **Explanation** at the top right opens.
 
 ![Explanation](../../images/screenshot_explanation.png)

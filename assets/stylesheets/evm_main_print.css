@@ -1,0 +1,73 @@
+/* The print of the main page, to save it as a PDF: A4 landscape, the cards on the first page and
+   the EVM chart on the second. Loaded on the main page only (evms/index), for print only:
+   @page is for the whole document, so it must not reach the other pages of Redmine. */
+@page {
+  size: A4 landscape;
+  margin: 10mm;
+}
+/* the colors of the cards, the badges and the bands */
+.evm-page {
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+/* what is only for the screen */
+.evm-page .evm-page-actions,
+.evm-page .evm-links,
+.evm-page .evm-band a,
+.evm-page .evm-help,
+.evm-page .tab-label,
+.evm-page .tab-switch,
+.evm-page .used-baseline {
+  display: none;
+}
+.evm-page a {
+  color: inherit;
+  text-decoration: none;
+}
+/* the first page: the cards */
+.evm-page .evm-section {
+  margin: 8px 0 12px;
+}
+.evm-page .evm-card,
+.evm-page .evm-band {
+  break-inside: avoid;
+}
+/* five cards in a row: the project period takes two of the six columns */
+.evm-page .evm-cards {
+  gap: 10px;
+}
+.evm-page .evm-cards-plan {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+.evm-page .evm-cards-status {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+/* the cards are narrower than on the screen: the badge goes above or below the name */
+.evm-page .evm-cards-status .evm-card-head {
+  flex-wrap: wrap;
+}
+/* the second page: the EVM chart, whichever tab is selected on the screen */
+.evm-page .evm-section-trend {
+  break-before: page;
+  break-inside: avoid;
+  margin-bottom: 0;
+}
+.evm-page .tab-wrap {
+  display: block;
+}
+.evm-page .tab-wrap .tab-content:not(.tab-content-evm-chart) {
+  display: none !important;
+}
+.evm-page .tab-wrap .tab-content-evm-chart {
+  display: block;
+  border-top: 0;
+  padding: 0;
+}
+/* the script draws the chart in this size before the print (evm_chart_controller.js) */
+.evm-page .tab-content-evm-chart .evm-chart {
+  aspect-ratio: auto;
+}
+.evm-page .tab-content-evm-chart .evm-chart canvas {
+  width: 100% !important;
+  height: auto !important;
+}

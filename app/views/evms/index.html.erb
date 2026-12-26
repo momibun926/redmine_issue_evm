@@ -12,6 +12,10 @@
   <%# The script that opens and closes the dialog of the explanation of the terms. %>
   <% content_for :header_tags do %>
     <%= javascript_include_tag "evm_explanation_dialog", plugin: "redmine_issue_evm" %>
+    <%# The print: two pages of A4 landscape, the cards, then the EVM chart. The style sheet of
+        the plugin is for the screen only (the default of Redmine), so it is loaded for the print too. %>
+    <%= stylesheet_link_tag "issue_evm", plugin: "redmine_issue_evm", media: "print" %>
+    <%= stylesheet_link_tag "evm_main_print", plugin: "redmine_issue_evm", media: "print" %>
   <% end %>
   <%# contextual %>
   <%= render partial: "/evms/page_actions",
@@ -56,7 +60,7 @@
     <%= evm_section_head(l(:label_section_trend), l(:text_section_trend)) %>
     <div class="tab-wrap">
       <%= trend_tab_radio("TAB-01") %><label class="tab-label" for="TAB-01"><%= l(:subtitle_evm_chart_main) %></label>
-      <div class="tab-content">
+      <div class="tab-content tab-content-evm-chart">
         <%# Main Chart %>
         <%= used_baseline_tag(@selectable_baseline, @cfg_param[:baseline_id]) %>
         <%= evm_chart_tag("project", evm_chart_data(@evm_chart_data, @cfg_param[:basis_date], @project_evm.finished_date).

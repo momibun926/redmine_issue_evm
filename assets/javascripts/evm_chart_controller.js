@@ -19,6 +19,8 @@ import { application } from "controllers/application"
 
 // The series that is hidden at first
 const EAC_DAILY = "eac_daily"
+// The size of the main chart on paper (A4 landscape, 277mm wide): sharper than the screen
+const PRINT_SIZE = { width: 1040, height: 620, pixelRatio: 2 }
 const NO_FILL = "rgba(0, 0, 0, 0)"
 
 // Colors of the values, the same as the cards of the main page
@@ -303,6 +305,23 @@ class EvmChartController extends Controller {
     chart.options.scales.y.max = shown ? yMax : undefined
     const note = this.element.parentElement.querySelector(".evm-chart-note")
     if (note) note.hidden = !shown
+  }
+
+  // The main chart is printed in the size of the page (evm_main_print.css), also when another tab
+  // hides it on the screen: the browser does not draw it again for the print by itself.
+  beforePrint() {
+    if (!this.chart || this.kindValue !== "project") return
+    this.chart.stop()
+    this.chart.options.devicePixelRatio = PRINT_SIZE.pixelRatio
+    this.chart.resize(PRINT_SIZE.width, PRINT_SIZE.height)
+    this.chart.update("none")
+  }
+
+  afterPrint() {
+    if (!this.chart || this.kindValue !== "project") return
+    this.chart.options.devicePixelRatio = undefined
+    this.chart.resize()
+    this.chart.update("none")
   }
 
   disconnect() {

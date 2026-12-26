@@ -13,11 +13,20 @@ module EvmChartHelper
   # @return [String] html
   def evm_chart_tag(kind, data)
     data = data.merge(seriesLabels: evm_chart_series_labels)
-    tag.div(class: "evm-chart", data: { controller: "evm-chart", evm_chart_kind_value: kind }) do
+    tag.div(class: "evm-chart", data: evm_chart_controller_data(kind)) do
       tag.template(data.to_json, data: { evm_chart_target: "data" }) +
         tag.canvas(width: 900, height: 200, role: "img", "aria-label": evm_chart_text(kind, data),
                    data: { evm_chart_target: "canvas" })
     end
+  end
+
+  # The data attributes of the controller of a chart. It draws the chart again for the print.
+  #
+  # @param [String] kind kind of chart
+  # @return [Hash] data attributes
+  def evm_chart_controller_data(kind)
+    { controller: "evm-chart", evm_chart_kind_value: kind,
+      action: "beforeprint@window->evm-chart#beforePrint afterprint@window->evm-chart#afterPrint" }
   end
 
   # The alternative text of a chart (its values are in the tables of the pages): the name

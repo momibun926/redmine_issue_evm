@@ -8,11 +8,13 @@ ignorePaths:
   - images
 words:
   - aevm
+  - afterprint
   - autofocus
   - autoloaded
   - autoloading
   - basedon
   - baseevm
+  - beforeprint
   - bordercolor
   - calcetc
   - chartjs

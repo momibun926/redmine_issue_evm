@@ -15,6 +15,14 @@ class StylesheetScopeTest < ActiveSupport::TestCase
     assert_match(/^\.evm-page input\[readonly\]/, css)
   end
 
+  # It has a rule for the whole document (@page), so only the main page may load it
+  def test_the_style_for_the_print_is_loaded_on_the_main_page_only
+    files = Dir[File.expand_path("../../{app,lib}/**/*.{erb,rb}", __dir__)]
+    views = files.select { |file| File.read(file).include?("evm_main_print") }
+
+    assert views.sole.end_with?("app/views/evms/index.html.erb")
+  end
+
   def test_no_rule_starts_with_a_bare_element_or_a_page_wide_selector
     selectors = File.read(STYLESHEET).gsub(%r{/\*.*?\*/}m, "").scan(/^([^\s@}][^{]*)\{/).flatten.flat_map { |s| s.split(",") }
     assert_not_empty selectors
