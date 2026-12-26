@@ -59,8 +59,9 @@
         <%= used_baseline_tag(@selectable_baseline, @cfg_param[:baseline_id]) %>
         <%= evm_chart_tag("project", evm_chart_data(@evm_chart_data, @cfg_param[:basis_date], @project_evm.finished_date).
                                       merge(yMax: @chart_y_max)) %>
+        <%# The daily EAC is hidden at first: the script shows the note together with it. %>
         <% if @chart_y_max %>
-          <p class="evm-chart-note"><%= l(:text_chart_eac_daily_capped) %></p>
+          <p class="evm-chart-note" hidden><%= l(:text_chart_eac_daily_capped) %></p>
         <% end %>
       </div>
       <%= trend_tab_radio("TAB-02") %><label class="tab-label" for="TAB-02"><%= l(:subtitle_evm_chart_performance) %></label>

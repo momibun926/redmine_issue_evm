@@ -27,6 +27,12 @@ class CalculateEvmZeroDivisionTest < ActiveSupport::TestCase
     assert data[:eac].compact.any?, "the EAC line stays"
   end
 
+  # The dates of the chart that have a daily EAC
+  def eac_daily_labels(evm)
+    data = ChartDataMaker.evm_chart_data(evm)
+    data[:labels].zip(data[:eac_daily]).filter_map { |label, value| label if value }
+  end
+
   # EV 0.5h of PV 500.5h: SPI rounds to 0.00
   def tiny_progress_issues
     [open_issue(500), closed_issue(0.5, Date.new(2026, 1, 6))]
@@ -93,6 +99,18 @@ class CalculateEvmZeroDivisionTest < ActiveSupport::TestCase
 
     assert(data[:eac_daily].compact.none? { |value| value.to_f.nan? })
     assert_nil ChartDataMaker.eac_daily_axis_max(data)
+  end
+
+  # EAC is not known on these days: it was drawn as 0, or as an endless value
+  def test_daily_eac_has_no_value_on_the_days_with_only_ev_or_only_ac
+    ev_first = [closed_issue(8, Date.new(2026, 1, 5)), open_issue(8), closed_issue(4, Date.new(2026, 1, 7))]
+    costs = { Date.new(2026, 1, 5) => 0.0, Date.new(2026, 1, 7) => 8.0 }
+    ac_first = [open_issue(8), closed_issue(nil, Date.new(2026, 1, 6)), closed_issue(4, Date.new(2026, 1, 7))]
+
+    # Jan 7: the first day with both; Jan 8: the basis date
+    assert_equal %w[2026-01-07 2026-01-08], eac_daily_labels(build(ev_first, Date.new(2026, 1, 8), costs))
+    assert_equal %w[2026-01-07 2026-01-08],
+                 eac_daily_labels(build(ac_first, Date.new(2026, 1, 8), { Date.new(2026, 1, 6) => 4.0 }))
   end
 
   def test_tcpi_is_nil_when_ac_has_reached_bac

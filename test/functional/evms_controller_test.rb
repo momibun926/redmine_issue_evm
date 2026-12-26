@@ -139,7 +139,8 @@ class EvmsControllerTest < Redmine::ControllerTest
     end
 
     assert_equal 120.0, controller_ivar(:chart_y_max)
-    assert_select "p.evm-chart-note", text: I18n.t(:text_chart_eac_daily_capped), count: 1
+    # The daily EAC is hidden at first, and the note with it
+    assert_select "p.evm-chart-note[hidden]", text: I18n.t(:text_chart_eac_daily_capped), count: 1
     template = css_select("div[data-evm-chart-kind-value=project] template").first
     assert_equal 120.0, JSON.parse(template.content.to_s)["yMax"]
   end

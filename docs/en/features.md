@@ -74,7 +74,7 @@ The page has three parts; the **?** mark next to the heading of each part explai
 
 | Tab | Content |
 | --- | --- |
-| EVM Charts | Cumulative PV, EV and AC. The baseline's PV and forecast lines (when enabled). The legend is in the language of the user. When the daily EAC becomes extremely large at the start and squeezes the other lines, the part above the upper limit of the axis (1.5 times the largest of BAC, EAC, ...) is cut, with a note below the chart |
+| EVM Charts | Cumulative PV, EV and AC. The baseline's PV and forecast lines (when enabled). The legend is in the language of the user. The daily EAC is hidden at first; a click on the legend shows it. When it becomes extremely large at the start and squeezes the other lines, the part above the upper limit of the axis (1.5 times the largest of BAC, EAC, ...) is cut, with a note below the chart |
 | Performance Charts | SPI, CPI and CR over time, up to the basis date (the finished date, if finished) |
 | Elements of Earned Value Management | BAC, % Complete, PV, EV, AC, SV, CV, SPI, CPI, CR, EAC, ETC, VAC, TCPI in one table: the upper row in hours, the lower row in days, so that it can be copied into a spreadsheet as it is. The cells of SV, CV, SPI, CPI and CR are in the colors of the judgement of the cards (both rows judged by the values in hours). A **CSV** export link below the table |
 | Earned Schedule | SAC, ES, AT, TV, TPI, TEAC, TVAC (in days) in one table. ES is the working days before the day on which the PV goes above EV, and the part of that day that EV has earned (the standard way). ES and TV are to 0.1 day |

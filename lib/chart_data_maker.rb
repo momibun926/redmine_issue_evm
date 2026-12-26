@@ -188,19 +188,17 @@ module ChartDataMaker
   # @param [Numeric] bac BAC
   # @param [Hash] ev_hash EV adjusted for chart
   # @param [Hash] ac_hash AC adjusted for chart
-  # @return [Hash{Date => Float}] EAC daily (no value on a date without AC, or
-  #   on a date on which EV and AC are both 0)
+  # @return [Hash{Date => Float}] EAC daily. No value on a date on which CPI cannot be
+  #   calculated (AC is 0) or is 0, as EAC of the basis date
   def calculate_eac_daily(bac, ev_hash, ac_hash)
     temp_hash = {}
     ev_hash.each do |ev_date, ev_value|
       ac_value = ac_hash.select { |ac_date, _value| ac_date <= ev_date }.values.max
       # EV / AC: calculate_spi only divides its first value by the second
-      cpi_value = calculate_spi(ev_value, ac_value)
-      next if cpi_value.nil?
+      cpi_value = finite_value(calculate_spi(ev_value, ac_value))
+      next if cpi_value.nil? || cpi_value.zero?
 
-      eac = ac_value + ((bac - ev_value) / cpi_value)
-      # 0 / 0 is NaN, which cannot be compared for the upper limit of the axis
-      temp_hash[ev_date] = eac unless eac.nan?
+      temp_hash[ev_date] = ac_value + ((bac - ev_value) / cpi_value)
     end
     temp_hash
   end

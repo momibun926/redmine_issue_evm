@@ -17,6 +17,8 @@
 import { Controller } from "@hotwired/stimulus"
 import { application } from "controllers/application"
 
+// The series that is hidden at first
+const EAC_DAILY = "eac_daily"
 const NO_FILL = "rgba(0, 0, 0, 0)"
 
 // Colors of the values, the same as the cards of the main page
@@ -51,8 +53,10 @@ function faint(hex, alpha = 0.55) {
 }
 
 // A dashed line in a faint color (the forecasts and the daily EAC).
-function forecastLine(key, label, color) {
-  return dashedLine(key, label, faint(color))
+function forecastLine(key, label, color, options = {}) {
+  const forecast = dashedLine(key, label, faint(color))
+  Object.assign(forecast.dataset, options)
+  return forecast
 }
 
 // The name of a series that is a word, in the language of the user
@@ -71,8 +75,10 @@ const SERIES = {
     PV, EV, AC,
     line("pv_baseline", word(data, "pv_baseline", "Baseline"), COLORS.baseline, { pointRadius: 0, borderWidth: 1.5 }),
     dashedLine("bac", "BAC", COLORS.bac),
-    forecastLine("eac_daily", word(data, "eac_daily", "Daily EAC"), COLORS.bac),
-    forecastLine("eac", "EAC", COLORS.ac),
+    // Hidden at first: a click on the legend shows it (see EvmChartController#limitAxis)
+    forecastLine(EAC_DAILY, word(data, EAC_DAILY, "Daily EAC"), COLORS.bac, { hidden: true }),
+    // The same color as the forecast of AC, so its dashes are longer
+    forecastLine("eac", "EAC", COLORS.ac, { borderDash: [14, 4] }),
     forecastLine("ac_forecast", word(data, "ac_forecast", "AC Forecast"), COLORS.ac),
     forecastLine("ev_forecast", word(data, "ev_forecast", "EV Forecast"), COLORS.ev),
     { key: "pv_daily",
@@ -233,7 +239,7 @@ function chartConfig(kind, data, element) {
     data: {
       labels: data.labels,
       datasets: SERIES[kind](data).map(({ key, dataset }) =>
-        Object.assign({}, dataset, { data: series[key] || [] }))
+        Object.assign({}, dataset, { key: key, data: series[key] || [] }))
     },
     options: {
       // The box of the chart (.evm-chart) decides the height: on a narrow screen a fixed
@@ -247,9 +253,6 @@ function chartConfig(kind, data, element) {
         },
         y: {
           min: kind === "performance" ? undefined : 0,
-          // The upper limit, when the daily EAC of the first days would stretch the axis
-          // (ChartDataMaker.eac_daily_axis_max): the part above it is cut by the chart.
-          max: typeof data.yMax === "number" ? data.yMax : undefined,
           border: { display: false }
         }
       },
@@ -270,6 +273,10 @@ function chartConfig(kind, data, element) {
 
 // The Stimulus controller "evm-chart": draws the chart when its element is
 // connected, and destroys it when the element is removed.
+//
+// The daily EAC of the first days can stretch the axis. While it is shown, the
+// axis has an upper limit (data.yMax, ChartDataMaker.eac_daily_axis_max): the
+// part above it is cut by the chart, and the note below the chart says so.
 class EvmChartController extends Controller {
   static targets = ["data", "canvas"]
   static values = { kind: String }
@@ -279,8 +286,23 @@ class EvmChartController extends Controller {
     // It is loaded lazily at runtime, as in Redmine's own charts
     import("chart.js").then((chart) => {
       if (this.chart) return
-      this.chart = new chart.default(this.canvasTarget, chartConfig(this.kindValue, data, this.element))
+      const config = chartConfig(this.kindValue, data, this.element)
+      const toggle = chart.default.defaults.plugins.legend.onClick
+      config.options.plugins.legend.onClick = (event, item, legend) => {
+        this.limitAxis(legend.chart, item, data.yMax)
+        toggle.call(legend, event, item, legend)
+      }
+      this.chart = new chart.default(this.canvasTarget, config)
     })
+  }
+
+  // Before a click on the legend shows or hides the daily EAC: the upper limit of the axis and its note.
+  limitAxis(chart, item, yMax) {
+    if (typeof yMax !== "number" || chart.data.datasets[item.datasetIndex].key !== EAC_DAILY) return
+    const shown = !chart.isDatasetVisible(item.datasetIndex)
+    chart.options.scales.y.max = shown ? yMax : undefined
+    const note = this.element.parentElement.querySelector(".evm-chart-note")
+    if (note) note.hidden = !shown
   }
 
   disconnect() {
