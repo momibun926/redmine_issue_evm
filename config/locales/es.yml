@@ -13,8 +13,12 @@
   label_nav_overrun: "Problemas sobre lo estimado"
   text_incomplete_issues: "Los problemas vencidos y sin terminar, y los problemas con la fecha de inicio pasada que siguen en el estado por defecto de su tipo (sin comenzar), en la fecha de estado. El total de SV puede ocultarlos, compensados por otros problemas adelantados. No incluye los problemas padre."
   text_overrun_issues: "Los problemas cuyo tiempo dedicado hasta la fecha de estado supera el tiempo estimado. El total de CV puede ocultarlos, compensados por otros problemas por debajo de lo estimado. No incluye los problemas padre."
-  text_risk_baseline_note: "Se evalúa con las fechas de inicio, fechas de fin y tiempo estimado de la línea base \"%{name}\" (la lista muestra los valores actuales de los problemas)."
-  label_spent_until_basis_date: "Tiempo dedicado hasta la fecha de estado"
+  label_risk_baseline: "Línea base: %{name}"
+  label_spent_until_basis_date: "Tiempo dedicado hasta la fecha de estado (AC)"
+  label_ev_until_basis_date: "Valor ganado hasta la fecha de estado (EV)"
+  label_parent_mark: "Padre"
+  label_parent_mark_with_hours: "Padre con estimación"
+  text_spent_hours_of_all_users: "El tiempo dedicado (AC) es el total de todos los usuarios."
   label_nav_baseline_history: "Historial de línea base"
   label_nav_evm_setting: "Configuración común"
   label_nav_report: Informe del proyecto
@@ -249,7 +253,6 @@
   tab_display_name: "EVM"
 
   # incomplete_issue
-  issue_parent_id: "Padre#"
 
   # EVM of assignee
   no_assignee: "sin asignación"

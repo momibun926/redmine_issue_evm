@@ -38,10 +38,29 @@ class EvmRiskIssuesController < BaseevmController
   def risk_issues(groups)
     lists = groups.index_with { |group| @hidden_risks.public_send(group).issues }
     issues = lists.values.flatten
-    if issues.any?
-      ActiveRecord::Associations::Preloader.new(records: issues,
-                                                associations: %i[project assigned_to fixed_version priority]).call
-    end
+    @list_values = EvmIssueListValues.new(issues, @basis_date, baseline_plans: baseline_plans_of(issues))
     lists
+  end
+
+  # The plan in the baseline of the issues of the lists, for "baseline -> now".
+  #
+  # @param [Array<Issue>] issues issues of the lists
+  # @return [Hash{Integer => Hash}] issue id => plan, of the issues in the baseline
+  def baseline_plans_of(issues)
+    return {} if @baseline.nil?
+
+    rows = @baseline.evmbaselineIssues.where(issue_id: issues.map(&:id)).index_by(&:issue_id)
+    issues.select { |issue| rows.key?(issue.id) }.to_h { |issue| [issue.id, baseline_plan(rows[issue.id], issue)] }
+  end
+
+  # The plan of an issue in the baseline. The baseline holds the due date of the
+  # version for an issue without one of its own: that is not a difference.
+  #
+  # @param [EvmbaselineIssue] row the issue in the baseline
+  # @param [Issue] issue the issue now
+  # @return [Hash] start_date, due_date and estimated_hours
+  def baseline_plan(row, issue)
+    of_version = issue.due_date.nil? && row.due_date == issue.fixed_version&.effective_date
+    { start_date: row.start_date, due_date: (row.due_date unless of_version), estimated_hours: row.estimated_hours }
   end
 end

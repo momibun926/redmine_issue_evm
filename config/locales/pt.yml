@@ -13,8 +13,12 @@ pt:
   label_nav_overrun: "Questões acima da estimativa"
   text_incomplete_issues: "As questões atrasadas e não concluídas, e as questões com a data de início passada que continuam na situação padrão do seu tipo (não começadas), na data do estado. O total de SV pode escondê-las, compensadas por outras questões adiantadas. Não inclui as questões pai."
   text_overrun_issues: "As questões cujo tempo gasto até a data do estado é maior que o tempo estimado. O total de CV pode escondê-las, compensadas por outras questões abaixo da estimativa. Não inclui as questões pai."
-  text_risk_baseline_note: "Avaliado com as datas de início, datas de fim e tempo estimado da Baseline \"%{name}\" (a lista mostra os valores atuais das questões)."
-  label_spent_until_basis_date: "Tempo gasto até a data do estado"
+  label_risk_baseline: "Baseline: %{name}"
+  label_spent_until_basis_date: "Tempo gasto até a data do estado (AC)"
+  label_ev_until_basis_date: "Valor agregado até a data do estado (EV)"
+  label_parent_mark: "Pai"
+  label_parent_mark_with_hours: "Pai com estimativa"
+  text_spent_hours_of_all_users: "O tempo gasto (AC) é o total de todos os usuários."
   label_nav_baseline_history: "Histórico da Baseline"
   label_nav_evm_setting: Configuração comum
   label_nav_report: Relatório do projecto
@@ -250,7 +254,6 @@ pt:
   tab_display_name: EVM
 
   # incomplete_issue
-  issue_parent_id: Pai#
 
   # EVM of assignee
   no_assignee: não atribuído

@@ -14,5 +14,6 @@ class EvmparenthoursController < BaseevmController
     @cfg_param[:basis_date] = basis_date_or_today
     @parent_issues = parent_issues_with_hours(@project)
     @parent_hours = parent_hours_summary(@project)
+    @list_values = EvmIssueListValues.new(@parent_issues, @cfg_param[:basis_date])
   end
 end

@@ -163,6 +163,133 @@
   color: red;
 }
 
+/*** for the incomplete and overrun issues: the name of the baseline, next to the basis date ***/
+.evm-page .evm-risk-baseline {
+  margin-left: 1.5em;
+}
+
+/*** for the issue lists: fixed widths, so that the columns of the lists of a page line up.
+     The table takes the width of the window, from 1452px (below it, it scrolls) to 1850px (a
+     Full HD display). The subject and the version share what the other columns leave: 212px
+     and 156px in the narrowest table, 520px and 246px in the widest. ***/
+.evm-page .evm-issue-list-box {
+  container-type: inline-size;
+}
+
+.evm-page table.evm-issue-list {
+  table-layout: fixed;
+  width: 100%;
+  min-width: 1452px;
+  max-width: 1850px;
+}
+
+.evm-page .evm-col-checkbox {
+  width: 34px;
+}
+
+.evm-page .evm-col-id {
+  width: 48px;
+}
+
+.evm-page .evm-col-project {
+  width: 116px;
+}
+
+.evm-page .evm-col-parent-mark {
+  width: 126px;
+}
+
+.evm-page .evm-col-parent-issue {
+  width: 80px;
+}
+
+.evm-page .evm-col-version {
+  width: clamp(156px, 156px + (100cqw - 1452px) * 0.226, 246px);
+}
+
+.evm-page .evm-col-subject {
+  width: auto;
+}
+
+.evm-page .evm-col-assignee {
+  width: 110px;
+}
+
+.evm-page .evm-col-status {
+  width: 86px;
+}
+
+.evm-page .evm-col-start-date {
+  width: 84px;
+}
+
+.evm-page .evm-col-due-date {
+  width: 98px;
+}
+
+.evm-page .evm-col-estimated-hours {
+  width: 84px;
+}
+
+.evm-page .evm-col-ev {
+  width: 92px;
+}
+
+.evm-page .evm-col-ac {
+  width: 86px;
+}
+
+.evm-page .evm-col-buttons {
+  width: 40px;
+}
+
+.evm-page .evm-issue-list td.evm-ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.evm-page .evm-issue-list th,
+.evm-page .evm-issue-list td {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.evm-page .evm-issue-list td.evm-issue-subject {
+  text-align: left;
+}
+
+/*** for the issue lists: the marks of the parent issues ***/
+.evm-page .evm-badge-parent,
+.evm-page .evm-badge-parent-hours {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: 0 6px;
+  border: 1px solid;
+  border-radius: 3px;
+  font-weight: bold;
+}
+
+.evm-page .evm-badge-parent {
+  color: var(--evm-accent);
+  border-color: var(--evm-accent);
+  background-color: var(--evm-highlight-bg);
+}
+
+.evm-page .evm-badge-parent-hours {
+  color: var(--evm-caution-fg);
+  border-color: var(--evm-caution-line);
+  background-color: var(--evm-caution-bg);
+}
+
+.evm-page .evm-badge-parent-hours svg {
+  flex: none;
+  stroke: currentcolor;
+}
+
 /*** for report ***/
 /* The names of the rows of the table of the values (previous, report, difference) */
 .evm-page .evm-report-values td:first-child {

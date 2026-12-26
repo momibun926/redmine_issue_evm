@@ -69,7 +69,7 @@ class EvmincompletesControllerTest < Redmine::ControllerTest
     assert_select "#evm-risk-not_started h4 .evm-count", text: I18n.t(:label_risk_count, count: 0)
   end
 
-  # With a baseline, its plan judges the issues (issue 1 due 01-16 there), and the page says so.
+  # With a baseline, its plan judges the issues (issue 1 due 01-16 there), and the page names it.
   def test_the_plan_of_the_baseline_judges_the_issues
     baseline = create_baseline("Plan", Time.utc(2026, 1, 1),
                                [[@issue1, Date.new(2026, 1, 12), Date.new(2026, 1, 16), 40.0]])
@@ -77,7 +77,7 @@ class EvmincompletesControllerTest < Redmine::ControllerTest
     get :index, params: { project_id: @project.id, basis_date: "2026-01-13", baseline_id: baseline.id }
 
     assert_equal({ overdue: [], not_started: [@issue1.id] }, listed_risk_issue_ids)
-    assert_select ".evm-risk-baseline-note", text: I18n.t(:text_risk_baseline_note, name: "Plan")
+    assert_select "p span.evm-risk-baseline", text: I18n.t(:label_risk_baseline, name: "Plan")
   end
 
   # As the main page: the latest baseline when none is given.
@@ -92,10 +92,10 @@ class EvmincompletesControllerTest < Redmine::ControllerTest
     assert_equal [@issue1.id], listed_risk_issue_ids[:not_started]
   end
 
-  def test_without_baselines_there_is_no_note
+  def test_without_baselines_no_baseline_is_named
     get :index, params: { project_id: @project.id, basis_date: "2026-01-20" }
 
-    assert_select ".evm-risk-baseline-note", 0
+    assert_select ".evm-risk-baseline", 0
   end
 
   def test_a_baseline_of_another_project_is_not_found
@@ -112,8 +112,8 @@ class EvmincompletesControllerTest < Redmine::ControllerTest
     rows = css_select("#evm-risk-overdue table.issue tbody tr")
     assert_equal 1, rows.size
     assert_includes rows.first["class"].to_s.split, "issue"
-    # the ten columns, the check box at the left and the button of the context menu at the right
-    assert_equal 12, rows.first.css("td").size
+    # the thirteen columns, the check box at the left and the button of the context menu at the right
+    assert_equal 15, rows.first.css("td").size
   end
 
   def test_without_a_basis_date_it_is_today

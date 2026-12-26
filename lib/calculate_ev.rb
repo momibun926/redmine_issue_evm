@@ -39,6 +39,18 @@ class CalculateEv < BaseCalculateEvm
     @cumulative[@basis_date]
   end
 
+  # EV of each issue on the basis date: what the issue adds to the total of
+  # this class, one issue at a time (the issue lists of the pages show it).
+  # An issue that is not a target of EVM (the excluded ones) has its EV too. A
+  # closed issue without the date it was closed counts its done ratio only.
+  #
+  # @param [Array<Issue>] issues issues
+  # @return [Hash{Integer => Float}] issue id => EV in hours
+  def earned_value_by_issue(issues)
+    @journals_by_issue = ev_journals_by_issue(issues, @basis_date)
+    issues.to_h { |issue| [issue.id, earned_value_of(issue)] }
+  end
+
   # State on basis date
   #
   # @param [CalculatePv] calc_pv CalculatePv object
@@ -60,6 +72,19 @@ class CalculateEv < BaseCalculateEvm
   end
 
   private
+
+  # EV of one issue until the basis date (see #earned_value_by_issue).
+  #
+  # @param [Issue] issue issue
+  # @return [Float] hours
+  def earned_value_of(issue)
+    daily = if issue.closed? && issue.closed_on.nil?
+              create_ev_from_journals(issue, @basis_date, {})
+            else
+              add_issue_earned_value(issue, @basis_date, {})
+            end
+    daily.sum(0.0) { |date, value| date <= @basis_date ? value : 0.0 }
+  end
 
   # Calculate EV.
   # 1. closed issue

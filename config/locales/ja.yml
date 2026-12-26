@@ -14,8 +14,12 @@ ja:
   label_nav_overrun: "予定超過チケット"
   text_incomplete_issues: "基準日の時点で、期日を過ぎても完了していないチケットと、開始日を過ぎてもステータスがトラッカーの初期値のまま（未着手）のチケットです。SV の合計では、ほかのチケットの前倒しで相殺されて見えなくなることがあります。親チケットは含みません。"
   text_overrun_issues: "基準日までの作業時間が予定工数を超えているチケットです。CV の合計では、ほかのチケットの余りで相殺されて見えなくなることがあります。親チケットは含みません。"
-  text_risk_baseline_note: "ベースライン「%{name}」の開始日・期日・予定工数で判定しています（一覧の値は今のチケットの値です）。"
-  label_spent_until_basis_date: "基準日までの実績"
+  label_risk_baseline: "ベースライン: %{name}"
+  label_spent_until_basis_date: "実績（AC）"
+  label_ev_until_basis_date: "出来高（EV）"
+  label_parent_mark: "親"
+  label_parent_mark_with_hours: "親・工数あり"
+  text_spent_hours_of_all_users: "実績（AC）は、全員の作業時間の合計です。"
   label_nav_baseline_history: "ベースラインの履歴"
   label_nav_evm_setting: 共通設定
   label_nav_report: プロジェクト報告
@@ -251,7 +255,6 @@ ja:
   tab_display_name: EVM
 
   # incomplete_issue
-  issue_parent_id: 親チケット#
 
   # EVM of assignee
   no_assignee: 担当者なし

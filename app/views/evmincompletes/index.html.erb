@@ -6,10 +6,11 @@
   <h2><%= l(:title_evm_tab) %></h2>
   <%= render partial: "/common/risk_issues_head",
              locals: { heading: :label_nav_incomplete, text: :text_incomplete_issues, baseline: @baseline } %>
+  <%= render partial: "/common/issue_list_notes", locals: { values: @list_values } %>
   <%= evm_issue_list_form do %>
     <% @risk_issues.each do |group, issues| %>
       <%= render layout: "/common/risk_issues_section", locals: { group: group, issues: issues } do %>
-        <%= render partial: "/common/issue_list", locals: { issues: issues, option_value: {} } %>
+        <%= render partial: "/common/issue_list", locals: { issues: issues, values: @list_values } %>
       <% end %>
     <% end %>
   <% end %>

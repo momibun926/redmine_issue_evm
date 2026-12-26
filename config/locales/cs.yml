@@ -13,8 +13,12 @@
   label_nav_overrun: "Úkoly nad odhad"
   text_incomplete_issues: "Úkoly po termínu, které nejsou dokončené, a úkoly po datu začátku, které mají stále výchozí stav své fronty (nezahájené), k datu reportu. Součet SV je může skrýt, vyrovnané jinými úkoly v předstihu. Nadřazené úkoly nejsou zahrnuty."
   text_overrun_issues: "Úkoly, jejichž strávený čas do data reportu je vyšší než odhadovaný čas. Součet CV je může skrýt, vyrovnané jinými úkoly pod odhadem. Nadřazené úkoly nejsou zahrnuty."
-  text_risk_baseline_note: "Posouzeno podle dat začátku, termínů a odhadovaného času Baseline „%{name}“ (seznam ukazuje současné hodnoty úkolů)."
-  label_spent_until_basis_date: "Strávený čas do data reportu"
+  label_risk_baseline: "Baseline: %{name}"
+  label_spent_until_basis_date: "Strávený čas do data reportu (AC)"
+  label_ev_until_basis_date: "Získaná hodnota do data reportu (EV)"
+  label_parent_mark: "Rodič"
+  label_parent_mark_with_hours: "Rodič s odhadem"
+  text_spent_hours_of_all_users: "Strávený čas (AC) je součet za všechny uživatele."
   label_nav_baseline_history: "Historie Baseline"
   label_nav_evm_setting: Obecná nastavení
   label_nav_report: Report projektu
@@ -247,7 +251,6 @@
   tab_display_name: EVM
 
   # incomplete_issue
-  issue_parent_id: Rodič#
 
   # EVM of assignee
   no_assignee: Nepřiděleno
