@@ -77,7 +77,7 @@ The page has three parts; the **?** mark next to the heading of each part explai
 | Tab | Content |
 | --- | --- |
 | EVM Charts | Cumulative PV, EV and AC. The baseline's PV and forecast lines (when enabled). The legend is in the language of the user. The daily EAC is hidden at first; a click on the legend shows it. When it becomes extremely large at the start and squeezes the other lines, the part above the upper limit of the axis (1.5 times the largest of BAC, EAC, ...) is cut, with a note below the chart |
-| Performance Charts | SPI, CPI and CR over time, up to the basis date (the finished date, if finished) |
+| Performance Charts | SPI, CPI and CR over time, up to the status date (the finished date, if finished) |
 | Elements of Earned Value Management | BAC, % Complete, PV, EV, AC, SV, CV, SPI, CPI, CR, EAC, ETC, VAC, TCPI in one table: the upper row in hours, the lower row in days, so that it can be copied into a spreadsheet as it is. The cells of SV, CV, SPI, CPI and CR are in the colors of the judgement of the cards (both rows judged by the values in hours). A **CSV** export link below the table |
 | Earned Schedule | SAC, ES, AT, TV, TPI, TEAC, TVAC (in days) in one table. ES is the working days before the day on which the PV goes above EV, and the part of that day that EV has earned (the standard way). ES and TV are to 0.1 day |
 
@@ -122,8 +122,8 @@ The pages with lists of issues (Issues not started or not finished, Issues over 
 | Parent | The mark **Parent** for an issue with children, or **Parent with estimate** in the color of a warning when it holds estimated time of its own. The page of the excluded issues has no marks |
 | Parent task | Number of the parent issue (a link to it) |
 | Version, Subject, Assignee, Status, Start date, Due date, Estimated time | The values of the issue now |
-| Earned value until the basis date (EV) | EV of the issue until the status date, in hours. For an issue of the calculation, it is what the issue adds to the EV of the page. The EV of an excluded issue is not in the total |
-| Spent time until the basis date (AC) | Spent time logged on the issue until the status date |
+| Earned value until the status date (EV) | EV of the issue until the status date, in hours. For an issue of the calculation, it is what the issue adds to the EV of the page. The EV of an excluded issue is not in the total |
+| Spent time until the status date (AC) | Spent time logged on the issue until the status date |
 
 - The widths of the columns do not depend on what the lists hold. Only the version and the subject get wider with the window (up to a Full HD display). A version or a subject that does not fit in its column is cut with "…"; point at it with the mouse to see all of it. It is not cut in print
 - The AC is "N/A" for the issues of a project where you may not view the spent time
@@ -179,9 +179,9 @@ An issue without a due date is compared with the due date of its target version 
 
 | Page | Content |
 | --- | --- |
-| Baseline History | List of baselines (name, description, basis date of baseline, BAC, start date, due date, status, author, created, updated). Status is "Latest" or "old" |
-| New Baseline | Enter the subject, basis date of baseline and description. BAC, start date and due date are filled in from the current issues |
-| Baseline detail / Edit Baseline | View or fix the subject, basis date and description (the recorded plan of the issues cannot be changed) |
+| Baseline History | List of baselines (name, description, status date of the baseline, BAC, start date, due date, status, author, created, updated). Status is "Latest" or "old" |
+| New Baseline | Enter the subject, status date of the baseline and description. BAC, start date and due date are filled in from the current issues |
+| Baseline detail / Edit Baseline | View or fix the subject, status date and description (the recorded plan of the issues cannot be changed) |
 
 ![New baseline](../../images/screenshot_new_baseline.png)
 

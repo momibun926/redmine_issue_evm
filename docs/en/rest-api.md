@@ -21,7 +21,7 @@ GET /projects/<project identifier or id>/evms.xml
 |---|---|---|
 |`baseline`|`latest` (default)|Calculate with the latest baseline. When the project has no baseline, it is calculated without one (`baseline` is `null`).|
 ||`none`|Calculate without a baseline, with the current state of the issues.|
-|`basis_date`|`YYYY-MM-DD`|Basis date. Today (in the user's time zone) when it is not given.|
+|`basis_date`|`YYYY-MM-DD`|Status date. Today (in the user's time zone) when it is not given.|
 
 **Example**
 

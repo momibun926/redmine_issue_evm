@@ -29,9 +29,9 @@ A baseline is **a copy of the start date, due date and estimated time of each is
 
 1. Click **New Baseline** below the plan overview of the EVM page (**Baseline history** there opens the list of the baselines).
 2. On the page to create it, BAC, start date and due date show values calculated from the current issues (they cannot be changed).
-3. Enter the subject, the basis date of the baseline and a description, then create it.
+3. Enter the subject, the status date of the baseline and a description, then create it.
 
-The basis date of the baseline is a date for your records (for example, the day the plan was approved). It is not used in the EVM calculation.
+The status date of the baseline is a date for your records (for example, the day the plan was approved). It is not used in the EVM calculation.
 
 ### When to create one
 

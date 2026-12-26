@@ -21,7 +21,7 @@ What to check when you upgrade the plugin, the newest version first. Read every 
 
 * **Run the migration** (`bundle exec rake redmine:plugins:migrate NAME=redmine_issue_evm RAILS_ENV=production`, see "Installation" of the [README](../../README.md#installation)) and restart Redmine. The new migration (012) makes the index on the project of the common setting unique. **It stops without changing anything when a project has two or more settings**: keep one for each project and migrate again (the error message names the projects).
 * **The default caution thresholds changed**: SV and CV −8 h (was 0), SPI, CPI and CR 0.95 (was 1.0). A project that leaves the caution fields empty is judged differently. The thresholds of SV and CV must be zero or negative: **a setting with a positive value, or with a late threshold of SV or CV at −8 or above and an empty caution field, gets an error the next time it is saved.**
-* The cards of SV and CV show the delays and overruns that their totals can hide, and link to the lists of the issues ("Issues not started or not finished", and the new "Issues over estimate"). An issue due on the basis date and not finished, and a parent issue, are no longer in the list of incomplete issues.
+* The cards of SV and CV show the delays and overruns that their totals can hide, and link to the lists of the issues ("Issues not started or not finished", and the new "Issues over estimate"). An issue due on the status date and not finished, and a parent issue, are no longer in the list of incomplete issues.
 * **ES and TV are interpolated** (to 0.1 day), so TPI, TEAC and TVAC change, and the `es` and `tv` of the REST API are decimals. The forecast finish date counts working days when the holidays are left out.
 * See [CHANGELOG.md](../../CHANGELOG.md) for the details.
 
@@ -30,7 +30,7 @@ What to check when you upgrade the plugin, the newest version first. Read every 
 
 * A parent issue earns nothing of its own any more: the estimated hours of its descendants are earned by the descendants themselves, so counting them for the parent as well counted them twice. This happened in a project where the setting "Parent tasks attributes / % Done" is "independent of subtasks"; with the default, "derived from subtasks", it did not. **In such a project, the EV, SV, CV, SPI, CPI and CR change** (they were too high).
 * **A warning for the parent issues that hold estimated time** is new: a band on the main page with the count and the total hours, and a link to the list of the issues. A parent issue is a heading for its children, so it should not hold estimated time (see the [User Guide](quick-start.md)). The calculation is not changed: the hours of a parent are still counted in BAC and PV.
-* The charts: the vertical axis of the EVM chart has an upper limit when the daily EAC of the first days would stretch it (a note is shown below the chart), and the performance chart ends on the basis date.
+* The charts: the vertical axis of the EVM chart has an upper limit when the daily EAC of the first days would stretch it (a note is shown below the chart), and the performance chart ends on the status date.
 * The explanation of the terms is a dialog that **Explanation** at the top right of the main page opens. The option "View explanation of EVM value to sidebar" is gone.
 * The pages are faster with many issues (with 1000 issues the main page takes about a third of the time it took). Nothing changes in what they show.
 * No migration is needed.

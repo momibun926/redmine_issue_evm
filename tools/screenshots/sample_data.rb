@@ -1,5 +1,5 @@
 # Sample data of the screenshots: the project "E-commerce Site", from 2026-11-30 to 2026-12-30,
-# seen on 2026-12-16 (the basis date of the screenshots).
+# seen on 2026-12-16 (the status date of the screenshots).
 User.current = nil
 admin = User.find_by!(login: "admin")
 admin.update!(password: "admin1234", password_confirmation: "admin1234", must_change_passwd: false, language: "en",
