@@ -1,0 +1,66 @@
+require File.expand_path("evm_calculation_test_helper", __dir__)
+
+# The cases in which a divisor of an EVM value is 0: no error (the forecast
+# line is not drawn, and the daily EAC has no value).
+class CalculateEvmZeroDivisionTest < ActiveSupport::TestCase
+  # one open issue, Jan 5-9 2026
+  def open_issue(hours, start_date = Date.new(2026, 1, 5), due_date = Date.new(2026, 1, 9))
+    FakeIssue.new(start_date, due_date, hours, 0, nil, false, [])
+  end
+
+  def closed_issue(hours, closed_on, start_date = Date.new(2026, 1, 5), due_date = Date.new(2026, 1, 9))
+    FakeIssue.new(start_date, due_date, hours, 100, closed_on.in_time_zone + 3.hours, false, [])
+  end
+
+  def build(issues, basis_date, costs = {})
+    CalculateEvmLogic::CalculateEvm.new(nil, issues, costs,
+                                        basis_date: basis_date, working_hours: 8, forecast: true,
+                                        etc_method: "method2", exclude_holiday: false, region: nil)
+  end
+
+  def assert_no_forecast_lines(evm)
+    assert_nil evm.forecast_finish_date
+    assert_nil evm.delay
+    data = ChartDataMaker.evm_chart_data(evm)
+    assert data[:ac_forecast].compact.empty?
+    assert data[:ev_forecast].compact.empty?
+    assert data[:eac].compact.any?, "the EAC line stays"
+  end
+
+  # EV 0.5h of PV 500.5h: SPI rounds to 0.00
+  def tiny_progress_issues
+    [open_issue(500), closed_issue(0.5, Date.new(2026, 1, 6))]
+  end
+
+  def test_no_forecast_finish_date_when_spi_rounds_to_zero
+    evm = build(tiny_progress_issues, Date.new(2026, 1, 9))
+
+    assert_equal 0.0, evm.today_spi
+    assert_equal 0.5, evm.today_ev
+    assert_no_forecast_lines(evm)
+  end
+
+  def test_no_forecast_finish_date_when_spi_rounds_to_zero_after_the_due_date
+    assert_no_forecast_lines(build(tiny_progress_issues, Date.new(2026, 1, 20)))
+  end
+
+  def test_no_forecast_finish_date_when_there_is_ev_but_no_pv_yet
+    later = [Date.new(2026, 2, 2), Date.new(2026, 2, 6)]
+    issues = [open_issue(nil), closed_issue(8, Date.new(2026, 1, 6), *later), open_issue(8, *later)]
+    evm = build(issues, Date.new(2026, 1, 7))
+
+    assert_equal 0.0, evm.today_pv
+    assert_equal 8.0, evm.today_ev
+    assert_no_forecast_lines(evm)
+  end
+
+  def test_daily_eac_has_no_value_on_the_days_without_ev_and_ac
+    issues = [closed_issue(nil, Date.new(2026, 1, 7)), open_issue(8)]
+    evm = build(issues, Date.new(2026, 1, 8), { Date.new(2026, 1, 5) => 0.0 })
+
+    data = ChartDataMaker.evm_chart_data(evm)
+
+    assert(data[:eac_daily].compact.none? { |value| value.to_f.nan? })
+    assert_nil ChartDataMaker.eac_daily_axis_max(data)
+  end
+end

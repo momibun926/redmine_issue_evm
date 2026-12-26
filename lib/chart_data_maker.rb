@@ -133,16 +133,30 @@ module ChartDataMaker
   def create_forecast_chart_data_source(evm, chart_duration)
     start_date = chart_duration[:start_date]
     end_date = chart_duration[:end_date]
+    finish_date = evm.forecast_finish_date
     {
       # top line of BAC
       bac: { start_date => evm.bac, end_date => evm.bac },
       # top line of EAC
       eac: { start_date => evm.eac, end_date => evm.eac },
       # forecast line of AC
-      ac_forecast: { evm.basis_date => evm.today_ac, evm.forecast_finish_date => evm.eac },
+      ac_forecast: forecast_line(evm, evm.today_ac, finish_date, evm.eac),
       # forecast line of EV
-      ev_forecast: { evm.basis_date => evm.today_ev, evm.forecast_finish_date => evm.bac }
+      ev_forecast: forecast_line(evm, evm.today_ev, finish_date, evm.bac)
     }
+  end
+
+  # The two ends of a forecast line, from the basis date to the forecast finish date.
+  #
+  # @param [CalculateEvmLogic::CalculateEvm] evm evm object
+  # @param [Numeric] today_value value on the basis date
+  # @param [Date, nil] finish_date forecast finish date
+  # @param [Numeric] finish_value value on the forecast finish date
+  # @return [Hash{Date => Numeric}] date => value, empty (no line) without a forecast finish date
+  def forecast_line(evm, today_value, finish_date, finish_value)
+    return {} if finish_date.nil?
+
+    { evm.basis_date => today_value, finish_date => finish_value }
   end
 
   # create evm chart data source
@@ -174,14 +188,19 @@ module ChartDataMaker
   # @param [Numeric] bac BAC
   # @param [Hash] ev_hash EV adjusted for chart
   # @param [Hash] ac_hash AC adjusted for chart
-  # @return [Hash{Date => Float}] EAC daily (no value on a date without AC)
+  # @return [Hash{Date => Float}] EAC daily (no value on a date without AC, or
+  #   on a date on which EV and AC are both 0)
   def calculate_eac_daily(bac, ev_hash, ac_hash)
     temp_hash = {}
     ev_hash.each do |ev_date, ev_value|
       ac_value = ac_hash.select { |ac_date, _value| ac_date <= ev_date }.values.max
       # EV / AC: calculate_spi only divides its first value by the second
       cpi_value = calculate_spi(ev_value, ac_value)
-      temp_hash[ev_date] = ac_value + ((bac - ev_value) / cpi_value) unless cpi_value.nil?
+      next if cpi_value.nil?
+
+      eac = ac_value + ((bac - ev_value) / cpi_value)
+      # 0 / 0 is NaN, which cannot be compared for the upper limit of the axis
+      temp_hash[ev_date] = eac unless eac.nan?
     end
     temp_hash
   end

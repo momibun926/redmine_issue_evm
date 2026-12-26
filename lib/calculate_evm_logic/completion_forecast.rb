@@ -59,14 +59,16 @@ module CalculateEvmLogic
 
     # Delay of the forecast finish date from the planned due date.
     #
-    # @return [Integer] days (calendar days; negative when ahead)
+    # @return [Integer, nil] days (calendar days; negative when ahead). nil without a forecast finish date
     def delay
-      (forecast_finish_date - @pv.due_date).to_i
+      finish_date = forecast_finish_date
+      finish_date && (finish_date - @pv.due_date).to_i
     end
 
     # End of project day.(forecast)
     #
-    # @return [Date] End of project date
+    # @return [Date, nil] End of project date. nil when there is no pace to
+    #   forecast it from: work has been done, but SPI is 0 (to 2 decimals)
     def forecast_finish_date
       # already finished project
       return @ev.max_date if format("%.1f", complete_ev) == "100.0"
@@ -76,6 +78,9 @@ module CalculateEvmLogic
 
       # before schedule date
       return @basis_date if @basis_date < @pv.start_date
+
+      # no pace: the rest days cannot be divided by SPI
+      return if today_spi.zero?
 
       @pv.due_date < @basis_date ? overdue_forecast_finish_date : in_progress_forecast_finish_date
     end
