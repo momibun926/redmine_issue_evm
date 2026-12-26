@@ -120,7 +120,7 @@ The pages with lists of issues (Issues not started or not finished, Issues over 
 | Earned value until the basis date (EV) | EV of the issue until the status date, in hours. For an issue of the calculation, it is what the issue adds to the EV of the page. The EV of an excluded issue is not in the total |
 | Spent time until the basis date (AC) | Spent time logged on the issue until the status date |
 
-- The columns have fixed widths. A version or a subject that does not fit in its column is cut with "…"; point at it with the mouse to see all of it. It is not cut in print
+- The widths of the columns do not depend on what the lists hold. Only the version and the subject get wider with the window (up to a Full HD display). A version or a subject that does not fit in its column is cut with "…"; point at it with the mouse to see all of it. It is not cut in print
 - The AC is "N/A" for the issues of a project where you may not view the spent time
 - For a role that may view its own spent time only, the AC is still the total of all users, and a note above the lists says so
 - The excluded issues and the lists of the baseline variance are in the order of the issue numbers

@@ -169,10 +169,18 @@
 }
 
 /*** for the issue lists: fixed widths, so that the columns of the lists of a page line up.
-     The width of the table is the sum of the columns; it scrolls in a narrow window. ***/
+     The table takes the width of the window, from 1452px (below it, it scrolls) to 1850px (a
+     Full HD display). The subject and the version share what the other columns leave: 212px
+     and 156px in the narrowest table, 520px and 246px in the widest. ***/
+.evm-page .evm-issue-list-box {
+  container-type: inline-size;
+}
+
 .evm-page table.evm-issue-list {
   table-layout: fixed;
-  width: 1452px;
+  width: 100%;
+  min-width: 1452px;
+  max-width: 1850px;
 }
 
 .evm-page .evm-col-checkbox {
@@ -196,11 +204,11 @@
 }
 
 .evm-page .evm-col-version {
-  width: 156px;
+  width: clamp(156px, 156px + (100cqw - 1452px) * 0.226, 246px);
 }
 
 .evm-page .evm-col-subject {
-  width: 212px;
+  width: auto;
 }
 
 .evm-page .evm-col-assignee {

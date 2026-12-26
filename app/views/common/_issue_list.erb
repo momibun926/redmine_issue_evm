@@ -4,7 +4,7 @@
 <% parent_mark = local_assigns.fetch(:parent_mark, true) %>
 <%= display_no_data(issues) %>
 <% if issues.present? %>
-  <div class="autoscroll">
+  <div class="autoscroll evm-issue-list-box">
     <table class="list issue evm-issue-list">
       <%# the widths of the columns are in the stylesheet, so that the lists of a page line up %>
       <colgroup>
