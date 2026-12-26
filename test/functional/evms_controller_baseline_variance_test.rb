@@ -26,13 +26,13 @@ class EvmsControllerBaselineVarianceTest < Redmine::ControllerTest
                    schedule_changed: true, changed: true },
                  controller_ivar(:baseline_variance_amounts))
     days = I18n.t(:label_day_plural)
-    assert_select ".evm-band .evm-band-item", text: /#{I18n.t(:indicator_bac)}.*\+20 h.*\(\+2\.5 #{days}\)/m
-    assert_select ".evm-band .evm-band-item", text: /#{I18n.t(:indicator_due_date)}.*\+2 #{days}/m
+    assert_select ".evm-baseline-card .evm-baseline-item", text: /#{I18n.t(:indicator_bac)}.*\+20 h.*\(\+2\.5 #{days}\)/m
+    assert_select ".evm-baseline-card .evm-baseline-item", text: /#{I18n.t(:indicator_due_date)}.*\+2 #{days}/m
   end
 
-  # A change against the baseline needs correcting: the band has the color of "late"
-  # and a warning icon at its left, with a text for screen readers.
-  def test_a_band_with_a_change_has_the_color_of_late_and_a_warning_icon
+  # A change against the baseline needs correcting: the top line of the card has the color
+  # of "late", and a warning icon is before the name, with a text for screen readers.
+  def test_a_card_with_a_change_has_the_line_of_late_and_a_warning_icon
     create_evm_setting
     create_baseline("latest", Time.utc(2026, 1, 3),
                     [[@issue1, Date.new(2026, 1, 5), Date.new(2026, 1, 9), 30.0],
@@ -40,13 +40,13 @@ class EvmsControllerBaselineVarianceTest < Redmine::ControllerTest
 
     get :index, params: { project_id: @project.id, basis_date: "2026-01-08" }
 
-    assert_select ".evm-band.evm-band-late", 1 do
-      assert_select "> .evm-band-icon:first-child svg use[href$=?]", "#icon--warning"
-      assert_select ".evm-band-icon .hidden-for-sighted", text: I18n.t(:label_baseline_changed_alert)
+    assert_select ".evm-card.evm-baseline-card.evm-card-late", 1 do
+      assert_select ".evm-card-head .evm-baseline-icon:first-child svg use[href$=?]", "#icon--warning"
+      assert_select ".evm-baseline-icon .hidden-for-sighted", text: I18n.t(:label_baseline_changed_alert)
     end
   end
 
-  def test_a_band_without_a_change_stays_plain
+  def test_a_card_without_a_change_stays_plain
     create_evm_setting
     create_baseline("latest", Time.utc(2026, 1, 3),
                     [[@issue1, Date.new(2026, 1, 5), Date.new(2026, 1, 9), 40.0],
@@ -55,9 +55,9 @@ class EvmsControllerBaselineVarianceTest < Redmine::ControllerTest
     get :index, params: { project_id: @project.id, basis_date: "2026-01-08" }
 
     assert_equal false, controller_ivar(:baseline_variance_amounts)[:changed]
-    assert_select ".evm-band", text: /#{I18n.t(:indicator_baseline_variance)}/
-    assert_select ".evm-band-late", 0
-    assert_select ".evm-band-icon", 0
+    assert_select ".evm-baseline-card", text: /#{I18n.t(:indicator_baseline_variance)}/
+    assert_select ".evm-baseline-card.evm-card-late", 0
+    assert_select ".evm-baseline-icon", 0
   end
 
   def test_the_amounts_of_the_baseline_variance_count_working_days_when_holidays_are_excluded

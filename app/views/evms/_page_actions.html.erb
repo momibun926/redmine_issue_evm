@@ -1,6 +1,6 @@
 <%# The actions at the top right of the main page: the explanation of the terms (the dialog of
     evms/_explanation, on the page that has values), the report (a button and the list) and the
-    common setting. The baselines are linked from the baseline variance band.
+    common setting. The baselines are linked from the row of links of the plan.
     Every link is shown only to those who have the permission. Without report_param (the page
     without data), there are no report links, and the history of the baselines is linked here. %>
 <div class="contextual evm-page-actions">
@@ -17,7 +17,7 @@
                               { controller: :evmreports, action: :index, project_id: project, params: report_param.merge(evm_here_params) },
                               class: "icon icon-list" %>
   <% else %>
-    <%# The page without data has no band of the baselines: they are linked here. %>
+    <%# The page without data has no row of links of the plan: the baselines are linked here. %>
     <%= link_to_if_authorized sprite_icon("list", l(:label_nav_baseline_history)),
                               { controller: :evmbaselines, action: :index, project_id: project, **evm_here_params },
                               class: "icon icon-list" %>

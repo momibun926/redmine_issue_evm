@@ -64,17 +64,17 @@ class EvmsControllerPlanOverviewTest < Redmine::ControllerTest
 
     get :index, params: { project_id: @project.id, basis_date: "2026-01-08" }
 
-    assert_select ".evm-band .evm-badge", 0
+    assert_select ".evm-baseline-card .evm-badge", 0
   end
 
-  def test_the_variance_band_tells_what_has_changed
+  def test_the_variance_card_tells_what_has_changed
     create_evm_setting
     create_latest_baseline
 
     get :index, params: { project_id: @project.id, basis_date: "2026-01-08" }
 
-    assert_select ".evm-band" do
-      assert_select ".evm-band-item", text: /latest/
+    assert_select ".evm-baseline-card" do
+      assert_select ".evm-card-head", text: /latest/
       assert_select ".evm-badge-changed", 3
       assert_select "a", 0
     end
@@ -99,7 +99,7 @@ class EvmsControllerPlanOverviewTest < Redmine::ControllerTest
 
     get :index, params: { project_id: @project.id, basis_date: "2026-01-08" }
 
-    assert_select ".evm-band"
+    assert_select ".evm-baseline-card"
     assert_select "a.evm-new-baseline-link", 0
   end
 
@@ -113,8 +113,8 @@ class EvmsControllerPlanOverviewTest < Redmine::ControllerTest
 
     get :index, params: { project_id: @project.id, basis_date: "2026-01-08" }
 
-    assert_select ".evm-band .evm-badge-unchanged", 3
-    assert_select ".evm-band .evm-badge-changed", 0
+    assert_select ".evm-baseline-card .evm-badge-unchanged", 3
+    assert_select ".evm-baseline-card .evm-badge-changed", 0
     assert_select ".evm-section-plan .evm-links a.evm-new-baseline-link", 1
   end
 
@@ -144,13 +144,13 @@ class EvmsControllerPlanOverviewTest < Redmine::ControllerTest
     assert_match(/#{I18n.t(:label_nav_baseline_history)}/, links[3].text)
   end
 
-  def test_without_a_baseline_the_band_says_so_and_links_to_the_baselines
+  def test_without_a_baseline_the_card_says_so_and_links_to_the_baselines
     create_evm_setting
 
     get :index, params: { project_id: @project.id, basis_date: "2026-01-08" }
 
-    assert_select ".evm-band", 1 do
-      assert_select ".evm-band-item", text: /#{I18n.t(:label_baseline_not_used)}/
+    assert_select ".evm-baseline-card", 1 do
+      assert_select ".evm-baseline-items", text: /#{I18n.t(:label_baseline_not_used)}/
       assert_select ".evm-badge", 0
     end
     assert_select ".evm-section-plan .evm-links" do
@@ -160,13 +160,13 @@ class EvmsControllerPlanOverviewTest < Redmine::ControllerTest
     end
   end
 
-  def test_without_a_baseline_and_the_permission_there_is_no_band
+  def test_without_a_baseline_and_the_permission_there_is_no_card
     Role.find(1).remove_permission!(:manage_evmbaselines, :view_evmbaselines)
     create_evm_setting
 
     get :index, params: { project_id: @project.id, basis_date: "2026-01-08" }
 
-    assert_select ".evm-band", 0
+    assert_select ".evm-baseline-card", 0
   end
 
   def test_the_explanation_of_the_section_is_a_tooltip

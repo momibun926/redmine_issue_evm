@@ -1,24 +1,25 @@
-# The upper part of the main page, below the cards: the baseline variance
-# band (what has changed against the baseline) and the links of the plan
+# The upper part of the main page, below the cards: the card of the baseline
+# variance (what has changed against the baseline) and the links of the plan
 # (the excluded issues, and the baselines).
 module EvmPlanHelper
-  # The band of the baseline variance: the baseline compared with, then BAC,
-  # the due date and the schedule (each: changed or not, and by how much).
+  # The card of the baseline variance, with the look of the project period card
+  # and the full width: the baseline compared with, and below it BAC, the due
+  # date and the schedule (each: changed or not, and by how much).
   # When any of them has changed, the plan needs correcting (a new baseline,
-  # or the issues added taken out): the band has the color of "late" and a
-  # warning icon at its left.
+  # or the issues added taken out): the top line of the card has the color of
+  # "late", and a warning icon is before the name.
   #
   # @param [CalculateEvmLogic::CalculateEvm] project_evm EVM of the project (with a baseline)
   # @param [Hash] amounts EvmBaselineVariance#baseline_variance_amounts
   # @param [ActiveRecord::Relation] selectable_baseline baselines of the project
   # @param [Hash] cfg_param params (:baseline_id, :display_unit)
   # @return [String] html
-  def baseline_variance_band(project_evm, amounts, selectable_baseline, cfg_param)
-    items = [baseline_band_title(baseline_band_note(selectable_baseline, cfg_param[:baseline_id])),
-             bac_variance_item(amounts, cfg_param[:display_unit]),
+  def baseline_variance_card(project_evm, amounts, selectable_baseline, cfg_param)
+    items = [bac_variance_item(amounts, cfg_param[:display_unit]),
              due_date_variance_item(project_evm, amounts),
              baseline_variance_item(l(:indicator_schedule), amounts[:schedule_changed])]
-    baseline_band(items, amounts[:changed])
+    note = tag.span(compared_baseline_text(selectable_baseline, cfg_param[:baseline_id]), class: "evm-note")
+    baseline_card(safe_join(items, " "), changed: amounts[:changed], note: note)
   end
 
   # The warning band of the parent issues that hold estimated time: a parent issue is a
@@ -47,11 +48,11 @@ module EvmPlanHelper
     l(:text_parent_hours_alert, count: summary[:count], hours: "#{hours} h")
   end
 
-  # The band of a project without baselines (shown when a baseline can be made).
+  # The card of a project without baselines (shown when a baseline can be made).
   #
   # @return [String] html
-  def baseline_not_used_band
-    tag.div(baseline_band_title(l(:label_baseline_not_used)), class: "evm-band")
+  def baseline_not_used_card
+    baseline_card(l(:label_baseline_not_used))
   end
 
   # The links to the baselines: the difference from the baseline (when one is
@@ -84,7 +85,7 @@ module EvmPlanHelper
     [created, listed].compact
   end
 
-  # One item of the baseline variance band: the name, the badge and the amount.
+  # One item of the baseline variance card: the name, the badge and the amount.
   #
   # @param [String] name name of the item
   # @param [Boolean] changed whether it has changed
@@ -94,7 +95,7 @@ module EvmPlanHelper
   def baseline_variance_item(name, changed, amount = nil, note = nil)
     parts = [name, evm_variance_badge(changed)]
     parts += [tag.strong(amount), note.present? ? tag.span(note, class: "evm-note") : nil] if changed && amount.present?
-    tag.span(safe_join(parts.compact, " "), class: "evm-band-item")
+    tag.span(safe_join(parts.compact, " "), class: "evm-baseline-item")
   end
 
   # Amount of the BAC variance in the unit of the setting, and the other unit:
@@ -113,32 +114,32 @@ module EvmPlanHelper
 
   private
 
-  # The note of the first item: the name of the baseline compared with.
-  def baseline_band_note(selectable_baseline, baseline_id)
+  # The note after the name of the card: the baseline compared with.
+  def compared_baseline_text(selectable_baseline, baseline_id)
     baseline = selectable_baseline.find { |item| item.id.to_s == baseline_id.to_s }
     l(:label_compared_with, name: baseline&.subject)
   end
 
-  # The baseline variance band: plain, or with the color of "late" and the
-  # warning icon when the plan has changed against the baseline.
-  def baseline_band(items, changed)
-    return tag.div(safe_join(items, " "), class: "evm-band") unless changed
-
-    tag.div(safe_join([baseline_changed_icon, *items], " "), class: "evm-band evm-band-late")
+  # The card of the baseline: the name on top, the content below it.
+  #
+  # @param [String] content the content
+  # @param [Boolean] changed whether the plan has changed against the baseline
+  # @param [String, nil] note html after the name
+  # @return [String] html
+  def baseline_card(content, changed: false, note: nil)
+    name = tag.span(l(:indicator_baseline_variance), class: "evm-card-name")
+    title = tag.span(safe_join([(baseline_changed_icon if changed), name, note].compact, " "),
+                     class: "evm-baseline-title")
+    tag.div(tag.div(title, class: "evm-card-head") + tag.div(content, class: "evm-card-sub evm-baseline-items"),
+            class: ["evm-card", "evm-baseline-card", ("evm-card-late" if changed)])
   end
 
-  # The warning icon of a band that has changed against the baseline, with
-  # its text for screen readers (and as a tooltip).
+  # The warning icon of the card when the plan has changed against the baseline,
+  # with its text for screen readers (and as a tooltip).
   def baseline_changed_icon
     text = l(:label_baseline_changed_alert)
     tag.span(safe_join([sprite_icon("warning"), tag.span(text, class: "hidden-for-sighted")]),
-             class: "evm-band-icon", title: text)
-  end
-
-  # The first item of the band: its name and a note.
-  def baseline_band_title(note)
-    tag.span(safe_join([tag.strong(l(:indicator_baseline_variance)), tag.span(note, class: "evm-note")], " "),
-             class: "evm-band-item")
+             class: "evm-baseline-icon", title: text)
   end
 
   # The link to the page of the differences from the baseline.

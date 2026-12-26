@@ -530,12 +530,6 @@
   padding: 10px 14px;
   font-size: 13px;
 }
-.evm-page .evm-band-item {
-  display: inline-flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 6px;
-}
 .evm-page .evm-band-warn {
   background: var(--evm-caution-bg);
   border-color: var(--evm-caution-line);
@@ -544,20 +538,28 @@
 .evm-page .evm-band-warn .evm-note {
   color: inherit;
 }
-/* the baseline variance band when the plan differs from the baseline */
-.evm-page .evm-band-late {
-  background: var(--evm-late-bg);
-  border-color: var(--evm-late-line);
-  color: var(--evm-late-fg);
-}
-.evm-page .evm-band-late .evm-note {
-  color: inherit;
-}
-.evm-page .evm-band-icon {
+/* the card of the baseline variance: the look of the project period card, in the full width.
+   When the plan differs from the baseline, the top line has the color of "late" (.evm-card-late). */
+.evm-page .evm-baseline-title,
+.evm-page .evm-baseline-item {
   display: inline-flex;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
 }
-.evm-page .evm-band-icon svg {
+.evm-page .evm-baseline-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 28px;
+  padding-top: 4px;
+  color: var(--evm-text);
+}
+.evm-page .evm-baseline-icon {
+  display: inline-flex;
+  align-items: center;
+  color: var(--evm-late-line);
+}
+.evm-page .evm-baseline-icon svg {
   stroke: currentColor;
 }
 .evm-page .evm-links {

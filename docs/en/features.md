@@ -57,7 +57,7 @@ The page has three parts; the **?** mark next to the heading of each part explai
 | --- | --- |
 | Project period (the first card) | Planned start date to due date, the days left to the due date, and the target issues (in the calculation / all). When the project is finished, the finished date is at the vertical line of the chart |
 | BAC / PV / EV / AC | Cards of the values as of the status date. The EV card also shows the completion rate |
-| Baseline variance | Changed / Not changed for BAC, the due date of the project and the schedule, against the baseline in use. A change of BAC shows its amount (for example `+40 h (+5 days)`), a change of the due date the days it moved (working days when the non-working days are excluded) and the dates. When any of them has changed, the band has the color of "late" and a warning icon at its left (see "When you use baselines" below). Without a baseline: "There is no baseline" (to those who have a permission of the baselines) |
+| Baseline variance | Changed / Not changed for BAC, the due date of the project and the schedule, against the baseline in use. A change of BAC shows its amount (for example `+40 h (+5 days)`), a change of the due date the days it moved (working days when the non-working days are excluded) and the dates. It is a card like that of the project period, in the full width. When any of them has changed, its top line has the color of "late" and a warning icon is before its name (see "When you use baselines" below). Without a baseline: "There is no baseline" (to those who have a permission of the baselines) |
 | Review the plan (the row of links) | **Exclude issues** (with their count), **Check the variance from the baseline** (the variance details), **New Baseline** and **Baseline history** (these two with their permission) |
 
 **Status against the plan**
@@ -144,7 +144,7 @@ Without it:
 - BAC (the plan of the baseline) and EV (the work done on the issues now) do not match. EV grows with the issues added after the baseline, and the project can be treated as finished while issues are still open (ETC, EAC, VAC and TCPI are "-", and the vertical line of the chart is at the finished date)
 - The hidden delays and overruns (the rows below the cards and their lists) are judged with the start dates, due dates and estimated time of the baseline. When they differ from the plan now, an issue can be shown late when it is not, or the other way round
 
-When the band "Baseline variance" of the main page has the color of "late" and a warning icon, the plan differs from the baseline. Look at it with **Check the variance from the baseline**, and correct it.
+When the top line of the card "Baseline variance" of the main page has the color of "late" and the card has a warning icon, the plan differs from the baseline. Look at it with **Check the variance from the baseline**, and correct it.
 
 ## Parent issues with estimated time
 
