@@ -1,6 +1,7 @@
 require File.expand_path("evm_functional_test_helper", __dir__)
 
-# The main page when a divisor of an EVM value is 0: it is shown (no error).
+# The main page when a divisor of an EVM value is 0: it is shown (no error),
+# and the values that cannot be calculated are "-".
 class EvmsControllerZeroDivisionTest < Redmine::ControllerTest
   include EvmFunctionalTestSupport
 
@@ -28,6 +29,30 @@ class EvmsControllerZeroDivisionTest < Redmine::ControllerTest
     create_time_entry(issue, Date.new(2026, 1, 5), 0)
 
     show "2026-01-08"
+  end
+
+  def test_tcpi_is_a_dash_when_ac_has_reached_bac
+    done = create_closed_issue("Done", [Date.new(2026, 1, 5), Date.new(2026, 1, 9)], 8)
+    create_issue("Open", [Date.new(2026, 1, 5), Date.new(2026, 1, 9)], 8)
+    create_time_entry(done, Date.new(2026, 1, 6), 16)
+
+    show "2026-01-07"
+
+    # the last cell of each of the two rows of the EVM table
+    assert_select "table.evm-indicator-table" do |tables|
+      cells = tables.first.css("tr").drop(2).map { |row| row.css("td").last.text.strip }
+      assert_equal ["-", "-"], cells
+    end
+  end
+
+  def test_tpi_is_a_dash_when_finished_before_the_planned_start_date
+    create_closed_issue("Early", [Date.new(2026, 2, 2), Date.new(2026, 2, 6)], 8)
+
+    show "2026-02-03"
+
+    assert_no_match(/Infinity|NaN/, css_select("table.evm-indicator-table").text)
+    # date, SAC, ES, AT, TV, TPI
+    assert_equal "-", css_select("table.evm-indicator-table").last.css("td")[5].text.strip
   end
 
   private

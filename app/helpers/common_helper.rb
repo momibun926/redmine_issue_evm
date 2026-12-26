@@ -168,14 +168,15 @@ module CommonHelper
       basisDate: (finished_date || basis_date).to_date.iso8601, basisDateLabel: basis_date_label(finished_date) }
   end
 
-  # A cell of a forecast value: "-" when the project is finished (it has no forecast).
+  # A cell of a forecast value: "-" when the project is finished (it has no forecast)
+  # or when the value cannot be calculated.
   #
   # @param [Date, nil] finished_date finished date of project
-  # @param [Numeric] evm_value EVM value
+  # @param [Numeric, nil] evm_value EVM value
   # @return [String] html
   def forecast_value_finished(finished_date, evm_value)
-    value = finished_date.nil? ? evm_value : "-"
-    tag.td(value)
+    value = finished_date.nil? ? evm_value : nil
+    tag.td(value || "-")
   end
 
   # Label of the basis date line on the charts

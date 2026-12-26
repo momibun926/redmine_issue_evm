@@ -109,6 +109,18 @@ class EvmsApiTest < Redmine::ApiTest::Base
     %w[teac tvac].each { |key| assert_nil evm["earned_schedule"][key], key }
   end
 
+  def test_values_that_cannot_be_calculated_are_null
+    # 20h spent already: 40h more make AC equal to the BAC of 60h
+    create_time_entry(@issue1, Date.new(2026, 1, 8), 40)
+
+    get evms_path(basis_date: "2026-01-14", baseline: "none"), headers: credentials("jsmith")
+
+    assert_response :success
+    evm = response.parsed_body["evm"]
+    assert_equal 60.0, evm["hours"]["ac"]
+    assert_nil evm["hours"]["tcpi"]
+  end
+
   def test_xml
     get evms_path(format: "xml", basis_date: "2026-01-08", baseline: "none"), headers: credentials("jsmith")
 

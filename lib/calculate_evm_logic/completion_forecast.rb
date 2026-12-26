@@ -30,9 +30,10 @@ module CalculateEvmLogic
     # Time estimate at completion (TEAC).
     # The estimated duration (working days) of the project, from earned schedule.
     #
-    # @return [Numeric] SAC / TPI (whole days). 0 when TPI is 0.
+    # @return [Numeric] SAC / TPI (whole days). 0 when TPI is 0 or cannot be calculated.
     def teac
-      teac = today_tpi.zero? ? 0 : @pv.sac / today_tpi
+      tpi = today_tpi
+      teac = tpi.nil? || tpi.zero? ? 0 : @pv.sac / tpi
       teac.round(0)
     end
 

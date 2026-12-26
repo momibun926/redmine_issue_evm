@@ -44,10 +44,13 @@ module CalculateEvmLogic
     # TPI is greater than 1, then the project is ahead of schedule and
     # if it is less than 1, then the project is behind schedule.
     #
-    # @return [Numeric] earned schedule (days) / Actual time (days). 0 when ES is 0.
+    # @return [Numeric, nil] earned schedule (days) / Actual time (days). 0 when ES is 0.
+    #   nil when AT is 0 (finished before the planned start date).
     def today_tpi
-      tpi = today_es.zero? ? 0 : today_es.fdiv(today_at)
-      tpi.round(2)
+      return 0 if today_es.zero?
+      return if today_at.zero?
+
+      today_es.fdiv(today_at).round(2)
     end
 
     # Cost Performance Indicator
@@ -80,14 +83,15 @@ module CalculateEvmLogic
     # for the remainder of the project.
     #
     # @param [Numeric] hours hours per day
-    # @return [Numeric] (BAC - EV) / (BAC - AC)
+    # @return [Numeric, nil] (BAC - EV) / (BAC - AC). 0.0 when BAC is 0.
+    #   nil when AC has reached BAC (nothing left to divide by).
     def tcpi(hours = 1)
-      tcpi = if bac(hours).zero?
-               0.0
-             else
-               (bac(hours) - today_ev(hours)) / (bac(hours) - today_ac(hours))
-             end
-      tcpi.round(1)
+      return 0.0 if bac(hours).zero?
+
+      remaining_budget = bac(hours) - today_ac(hours)
+      return if remaining_budget.zero?
+
+      ((bac(hours) - today_ev(hours)) / remaining_budget).round(1)
     end
   end
 end

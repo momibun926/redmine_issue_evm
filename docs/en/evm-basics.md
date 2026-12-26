@@ -43,7 +43,7 @@ SV, CV, SPI, CPI and CR are judged by the thresholds of the common setting and s
 | **ETC** | Estimate of the remaining work (see the table below) | How many more hours it will take |
 | **EAC** | AC + ETC | How many hours it will take in total |
 | **VAC** | BAC − EAC | Negative means the project is expected to finish over the plan |
-| **TCPI** | (BAC − EV) ÷ (BAC − AC) | The performance needed to finish within the remaining estimate. Above 1 means you must work more efficiently than now to stay within the plan |
+| **TCPI** | (BAC − EV) ÷ (BAC − AC) | The performance needed to finish within the remaining estimate. Above 1 means you must work more efficiently than now to stay within the plan. "-" once AC equals BAC, as it cannot be calculated |
 
 The ETC method is chosen from three options in the common setting.
 
@@ -65,7 +65,7 @@ SV and SPI are in units of time (effort), so they do not tell you "how many days
 | **ES** | The day in the plan on which the current EV should have been reached |
 | **AT** | Working days from the start date to the status date (or to the finish date, if finished) |
 | **TV** | ES − AT. Negative means behind by that many days |
-| **TPI** | ES ÷ AT. Below 1 means behind |
+| **TPI** | ES ÷ AT. Below 1 means behind. "-" when the project was finished before its planned start date (AT is 0), as it cannot be calculated |
 | **TEAC** | SAC ÷ TPI. Total duration if the current pace continues |
 | **TVAC** | SAC − TEAC. Negative means the project is expected to finish that many days late |
 

@@ -1,7 +1,7 @@
 require File.expand_path("evm_calculation_test_helper", __dir__)
 
-# The cases in which a divisor of an EVM value is 0: no error (the forecast
-# line is not drawn, and the daily EAC has no value).
+# The cases in which a divisor of an EVM value is 0: no error, and no
+# "Infinity" or "NaN" (the value is nil, or the forecast line is not drawn).
 class CalculateEvmZeroDivisionTest < ActiveSupport::TestCase
   # one open issue, Jan 5-9 2026
   def open_issue(hours, start_date = Date.new(2026, 1, 5), due_date = Date.new(2026, 1, 9))
@@ -62,5 +62,38 @@ class CalculateEvmZeroDivisionTest < ActiveSupport::TestCase
 
     assert(data[:eac_daily].compact.none? { |value| value.to_f.nan? })
     assert_nil ChartDataMaker.eac_daily_axis_max(data)
+  end
+
+  def test_tcpi_is_nil_when_ac_has_reached_bac
+    issues = [closed_issue(8, Date.new(2026, 1, 6)), open_issue(8)]
+    evm = build(issues, Date.new(2026, 1, 7), { Date.new(2026, 1, 6) => 16.0 })
+
+    assert_nil evm.tcpi
+    assert_nil evm.tcpi(8)
+  end
+
+  def test_tcpi_is_nil_when_a_finished_project_used_exactly_bac
+    evm = build([closed_issue(8, Date.new(2026, 1, 6))], Date.new(2026, 1, 7), { Date.new(2026, 1, 6) => 8.0 })
+
+    assert_nil evm.tcpi
+  end
+
+  def test_tpi_is_nil_when_finished_before_the_planned_start_date
+    issue = closed_issue(8, Date.new(2026, 1, 6), Date.new(2026, 2, 2), Date.new(2026, 2, 6))
+    evm = build([issue], Date.new(2026, 2, 3))
+
+    assert_equal 0, evm.today_at
+    assert_nil evm.today_tpi
+    assert_equal 0, evm.teac
+  end
+
+  def test_performance_chart_has_no_value_where_the_divisor_is_zero
+    evm = build([open_issue(8)], Date.new(2026, 1, 7))
+
+    data = ChartDataMaker.performance_chart_data(evm)
+
+    assert_equal [nil, nil, 0.0], data[:spi]
+    assert_equal [nil, nil, nil], data[:cpi]
+    assert_equal [nil, nil, nil], data[:cr]
   end
 end

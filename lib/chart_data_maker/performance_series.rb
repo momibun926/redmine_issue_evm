@@ -8,13 +8,21 @@ module ChartDataMaker
     # @param [Hash] new_ev EV of all dates
     # @param [Hash] new_ac AC of all dates
     # @param [Hash] new_pv PV of all dates
-    # @return [Hash{Symbol => Array}] spi, cpi and cr of each date
+    # @return [Hash{Symbol => Array}] spi, cpi and cr of each date (nil when it cannot be calculated)
     def performance_chart_series(dates, new_ev, new_ac, new_pv)
       {
-        spi: dates.map { |date| calculate_spi(new_ev[date], new_pv[date]) },
-        cpi: dates.map { |date| calculate_cpi(new_ev[date], new_ac[date]) },
-        cr: dates.map { |date| calculate_cr(new_ev[date], new_ac[date], new_pv[date]) }
+        spi: dates.map { |date| finite_value(calculate_spi(new_ev[date], new_pv[date])) },
+        cpi: dates.map { |date| finite_value(calculate_cpi(new_ev[date], new_ac[date])) },
+        cr: dates.map { |date| finite_value(calculate_cr(new_ev[date], new_ac[date], new_pv[date])) }
       }
+    end
+
+    # A ratio, or nil when its divisor was 0 (Infinity or NaN).
+    #
+    # @param [Float, nil] value ratio
+    # @return [Float, nil] value
+    def finite_value(value)
+      value if value&.finite?
     end
 
     # EV, AC and PV of all dates for performance chart.
