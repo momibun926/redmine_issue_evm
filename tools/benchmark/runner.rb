@@ -105,14 +105,13 @@ module EvmBenchmark
     end
 
     # The pages of the issues not started or not finished, and over their estimate
-    # (EvmRiskIssuesController): the same groups, and what their lists show loaded.
+    # (EvmRiskIssuesController): the same groups, and what their lists show of them (the EV,
+    # the spent time and, with a baseline, its plan).
     def calculate_risk_pages(cfg)
       risks = hidden_risks(cfg)
       issues = EvmHiddenRisks::GROUPS.flat_map { |group| risks.public_send(group).issues }
-      return if issues.empty?
-
-      ActiveRecord::Associations::Preloader.new(records: issues,
-                                                associations: %i[project assigned_to fixed_version priority]).call
+      EvmbaselineIssue.where(evmbaseline_id: cfg[:baseline_id], issue_id: issues.map(&:id)).to_a if cfg[:baseline_id]
+      EvmIssueListValues.new(issues, cfg[:basis_date])
     end
 
     # The counts the main page shows beside the values.
