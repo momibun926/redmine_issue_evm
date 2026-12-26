@@ -14,7 +14,7 @@ zh:
   label_nav_overrun: "超出预估的工作项"
   text_incomplete_issues: "基准日期时，已过截止日期仍未完成的工作项，以及已过开始日期但状态仍为跟踪标签初始状态（未开始）的工作项。SV 的合计可能被其他提前的工作项抵消而看不出来。不包括父工作项。"
   text_overrun_issues: "截至基准日期的耗时超过预估工时的工作项。CV 的合计可能被其他低于预估的工作项抵消而看不出来。不包括父工作项。"
-  label_risk_baseline: "基线：“%{name}”"
+  label_risk_baseline: "基线：%{name}"
   label_spent_until_basis_date: "截至基准日期的耗时（AC）"
   label_ev_until_basis_date: "截至基准日期的挣值（EV）"
   label_parent_mark: "父"
