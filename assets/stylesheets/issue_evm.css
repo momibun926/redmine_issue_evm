@@ -163,17 +163,101 @@
   color: red;
 }
 
+/*** for the issue lists: fixed widths, so that the columns of the lists of a page line up.
+     The width of the table is the sum of the columns; it scrolls in a narrow window. ***/
+.evm-page table.evm-issue-list {
+  table-layout: fixed;
+  width: 1452px;
+}
+
+.evm-page .evm-col-checkbox {
+  width: 34px;
+}
+
+.evm-page .evm-col-id {
+  width: 48px;
+}
+
+.evm-page .evm-col-project {
+  width: 116px;
+}
+
+.evm-page .evm-col-parent-mark {
+  width: 126px;
+}
+
+.evm-page .evm-col-parent-issue {
+  width: 80px;
+}
+
+.evm-page .evm-col-version {
+  width: 156px;
+}
+
+.evm-page .evm-col-subject {
+  width: 212px;
+}
+
+.evm-page .evm-col-assignee {
+  width: 110px;
+}
+
+.evm-page .evm-col-status {
+  width: 86px;
+}
+
+.evm-page .evm-col-start-date {
+  width: 84px;
+}
+
+.evm-page .evm-col-due-date {
+  width: 98px;
+}
+
+.evm-page .evm-col-estimated-hours {
+  width: 84px;
+}
+
+.evm-page .evm-col-ev {
+  width: 92px;
+}
+
+.evm-page .evm-col-ac {
+  width: 86px;
+}
+
+.evm-page .evm-col-buttons {
+  width: 40px;
+}
+
+.evm-page .evm-issue-list td.evm-ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.evm-page .evm-issue-list th,
+.evm-page .evm-issue-list td {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.evm-page .evm-issue-list td.evm-issue-subject {
+  text-align: left;
+}
+
 /*** for the issue lists: the marks of the parent issues ***/
 .evm-page .evm-badge-parent,
 .evm-page .evm-badge-parent-hours {
   display: inline-flex;
   align-items: center;
   gap: 3px;
+  box-sizing: border-box;
+  max-width: 100%;
   padding: 0 6px;
   border: 1px solid;
   border-radius: 3px;
   font-weight: bold;
-  white-space: nowrap;
 }
 
 .evm-page .evm-badge-parent {
@@ -189,6 +273,7 @@
 }
 
 .evm-page .evm-badge-parent-hours svg {
+  flex: none;
   stroke: currentcolor;
 }
 

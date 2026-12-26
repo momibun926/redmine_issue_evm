@@ -6,6 +6,12 @@
 <% if issues.present? %>
   <div class="autoscroll">
     <table class="list issue evm-issue-list">
+      <%# the widths of the columns are in the stylesheet, so that the lists of a page line up %>
+      <colgroup>
+        <% EvmIssueListHelper::ISSUE_LIST_COLUMNS.each do |column| %>
+          <col class="evm-col-<%= column %>">
+        <% end %>
+      </colgroup>
       <thead>
         <tr>
           <th class="checkbox hide-when-print">
@@ -37,8 +43,8 @@
             <td><%=issue.project%></td>
             <td class="evm-parent-mark"><%= evm_parent_mark(issue) if parent_mark %></td>
             <td class="evm-parent-id"><%= link_to(issue.parent_id, issue_path(issue.parent_id)) if issue.parent_id %></td>
-            <td><%=issue.fixed_version%></td>
-            <td><%=issue.subject%></td>
+            <%= evm_ellipsis_cell(issue.fixed_version) %>
+            <%= evm_ellipsis_cell(issue.subject, class: "evm-issue-subject") %>
             <td><%=issue.assigned_to%></td>
             <td><%=issue.status%></td>
             <td><%=diff_start_date(issue.start_date, plan)%></td>

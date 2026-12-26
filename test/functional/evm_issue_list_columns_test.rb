@@ -32,6 +32,17 @@ class EvmIssueListColumnsTest < Redmine::ControllerTest
     assert_equal expected, headers
   end
 
+  def test_the_columns_have_their_widths_and_a_long_subject_its_tooltip
+    subject = "A long subject " * 10
+    @excluded.update_columns(subject: subject.strip) # rubocop:disable Rails/SkipsModelValidations
+
+    request_excludes
+
+    assert_equal css_select("table.issue thead th").size, css_select("table.issue colgroup col[class^=evm-col-]").size
+    assert_select "tr#issue-#{@excluded.id} td.evm-ellipsis.evm-issue-subject[title=?]", subject.strip, text: subject.strip
+    assert_select "tr#issue-#{@excluded.id} td.evm-ellipsis:not([title])", { count: 1 }, "no version, no tooltip"
+  end
+
   def test_an_excluded_issue_has_its_ev_and_ac_until_the_basis_date
     request_excludes
 
