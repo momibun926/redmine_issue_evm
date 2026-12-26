@@ -13,7 +13,7 @@
   label_nav_overrun: "Issues over estimate"
   text_incomplete_issues: "The issues that are past their due date and not finished, and the issues that are past their start date but still have the default status of their tracker (not started), on the basis date. The total of SV can hide them, offset by other issues ahead of the plan. Parent issues are not included."
   text_overrun_issues: "The issues whose spent time until the basis date is more than their estimated time. The total of CV can hide them, offset by other issues under their estimate. Parent issues are not included."
-  text_risk_baseline_note: "Judged on the start dates, due dates and estimated time of the baseline \"%{name}\". A value that differs from the issue now is shown as \"baseline -> now\"."
+  label_risk_baseline: "Baseline: \"%{name}\""
   label_spent_until_basis_date: "Spent time until the basis date (AC)"
   label_ev_until_basis_date: "Earned value until the basis date (EV)"
   label_parent_mark: "Parent"

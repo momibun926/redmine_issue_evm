@@ -163,6 +163,11 @@
   color: red;
 }
 
+/*** for the incomplete and overrun issues: the name of the baseline, next to the basis date ***/
+.evm-page .evm-risk-baseline {
+  margin-left: 1.5em;
+}
+
 /*** for the issue lists: fixed widths, so that the columns of the lists of a page line up.
      The width of the table is the sum of the columns; it scrolls in a narrow window. ***/
 .evm-page table.evm-issue-list {

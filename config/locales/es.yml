@@ -13,7 +13,7 @@
   label_nav_overrun: "Problemas sobre lo estimado"
   text_incomplete_issues: "Los problemas vencidos y sin terminar, y los problemas con la fecha de inicio pasada que siguen en el estado por defecto de su tipo (sin comenzar), en la fecha de estado. El total de SV puede ocultarlos, compensados por otros problemas adelantados. No incluye los problemas padre."
   text_overrun_issues: "Los problemas cuyo tiempo dedicado hasta la fecha de estado supera el tiempo estimado. El total de CV puede ocultarlos, compensados por otros problemas por debajo de lo estimado. No incluye los problemas padre."
-  text_risk_baseline_note: "Se evalúa con las fechas de inicio, fechas de fin y tiempo estimado de la línea base \"%{name}\". Un valor distinto del actual del problema se muestra como \"línea base -> actual\"."
+  label_risk_baseline: "Línea base: \"%{name}\""
   label_spent_until_basis_date: "Tiempo dedicado hasta la fecha de estado (AC)"
   label_ev_until_basis_date: "Valor ganado hasta la fecha de estado (EV)"
   label_parent_mark: "Padre"
