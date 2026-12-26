@@ -14,4 +14,16 @@ module EvmIssueListHelper
       hidden_field_tag("back_url", url_for(params: request.query_parameters), id: nil) + capture(&)
     end
   end
+
+  # The mark of a parent issue in the list: a warning when it holds estimated
+  # time of its own, as the warning of the main page.
+  #
+  # @param [Issue] issue issue
+  # @return [String, nil] html, nil for an issue without children
+  def evm_parent_mark(issue)
+    return if issue.leaf?
+    return tag.span(l(:label_parent_mark), class: "evm-badge-parent") unless issue.estimated_hours.to_f.positive?
+
+    tag.span(safe_join([sprite_icon("warning"), l(:label_parent_mark_with_hours)]), class: "evm-badge-parent-hours")
+  end
 end

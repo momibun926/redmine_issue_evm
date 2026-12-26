@@ -116,6 +116,7 @@ flowchart TD
 | `EvmSettingParamBuilder` | `lib/evm_setting_param_builder.rb` | `Evmsetting` → 計算と表示のオプション（`cfg_param`）。 |
 | `EvmBaselineVariance` | `lib/evm_baseline_variance.rb` | BAC・期日・スケジュールが、ベースラインからどれだけ動いたか。 |
 | `EvmHiddenRisks` | `lib/evm_hidden_risks.rb` | SV・CV の合計に隠れる、チケットごとの遅れと超過。 |
+| `EvmIssueListValues` | `lib/evm_issue_list_values.rb` | チケットの一覧に出す、チケットごとの EV・AC とベースラインの計画。 |
 
 ### 4.3 知っておきたい決まり
 

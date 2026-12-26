@@ -127,6 +127,7 @@ flowchart TD
 | `EvmSettingParamBuilder` | `lib/evm_setting_param_builder.rb` | `Evmsetting` → options of the calculation and of the display (`cfg_param`). |
 | `EvmBaselineVariance` | `lib/evm_baseline_variance.rb` | How much BAC, the due date and the schedule moved from the baseline. |
 | `EvmHiddenRisks` | `lib/evm_hidden_risks.rb` | Delays and overruns of single issues that the totals of SV and CV can hide. |
+| `EvmIssueListValues` | `lib/evm_issue_list_values.rb` | EV, AC and baseline plan of each issue, for the issue lists. |
 
 ### 4.3 Rules worth knowing
 

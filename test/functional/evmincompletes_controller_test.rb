@@ -112,8 +112,8 @@ class EvmincompletesControllerTest < Redmine::ControllerTest
     rows = css_select("#evm-risk-overdue table.issue tbody tr")
     assert_equal 1, rows.size
     assert_includes rows.first["class"].to_s.split, "issue"
-    # the ten columns, the check box at the left and the button of the context menu at the right
-    assert_equal 12, rows.first.css("td").size
+    # the thirteen columns, the check box at the left and the button of the context menu at the right
+    assert_equal 15, rows.first.css("td").size
   end
 
   def test_without_a_basis_date_it_is_today

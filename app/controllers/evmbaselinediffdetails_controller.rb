@@ -18,6 +18,7 @@ class EvmbaselinediffdetailsController < BaseevmController
     return render_404 if baseline.nil?
 
     assign_differences(baseline.evmbaselineIssues)
+    assign_list_values
   end
 
   private
@@ -35,9 +36,16 @@ class EvmbaselinediffdetailsController < BaseevmController
     # plan of each issue in the baseline
     @baseline_issue = baselines.to_h { |baseline| [baseline.issue_id, plan_of(baseline)] }
     # get issue data
-    @modify_issues = diff_modify_issues(actual_issue, @baseline_issue)
-    @new_issues = diff_new_issues(actual_issue, @baseline_issue)
-    @remove_issues = diff_remove_issues(actual_issue, @baseline_issue)
+    @modify_issues = diff_modify_issues(actual_issue, @baseline_issue).sort_by(&:id)
+    @new_issues = diff_new_issues(actual_issue, @baseline_issue).sort_by(&:id)
+    @remove_issues = diff_remove_issues(actual_issue, @baseline_issue).sort_by(&:id)
+  end
+
+  # What the lists show of the issues: only the modified ones show "baseline -> now".
+  def assign_list_values
+    issues = @modify_issues + @new_issues + @remove_issues
+    plans = @baseline_issue.slice(*@modify_issues.map(&:id))
+    @list_values = EvmIssueListValues.new(issues, @cfg_param[:basis_date], baseline_plans: plans)
   end
 
   # The plan of an issue: what the comparison reads of it.

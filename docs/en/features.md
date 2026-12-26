@@ -102,9 +102,27 @@ The issues counted in the four rows below the cards of SV and CV (hidden delays 
 | Page | Lists |
 | --- | --- |
 | Issues not started or not finished | **Overdue, not finished** (due before the status date and not finished, the oldest due date first; an issue due on the status date is not late yet and is not listed) and **Past start, not started** (past the start date, but the status on the status date is still the default status of the tracker; the oldest start date first) |
-| Issues over estimate | **Over estimate, finished** and **Over estimate, not finished** (the spent time until the status date is more than the estimate), with a column **Spent time until the basis date** at the right of the estimated time |
+| Issues over estimate | **Over estimate, finished** and **Over estimate, not finished** (the spent time until the status date is more than the estimate), in the order of the issue numbers |
 
-With a baseline, its start dates, due dates and estimated time judge the issues, and a note above the lists says so (the dates and hours in the lists are those of the issues now).
+With a baseline, its start dates, due dates and estimated time judge the issues, and a note above the lists says so. A value of the issue now that differs from the baseline is shown in red as "baseline -> now".
+
+## Columns of the issue lists
+
+The pages with lists of issues (Issues not started or not finished, Issues over estimate, Parent issues with estimated time, Exclude issues and Baseline variance details) all have the same columns.
+
+| Column | Contents |
+| --- | --- |
+| # | Number of the issue (a link to it) |
+| Project | Project of the issue (issues of descendant projects are listed too) |
+| Parent | The mark **Parent** for an issue with children, or **Parent with estimate** in the color of a warning when it holds estimated time of its own. The page of the excluded issues has no marks |
+| Parent task | Number of the parent issue (a link to it) |
+| Version, Subject, Assignee, Status, Start date, Due date, Estimated time | The values of the issue now |
+| Earned value until the basis date (EV) | EV of the issue until the status date, in hours. For an issue of the calculation, it is what the issue adds to the EV of the page. The EV of an excluded issue is not in the total |
+| Spent time until the basis date (AC) | Spent time logged on the issue until the status date |
+
+- The AC is "N/A" for the issues of a project where you may not view the spent time
+- For a role that may view its own spent time only, the AC is still the total of all users, and a note above the lists says so
+- The excluded issues and the lists of the baseline variance are in the order of the issue numbers
 
 ## Updating issues from the lists
 

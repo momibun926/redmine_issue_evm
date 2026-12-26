@@ -10,8 +10,9 @@
         <strong><%= parent_hours_text(@parent_hours) %></strong>
       </p>
     <% end %>
+    <%= render partial: "/common/issue_list_notes", locals: { values: @list_values, show_basis_date: true } %>
     <%= evm_issue_list_form do %>
-      <%= render partial: "/common/issue_list", locals: { issues: @parent_issues, option_value: {} } %>
+      <%= render partial: "/common/issue_list", locals: { issues: @parent_issues, values: @list_values } %>
     <% end %>
     <p>
       <%= evm_back_link(evm_main_page_path(@project, @cfg_param)) %>

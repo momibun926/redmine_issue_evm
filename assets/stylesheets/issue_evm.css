@@ -163,6 +163,35 @@
   color: red;
 }
 
+/*** for the issue lists: the marks of the parent issues ***/
+.evm-page .evm-badge-parent,
+.evm-page .evm-badge-parent-hours {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 0 6px;
+  border: 1px solid;
+  border-radius: 3px;
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+.evm-page .evm-badge-parent {
+  color: var(--evm-accent);
+  border-color: var(--evm-accent);
+  background-color: var(--evm-highlight-bg);
+}
+
+.evm-page .evm-badge-parent-hours {
+  color: var(--evm-caution-fg);
+  border-color: var(--evm-caution-line);
+  background-color: var(--evm-caution-bg);
+}
+
+.evm-page .evm-badge-parent-hours svg {
+  stroke: currentcolor;
+}
+
 /*** for report ***/
 /* The names of the rows of the table of the values (previous, report, difference) */
 .evm-page .evm-report-values td:first-child {
