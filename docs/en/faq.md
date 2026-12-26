@@ -105,7 +105,7 @@ Yes. The project's EVM includes the issues of all its subprojects.
 
 ### I want to calculate with an older baseline
 
-In **Options > Use baseline for EVM value** on the EVM page, choose the baseline and click **Apply**.
+In **Options > Baseline for the EVM values** on the EVM page, choose the baseline and click **Apply**.
 
 ### What happens to the EVM data when a project is deleted?
 
