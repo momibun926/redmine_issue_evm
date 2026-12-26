@@ -5,6 +5,7 @@ require File.expand_path("evm_functional_test_helper", __dir__)
 class EvmreportsControllerBackUrlTest < Redmine::ControllerTest
   tests EvmreportsController
   include EvmFunctionalTestSupport
+  include EvmListBackUrlTestSupport
   include EvmReportTestSupport
 
   def setup
@@ -107,17 +108,8 @@ class EvmreportsControllerBackUrlTest < Redmine::ControllerTest
 
   private
 
-  def main_page
-    "/projects/#{@project.to_param}/evms?basis_date=2026-01-20"
-  end
-
-  # The list, as it is opened from the main page
-  def list_opened_from_main
-    "/projects/#{@project.to_param}/evmreports?back_url=#{CGI.escape(main_page)}"
-  end
-
-  # Where a change goes: the list, with the page that its "Back" goes to
-  def list_with_back_url(path)
-    "/projects/#{@project.id}/evmreports?back_url=#{CGI.escape(path)}"
+  # The list these tests come back to (see EvmListBackUrlTestSupport)
+  def list_name
+    "evmreports"
   end
 end

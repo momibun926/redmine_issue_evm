@@ -175,3 +175,23 @@ module EvmReportTestSupport
       evm_bac: 7.5, evm_pv: 4.0, evm_ev: 2.5, evm_ac: 2.0, evm_sv: -1.5, evm_cv: 0.5 }
   end
 end
+
+# The paths of the tests of the lists that come back after a change (back_url). The test class
+# defines list_name, the controller of the list.
+module EvmListBackUrlTestSupport
+  private
+
+  def main_page
+    "/projects/#{@project.to_param}/evms?basis_date=2026-01-20"
+  end
+
+  # The list, as it is opened from the main page
+  def list_opened_from_main
+    "/projects/#{@project.to_param}/#{list_name}?back_url=#{CGI.escape(main_page)}"
+  end
+
+  # Where a change goes: the list, with the page that its "Back" goes to
+  def list_with_back_url(path)
+    "/projects/#{@project.id}/#{list_name}?back_url=#{CGI.escape(path)}"
+  end
+end
