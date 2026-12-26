@@ -44,13 +44,20 @@ class EvmRiskIssuesController < BaseevmController
   end
 
   # The plan of an issue in the baseline. The baseline holds the due date of the
-  # version for an issue without one of its own: that is not a difference.
+  # version for an issue without one of its own: that is not a difference, unless
+  # the date of the version has changed since (as on the page of the differences).
   #
   # @param [EvmbaselineIssue] row the issue in the baseline
   # @param [Issue] issue the issue now
-  # @return [Hash] start_date, due_date and estimated_hours
+  # @return [Hash] start_date, due_date and estimated_hours, and version_due_date
+  #   when the date of the version is to be shown
   def baseline_plan(row, issue)
-    of_version = issue.due_date.nil? && row.due_date == issue.fixed_version&.effective_date
-    { start_date: row.start_date, due_date: (row.due_date unless of_version), estimated_hours: row.estimated_hours }
+    plan = { start_date: row.start_date, due_date: row.due_date, estimated_hours: row.estimated_hours }
+    return plan if issue.due_date
+
+    version_due_date = issue.fixed_version&.effective_date
+    return plan.merge(due_date: nil) if row.due_date == version_due_date
+
+    plan.merge(version_due_date: version_due_date)
   end
 end

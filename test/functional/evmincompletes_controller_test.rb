@@ -80,6 +80,17 @@ class EvmincompletesControllerTest < Redmine::ControllerTest
     assert_select ".evm-basis-baseline .evm-basis-value", text: "Plan"
   end
 
+  # An issue without a due date is due on the date of its version, and the baseline holds that date.
+  # When the date of the version has moved, the column shows both dates, as the page of the differences.
+  def test_the_due_date_of_an_issue_that_is_due_with_its_version
+    update_issue_columns(@issue1, due_date: nil)
+    create_baseline("Plan", Time.utc(2026, 1, 1), [[@issue1, Date.new(2026, 1, 5), Date.new(2026, 1, 16), 40.0]])
+
+    assert_equal "", due_date_cell_of_issue1
+    @issue1.fixed_version.update!(effective_date: Date.new(2026, 1, 23))
+    assert_equal "2026-01-16 -> 2026-01-23", due_date_cell_of_issue1
+  end
+
   # As the main page: the latest baseline when none is given.
   def test_without_a_baseline_in_the_request_the_latest_is_used
     create_baseline("Old", Time.utc(2026, 1, 1), [[@issue1, Date.new(2026, 1, 5), Date.new(2026, 1, 9), 40.0]])
@@ -159,5 +170,16 @@ class EvmincompletesControllerTest < Redmine::ControllerTest
     get :index, params: { project_id: @project.id }
 
     assert_response :forbidden
+  end
+
+  private
+
+  # The text of the column of the due date of issue 1, on 2026-01-20
+  def due_date_cell_of_issue1
+    with_settings(date_format: "%Y-%m-%d") do
+      get :index, params: { project_id: @project.id, basis_date: "2026-01-20" }
+    end
+    index = css_select("table.evm-issue-list thead th").map { |th| th.text.strip }.index(I18n.t(:field_due_date))
+    css_select("tr#issue-#{@issue1.id} td")[index].text.strip
   end
 end

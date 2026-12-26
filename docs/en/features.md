@@ -116,7 +116,7 @@ The issues counted in the four rows below the cards of SV and CV (hidden delays 
 | Issues not started or not finished | **Overdue, not finished** (due before the status date and not finished, the oldest due date first; an issue due on the status date is not late yet and is not listed) and **Past start, not started** (past the start date, but the status on the status date is still the default status of the tracker; the oldest start date first) |
 | Issues over estimate | **Over estimate, finished** and **Over estimate, not finished** (the spent time until the status date is more than the estimate), in the order of the issue numbers |
 
-With a baseline, its start dates, due dates and estimated time judge the issues. The name of the baseline ("None" when no baseline is used) is next to the status date. A value of the issue now that differs from the baseline is shown in red as "baseline -> now".
+With a baseline, its start dates, due dates and estimated time judge the issues. The name of the baseline ("None" when no baseline is used) is next to the status date. A value of the issue now that differs from the baseline is shown in red as "baseline -> now". An issue without a due date is compared with the due date of its target version: when that date has changed, "due date in the baseline -> due date of the version now" is shown.
 
 ## Columns of the issue lists
 
