@@ -14,7 +14,8 @@ Set them under "EVM" in **Administration > Roles and permissions**.
 | View Baseline | Baseline list (history) and details |
 | Edit Baseline | Create, edit and delete baselines (viewing included) |
 | Edit Common Setting | Create and edit the common setting |
-| View Project report | List, view, create, edit and delete project reports |
+| View Project report | Project report list and details |
+| Edit Project report | Create, edit and delete project reports (viewing included) |
 
 ## Moving between pages
 

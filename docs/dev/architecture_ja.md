@@ -43,7 +43,7 @@ flowchart LR
 | 何を | どうやって |
 | --- | --- |
 | プロジェクトのモジュール `Issuevm` | `project_module :Issuevm`。モジュールを有効にしたプロジェクトでだけ、画面が使えます。 |
-| 権限 | `view_evms`（EVMの画面。メンバーのみ）、`manage_evmbaselines`、`view_evmbaselines`、`manage_evmsettings`、`view_project_evmreports` |
+| 権限 | `view_evms`（EVMの画面。メンバーのみ）、`manage_evmbaselines`、`view_evmbaselines`、`manage_evmsettings`、`view_project_evmreports`、`manage_project_evmreports` |
 | プロジェクトメニュー | EVMタブ（`menu :project_menu, :issuevm`）。`EvmsController#index` へ。 |
 | 活動と検索 | ベースラインと報告を `Redmine::Activity.register`・`Redmine::Search.available_search_types` に登録（モデルの `acts_as_event`・`acts_as_activity_provider`・`acts_as_searchable`）。 |
 | プロジェクトの削除 | `Project.include EvmProjectPatch`。プロジェクトと一緒に、プラグインのレコードを消します。 |
@@ -137,7 +137,7 @@ flowchart TD
 | `EvmparenthoursController` | 予定工数が入っている親チケット | `view_evms` |
 | `EvmbaselinediffdetailsController` | ベースラインとの差異 | `view_evms` |
 | `EvmbaselinesController` | ベースライン（一覧・新規・表示・編集） | `view_evmbaselines`、`manage_evmbaselines` |
-| `EvmreportsController` | プロジェクト報告 | `view_project_evmreports` |
+| `EvmreportsController` | プロジェクト報告 | `view_project_evmreports`、`manage_project_evmreports` |
 | `EvmsettingsController` | プロジェクトの共通設定 | `manage_evmsettings` |
 
 `BaseevmController` が、すべての画面のためにプロジェクトを探し、共通設定（`@evm_setting`、`@cfg_param`）を読みます。画面どうしは `back_url` を受け渡し、「戻る」で開いた元の画面に戻れるようにしています（`EvmBackUrl`）。

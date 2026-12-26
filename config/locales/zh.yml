@@ -250,6 +250,7 @@ zh:
   permission_manage_evmsettings: 编辑通用设置
   permission_view_evmbaselines: 查看基线
   permission_view_project_evmreports: 查看项目报告
+  permission_manage_project_evmreports: 编辑项目报告
 
   # Tab Display
   tab_display_name: EVM

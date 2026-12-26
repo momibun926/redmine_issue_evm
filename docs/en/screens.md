@@ -115,8 +115,8 @@ In the URLs, `/projects/:id` is the identifier of the project.
 | New Baseline | `/projects/:id/evmbaselines/new` | Edit Baseline | Review the plan, Baseline variance details, Baseline history |
 | Baseline detail / Edit Baseline | `/projects/:id/evmbaselines/:id`, `.../:id/edit` | View Baseline (editing: Edit Baseline) | Baseline history, activity, search |
 | Report list | `/projects/:id/evmreports` | View Project report | Top right of the main page |
-| New Report | `/projects/:id/evmreports/new` | View Project report | **Project report** at the top right of the main page |
-| Show Report / Edit Report | `/projects/:id/evmreports/:id`, `.../:id/edit` | View Project report | Report list, activity, search |
+| New Report | `/projects/:id/evmreports/new` | Edit Project report | **Project report** at the top right of the main page |
+| Show Report / Edit Report | `/projects/:id/evmreports/:id`, `.../:id/edit` | View Project report / Edit Project report | Report list, activity, search |
 | Common setting | `/projects/:id/evmsettings/new`, `.../:id/edit` | Edit Common Setting | Top right of the main page; from the EVM tab when there is none yet |
 
 Baselines and reports are deleted with **Delete** on Baseline history and Report list, after a

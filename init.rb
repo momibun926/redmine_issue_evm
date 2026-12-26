@@ -45,8 +45,10 @@ Redmine::Plugin.register :redmine_issue_evm do
                evmbaselines: %i[index show]
     permission :manage_evmsettings,
                evmsettings: %i[new edit update create]
+    permission :manage_project_evmreports,
+               evmreports: %i[edit destroy new create update index show]
     permission :view_project_evmreports,
-               evmreports: %i[index show new create edit update destroy]
+               evmreports: %i[index show]
   end
 
   # menu

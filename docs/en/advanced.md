@@ -59,7 +59,10 @@ A project that has baselines is always calculated with a baseline (there is no c
 
 A project report records the EVM values at that time (BAC, PV, EV, AC, SV and CV) together with your written comments. The difference from the previous report is also shown, which helps in a weekly meeting to explain "what changed since last week".
 
-The permission needed is **View Project report**.
+| Permission | What it allows |
+| --- | --- |
+| View Project report | See the report list and the reports |
+| Edit Project report | Create, edit and delete reports |
 
 ### How to use it
 

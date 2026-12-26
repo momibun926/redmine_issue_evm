@@ -249,7 +249,8 @@ ja:
   permission_manage_evmbaselines: ベースラインの設定
   permission_manage_evmsettings: EVM設定の編集
   permission_view_evmbaselines: ベースラインの一覧表示
-  permission_view_project_evmreports: プロジェクト報告
+  permission_view_project_evmreports: プロジェクト報告の表示
+  permission_manage_project_evmreports: プロジェクト報告の作成・編集
 
   # Tab Display
   tab_display_name: EVM

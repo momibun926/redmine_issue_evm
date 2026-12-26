@@ -249,6 +249,7 @@ pt:
   permission_manage_evmsettings: Editar configuração comum
   permission_view_evmbaselines: Ver Baseline
   permission_view_project_evmreports: Ver relatório do projecto
+  permission_manage_project_evmreports: Editar relatório do projecto
 
   # Tab Display
   tab_display_name: EVM

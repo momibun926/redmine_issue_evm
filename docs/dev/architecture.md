@@ -49,7 +49,7 @@ Everything is registered in `init.rb`.
 | What | How |
 | --- | --- |
 | Project module `Issuevm` | `project_module :Issuevm`. The pages work only in projects where the module is on. |
-| Permissions | `view_evms` (the EVM pages; members only), `manage_evmbaselines`, `view_evmbaselines`, `manage_evmsettings`, `view_project_evmreports`. |
+| Permissions | `view_evms` (the EVM pages; members only), `manage_evmbaselines`, `view_evmbaselines`, `manage_evmsettings`, `view_project_evmreports`, `manage_project_evmreports`. |
 | Project menu | The EVM tab (`menu :project_menu, :issuevm`), to `EvmsController#index`. |
 | Activity and search | `Redmine::Activity.register` and `Redmine::Search.available_search_types` for baselines and reports (`acts_as_event`, `acts_as_activity_provider`, `acts_as_searchable` in the models). |
 | Project deletion | `Project.include EvmProjectPatch`: deletes the plugin's records with the project. |
@@ -156,7 +156,7 @@ flowchart TD
 | `EvmparenthoursController` | Parent issues that hold estimated time | `view_evms` |
 | `EvmbaselinediffdetailsController` | Differences from the baseline | `view_evms` |
 | `EvmbaselinesController` | Baselines (list, new, show, edit) | `view_evmbaselines`, `manage_evmbaselines` |
-| `EvmreportsController` | Project reports | `view_project_evmreports` |
+| `EvmreportsController` | Project reports | `view_project_evmreports`, `manage_project_evmreports` |
 | `EvmsettingsController` | Common setting of the project | `manage_evmsettings` |
 
 `BaseevmController` finds the project and reads the common setting (`@evm_setting`, `@cfg_param`)

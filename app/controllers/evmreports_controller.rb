@@ -5,7 +5,7 @@
 class EvmreportsController < BaseevmController
   # menu
   menu_item :issuevm
-  # Permission: view_project_evmreports (init.rb)
+  # Permissions: view_project_evmreports / manage_project_evmreports (init.rb)
   before_action :authorize
   # The report of the project in the URL: one of another project is not found
   before_action :find_report, only: %i[show edit update destroy]

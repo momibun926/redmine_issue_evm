@@ -10,7 +10,7 @@ require File.expand_path("../test_helper", __dir__)
 # journals, ...) read through Redmine's models.
 module EvmFunctionalTestSupport
   PLUGIN_PERMISSIONS = %i[view_evms manage_evmbaselines view_evmbaselines
-                          manage_evmsettings view_project_evmreports].freeze
+                          manage_evmsettings view_project_evmreports manage_project_evmreports].freeze
 
   def self.included(base)
     base.fixtures :projects, :users, :email_addresses, :user_preferences, :roles, :members,

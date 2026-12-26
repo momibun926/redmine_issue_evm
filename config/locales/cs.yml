@@ -246,6 +246,7 @@
   permission_manage_evmsettings: Obecná nastavení
   permission_view_evmbaselines: Zobrazit Baseline
   permission_view_project_evmreports: Zobrazit report projektu
+  permission_manage_project_evmreports: Upravit report projektu
 
   # Tab Display
   tab_display_name: EVM

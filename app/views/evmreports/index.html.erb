@@ -43,8 +43,9 @@
             <td class="updated_on"><%= format_time(report.updated_on) %></td>
             <td class="buttons">
               <%= link_to sprite_icon("zoom-in", l(:button_show)), {controller: :evmreports, action: :show, id: report.id, **here}, class: "icon icon-zoom-in" %>
-              <%= link_to sprite_icon("edit", l(:button_edit)), {controller: :evmreports, action: :edit, id: report.id, **here}, class: "icon icon-edit" %>
-              <%= link_to sprite_icon("del", l(:button_delete)), {controller: :evmreports, action: :destroy, id: report.id, **here}, class: "icon icon-del", method: :delete, data: {confirm: l(:message_delete_report)} %>
+              <%# Editing and deleting a report need the permission to edit reports. %>
+              <%= link_to_if_authorized sprite_icon("edit", l(:button_edit)), {controller: :evmreports, action: :edit, id: report.id, **here}, class: "icon icon-edit" %>
+              <%= link_to_if_authorized sprite_icon("del", l(:button_delete)), {controller: :evmreports, action: :destroy, id: report.id, **here}, class: "icon icon-del", method: :delete, data: {confirm: l(:message_delete_report)} %>
             </td>
           </tr>
         <% end; reset_cycle %>

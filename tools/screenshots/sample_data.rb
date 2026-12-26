@@ -26,7 +26,8 @@ manager = Role.find_by!(name: "Manager")
 developer = Role.find_by!(name: "Developer")
 Member.create!(project: project, user: admin, role_ids: [manager.id])
 [alice, bob, carol].each { |u| Member.create!(project: project, user: u, role_ids: [developer.id]) }
-manager.add_permission!(:view_evms, :manage_evmbaselines, :view_evmbaselines, :manage_evmsettings, :view_project_evmreports)
+manager.add_permission!(:view_evms, :manage_evmbaselines, :view_evmbaselines, :manage_evmsettings, :view_project_evmreports,
+                        :manage_project_evmreports)
 developer.add_permission!(:view_evms, :view_evmbaselines)
 
 r10 = Version.create!(project: project, name: "Release 1.0", effective_date: Date.new(2026, 12, 18))

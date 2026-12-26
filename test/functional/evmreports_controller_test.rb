@@ -173,7 +173,7 @@ class EvmreportsControllerTest < Redmine::ControllerTest
   # ---- access control ----------------------------------------------------
 
   def test_without_the_report_permission_everything_is_denied
-    Role.find(1).remove_permission!(:view_project_evmreports)
+    Role.find(1).remove_permission!(:view_project_evmreports, :manage_project_evmreports)
 
     get :index, params: { project_id: @project.id }
     assert_response :forbidden

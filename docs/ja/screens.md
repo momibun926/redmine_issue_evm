@@ -109,9 +109,9 @@ URL の `/projects/:id` は、プロジェクトの識別子です。
 | ベースラインの履歴 | `/projects/:id/evmbaselines` | ベースラインの一覧表示 | 計画を見直す、ベースラインとの差異 |
 | ベースラインの作成 | `/projects/:id/evmbaselines/new` | ベースラインの設定 | 計画を見直す、ベースラインとの差異、ベースラインの履歴 |
 | ベースラインの詳細・編集 | `/projects/:id/evmbaselines/:id`、`.../:id/edit` | ベースラインの一覧表示（編集はベースラインの設定） | ベースラインの履歴、活動、検索 |
-| 報告一覧 | `/projects/:id/evmreports` | プロジェクト報告 | メイン画面の右上 |
-| 報告の作成 | `/projects/:id/evmreports/new` | プロジェクト報告 | メイン画面の右上の **プロジェクト報告** |
-| 報告の照会・編集 | `/projects/:id/evmreports/:id`、`.../:id/edit` | プロジェクト報告 | 報告一覧、活動、検索 |
+| 報告一覧 | `/projects/:id/evmreports` | プロジェクト報告の表示 | メイン画面の右上 |
+| 報告の作成 | `/projects/:id/evmreports/new` | プロジェクト報告の作成・編集 | メイン画面の右上の **プロジェクト報告** |
+| 報告の照会・編集 | `/projects/:id/evmreports/:id`、`.../:id/edit` | プロジェクト報告の表示／プロジェクト報告の作成・編集 | 報告一覧、活動、検索 |
 | 共通設定 | `/projects/:id/evmsettings/new`、`.../:id/edit` | EVM設定の編集 | メイン画面の右上。まだないときは、EVMタブから自動で作成へ |
 
 削除は、ベースラインの履歴と報告一覧の **削除** から、確認のうえで行います（削除専用の画面はありません）。

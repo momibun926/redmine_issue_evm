@@ -248,6 +248,7 @@
   permission_manage_evmsettings: "Editar Configuración Común"
   permission_view_evmbaselines: "Ver Línea Base"
   permission_view_project_evmreports: "Ver Informe del Proyecto"
+  permission_manage_project_evmreports: "Editar Informe del Proyecto"
 
   # Tab Display
   tab_display_name: "EVM"
