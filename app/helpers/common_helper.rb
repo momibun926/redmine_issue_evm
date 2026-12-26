@@ -2,6 +2,7 @@
 # The helpers shared by the pages of the plugin: each helper of a page includes it.
 #
 module CommonHelper
+  include EvmBreakdownHelper
   include EvmCardHelper
   include EvmIssueListHelper
 

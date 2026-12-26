@@ -43,7 +43,7 @@ Open **Options** at the top of the page to change what is shown, then click **Ap
 | Status date | all | The date the values are calculated for. When you first open the page, it is today's date on your browser (device) |
 | Baseline for the EVM values | Project | Shown only when there are baselines. The latest baseline unless you choose another. A project that has baselines is always calculated with one of them |
 | Selection | the four breakdown pages | Choose versions, assignees, parent issues or trackers (several can be chosen) |
-| Show the EVM chart | the four breakdown pages | Shows the EVM chart below the table of each chosen item. Off at first (the tables alone can be compared with little scrolling) |
+| Show the EVM chart | the four breakdown pages | Shows a table and the EVM chart for each chosen item. Off at first (one table, to compare the items) |
 
 ## Project (main page)
 
@@ -87,7 +87,7 @@ The dialog that **Explanation** at the top right opens.
 
 ## Versions / Assignees / Parent issues / Trackers
 
-For each chosen item, shows the EVM values (BAC, % Complete, PV, EV, AC, SV, CV, SPI, CPI, CR) in one table of one row, in the **Unit of the large values** of the common setting (hours or days; the unit is written below the table), so that it can be copied into a spreadsheet as it is. The cells of SV, CV, SPI, CPI and CR are in the colors of the judgement of the cards of the main page (SV and CV judged in hours; no color for an item with PV 0). With the option **Show the EVM chart**, a chart is shown below each table. Baselines are not used; the values come from the current issues.
+Shows the EVM values (BAC, % Complete, PV, EV, AC, SV, CV, SPI, CPI, CR) of the chosen items in one table, a row for each item, so that the items can be compared. The values are in the **Unit of the large values** of the common setting (hours or days; the unit is written below the table), and the table can be copied into a spreadsheet as it is. The cells of SV, CV, SPI, CPI and CR are in the colors of the judgement of the cards of the main page (SV and CV judged in hours; no color for an item with PV 0). With the option **Show the EVM chart**, each item is shown on its own instead, with its table and its chart. Baselines are not used; the values come from the current issues.
 
 - **Versions**: calculated from the issues of this project (and its subprojects) with that target version. For a version that another project shares, the issues of the other projects are not included.
 - **Assignees**: calculated for each assignee. Issues with no assignee are grouped as "no assigned". The chart (when shown) has the estimated working hours per day and a line for "Basis hours of day".

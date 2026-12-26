@@ -3,13 +3,17 @@
   parent issue). Each dimension's own index.html.erb sets the page title and
   hands this partial the few things that actually differ between dimensions;
   everything else (the selection form, the "no data" message, and the
-  per-selected-id EVM value table + chart) lives here once.
+  EVM values and charts of the selected ids) lives here once.
+
+  Without the charts, the items are the rows of one table, to compare them.
+  With the charts, each item has its heading, its table and its chart.
 
   Locals:
     cfg_param          - the shared view/EVM options hash (@cfg_param)
     select_field       - Symbol, the <select> field name / cfg_param key holding
                           the selected id(s)
     select_legend      - String, legend for the selection fieldset
+    item_label         - String, name of what an item is (the header of the names)
     select_options     - String, pre-built <option> tags (options_for_select /
                           options_from_collection_for_select)
     evm_data           - Hash, id => CalculateEvm
@@ -42,28 +46,27 @@
 <%# contents %>
 <section>
   <%= display_no_data(cfg_param[select_field]) %>
-  <% evm_data.each do |id, evm| %>
-    <h3>
-      <% if heading_link_method %>
-        <%= send(heading_link_method, id) %>
-      <% end %>
-      <%= evm.description %>
-    </h3>
+  <% if evm_data.present? && !cfg_param[:display_chart] %>
+    <h4><%= l(:subtitle_evm_indicator) %></h4>
+    <%= render partial: "/common/basic_evm_value",
+               locals: { items: evm_data, cfg_param: cfg_param, item_label: item_label,
+                         link_method: heading_link_method } %>
+  <% end %>
+  <% (cfg_param[:display_chart] ? evm_data : {}).each do |id, evm| %>
+    <h3><%= evm_breakdown_item_name(id, evm, heading_link_method) %></h3>
     <%# EVM value %>
     <section>
       <h4><%= l(:subtitle_evm_indicator) %></h4>
-      <%= render partial: "/common/basic_evm_value", locals: { evm: evm, cfg_param: cfg_param } %>
+      <%= render partial: "/common/basic_evm_value", locals: { items: { id => evm }, cfg_param: cfg_param, item_label: nil } %>
     </section>
-    <% if cfg_param[:display_chart] %>
-      <br>
-      <%# Charts %>
-      <section>
-        <h4><%= l(:subtitle_evm_chart_main) %></h4>
-        <%= evm_chart_tag(chart_kind,
-                          evm_chart_data(chart_data_by_id[id], cfg_param[:basis_date], evm.finished_date).
-                            merge(extra_chart_data)) %>
-      </section>
-    <% end %>
+    <br>
+    <%# Charts %>
+    <section>
+      <h4><%= l(:subtitle_evm_chart_main) %></h4>
+      <%= evm_chart_tag(chart_kind,
+                        evm_chart_data(chart_data_by_id[id], cfg_param[:basis_date], evm.finished_date).
+                          merge(extra_chart_data)) %>
+    </section>
   <% end %>
   <p>
     <%= evm_back_link(evm_main_page_path(@project, cfg_param)) %>

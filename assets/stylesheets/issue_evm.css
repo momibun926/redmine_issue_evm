@@ -22,6 +22,14 @@
   padding: 2px;
   text-align: center;
 }
+/* the names of the items in the table of a breakdown page */
+.evm-indicator-table th.evm-item-name,
+.evm-indicator-table td.evm-item-name {
+  width: auto;
+  max-width: 420px;
+  padding: 2px 8px;
+  text-align: left;
+}
 
 /*** the tables of the indicators: a frame that scrolls sideways, so that a table of many
      columns does not run out of a narrow screen. The table itself is not changed, so it can

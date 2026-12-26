@@ -22,8 +22,10 @@ class EvmVersionsTablesTest < Redmine::ControllerTest
     assert_response :success
     rows = css_select("table.evm-indicator-table tr")
     assert_equal 2, rows.size
-    assert_equal %w[BAC PV EV AC], rows[0].css("th").map(&:text).values_at(0, 2, 3, 4)
-    assert_equal %w[40.0 32.0 20.0 16.0], rows[1].css("td").map(&:text).values_at(0, 2, 3, 4)
+    assert_equal [I18n.t(:field_fixed_version), "BAC", "PV", "EV", "AC"],
+                 rows[0].css("th").map(&:text).values_at(0, 1, 3, 4, 5)
+    assert_equal %w[40.0 32.0 20.0 16.0], rows[1].css("td").map(&:text).values_at(1, 3, 4, 5)
+    assert_match(/Release 1\z/, rows[1].at_css("td.evm-item-name").text)
     assert_select "p.evm-value-unit", text: I18n.t(:text_values_in_unit, unit: I18n.t(:label_display_unit_hour))
   end
 
@@ -34,8 +36,21 @@ class EvmVersionsTablesTest < Redmine::ControllerTest
 
     rows = css_select("table.evm-indicator-table tr")
     assert_equal 2, rows.size
-    assert_equal %w[5.0 4.0 2.5 2.0], rows[1].css("td").map(&:text).values_at(0, 2, 3, 4)
+    assert_equal %w[5.0 4.0 2.5 2.0], rows[1].css("td").map(&:text).values_at(1, 3, 4, 5)
     assert_select "p.evm-value-unit", text: I18n.t(:text_values_in_unit, unit: I18n.t(:label_display_unit_day))
+  end
+
+  # With the chart, the item has a heading of its own
+  def test_the_table_has_no_names_when_the_charts_are_shown
+    get :index, params: { project_id: @project.id, basis_date: "2026-01-08", selected_version_id: [@version.id],
+                          display_chart: true }
+
+    rows = css_select("table.evm-indicator-table tr")
+    assert_equal 2, rows.size
+    assert_equal "BAC", rows[0].at_css("th").text
+    assert_equal "40.0", rows[1].at_css("td").text
+    assert_select "td.evm-item-name", 0
+    assert_match(/Release 1\z/, css_select("section > h3").sole.text)
   end
 
   # SV, CV, SPI, CPI and CR in the colors of the badges of the main page.

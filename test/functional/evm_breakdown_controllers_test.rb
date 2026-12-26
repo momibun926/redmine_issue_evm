@@ -1,5 +1,30 @@
 require File.expand_path("evm_functional_test_helper", __dir__)
 
+# The items of a breakdown page: rows of one table, or one by one with the charts.
+module EvmBreakdownItemsContract
+  # Without the charts the items are compared in one table, a row for each
+  def test_several_selected_ids_are_the_rows_of_one_table
+    first, second = selected_values
+
+    get :index, params: { project_id: @project.id, basis_date: "2026-01-08", selected_param => [second, first] }
+
+    assert_select "table.evm-indicator-table", 1
+    assert_select "p.evm-value-unit", 1
+    assert_select "table.evm-indicator-table svg", 0
+    names = css_select("table.evm-indicator-table td.evm-item-name").map(&:text)
+    assert_equal 2, names.size
+    [second, first].zip(names) { |id, name| assert_operator name, :end_with?, description_of(id) }
+  end
+
+  def test_several_selected_ids_have_a_table_and_a_chart_each_with_the_option
+    get :index, params: { project_id: @project.id, basis_date: "2026-01-08", selected_param => selected_values,
+                          display_chart: "true" }
+
+    assert_select "table.evm-indicator-table", 2
+    assert_select "div[data-controller='evm-chart']", 2
+  end
+end
+
 # Contract shared by the four "EVM by assignee / version / tracker / parent
 # issue" pages, which are all EvmBreakdownController#index. A test class
 # including it defines:
@@ -11,6 +36,7 @@ require File.expand_path("evm_functional_test_helper", __dir__)
 module EvmBreakdownContract
   def self.included(base)
     base.include EvmFunctionalTestSupport
+    base.include EvmBreakdownItemsContract
   end
 
   def setup
@@ -288,6 +314,13 @@ class EvmparentissuesControllerTest < Redmine::ControllerTest
 
   def description_of(id)
     Issue.find(id).subject
+  end
+
+  def test_the_names_of_the_table_are_links_to_the_parent_issues
+    get :index, params: { project_id: @project.id, basis_date: "2026-01-08", selected_param => selected_values }
+
+    links = css_select("table.evm-indicator-table td.evm-item-name a").pluck("href")
+    assert_equal selected_values.map { |id| "/issues/#{id}" }, links
   end
 
   def test_each_parent_gets_the_evm_of_its_descendants

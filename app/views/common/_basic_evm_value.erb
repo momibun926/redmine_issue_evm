@@ -1,13 +1,24 @@
-<%# The EVM values of an item of a breakdown page: one table of one row, in the unit of the
+<%# The EVM values of the breakdown pages: one table, one row for each item, in the unit of the
     setting ("display unit": hours or days), to copy into a spreadsheet as it is. SV, CV, SPI,
     CPI and CR are in the colors of their judgement, as the badges of the main page (SV and CV
     are judged in hours, as the thresholds of the setting). Nothing is colored before anything is
-    planned (PV 0). %>
+    planned (PV 0).
+
+    Locals:
+      items      - Hash, id => CalculateEvm
+      cfg_param  - the shared view/EVM options hash (@cfg_param)
+      item_label - String or nil, the header of the names of the items; nil: no names (the item
+                   has a heading of its own)
+      link_method - see heading_link_method of _evm_breakdown
+%>
 <% in_days = cfg_param[:display_unit] == "day" %>
 <% hours = in_days ? cfg_param[:working_hours] : 1 %>
 <div class="evm-table-scroll">
   <table class="evm-indicator-table">
   <tr>
+    <% if item_label %>
+      <th class="evm-item-name"><%= item_label %></th>
+    <% end %>
     <th>BAC</th>
     <th><%= l(:indicator_complete_ev) %></th>
     <th>PV</th>
@@ -19,7 +30,11 @@
     <th>CPI</th>
     <th>CR</th>
   </tr>
+  <% items.each do |id, evm| %>
   <tr>
+    <% if item_label %>
+      <td class="evm-item-name"><%= evm_breakdown_item_name(id, evm, link_method) %></td>
+    <% end %>
     <td><%= evm.bac(hours) %></td>
     <td><%= evm.complete_ev(hours) %></td>
     <td><%= evm.today_pv(hours) %></td>
@@ -29,6 +44,7 @@
       <%= evm_judged_cell(indicator, evm, cfg_param, hours: hours) %>
     <% end %>
   </tr>
+  <% end %>
   </table>
 </div>
 <p class="evm-value-unit"><%= l(:text_values_in_unit, unit: l(in_days ? :label_display_unit_day : :label_display_unit_hour)) %></p>

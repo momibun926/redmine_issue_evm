@@ -104,7 +104,7 @@ The values for the whole project do not tell you where the delay is. The links o
 | Parent issues | Looking at each group, when features or phases are grouped under parent issues |
 | Trackers | Looking at each kind of work, such as Feature or Bug. You can also leave out trackers you do not want to include |
 
-They all work the same way: choose items from the list in **Options** (you can choose several) and click **Apply**. A table of the EVM values is shown for each chosen item (one row in the **Unit of the large values** of the common setting, in the colors of the judgement of the cards). For example, choose all the assignees to see who is behind with little scrolling. To see the charts too, turn on **Show the EVM chart** in the options.
+They all work the same way: choose items from the list in **Options** (you can choose several) and click **Apply**. A table of the EVM values has a row for each chosen item (in the **Unit of the large values** of the common setting, in the colors of the judgement of the cards). For example, choose all the assignees to see who is behind in one table. To see the chart of each item too, turn on **Show the EVM chart** in the options.
 
 ## 4. Status date and CSV export
 
