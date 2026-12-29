@@ -20,6 +20,18 @@ class Evmbaseline < ApplicationRecord
     newest_first(project).first
   end
 
+  # The period and the BAC of baselines, in one query (the list of the baselines).
+  #
+  # @param [Enumerable<Evmbaseline>] baselines baselines
+  # @return [Hash{Integer => Array}] baseline id => minimum start date, maximum due date and BAC,
+  #   as #minimum_start_date, #maximum_due_date and #bac. A baseline without issues is not in it
+  def self.summaries(baselines)
+    EvmbaselineIssue.where(evmbaseline_id: baselines.map(&:id)).group(:evmbaseline_id).
+      pluck(:evmbaseline_id, Arel.sql("MIN(start_date)"), Arel.sql("MAX(due_date)"), Arel.sql("SUM(estimated_hours)")).
+      # to_date: SQLite gives the dates of MIN and MAX as strings
+      to_h { |id, first, last, hours| [id, [first&.to_date, last&.to_date, hours.to_f.round(1)]] }
+  end
+
   # Minimum start date of baseline.
   #
   # @return [Date, nil] minimum of start date (nil when the baseline has no issues)

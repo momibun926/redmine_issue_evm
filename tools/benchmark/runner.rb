@@ -88,66 +88,73 @@ module EvmBenchmark
     def calculate_main(cfg)
       issues = evm_issues(@project).to_a
       baselines = BaselineDataFetcher.project_baseline(cfg[:baseline_id])&.to_a
-      evm = build_project_evm(@project, cfg, issues: issues, baselines: baselines)
+      planned = planned_issues(@project, baselines.map(&:issue_id)).to_a if baselines.present?
+      evm = build_project_evm(@project, cfg, issues: issues, baselines: baselines, planned: planned)
       ChartDataMaker.evm_chart_data(evm)
       ChartDataMaker.performance_chart_data(evm)
       project_metrics(@project, evm)
-      main_page_counts
+      main_page_counts(cfg[:baseline_id])
       baseline_variance_amounts(evm, cfg[:working_hours], cfg[:exclude_holiday], cfg[:region])
-      EvmHiddenRisks.new(issues, baselines, cfg[:basis_date])
+      EvmHiddenRisks.new(planned || issues, baselines, cfg[:basis_date])
     end
 
     # The delays and overruns that the totals of SV and CV can hide, read from
     # the records (the pages of their issues read them on their own).
     def hidden_risks(cfg)
-      EvmHiddenRisks.new(evm_issues(@project), BaselineDataFetcher.project_baseline(cfg[:baseline_id]),
-                         cfg[:basis_date])
+      rows = BaselineDataFetcher.project_baseline(cfg[:baseline_id]).to_a
+      issues = rows.empty? ? evm_issues(@project) : planned_issues(@project, rows.map(&:issue_id))
+      EvmHiddenRisks.new(issues, rows, cfg[:basis_date])
     end
 
     # The pages of the issues not started or not finished, and over their estimate
-    # (EvmRiskIssuesController): the same groups, and what their lists show loaded.
+    # (EvmRiskIssuesController): the same groups, and what their lists show of them (the EV,
+    # the spent time and, with a baseline, its plan).
     def calculate_risk_pages(cfg)
       risks = hidden_risks(cfg)
       issues = EvmHiddenRisks::GROUPS.flat_map { |group| risks.public_send(group).issues }
-      return if issues.empty?
+      EvmIssueListValues.new(issues, cfg[:basis_date], baseline_plans: shown_baseline_plans(cfg, issues))
+    end
 
-      ActiveRecord::Associations::Preloader.new(records: issues,
-                                                associations: %i[project assigned_to fixed_version priority]).call
+    # The plan in the baseline of the listed issues (EvmRiskIssuesController#baseline_plans_of).
+    def shown_baseline_plans(cfg, issues)
+      return {} unless cfg[:baseline_id]
+
+      rows = EvmbaselineIssue.where(evmbaseline_id: cfg[:baseline_id], issue_id: issues.map(&:id))
+      EvmBaselinePlans.shown(issues, rows.to_h { |row| [row.issue_id, EvmBaselinePlans.plan_of(row)] })
     end
 
     # The counts the main page shows beside the values.
-    def main_page_counts
-      count_version_list(@project)
-      count_assignee_list(@project)
-      count_tracker_list(@project)
+    def main_page_counts(baseline_id)
+      selectable_version_list(@project, baseline_id).to_a.size
+      assignee_ids(@project, baseline_id).size
+      selectable_tracker_list(@project, baseline_id).to_a.size
       selectable_parent_issues_list(@project).to_a.size
-      exclude_issue_count(@project)
     end
 
     # The page of the versions, all of them selected.
     def calculate_versions(cfg)
-      selectable_version_list(@project).each do |row|
-        condition = { fixed_version_id: row.fixed_version_id }
-        calculate_breakdown(cfg, evm_issues(@project, condition), evm_costs(@project, condition))
+      plans = baseline_plans(cfg)
+      selectable_version_list(@project, cfg[:baseline_id]).each do |row|
+        calculate_breakdown(cfg, plans, fixed_version_id: row.fixed_version_id)
       end
     end
 
     # The page of the assignees (EvmassigneesController), all of them selected, the issues
     # without an assignee too.
     def calculate_assignees(cfg)
-      selectable_assignee_list(@project).each_value do |id|
-        condition = { assigned_to_id: id.presence }
+      plans = baseline_plans(cfg)
+      selectable_assignee_list(@project, cfg[:baseline_id]).each_value do |id|
         assignee_name(id)
-        calculate_breakdown(cfg, evm_issues(@project, condition), evm_costs(@project, condition))
+        calculate_breakdown(cfg, plans, assigned_to_id: id.presence)
       end
     end
 
     # The page of the trackers (EvmtrackersController), all of them selected.
     def calculate_trackers(cfg)
-      selectable_tracker_list(@project).each do |row|
-        condition = { tracker_id: row.tracker_id }
+      plans = baseline_plans(cfg)
+      selectable_tracker_list(@project, cfg[:baseline_id]).each do |row|
         Tracker.where(id: row.tracker_id).pluck(:name)
-        calculate_breakdown(cfg, evm_issues(@project, condition), evm_costs(@project, condition))
+        calculate_breakdown(cfg, plans, tracker_id: row.tracker_id)
       end
     end
 
@@ -163,13 +170,30 @@ module EvmBenchmark
 
     # The page of the parent issues with the first parents selected (all of them when limit is nil).
     def calculate_parents(cfg, limit)
-      ids = selectable_parent_issues_list(@project).limit(limit).pluck(:id)
-      ids.each { |id| calculate_breakdown(cfg, parent_issues(id), parent_issue_costs(id)) }
+      plans = baseline_plans(cfg)
+      selectable_parent_issues_list(@project).limit(limit).pluck(:id).each do |id|
+        planned = planned_parent_issues(@project, id, baseline_issue_ids(cfg[:baseline_id])) if plans
+        calculate_item(cfg, plans, parent_issues(id), planned)
+      end
     end
 
-    # The EVM of an item of a breakdown page (EvmBreakdownController#create_evm_data).
-    def calculate_breakdown(cfg, issues, costs)
-      CalculateEvmLogic::CalculateEvm.new(nil, issues, costs, cfg)
+    # The EVM of an item of a breakdown page: the issues of the project of a condition.
+    def calculate_breakdown(cfg, plans, condition)
+      planned = planned_issues(@project, baseline_issue_ids(cfg[:baseline_id])).where(condition) if plans
+      calculate_item(cfg, plans, evm_issues(@project, condition), planned)
+    end
+
+    # The EVM of an item (EvmBreakdownController#item_evm).
+    def calculate_item(cfg, plans, issues, planned)
+      costs = costs_of(planned || issues)
+      planned = planned&.to_a
+      rows = planned&.flat_map { |issue| plans.fetch(issue.id, []) }
+      CalculateEvmLogic::CalculateEvm.new(rows, issues.to_a, costs, cfg.merge(ev_issues: planned))
+    end
+
+    # The issues of the baseline, read once for the page (EvmBreakdownController#baseline_issues_by_id).
+    def baseline_plans(cfg)
+      BaselineDataFetcher.project_baseline(cfg[:baseline_id])&.group_by(&:issue_id)
     end
 
     # The table of the results, the numbers aligned to the right.

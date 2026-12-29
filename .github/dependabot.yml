@@ -1,0 +1,10 @@
+# Proposes updates of the actions used by the workflows (.github/workflows).
+# GitHub reads this file on the default branch (master) only; the updates are
+# checked on and proposed to the development branch (redmine7).
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    target-branch: "redmine7"
+    schedule:
+      interval: "monthly"

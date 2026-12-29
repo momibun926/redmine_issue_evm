@@ -35,6 +35,17 @@ class EvmsControllerTrendTabsTest < Redmine::ControllerTest
     inputs.each { |input| assert_select "label.tab-label[for=?]", input["id"], 1 }
   end
 
+  # The print has the cards and the EVM chart, whichever tab is selected (evm_main_print.css)
+  def test_the_page_has_its_style_for_the_print
+    get :index, params: { project_id: @project.id, basis_date: "2026-01-08", tab: "TAB-03" }
+
+    links = css_select("head link[rel=stylesheet][media=print]")
+    printed = links.map { |link| link["href"][%r{redmine_issue_evm/(\w+)}, 1] }
+    assert_equal %w[issue_evm evm_main_print], printed
+    assert_select ".tab-content-evm-chart", 1
+    assert_select ".tab-content-evm-chart .evm-chart[data-evm-chart-kind-value=project][data-action*=beforeprint]"
+  end
+
   def test_the_section_has_its_heading
     get :index, params: { project_id: @project.id, basis_date: "2026-01-08" }
 

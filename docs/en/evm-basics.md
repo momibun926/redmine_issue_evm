@@ -18,9 +18,9 @@ In short: PV is "how much should be done by now", EV is "how much is actually do
 
 What the calculation is based on:
 
-- **Issues in the calculation**: the issues of the project and its subprojects that have a start date and a due date (or, without a due date, a version that has one). The other issues are listed on **Exclude issues**, linked from the main page.
+- **Issues in the calculation**: the issues of the project and its subprojects that have a start date and a due date (or, without a due date, a version that has one). The other issues are listed on **Excluded issues**, linked from the main page.
 - **Working days**: when "Exclude non-working days" is on in the common setting, the non-working days of Redmine (**Administration > Settings > Issue tracking**, "Non-working days") and the public holidays of the region of "Regions to get a holiday" are left out. When it is off, every day is a working day. An issue whose whole period is non-working days counts all of its days. The spreading of PV, SAC, AT, ES and the forecast finish date are counted in these working days.
-- **Parent issues**: the estimated time of a parent issue itself is counted in BAC and PV like any issue. A parent earns no EV of its own, because its descendants earn their own (so nothing is counted twice). Put estimated time on the child issues only (see the [FAQ](faq.md)).
+- **Parent issues**: the estimated time of a parent issue itself is counted in BAC and PV like any issue. It earns EV by the % done of the parent itself (and by closing it), like any issue. It earns nothing for the hours of its children, because they earn their own (so nothing is counted twice). Put estimated time on the child issues only (see the [FAQ](faq.md)).
 
 ## 2. Variances and performance
 
@@ -32,9 +32,11 @@ What the calculation is based on:
 | **CV** | EV − AC | Negative means over cost (more spent time than planned) |
 | **SPI** | EV ÷ PV | Below 1 means behind. 0.8 means "at 80% of the planned pace" |
 | **CPI** | EV ÷ AC | Below 1 means over. 0.8 means "one hour of work produces only 0.8 hours of progress" |
-| **CR** | SPI × CPI | Combined schedule and cost performance. 1 or more is good |
+| **CR** | SPI × CPI | Combined schedule and cost performance. 1 or more is good, but a good SPI or CPI can hide a bad value of the other |
 
-SV, CV, SPI, CPI and CR are judged by the thresholds of the common setting and shown by color, symbol and text on the cards and in the cells of the tables. At or below the late threshold they are **Behind** (CV and CPI: **Over budget**, CR: **At risk**); above it but below the caution threshold (`0.95` for SPI, CPI and CR, `-8` hours for SV and CV, unless you change them) they are **Slightly behind** (**Slightly over**, **Watch**). Nothing is judged before anything is planned by the status date (PV 0).
+SV, CV, SPI, CPI and CR are judged by the thresholds of the common setting and shown by color, symbol and text on the cards and in the cells of the tables. At or below the late threshold they are **Behind** (CV and CPI: **Over budget**, CR: **At risk**); above it but below the caution threshold (`0.95` for SPI, CPI and CR, `-8` hours for SV and CV, unless you change them) they are **Slightly behind** (**Slightly over**, **Watch**). Nothing is judged before anything is planned by the status date (PV 0). A value that cannot be calculated is shown as "-" and is not judged (SPI when PV is 0, CPI when AC is 0, CR in either case).
+
+What to check when a value is bad, and how to find a problem behind good values, is in [When a value is bad](investigate.md).
 
 ## 3. Forecasts
 
@@ -43,7 +45,7 @@ SV, CV, SPI, CPI and CR are judged by the thresholds of the common setting and s
 | **ETC** | Estimate of the remaining work (see the table below) | How many more hours it will take |
 | **EAC** | AC + ETC | How many hours it will take in total |
 | **VAC** | BAC − EAC | Negative means the project is expected to finish over the plan |
-| **TCPI** | (BAC − EV) ÷ (BAC − AC) | The performance needed to finish within the remaining estimate. Above 1 means you must work more efficiently than now to stay within the plan |
+| **TCPI** | (BAC − EV) ÷ (BAC − AC) | The performance needed to finish within the remaining estimate. Above 1 means you must work more efficiently than now to stay within the plan. "-" once AC has reached BAC, as no budget is left |
 
 The ETC method is chosen from three options in the common setting.
 
@@ -65,9 +67,9 @@ SV and SPI are in units of time (effort), so they do not tell you "how many days
 | **ES** | The day in the plan on which the current EV should have been reached |
 | **AT** | Working days from the start date to the status date (or to the finish date, if finished) |
 | **TV** | ES − AT. Negative means behind by that many days |
-| **TPI** | ES ÷ AT. Below 1 means behind |
-| **TEAC** | SAC ÷ TPI. Total duration if the current pace continues |
-| **TVAC** | SAC − TEAC. Negative means the project is expected to finish that many days late |
+| **TPI** | ES ÷ AT. Below 1 means behind. "-" when the project was finished before its planned start date (AT is 0), as it cannot be calculated |
+| **TEAC** | SAC ÷ TPI. Total duration if the current pace continues. "-" when TPI is 0 (such as when EV is 0), as it cannot be calculated |
+| **TVAC** | SAC − TEAC. Negative means the project is expected to finish that many days late. "-" when TEAC is "-" |
 
 ES is the working days before the day on which the cumulative PV goes above the current EV, plus the part of that day that EV has reached (the standard way; when that day is day C+1, ES = C + (EV − PV<sub>C</sub>) ÷ (PV<sub>C+1</sub> − PV<sub>C</sub>)). ES and TV are given to 0.1 day.
 
@@ -79,15 +81,15 @@ Shows the cumulative PV, EV and AC by date.
 
 - If the **EV line is below the PV line**, you are behind schedule. If the **AC line is above the EV line**, you are over cost.
 - When a baseline is used, the baseline's PV is also shown. The gap to the current PV is the change in the plan (added issues, changed due dates).
-- When "Show forecast line" is enabled in the common setting, forecast lines up to completion are shown too. They end on the **forecast finish date**: the due date plus the days needed to do the remaining work (PV − EV) at the current SPI (in days of "Basis hours of day", rounded). When the due date has passed, the remaining work of the whole plan (the PV of the plan − EV) is counted from the basis date. With holidays excluded, the days are working days. While EV is still 0 it is the due date; when everything is done, the day the last issue was finished.
-- The daily EAC (the faint dashed line) is extremely large on the first days, when EV and AC are still small. So that it does not squeeze the other lines, the vertical axis stops at 1.5 times the largest of the other values, and the part above it is cut at the top, with a note below the chart.
+- When "Show forecast line" is enabled in the common setting, forecast lines up to completion are shown too. EAC is a line of long dashes, and the AC forecast one of short dashes. The forecast lines end on the **forecast finish date**: the due date plus the days needed to do the remaining work (PV − EV) at the current SPI (in days of "Basis hours of day", rounded). When the due date has passed, the remaining work of the whole plan (the PV of the plan − EV) is counted from the status date. With holidays excluded, the days are working days. While EV is still 0 it is the due date; when everything is done, the day the last issue was finished. When there is EV but SPI is 0.00 (less than 0.5% of the planned progress, or PV is 0 on the status date), there is no pace to forecast from: there is no forecast finish date and the forecast lines of AC and EV are not drawn.
+- The daily EAC (the faint dashed line) is hidden at first. A click on "Daily EAC" in the legend shows it, and another click hides it. It has no value on the days on which EV or AC is 0, because it cannot be calculated. It is extremely large on the first days, when EV and AC are still small. So that it does not squeeze the other lines while it is shown, the vertical axis stops at 1.5 times the largest of the other values, and the part above it is cut at the top, with a note below the chart.
 
 ### Performance Charts
 
-Shows SPI, CPI and CR over time, up to the basis date. Only the days on which PV, EV and AC are calculated are used, so the more often members close issues and log spent time, the more accurate the values are.
+Shows SPI, CPI and CR over time, up to the status date. On the days with no EV earned or no spent time logged, EV and AC are filled in on a straight line between the values around them (PV is filled in the same way on the days that have none, such as non-working days). So the chart on such a day can differ from what the pages show with that day as the status date. The more often members close issues and log spent time, the shorter the filled periods are and the closer the chart is to what really happened.
 
 ## 6. Common misreadings
 
-- **Without logged spent time, CPI is not calculated** (when AC is 0, CPI is shown as 0). When CPI is 0, ETC is also 0, and EAC equals AC.
+- **Without logged spent time, CPI is not calculated** (when AC is 0, CPI and CR are shown as "-"). When CPI is "-" or 0, ETC, EAC and VAC are "-" with every calculation method, and the chart has no line of EAC and of the AC forecast.
 - **EV hardly grows until issues are closed.** If you do not use % Done, EV jumps on the day a large issue is closed. Splitting issues into pieces of one to three days makes the chart closer to reality.
 - **Issues without estimated time add nothing to PV or EV.** If only spent time is logged on them, only AC grows and CPI goes down.

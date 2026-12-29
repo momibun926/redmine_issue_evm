@@ -45,6 +45,11 @@ class BaseevmController < ApplicationController
     @cfg_param = cfg_param_from_setting(@evm_setting)
   end
 
+  # The project has no EVM setting: the page that makes it.
+  def redirect_to_new_setting
+    redirect_to new_project_evmsetting_path(@project)
+  end
+
   # The main page that the chain of pages of this page began at (see EvmBackUrl.main_of).
   #
   # @return [String, nil] path, nil when the chain did not begin at the main page
@@ -67,6 +72,17 @@ class BaseevmController < ApplicationController
   # @return [Date] basis date
   def basis_date_or_today
     requested_basis_date || User.current.time_to_date(Time.current)
+  end
+
+  # The baseline of the request; the latest of the project when none is given.
+  # A baseline of another project is not found. For the pages that show the plan of the main
+  # page: the issues of the risks and the breakdowns.
+  # The links from the EVM pages carry baseline_id (CommonHelper#evm_view_params);
+  # evmbaseline_id, the name on the main page, is read too.
+  def find_view_baseline
+    id = params[:baseline_id].presence || params[:evmbaseline_id].presence
+    @baseline = id ? Evmbaseline.find_by(id: id, project_id: @project.id) : Evmbaseline.latest_of(@project)
+    render_404 if id && @baseline.nil?
   end
 
   # find project object (404 when it does not exist)

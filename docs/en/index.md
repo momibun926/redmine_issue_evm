@@ -1,6 +1,6 @@
 # redmine_issue_evm User Guide
 
-This guide explains how to use the EVM plugin (redmine_issue_evm 7.0.6, for Redmine 7.0 or later). For installation, see the [README](../../README.md).
+This guide explains how to use the EVM plugin (redmine_issue_evm 7.0.7, for Redmine 7.0 or later). For installation, see the [README](../../README.md).
 
 [日本語](../ja/index.md)
 
@@ -10,8 +10,10 @@ This guide explains how to use the EVM plugin (redmine_issue_evm 7.0.6, for Redm
 | --- | --- |
 | Just start using it | [Getting started with the minimum setup](quick-start.md) |
 | Understand the EVM values and charts | [Reading EVM](evm-basics.md) |
+| Know what to check when a value is bad | [When a value is bad](investigate.md) |
 | See how PV, EV and AC are calculated, with examples | [How EVM is calculated](calculation.md) |
 | Use baselines or project reports | [Going further](advanced.md) |
+| Know what to mind before you use baselines | [When you use baselines](features.md#when-you-use-baselines) |
 | Use the EVM values from Excel or other services (REST API) | [Going further](advanced.md#7-rest-api-use-the-evm-values-from-excel-and-other-services) |
 | Look up the parameters and fields of the REST API | [REST API](rest-api.md) |
 | Look up what each screen does | [Feature reference](features.md) |

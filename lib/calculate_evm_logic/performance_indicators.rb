@@ -30,24 +30,23 @@ module CalculateEvmLogic
     # the efficiency of the time utilized on the project.
     #
     # @param [Numeric] hours hours per day
-    # @return [Numeric] EV / PV on basis date
+    # @return [Numeric, nil] EV / PV on basis date. nil when PV is 0.
     def today_spi(hours = 1)
-      spi = if today_ev(hours).zero? || today_pv(hours).zero?
-              0.0
-            else
-              today_ev(hours) / today_pv(hours)
-            end
-      spi.round(2)
+      pv = today_pv(hours)
+      (today_ev(hours) / pv).round(2) unless pv.zero?
     end
 
     # Time Performance Indicator
     # TPI is greater than 1, then the project is ahead of schedule and
     # if it is less than 1, then the project is behind schedule.
     #
-    # @return [Numeric] earned schedule (days) / Actual time (days). 0 when ES is 0.
+    # @return [Numeric, nil] earned schedule (days) / Actual time (days). 0 when ES is 0.
+    #   nil when AT is 0 (finished before the planned start date).
     def today_tpi
-      tpi = today_es.zero? ? 0 : today_es.fdiv(today_at)
-      tpi.round(2)
+      return 0 if today_es.zero?
+      return if today_at.zero?
+
+      today_es.fdiv(today_at).round(2)
     end
 
     # Cost Performance Indicator
@@ -55,23 +54,20 @@ module CalculateEvmLogic
     # the efficiency of the utilization of the resources on the project.
     #
     # @param [Numeric] hours hours per day
-    # @return [Numeric] EV / AC on basis date
+    # @return [Numeric, nil] EV / AC on basis date. nil when AC is 0.
     def today_cpi(hours = 1)
-      cpi = if today_ev(hours).zero? || today_ac(hours).zero?
-              0.0
-            else
-              today_ev(hours) / today_ac(hours)
-            end
-      cpi.round(2)
+      ac = today_ac(hours)
+      (today_ev(hours) / ac).round(2) unless ac.zero?
     end
 
     # Critical ratio
     #
     # @param [Numeric] hours hours per day
-    # @return [Numeric] SPI * CPI
+    # @return [Numeric, nil] SPI * CPI. nil when one of them cannot be calculated.
     def today_cr(hours = 1)
-      cr = today_spi(hours) * today_cpi(hours)
-      cr.round(2)
+      spi = today_spi(hours)
+      cpi = today_cpi(hours)
+      (spi * cpi).round(2) if spi && cpi
     end
 
     # To Complete Cost Performance Indicator
@@ -80,14 +76,15 @@ module CalculateEvmLogic
     # for the remainder of the project.
     #
     # @param [Numeric] hours hours per day
-    # @return [Numeric] (BAC - EV) / (BAC - AC)
+    # @return [Numeric, nil] (BAC - EV) / (BAC - AC). 0.0 when BAC is 0.
+    #   nil when AC has reached BAC (no budget is left for the rest of the work).
     def tcpi(hours = 1)
-      tcpi = if bac(hours).zero?
-               0.0
-             else
-               (bac(hours) - today_ev(hours)) / (bac(hours) - today_ac(hours))
-             end
-      tcpi.round(1)
+      return 0.0 if bac(hours).zero?
+
+      remaining_budget = bac(hours) - today_ac(hours)
+      return unless remaining_budget.positive?
+
+      ((bac(hours) - today_ev(hours)) / remaining_budget).round(1)
     end
   end
 end

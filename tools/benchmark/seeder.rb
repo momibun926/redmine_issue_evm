@@ -255,7 +255,7 @@ module EvmBenchmark
     # A baseline of the plan now, made the way EvmbaselinesController does.
     def create_baseline
       baseline = Evmbaseline.create!(project_id: @project.id, subject: "Benchmark baseline", author_id: @admin.id,
-                                     state: I18n.t(:label_current_baseline), based_on: @today,
+                                     based_on: @today,
                                      updated_on: Time.now.utc)
       version_dates = @versions.to_h { |version| [version.id, version.effective_date] }
       rows = Issue.where(project_id: @project.id).where.not(start_date: nil).map do |issue|

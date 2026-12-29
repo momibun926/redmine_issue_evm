@@ -15,10 +15,10 @@ class EvmsControllerBackUrlTest < Redmine::ControllerTest
     get :index, params: { project_id: @project.id, basis_date: "2026-01-08" }
 
     # The explanation opens a dialog of this page (data-evm-dialog-open), it goes to no other page.
-    links = css_select(".evm-links a, .evm-page-actions a:not([data-evm-dialog-open])")
-    # the excluded issues, the incomplete issues, the four breakdowns, the report (a button and
-    # the list), the setting, a new baseline and the baselines
-    assert_operator links.size, :>=, 11
+    links = css_select(".evm-links a, .evm-card-links a, .evm-risk a, .evm-page-actions a:not([data-evm-dialog-open])")
+    # the excluded issues, the four rows of the lists of the issues, the four breakdowns, the report
+    # (a button and the list), the setting, a new baseline and the baselines
+    assert_operator links.size, :>=, 14
     links.each { |link| assert_match main_page, back_url_of(link), link["href"] }
   end
 
@@ -28,7 +28,8 @@ class EvmsControllerBackUrlTest < Redmine::ControllerTest
 
     get :index, params: { project_id: @project.id, basis_date: "2026-01-08", evmbaseline_id: baseline.id }
 
-    query = query_of(css_select("a.evm-variance-link").sole)
+    # every change leads to the same page
+    query = query_of(css_select("a.evm-variance-link").pluck("href").uniq.sole)
     assert_equal ["2026-01-08", baseline.id.to_s], query.values_at("basis_date", "baseline_id")
     assert_match main_page, query["back_url"]
   end
@@ -41,7 +42,7 @@ class EvmsControllerBackUrlTest < Redmine::ControllerTest
   end
 
   def query_of(link)
-    Rack::Utils.parse_query(URI.parse(link["href"]).query)
+    Rack::Utils.parse_query(URI.parse(link.is_a?(String) ? link : link["href"]).query)
   end
 
   def back_url_of(link)

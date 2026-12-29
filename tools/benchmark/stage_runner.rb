@@ -75,13 +75,10 @@ module EvmBenchmark
       end
       stage("EV") { CalculateEv.new(@cfg[:basis_date], issues) }
       stage("AC") { CalculateAc.new(@cfg[:basis_date], costs) }
-      # PV writes the due date of the version into an issue that has none, so
-      # it is measured with issues of its own: with the issues read above, a
-      # second measurement would have less to look up than the page does.
-      stage("PV (issues)") { calculate_pv(evm_issues(@project).to_a) }
+      stage("PV (issues)") { calculate_pv(issues) }
       stage("PV (baseline)") { calculate_pv(baselines) } if baselines.present?
       @evm = stage("CalculateEvm (all of the above)") do
-        CalculateEvmLogic::CalculateEvm.new(baselines, evm_issues(@project).to_a, costs, @cfg)
+        CalculateEvmLogic::CalculateEvm.new(baselines, issues, costs, @cfg)
       end
     end
 
@@ -95,11 +92,10 @@ module EvmBenchmark
       stage("EVM chart data") { ChartDataMaker.evm_chart_data(@evm) }
       stage("performance chart") { ChartDataMaker.performance_chart_data(@evm) }
       stage("project metrics") { project_metrics(@project, @evm) }
-      stage("count of versions") { count_version_list(@project) }
-      stage("count of assignees") { count_assignee_list(@project) }
-      stage("count of trackers") { count_tracker_list(@project) }
+      stage("count of versions") { selectable_version_list(@project, @baseline_record&.id).to_a.size }
+      stage("count of assignees") { assignee_ids(@project, @baseline_record&.id).size }
+      stage("count of trackers") { selectable_tracker_list(@project, @baseline_record&.id).to_a.size }
       stage("list of parents") { selectable_parent_issues_list(@project).to_a.size }
-      stage("count excluded") { exclude_issue_count(@project) }
       stage("baseline variance") do
         baseline_variance_amounts(@evm, @cfg[:working_hours], @cfg[:exclude_holiday], @cfg[:region])
       end

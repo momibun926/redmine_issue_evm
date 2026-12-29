@@ -103,6 +103,21 @@ class EvmsettingTest < ActiveSupport::TestCase
     assert_raises(ActiveRecord::RecordNotUnique) { build_setting.save!(validate: false) }
   end
 
+  # ---- region ------------------------------------------------------------
+
+  def test_every_region_of_the_setting_page_is_accepted
+    assert_empty(Holidays.available_regions.reject { |region| build_setting(region: region.to_s).valid? })
+  end
+
+  def test_a_region_that_the_holidays_gem_does_not_know_is_an_error
+    ["xx", "", nil].each do |region|
+      setting = build_setting(region: region)
+
+      assert_not setting.valid?, region.inspect
+      assert_equal [:region], setting.errors.attribute_names
+    end
+  end
+
   private
 
   def build_setting(attributes = {})

@@ -7,6 +7,7 @@
     locals: { cfg_param: @cfg_param,
               select_field: :selected_parent_issue_id,
               select_legend: l(:label_select_parent_issue),
+              item_label: l(:field_parent_issue),
               select_options: options_from_collection_for_select(@selectable_options, :id, :subject,
                                                                 @cfg_param[:selected_parent_issue_id]),
               evm_data: @evm_data,

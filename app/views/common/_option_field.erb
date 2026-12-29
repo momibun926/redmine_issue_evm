@@ -3,8 +3,8 @@
   <%= javascript_include_tag "evm_chart_controller", plugin: "redmine_issue_evm", type: "module" %>
   <%= javascript_include_tag "evm_option_field", plugin: "redmine_issue_evm" %>
 <% end %>
-<%# option %>
-<h2><%= l(:title_evm_tab) %></h2>
+<%# The title of the page and its options. baseline_name: the name of the baseline, nil when none is used %>
+<%= evm_title(@cfg_param[:basis_date], baseline: baseline_name) %>
 <% if content_for?(:title_sub) %>
   <h3><%= yield :title_sub %></h3>
 <% end %>

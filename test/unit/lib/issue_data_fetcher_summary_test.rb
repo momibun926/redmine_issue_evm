@@ -47,7 +47,6 @@ class IssueDataFetcherSummaryTest < ActiveSupport::TestCase
 
   def test_excluded_issues_are_the_issues_that_are_not_counted
     assert_equal ids(:undated, :nodate, :no_start), @fetcher.excluded_issues(@project).map(&:id).sort
-    assert_equal 3, @fetcher.exclude_issue_count(@project)
   end
 
   def test_project_metrics
@@ -57,33 +56,24 @@ class IssueDataFetcherSummaryTest < ActiveSupport::TestCase
 
     metrics = @fetcher.project_metrics(@project, evm)
 
-    assert_equal %i[total_issue_ids target_issue_ids plan_start_date plan_due_date actual_start_date state
+    assert_equal %i[total_issue_ids target_issue_ids plan_start_date plan_due_date actual_start_date
                     due_date_difference], metrics.keys
     assert_equal [10, 7], [metrics[:total_issue_ids], metrics[:target_issue_ids]]
     assert_equal [Date.new(2026, 1, 5), Date.new(2026, 2, 6), Date.new(2026, 1, 6)],
                  [metrics[:plan_start_date], metrics[:plan_due_date], metrics[:actual_start_date]]
-    assert_equal [%i[progress within_duration], 18], [metrics[:state], metrics[:due_date_difference]]
-  end
-
-  def test_count_version_list
-    assert_equal({ "Release 1" => 1, "Late" => 1 }, @fetcher.count_version_list(@project))
-  end
-
-  def test_count_assignee_list
-    counts = @fetcher.count_assignee_list(@project).map { |name, count| [name.to_s, count] }
-
-    assert_equal [["B Team", 1], ["John Smith", 5], ["no assigned", 1]], counts.sort
-  end
-
-  def test_count_tracker_list
-    assert_equal({ "Bug" => 3, "Feature request" => 4 }, @fetcher.count_tracker_list(@project))
+    assert_equal 18, metrics[:due_date_difference]
   end
 
   # ---- issue tree and journals -----------------------------------------------
 
+  # The reader of the journals that CalculateEv includes
+  def reader
+    @reader ||= Class.new { include EvIssueReader }.new
+  end
+
   # The journals of one issue, as issue_journals_by_issue returns them
   def journals_of(issue, basis_date)
-    @fetcher.issue_journals_by_issue([issue.id], basis_date).fetch(issue.id, [])
+    reader.issue_journals_by_issue([issue.id], basis_date).fetch(issue.id, [])
   end
 
   def test_the_journals_are_the_done_ratio_changes_until_the_end_of_the_basis_date_oldest_first
@@ -114,7 +104,7 @@ class IssueDataFetcherSummaryTest < ActiveSupport::TestCase
     create_journal(@issue2, Time.utc(2026, 1, 20, 3), done_ratio: %w[40 70])
     basis_date = Date.new(2026, 1, 15)
 
-    journals = @fetcher.issue_journals_by_issue([@issue1.id, @issue2.id, @dated.id], basis_date)
+    journals = reader.issue_journals_by_issue([@issue1.id, @issue2.id, @dated.id], basis_date)
 
     [@issue1, @issue2].each do |issue|
       assert_equal journals_of(issue, basis_date).map(&:id), journals[issue.id].map(&:id)
@@ -123,7 +113,7 @@ class IssueDataFetcherSummaryTest < ActiveSupport::TestCase
   end
 
   def test_issue_journals_by_issue_is_empty_without_issues
-    assert_no_queries { assert_equal({}, @fetcher.issue_journals_by_issue([], Date.new(2026, 1, 15))) }
+    assert_no_queries { assert_equal({}, reader.issue_journals_by_issue([], Date.new(2026, 1, 15))) }
   end
 
   # ---- difference from a baseline --------------------------------------------
@@ -146,6 +136,7 @@ class IssueDataFetcherSummaryTest < ActiveSupport::TestCase
     actual = { @issue1.id => { x: 1 } }
     baseline = { @sub.id => { x: 1 }, @issue1.id => { x: 1 }, @issue2.id => { x: 2 }, 0 => { x: 3 } }
 
+    User.current = User.find(1) # an administrator sees every issue
     assert_equal [@sub.id, @issue2.id], @fetcher.diff_remove_issues(actual, baseline).map(&:id)
   end
 end

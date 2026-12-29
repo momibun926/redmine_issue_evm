@@ -19,7 +19,7 @@ In **Administration > Roles and permissions**, give the permissions under "EVM" 
 | View EVM | everyone who looks at EVM |
 | Edit Common Setting | the person who creates the common setting (for example, the project manager) |
 
-"View EVM" works only for members of the project.
+"View EVM" works only for members of the project. When the project has descendants, make those who look at the EVM of the parent project members of all the descendants ([why](features.md#when-a-project-has-descendants)).
 
 ### 1-3. Check the Redmine settings
 
@@ -71,11 +71,11 @@ When you open the EVM tab, it shows the values as of today. Look at these first:
 | --- | --- |
 | **SPI** and **SV** (cards of "Status against the plan") | Below 1 (SPI) or below 0 (SV) means behind schedule. The card says **Slightly behind** or **Behind** by color, symbol and text |
 | **CPI** and **CV** (same cards) | Below 1 (CPI) or below 0 (CV) means the work is taking more time than planned. The card says **Slightly over** or **Over budget** |
-| **Project period** (card of "Plan overview") | The overall state, such as "Within the project period" or "Over due date" |
+| **Project period** (card of "Plan overview") | The planned start and due dates, the days left to the due date, and the number of the issues in the calculation |
 | **The four rows below the cards of SV and CV** (Overdue, not finished and so on) | Delays and overruns that the totals offset and hide. Even when the card says on track, a row that stands out needs a look. The name of a row opens the list of its issues |
 | **Issues not started or not finished** and **Issues over estimate** (links below the cards of "Status against the plan") | Issues past their due date and not finished or past their start date and not started, and issues over their estimate: the place to start looking for the cause of a delay |
 
-Also check **Exclude issues** (a link below the cards of "Plan overview", with their count) from time to time. Issues with a missing start date or due date show up there.
+Also check **Excluded issues** (a link below the cards of "Plan overview", with their count) from time to time. Issues with a missing start date or due date show up there.
 
 The large values of the cards are in hours (or days: **Unit of the large values** of the common setting), the other unit below. The table on the **EVM** tab has the upper row in hours and the lower row in days.
 
@@ -115,6 +115,7 @@ Both SPI and CPI are at or below the 0.9 threshold, so the SPI card says **Behin
 
 ## What to read next
 
+- When a value is bad: [When a value is bad: how to look into it](investigate.md)
 - More about the values: [Reading EVM](evm-basics.md)
-- Recording plan changes, or reporting regularly: [Going further](advanced.md)
+- Recording plan changes, or reporting regularly: [Going further](advanced.md) (before you make a baseline, read [When you use baselines](features.md#when-you-use-baselines))
 - When a value looks wrong: [FAQ and troubleshooting](faq.md)

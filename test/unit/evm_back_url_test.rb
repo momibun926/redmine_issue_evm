@@ -76,6 +76,10 @@ class EvmBackUrlTest < ActiveSupport::TestCase
     end
   end
 
+  def test_there_is_no_main_page_for_a_path_that_cannot_be_read
+    assert_nil EvmBackUrl.main_of("/projects/a/evmbaselines?back_url=/a b")
+  end
+
   def test_the_main_page_is_looked_for_a_few_pages_back_only
     chain = "/projects/a/evms"
     (EvmBackUrl::MAX_CHAIN + 1).times { chain = "/projects/a/evmbaselines?back_url=#{CGI.escape(chain)}" }

@@ -2,6 +2,81 @@
 
 日本語: [CHANGELOG_ja.md](CHANGELOG_ja.md)
 
+## 7.0.7 (2026-12-31) - calculation by the baseline, and the values that cannot be calculated
+
+**Upgrading from 7.0.6 needs the following.** Read [Upgrading](docs/en/upgrading.md) for the details.
+
+1. `bundle exec rake redmine:plugins:migrate NAME=redmine_issue_evm RAILS_ENV=production` (migration 013)
+2. `bin/rails assets:precompile RAILS_ENV=production` if you use it (the stylesheet and the scripts changed, and there is a new stylesheet)
+3. Restart Redmine and clear the cache of your browser
+4. **Give the permission "Edit Project report" to the roles that write project reports** (they cannot create, edit or delete reports until then)
+
+**EVM values change.** Check "Changes of the values" if your projects use baselines, or have a PV or AC of 0.
+
+### Migration
+* `013_add_evm_unit_to_project_evmreports` adds a column that records the unit (hours or days) of the values of a project report. The reports that are already there get "days". It can be rolled back (`VERSION=12`, which drops the recorded units).
+
+### Changes of the values
+* **With a baseline, EV and AC count the issues of the baseline only**, and EV uses the estimated time of the baseline. EV, AC, SV, CV, SPI, CPI, CR, the completion ratio and the forecasts change in a project whose plan differs from its baseline (the REST API and CSV too).
+* **The breakdowns by version, assignee, parent issue and tracker use the same baseline as the main page.** Their BAC, PV, SV, SPI, CR and completion ratio change in a project with a baseline. They have the option "Baseline for the EVM values" and the PV line of the baseline on the chart.
+* **With a baseline, its issues are counted in EV and AC even when their start date or due date has been emptied** (BAC and PV stayed, and EV and AC became 0). The breakdowns and the lists of the issues not started or not finished and over estimate do the same. The baseline variance shows them as modified, and the page of the excluded issues has a note. Issues moved or deleted are treated as before.
+* With a baseline, the hidden delays and overruns (the rows of the SV and CV cards and the counts of the links) and the lists of the issues not started or not finished and over estimate have the issues of the baseline only.
+* **A value that cannot be calculated is "-" instead of 0** (null in the REST API) and is not judged: SPI when PV is 0, CPI when AC is 0, and CR when either is. When CPI is "-" or 0, ETC, EAC and VAC are "-" with every formula, and the lines of the EAC and of the forecast of AC are not drawn. When only CR cannot be calculated, ETC, EAC and VAC are calculated with formulas 1 and 2 if there is a CPI.
+* TEAC and TVAC when TPI is 0, TCPI once AC has reached BAC, and TPI of a project finished before its planned start are "-" (null) too. They were 0, negative or "Infinity".
+* **Clients of the REST API must accept null.**
+
+### Changes of the permissions
+* The permission of the project reports is **split into "View Project report" and "Edit Project report"**. After the upgrade the roles can only view them.
+* "Edit Baseline", "Edit Common Setting" and "Edit Project report" can be given to members only. When the non-member or anonymous role already has them, save that role again to remove them.
+* The EVM box of the project overview page is shown only to those who have the permission to view the EVM, and not in a project without the EVM module.
+* The EVM pages, the baselines and the project reports of closed projects can be viewed (read only).
+
+### Added
+* The **five issue lists have the same columns**, with a mark of the parent issues (not on the list of the excluded issues), a link to the parent, and EV and AC until the status date. With a baseline, the lists of the issues not started or not finished and over estimate also show "baseline -> now". Long version names and subjects are shortened with "…". AC is "N/A" without the permission to view the spent time, and a role that sees only its own spent time gets a note that the values are of everybody. The lists of the excluded issues and of the baseline variance are in the order of the issue numbers.
+* The main page prints (or saves as PDF) on two pages of A4 landscape: the cards and the EVM chart.
+* The breakdowns compare the selected items in one table when the charts are not shown.
+* A project report saves its values in the unit of the common setting ("Unit of the large values", hours by default), and the unit is shown on the form, the list and the report. The difference to a previous report of another unit converts the unit first.
+
+### Changed
+* The status date and the baseline are always shown beside the title of the page; a long baseline name is shortened. The pages of the parent issues with estimated time, of the excluded issues and of the baseline variance show the status date too.
+* "Baseline variance" of the main page is a card like the period of the project. Its items marked as changed link to the details, and the rows of the SV and CV cards to the lists of the issues. The sentence of the state of the project ("In progress" and so on) is gone.
+* The line of the daily EAC is hidden at first and shown by a click on the legend; a day with no EV or AC has no value. The line of the EAC has long dashes.
+* The look of the pages: shapes of the points and a text for screen readers on the charts, the color scheme applies to the lines, darker forecast lines, reduced motion, the "?" explanations open by a click, numbers aligned to the right, wrapping and horizontal scrolling on narrow screens.
+* The color scheme applies to the lists, baselines, reports and the common setting too. SPI, CPI and CR of the breakdowns have two decimals.
+* The dates of the EVM and ES tables, of the overview page and of the forms of baselines and reports use the date format of Redmine.
+* "Basis date" is "status date" in English (the error message of the REST API changes too). Some wording in English, Japanese, Spanish, Portuguese and Chinese is improved.
+* The row of the baseline name is gone from the tables of the tabs, and the box "Status date" of the common setting is "Working days and hours".
+* The counts of the breakdown by version count versions of the same name of different projects separately.
+* The main page, the history of the baselines and the breakdowns (the parent issues with all selected, above all) are faster.
+
+### Fixed
+* A page failed with work done and an SPI of 0.00, or with a time entry of 0 hours.
+* The breakdown pages failed when an item was selected in a project without a common setting. They lead to the setting now.
+* The forecast finish date of an overdue project used the largest EV there had been, instead of the EV on the status date (too early after a done ratio was lowered).
+* The forecast finish date was the last date with EV, a past day, when the completion ratio rounded to 100.0% with work still left.
+* The pages of the reports failed in a project without a common setting.
+* The breakdowns by assignee and by tracker accept only the assignees and trackers that the page offers (404 otherwise). Before, the name of any user could be seen by changing the URL.
+* The baseline variance showed issues moved to another project to users who may not see them.
+* Issues planned on the due date of their version were listed as modified although their plan had not changed, and a due date was shown as "date -> (empty)".
+* Two reports of the same status date could remain.
+* A report accepted a baseline of another project, a value that is not a number and a status date that is not a date. The common setting accepted a region that is not offered.
+* "Current / old" of the list of the baselines was shown in the language of the user who saved the baseline.
+* The body of a report looked editable on the page that shows it.
+* The explanation of the terms had DELAY, which no page shows, and lacked TCPI.
+* "1 issues" in English and other languages, and "1 days" and "1 issue(s)" of the main page.
+* The CSV ran to the dates of EV and AC after the status date, and the actual start date could be a date after it.
+* The form of a new report showed 0 or "Infinity", or failed, when a value in its URL was not a number. The status date of a saved report cannot be changed.
+* The judgement overflowed its card and the title wrapped to two lines on narrow screens.
+* The explanation of TV, "Select tracker" and the word for the reports on the common setting in Czech, and the explanation of CR in Chinese.
+
+### Documentation
+* A new page, "When a value is bad".
+* The README says what to know before using the plugin, including projects with descendants and the use of baselines (make a new baseline soon after the plan changes, also after moving or deleting issues).
+* The performance chart is described correctly: days without a record are filled with a straight line.
+
+### Other
+* For developers: `rake redmine_issue_evm:userope:create_full` makes data with every case to check on the screens (development only). Dependabot checks the parts of GitHub Actions every month.
+
 ## 7.0.6 (2026-12-22) - update issues from the issue lists
 
 **Upgrading from 7.0.5: no migration.** Replace the files and restart Redmine.
@@ -12,7 +87,7 @@
 ### Other
 * For developers: `rake redmine_issue_evm:userope:create` and `cleanup` make and delete data for checking the screens by hand (development only, see `tools/README.md`).
 
-2026-12-21) - the delays and overruns that the totals hide, the pages of their issues, and the earned schedule
+## 7.0.5 (2026-12-21) - the delays and overruns that the totals hide, the pages of their issues, and the earned schedule
 
 **Upgrading from 7.0.4: a migration is required.** Run `bundle exec rake redmine:plugins:migrate NAME=redmine_issue_evm RAILS_ENV=production`, then restart Redmine (and run `bin/rails assets:precompile RAILS_ENV=production` if you use it, because the stylesheet changed). Clear the cache of your browser.
 

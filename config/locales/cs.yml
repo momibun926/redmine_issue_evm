@@ -11,10 +11,14 @@
   label_nav_exclude: Nezahrnuté úkoly
   label_nav_incomplete: "Nezahájené a nedokončené úkoly"
   label_nav_overrun: "Úkoly nad odhad"
-  text_incomplete_issues: "Úkoly po termínu, které nejsou dokončené, a úkoly po datu začátku, které mají stále výchozí stav své fronty (nezahájené), k datu reportu. Součet SV je může skrýt, vyrovnané jinými úkoly v předstihu. Nadřazené úkoly nejsou zahrnuty."
-  text_overrun_issues: "Úkoly, jejichž strávený čas do data reportu je vyšší než odhadovaný čas. Součet CV je může skrýt, vyrovnané jinými úkoly pod odhadem. Nadřazené úkoly nejsou zahrnuty."
-  text_risk_baseline_note: "Posouzeno podle dat začátku, termínů a odhadovaného času Baseline „%{name}“ (seznam ukazuje současné hodnoty úkolů)."
-  label_spent_until_basis_date: "Strávený čas do data reportu"
+  text_incomplete_issues: "Úkoly po termínu, které nejsou dokončené, a úkoly po datu začátku, které mají stále výchozí stav své fronty (nezahájené), k datu reportu. Součet SV je může skrýt, vyrovnané jinými úkoly v předstihu. Nadřazené úkoly nejsou zahrnuty. S baseline: jen úkoly z baseline."
+  text_overrun_issues: "Úkoly, jejichž strávený čas do data reportu je vyšší než odhadovaný čas. Součet CV je může skrýt, vyrovnané jinými úkoly pod odhadem. Nadřazené úkoly nejsou zahrnuty. S baseline: jen úkoly z baseline."
+  label_basis_baseline: "Baseline"
+  label_spent_until_basis_date: "Strávený čas do data reportu (AC)"
+  label_ev_until_basis_date: "Získaná hodnota do data reportu (EV)"
+  label_parent_mark: "Rodič"
+  label_parent_mark_with_hours: "Rodič s odhadem"
+  text_spent_hours_of_all_users: "Strávený čas (AC) je součet za všechny uživatele."
   label_nav_baseline_history: "Historie Baseline"
   label_nav_evm_setting: Obecná nastavení
   label_nav_report: Report projektu
@@ -26,17 +30,22 @@
   subtitle_evm_indicator: Hodnoty EVM
   subtitle_es_indicator: Harmonogram hodnoty
   subtitle_evm_exclude_issues: Nezahrnuté úkoly
+  text_excluded_in_baseline: "Se základním plánem: úkoly ze základního plánu se počítají do EV a AC, i když jsou uvedeny zde."
   label_nav_parent_hours: "Nadřazené úkoly s odhadovaným časem"
   subtitle_evm_parent_hours: "Nadřazené úkoly s odhadovaným časem"
   label_parent_hours_alert: "Nadřazené úkoly mají odhadovaný čas"
-  text_parent_hours_alert: "%{count} úkolů, celkem %{hours}."
+  text_parent_hours_alert:
+    one: "%{count} úkol, celkem %{hours}."
+    other: "%{count} úkolů, celkem %{hours}."
   label_parent_hours_show: "Zobrazit úkoly"
   text_parent_hours_explanation: "Nadřazený úkol je nadpis pro své podúkoly, které nesou práci, proto by neměl mít odhadovaný čas. Odhadovaný čas těchto úkolů se do BAC a PV počítá tak, jak je. Pokud se % hotovo nadřazeného úkolu počítá z podúkolů, hodiny nadřazeného úkolu nevytvářejí EV. Přesuňte práci do podúkolu a odhadovaný čas nadřazeného úkolu nechte prázdný."
   label_risk_overdue: "Po termínu, nedokončené"
   label_risk_not_started: "Po začátku, nezahájené"
   label_risk_overrun_closed: "Nad odhad, dokončené"
   label_risk_overrun_open: "Nad odhad, nedokončené"
-  label_risk_count: "%{count} úkolů"
+  label_risk_count:
+    one: "%{count} úkol"
+    other: "%{count} úkolů"
   subtitle_evm_modify_issues: Změněné úkoly
   subtitle_evm_new_issues: Nové úkoly
   subtitle_evm_remove_issues: Odstraněné úkoly
@@ -56,13 +65,6 @@
   indicator_bac: Celkový rozpočet
   indicator_due_date: Datum dokončení projektu
   indicator_schedule: Harmonogram
-  progress: Probíhá
-  finished: Dokončeno
-  overdue: " jsme po termínu"
-  no_work: Žádné dokončené úkoly
-  before_plan: " jsme před začátkem projektu"
-  within_duration: " jsme v období průběhu projektu"
-  more_difference_details: "Zkontrolovat odchylku od základního plánu"
 
   # Indicator table header
   indicator_table_header_date: Datum reportu
@@ -88,7 +90,7 @@
   # Option - parent issue
   label_select_parent_issue : Vyberte rodičovské úkoly
   # Option - trackers
-  label_select_trackers: Vyberte úkoly
+  label_select_trackers: Vyberte fronty
   # Option - assignees
   label_select_assignee: Vyberte odpovědné osoby
   # Option - versions
@@ -102,6 +104,7 @@
   label_report_text: Detaily reportu
   label_report_evm_previous: Minulé hodnoty EVM
   label_report_evm_report: EVM k datu
+  label_report_unit: Jednotka
   label_report_evm_difference: Rozdíl mezi minulými a aktuálními hodnotami
 
   # baseline page
@@ -121,6 +124,7 @@
   # common setting page
   label_setting_create: Vytvořte nastavení EVM
   label_setting_edit: Upravte nastavení EVM
+  label_working_days_and_hours: "Pracovní dny a základní hodiny"
   label_basis_hours_of_day: Základní počet hodin denně
   label_evm_graph: Graf
   label_exclude_non_working_days: Vyloučit dny volna
@@ -154,7 +158,7 @@
   label_display_unit_hour: "Hodiny"
   label_display_unit_day: "Dny"
   text_values_in_unit: "Jednotka hodnot: %{unit}"
-  text_display_unit: "Jednotka velkých hodnot na stránce EVM."
+  text_display_unit: "Jednotka velkých hodnot na stránce EVM a hodnot ukládaných do nových reportů projektu."
   label_state_schedule_good: "Podle plánu"
   label_state_schedule_caution: "Mírné zpoždění"
   label_state_schedule_late: "Zpoždění"
@@ -172,7 +176,9 @@
   label_caption_pv: "Plánovaná hodnota"
   label_caption_ev: "Získaná hodnota"
   label_caption_ac: "Skutečné náklady"
-  label_days_to_due: "%{count} dní do termínu"
+  label_days_to_due:
+    one: "%{count} den do termínu"
+    other: "%{count} dní do termínu"
   label_target_issues: "Cílové úkoly %{target} / %{total}"
   label_completion_rate: "Dokončeno %{value} %"
   label_compared_with: "ve srovnání s %{name}"
@@ -215,13 +221,13 @@
   explanation_bac: Celkový rozpočet (náklady) projektu.
   explanation_sac: Původně plánovaná délka projektu ve dnech.
   explanation_pv: Celková cena plánované práce k datu reportu.
-  explanation_ev: Celková cena odvedené práce k datu reportu. Řídí se podle okamžiku, kdy byl u úkolu změněn údaj Hotovo %.
+  explanation_ev: "Celková cena odvedené práce k datu reportu. Řídí se podle okamžiku, kdy byl u úkolu změněn údaj Hotovo %. S baseline: jen úkoly z baseline, s jejími odhadovanými hodinami."
   explanation_es: Kdy má/mělo být podle plánu odvedeno současné množství práce? (Počet dní od začátku projektu)
-  explanation_ac: Celkové náklady k datu reportu.
+  explanation_ac: "Celkové náklady k datu reportu. S baseline: jen úkoly z baseline."
   explanation_at: Počet dní od začátku projektu do data reportu.
   explanation_sv: Jsme před (+), nebo za (-) plánem?
   explanation_cv: Jsme pod (+), nebo nad (-) plánovanými náklady?
-  explanation_tv: O kolik dní jsme napřed (-), nebo pozadu (-) oproti plánu?
+  explanation_tv: O kolik dní jsme napřed (+), nebo pozadu (-) oproti plánu?
   explanation_spi: Hodnota nad 1 znamená, že tým je efektivnější ve využití přiděleného času, pod 1 je naopak méně efektivní, než byl plán.
   explanation_cpi: Hodnota nad 1 znamená, že využití zdrojů je lepší, než plánované. Pod 1 naopak horší.
   explanation_cr: Celková výkonnost projektu = SPI * CPI
@@ -232,7 +238,6 @@
   explanation_etc: "Předpokládané náklady na dokončení projektu. Metoda se volí v nastavení: BAC－EV, (BAC－EV) / CPI, nebo (BAC－EV) / CR"
   explanation_vac: Rozdíl plánovaných a předpokládaných celkových nákladů = BAC－EAC
   explanation_tvac: O kolik dní dříve (+), nebo později (-) projekt skončí?
-  explanation_difference_end_date: Rozdíl mezi plánovaným a předpokládaným datem dokončení projektu.
   explanation_tcpi: Jaké CPI (využití zdrojů) je potřeba k dokončení projektu podle plánu?
 
   # Permission
@@ -242,12 +247,12 @@
   permission_manage_evmsettings: Obecná nastavení
   permission_view_evmbaselines: Zobrazit Baseline
   permission_view_project_evmreports: Zobrazit report projektu
+  permission_manage_project_evmreports: Upravit report projektu
 
   # Tab Display
   tab_display_name: EVM
 
   # incomplete_issue
-  issue_parent_id: Rodič#
 
   # EVM of assignee
   no_assignee: Nepřiděleno

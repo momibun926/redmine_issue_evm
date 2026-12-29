@@ -15,7 +15,14 @@ class EvmassigneesController < EvmBreakdownController
   # (see EvmBreakdownController#selectable_options)
   # @return [Hash] assignee => assigned_to_id (see IssueDataFetcher::SelectableLists#selectable_assignee_list)
   def selectable_options
-    selectable_assignee_list(@project)
+    selectable_assignee_list(@project, @baseline&.id)
+  end
+
+  # Only the assignees of the list may be selected ("" is "no assignee").
+  #
+  # @return [Array<String>] ids of the users and the groups
+  def offered_ids
+    @selectable_options.values.map(&:to_s)
   end
 
   # (see EvmBreakdownController#evm_inputs_for)
@@ -23,6 +30,6 @@ class EvmassigneesController < EvmBreakdownController
   def evm_inputs_for(id)
     # search condition ("" / nil selection means "no assignee")
     condition = id.blank? ? { assigned_to_id: nil } : { assigned_to_id: id }
-    [evm_issues(@project, condition), evm_costs(@project, condition), assignee_name(id)]
+    [*item_issues(condition), assignee_name(id)]
   end
 end

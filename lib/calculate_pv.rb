@@ -49,7 +49,7 @@ class CalculatePv < BaseCalculateEvm
   #
   # @return [Numeric] BAC
   def bac
-    @cumulative.values.max
+    @bac ||= @cumulative.values.max
   end
 
   # Schedule at completion.
@@ -86,7 +86,7 @@ class CalculatePv < BaseCalculateEvm
   def calculate_planned_value(issues)
     temp_pv = {}
     issues = Array(issues)
-    issues.each { |issue| issue.due_date ||= version_due_date(issue.fixed_version_id) }
+    @version_due_dates = EvmVersionDueDates.of(issues)
     prepare_span_working_days(issues)
     issues.each { |issue| add_issue_planned_value(issue, temp_pv) }
     temp_pv
@@ -97,10 +97,10 @@ class CalculatePv < BaseCalculateEvm
   # share most of their days, and building the days of each issue again was
   # most of the time of this calculation.
   #
-  # @param [Array] issues target issues of EVM, their due dates set
+  # @param [Array] issues target issues of EVM
   def prepare_span_working_days(issues)
     from = issues.filter_map(&:start_date).min
-    to = issues.filter_map(&:due_date).max
+    to = issues.filter_map { |issue| due_date_of(issue) }.max
     return if from.nil? || to.nil? || to < from
 
     @span_days = working_days(from, to, @exclude_holiday, @region)
@@ -139,25 +139,22 @@ class CalculatePv < BaseCalculateEvm
 
   # Add planned value of an issue to each of its working days.
   #
-  # @param [Issue] issue target issue, its due date set
+  # @param [Issue] issue target issue
   # @param [Hash] temp_pv PV hash. Key:Date, Value:PV of each days. It is updated.
   def add_issue_planned_value(issue, temp_pv)
-    pv_days = issue_working_days(issue.start_date, issue.due_date)
+    pv_days = issue_working_days(issue.start_date, due_date_of(issue))
     hours_per_day = issue_hours_per_day(issue.estimated_hours.to_f, pv_days.length)
     pv_days.each do |date|
       temp_pv[date] = add_daily_evm_value(temp_pv[date], hours_per_day)
     end
   end
 
-  # Due date of a version, looked up once for each version.
+  # Due date of an issue: its own, or that of its version.
   #
-  # @param [Integer] version_id id of the version
-  # @return [Date] due date of the version
-  def version_due_date(version_id)
-    @version_due_dates ||= {}
-    @version_due_dates.fetch(version_id) do
-      @version_due_dates[version_id] = Version.find(version_id).effective_date
-    end
+  # @param [Issue, EvmbaselineIssue] issue target issue
+  # @return [Date] due date
+  def due_date_of(issue)
+    issue.due_date || @version_due_dates[issue.fixed_version_id]
   end
 
   # Estimated time per day.

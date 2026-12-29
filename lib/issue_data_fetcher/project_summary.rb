@@ -40,14 +40,6 @@ module IssueDataFetcher
       issues.where.not(id: issues.where(evm_target_condition).select(:id))
     end
 
-    # Count of the excluded issues, for the link to them.
-    #
-    # @param [Project] proj project object
-    # @return [Integer] count
-    def exclude_issue_count(proj)
-      excluded_issues(proj).count
-    end
-
     # The issues of the project that have children and estimated time of their own.
     # A parent issue is a heading for its children, which carry the work, so such an
     # issue is most likely a work that became a parent when a child was added to it.
@@ -73,39 +65,6 @@ module IssueDataFetcher
       { count: issues.count, hours: issues.sum(:estimated_hours).to_f }
     end
 
-    # Count of the target issues of each version.
-    #
-    # @param [Project] proj project object
-    # @return [Hash{String => Integer}] version name => count
-    def count_version_list(proj)
-      project_issues(proj).
-        where(evm_target_condition).
-        joins(:fixed_version).
-        group("versions.name").count
-    end
-
-    # Count of the target issues of each assignee.
-    #
-    # @param [Project] proj project object
-    # @return [Hash] assignee (User, Group, or the "no assignee" label) => count
-    def count_assignee_list(proj)
-      project_issues(proj).
-        where(evm_target_condition).
-        group(:assigned_to_id).count.
-        transform_keys { |id| assignee_name(id) }
-    end
-
-    # Count of the target issues of each tracker.
-    #
-    # @param [Project] proj project object
-    # @return [Hash{String => Integer}] tracker name => count
-    def count_tracker_list(proj)
-      project_issues(proj).
-        where(evm_target_condition).
-        joins(:tracker).
-        group("trackers.name").count
-    end
-
     private
 
     # Amount of the issues of the project.
@@ -121,16 +80,15 @@ module IssueDataFetcher
       }
     end
 
-    # Plan, actual start date and state of the project.
+    # Plan and actual start date of the project.
     #
     # @param [CalculateEvmLogic::CalculateEvm] evm EVM calculation of the project
-    # @return [Hash] plan start date, plan due date, actual start date, state and rest days to due date
+    # @return [Hash] plan start date, plan due date, actual start date and rest days to due date
     def plan_metrics(evm)
       {
         plan_start_date: evm.pv.start_date,
         plan_due_date: evm.pv.due_date,
-        actual_start_date: [evm.ac.min_date, evm.ev.min_date].min,
-        state: evm.project_state,
+        actual_start_date: [evm.ac.min_date, evm.ev.min_date, evm.basis_date].min,
         # Rest days to due date
         due_date_difference: evm.pv.rest_days
       }

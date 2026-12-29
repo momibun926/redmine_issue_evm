@@ -1,15 +1,6 @@
 <%# The fields of the common setting, in the boxes of Redmine (box tabular: the label at the
     left, the field at the right), as the pages of the baselines. %>
-<% if evm_setting.errors.any? %>
-  <div id="errorExplanation">
-    <ul>
-      <% evm_setting.errors.full_messages.each do |message| %>
-        <li><%= message %></li>
-      <% end %>
-    </ul>
-  </div>
-<% end %>
-<fieldset class="box tabular"><legend><%= l(:label_basis_date) %></legend>
+<fieldset class="box tabular"><legend><%= l(:label_working_days_and_hours) %></legend>
   <p>
     <%= label_tag :evmsetting_basis_hours, l(:label_basis_hours_of_day) %>
     <%= f.text_field :basis_hours, { size: 3, placeholder: '8.0' } %>
@@ -43,34 +34,36 @@
     a translation (and shows "0" for 1.0 or -16.0). %>
 <fieldset class="box"><legend><%= l(:label_judgement) %></legend>
   <p><%= l(:text_judgement) %></p>
-  <table class="list evm-judgement-table">
-    <thead>
-      <tr>
-        <th></th>
-        <th><%= l(:label_judgement_caution) %></th>
-        <th><%= l(:label_judgement_late) %></th>
-      </tr>
-    </thead>
-    <tbody>
-      <% Evmsetting::INDICATORS.each do |indicator| %>
-        <% hours = Evmsetting::HOUR_INDICATORS.include?(indicator) %>
-        <% name = indicator.to_s.upcase %>
+  <div class="autoscroll">
+    <table class="list evm-judgement-table">
+      <thead>
         <tr>
-          <th><%= hours ? "#{name} (h)" : name %></th>
-          <td>
-            <%= label_tag "evmsetting_caution_#{indicator}", "#{name} #{l(:label_judgement_caution)}", class: "hidden-for-sighted" %>
-            <%= f.text_field "caution_#{indicator}", size: 5,
-                             placeholder: Evmsetting::DEFAULT_CAUTION.fetch(indicator).to_s %>
-          </td>
-          <td>
-            <%= label_tag "evmsetting_threshold_#{indicator}", "#{name} #{l(:label_judgement_late)}", class: "hidden-for-sighted" %>
-            <%= f.text_field "threshold_#{indicator}", size: 5,
-                             placeholder: hours ? Evmsetting::DEFAULT_LATE.fetch(indicator).to_s : '0.9' %>
-          </td>
+          <th></th>
+          <th><%= l(:label_judgement_caution) %></th>
+          <th><%= l(:label_judgement_late) %></th>
         </tr>
-      <% end %>
-    </tbody>
-  </table>
+      </thead>
+      <tbody>
+        <% Evmsetting::INDICATORS.each do |indicator| %>
+          <% hours = Evmsetting::HOUR_INDICATORS.include?(indicator) %>
+          <% name = indicator.to_s.upcase %>
+          <tr>
+            <th><%= hours ? "#{name} (h)" : name %></th>
+            <td>
+              <%= label_tag "evmsetting_caution_#{indicator}", "#{name} #{l(:label_judgement_caution)}", class: "hidden-for-sighted" %>
+              <%= f.text_field "caution_#{indicator}", size: 5,
+                               placeholder: Evmsetting::DEFAULT_CAUTION.fetch(indicator).to_s %>
+            </td>
+            <td>
+              <%= label_tag "evmsetting_threshold_#{indicator}", "#{name} #{l(:label_judgement_late)}", class: "hidden-for-sighted" %>
+              <%= f.text_field "threshold_#{indicator}", size: 5,
+                               placeholder: hours ? Evmsetting::DEFAULT_LATE.fetch(indicator).to_s : '0.9' %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
   <div class="tabular">
     <p>
       <%= label_tag :evmsetting_color_scheme, l(:label_color_scheme) %>

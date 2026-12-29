@@ -8,13 +8,17 @@
   label_nav_assignee: Responsables
   label_nav_parent_issue: Problemas principales
   label_nav_tracker: Seguimientos
-  label_nav_exclude: Excluir problemas
+  label_nav_exclude: Problemas excluidos
   label_nav_incomplete: "Problemas sin comenzar o sin terminar"
   label_nav_overrun: "Problemas sobre lo estimado"
-  text_incomplete_issues: "Los problemas vencidos y sin terminar, y los problemas con la fecha de inicio pasada que siguen en el estado por defecto de su tipo (sin comenzar), en la fecha de estado. El total de SV puede ocultarlos, compensados por otros problemas adelantados. No incluye los problemas padre."
-  text_overrun_issues: "Los problemas cuyo tiempo dedicado hasta la fecha de estado supera el tiempo estimado. El total de CV puede ocultarlos, compensados por otros problemas por debajo de lo estimado. No incluye los problemas padre."
-  text_risk_baseline_note: "Se evalúa con las fechas de inicio, fechas de fin y tiempo estimado de la línea base \"%{name}\" (la lista muestra los valores actuales de los problemas)."
-  label_spent_until_basis_date: "Tiempo dedicado hasta la fecha de estado"
+  text_incomplete_issues: "Los problemas vencidos y sin terminar, y los problemas con la fecha de inicio pasada que siguen en el estado por defecto de su tipo (sin comenzar), en la fecha de estado. El total de SV puede ocultarlos, compensados por otros problemas adelantados. No incluye los problemas padre. Con una línea base: solo los problemas de la línea base."
+  text_overrun_issues: "Los problemas cuyo tiempo dedicado hasta la fecha de estado supera el tiempo estimado. El total de CV puede ocultarlos, compensados por otros problemas por debajo de lo estimado. No incluye los problemas padre. Con una línea base: solo los problemas de la línea base."
+  label_basis_baseline: "Línea base"
+  label_spent_until_basis_date: "Tiempo dedicado hasta la fecha de estado (AC)"
+  label_ev_until_basis_date: "Valor ganado hasta la fecha de estado (EV)"
+  label_parent_mark: "Padre"
+  label_parent_mark_with_hours: "Padre con estimación"
+  text_spent_hours_of_all_users: "El tiempo dedicado (AC) es el total de todos los usuarios."
   label_nav_baseline_history: "Historial de línea base"
   label_nav_evm_setting: "Configuración común"
   label_nav_report: Informe del proyecto
@@ -25,18 +29,23 @@
   # Main page
   subtitle_evm_indicator: Elementos de gestión del valor ganado
   subtitle_es_indicator: "Programación ganada"
-  subtitle_evm_exclude_issues: Excluir problemas
+  subtitle_evm_exclude_issues: Problemas excluidos
+  text_excluded_in_baseline: "Con una línea base: los problemas de la línea base cuentan en EV y AC aunque aparezcan en esta lista."
   label_nav_parent_hours: "Problemas padre con tiempo estimado"
   subtitle_evm_parent_hours: "Problemas padre con tiempo estimado"
   label_parent_hours_alert: "Hay problemas padre con tiempo estimado"
-  text_parent_hours_alert: "%{count} problema(s), %{hours} en total."
+  text_parent_hours_alert:
+    one: "%{count} problema, %{hours} en total."
+    other: "%{count} problemas, %{hours} en total."
   label_parent_hours_show: "Ver los problemas"
   text_parent_hours_explanation: "Un problema padre es un título para sus problemas hijos, que llevan el trabajo, por lo que no debe tener tiempo estimado. El tiempo estimado de estos problemas se cuenta tal cual en BAC y PV. Cuando el % completado de un problema padre se calcula a partir de sus hijos, las horas del padre no generan EV. Pase el trabajo a un problema hijo y deje vacío el tiempo estimado del padre."
   label_risk_overdue: "Vencidos, sin terminar"
   label_risk_not_started: "Iniciados, sin comenzar"
   label_risk_overrun_closed: "Sobre lo estimado, terminados"
   label_risk_overrun_open: "Sobre lo estimado, sin terminar"
-  label_risk_count: "%{count} problemas"
+  label_risk_count:
+    one: "%{count} problema"
+    other: "%{count} problemas"
   subtitle_evm_modify_issues: Modificar problemas
   subtitle_evm_new_issues: Problemas nuevos
   subtitle_evm_remove_issues: Eliminar problemas
@@ -56,13 +65,6 @@
   indicator_bac: BAC
   indicator_due_date: Fecha de vencimiento del proyecto
   indicator_schedule: "Programación"
-  progress: Trabajo en progreso
-  finished: Terminado
-  overdue: Vencido
-  no_work: No hay problemas terminados
-  before_plan: Antes de la fecha de inicio del proyecto
-  within_duration: "Dentro del período del proyecto"
-  more_difference_details: "Comprobar la diferencia con la línea base"
 
   # Indicator table header
   indicator_table_header_date: Fecha de estado
@@ -102,6 +104,7 @@
   label_report_text: Detalles del informe
   label_report_evm_previous: EVM reportado previamente
   label_report_evm_report: EVM en la fecha de estado
+  label_report_unit: Unidad
   label_report_evm_difference: Diferencias previas reportadas de EVM
 
   # baseline page
@@ -121,6 +124,7 @@
   # common setting page
   label_setting_create: "Crear configuración de EVM"
   label_setting_edit: "Editar configuración de EVM"
+  label_working_days_and_hours: "Días laborables y horas básicas"
   label_basis_hours_of_day: "Horas básicas del día"
   label_evm_graph: "Gráfico"
   label_exclude_non_working_days: "Excluir días no laborables"
@@ -154,7 +158,7 @@
   label_display_unit_hour: "Horas"
   label_display_unit_day: "Días"
   text_values_in_unit: "Unidad de los valores: %{unit}"
-  text_display_unit: "Unidad de los valores grandes en la página de EVM."
+  text_display_unit: "Unidad de los valores grandes en la página de EVM y de los valores guardados en los informes de proyecto nuevos."
   label_state_schedule_good: "Según lo previsto"
   label_state_schedule_caution: "Ligero retraso"
   label_state_schedule_late: "Retraso"
@@ -172,7 +176,9 @@
   label_caption_pv: "Valor planificado"
   label_caption_ev: "Valor ganado"
   label_caption_ac: "Costo real"
-  label_days_to_due: "%{count} días hasta la fecha límite"
+  label_days_to_due:
+    one: "%{count} día hasta la fecha límite"
+    other: "%{count} días hasta la fecha límite"
   label_target_issues: "Peticiones objetivo %{target} / %{total}"
   label_completion_rate: "%{value} % completado"
   label_compared_with: "comparado con %{name}"
@@ -217,9 +223,9 @@
   explanation_bac: "Presupuesto total asignado al proyecto."
   explanation_sac: "Esta es la fecha (duración) originalmente prevista de finalización del proyecto."
   explanation_pv: "Costo total del trabajo programado/previsto hasta una fecha de informe."
-  explanation_ev: "Costo total del trabajo completado/realizado hasta una fecha de informe. Cuando se establece la tasa de progreso, se registra en la fecha de cambio."
+  explanation_ev: "Costo total del trabajo completado/realizado hasta una fecha de informe. Cuando se establece la tasa de progreso, se registra en la fecha de cambio. Con una línea base: solo los problemas de la línea base, con sus horas estimadas."
   explanation_es: "Esta duración desde el inicio del proyecto hasta la fecha en que el PV debería haber sido igual al valor actual de EV."
-  explanation_ac: "Costo total para completar el trabajo hasta una fecha de informe."
+  explanation_ac: "Costo total para completar el trabajo hasta una fecha de informe. Con una línea base: solo los problemas de la línea base."
   explanation_at: "Esta es la duración desde el inicio del proyecto hasta la fecha de estado."
   explanation_sv: "Variación positiva del calendario indica que estamos por delante del programa. La variación negativa del calendario indica que estamos detrás del programa."
   explanation_cv: "Variación positiva de costo indica que el proyecto está bajo presupuesto. Variación negativa de costo indica que el proyecto está por encima del presupuesto."
@@ -234,7 +240,6 @@
   explanation_etc: "El costo estimado requerido para completar el resto del proyecto. El método se elige en la configuración: BAC－EV, (BAC－EV) / CPI o (BAC－EV) / CR"
   explanation_vac: "La variación en el presupuesto total al final del proyecto. BAC－EAC"
   explanation_tvac: "La Variación de Tiempo al Completarse (TVAC) brinda una indicación de la cantidad estimada de tiempo en que se completará el proyecto antes o después del programa"
-  explanation_difference_end_date: "Diferencia de plan al final del día y previsión de finalización del día."
   explanation_tcpi: "Mostrando la eficiencia con la que se deben utilizar los recursos en el proyecto para el resto del proyecto."
 
   # Permission
@@ -244,12 +249,12 @@
   permission_manage_evmsettings: "Editar Configuración Común"
   permission_view_evmbaselines: "Ver Línea Base"
   permission_view_project_evmreports: "Ver Informe del Proyecto"
+  permission_manage_project_evmreports: "Editar Informe del Proyecto"
 
   # Tab Display
   tab_display_name: "EVM"
 
   # incomplete_issue
-  issue_parent_id: "Padre#"
 
   # EVM of assignee
   no_assignee: "sin asignación"

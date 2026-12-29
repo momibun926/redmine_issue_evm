@@ -8,13 +8,17 @@
   label_nav_assignee: Assignees
   label_nav_parent_issue: Parent issues
   label_nav_tracker: Trackers
-  label_nav_exclude: Exclude issues
+  label_nav_exclude: Excluded issues
   label_nav_incomplete: "Issues not started or not finished"
   label_nav_overrun: "Issues over estimate"
-  text_incomplete_issues: "The issues that are past their due date and not finished, and the issues that are past their start date but still have the default status of their tracker (not started), on the basis date. The total of SV can hide them, offset by other issues ahead of the plan. Parent issues are not included."
-  text_overrun_issues: "The issues whose spent time until the basis date is more than their estimated time. The total of CV can hide them, offset by other issues under their estimate. Parent issues are not included."
-  text_risk_baseline_note: "Judged on the start dates, due dates and estimated time of the baseline \"%{name}\" (the list shows the values of the issues now)."
-  label_spent_until_basis_date: "Spent time until the basis date"
+  text_incomplete_issues: "The issues that are past their due date and not finished, and the issues that are past their start date but still have the default status of their tracker (not started), on the status date. The total of SV can hide them, offset by other issues ahead of the plan. Parent issues are not included. With a baseline: the issues of the baseline only."
+  text_overrun_issues: "The issues whose spent time until the status date is more than their estimated time. The total of CV can hide them, offset by other issues under their estimate. Parent issues are not included. With a baseline: the issues of the baseline only."
+  label_basis_baseline: "Baseline"
+  label_spent_until_basis_date: "Spent time until the status date (AC)"
+  label_ev_until_basis_date: "Earned value until the status date (EV)"
+  label_parent_mark: "Parent"
+  label_parent_mark_with_hours: "Parent with estimate"
+  text_spent_hours_of_all_users: "The spent time (AC) is the total of all users."
   label_nav_baseline_history: "Baseline history"
   label_nav_evm_setting: Common setting
   label_nav_report: Project report
@@ -25,18 +29,23 @@
   # Main page
   subtitle_evm_indicator: Elements of Earned Value Management
   subtitle_es_indicator: Earned Schedule
-  subtitle_evm_exclude_issues: Exclude issues
+  subtitle_evm_exclude_issues: Excluded issues
+  text_excluded_in_baseline: "With a baseline: the issues of the baseline are counted in EV and AC even when they are listed here."
   label_nav_parent_hours: "Parent issues with estimated time"
   subtitle_evm_parent_hours: "Parent issues with estimated time"
   label_parent_hours_alert: "Parent issues hold estimated time"
-  text_parent_hours_alert: "%{count} issue(s), %{hours} in total."
+  text_parent_hours_alert:
+    one: "%{count} issue, %{hours} in total."
+    other: "%{count} issues, %{hours} in total."
   label_parent_hours_show: "Show the issues"
   text_parent_hours_explanation: "A parent issue is a heading for its children, which carry the work, so it should not hold estimated time. The estimated time of these issues is counted in BAC and PV as it is. When the % Done of a parent issue is calculated from its children, the hours of the parent earn no EV. Move the work to a child issue and empty the estimated time of the parent."
   label_risk_overdue: "Overdue, not finished"
   label_risk_not_started: "Past start, not started"
   label_risk_overrun_closed: "Over estimate, finished"
   label_risk_overrun_open: "Over estimate, not finished"
-  label_risk_count: "%{count} issues"
+  label_risk_count:
+    one: "%{count} issue"
+    other: "%{count} issues"
   subtitle_evm_modify_issues: Modify issues
   subtitle_evm_new_issues: New issues
   subtitle_evm_remove_issues: Remove issues
@@ -56,13 +65,6 @@
   indicator_bac: BAC
   indicator_due_date: Due date of project
   indicator_schedule: Schedule
-  progress: Work in progress
-  finished: Finished
-  overdue: Over due date
-  no_work: No finished issues
-  before_plan: Before project start date
-  within_duration: Within the project period
-  more_difference_details: "Check the variance from the baseline"
 
   # Indicator table header
   indicator_table_header_date: Status date
@@ -95,32 +97,34 @@
   label_select_version: Select versions
 
   # report page
-  label_report_edit: Edit Report
-  label_report_create: New Report
-  label_report_show: Show Report
+  label_report_edit: Edit report
+  label_report_create: New report
+  label_report_show: Show report
   label_report_list: Report list
   label_report_text: Report details
   label_report_evm_previous: Previously reported EVM
   label_report_evm_report: EVM on status date
+  label_report_unit: Unit
   label_report_evm_difference: Previously reported EVM differences
 
   # baseline page
-  label_baseline: Baseline Name
+  label_baseline: Baseline name
   label_baseline_none: None
   label_baseline_show: Baseline detail
-  label_baseline_edit: Edit Baseline
-  label_baseline_create: New Baseline
-  label_baseline_version: Baseline History
-  label_baseline_start_date: Start Date
-  label_baseline_due_date: Due Date
+  label_baseline_edit: Edit baseline
+  label_baseline_create: New baseline
+  label_baseline_version: Baseline history
+  label_baseline_start_date: Start date
+  label_baseline_due_date: Due date
   label_baseline_bac: BAC
   label_current_baseline: Latest
-  label_old_baseline: old
-  label_based_on: basis date of baseline
+  label_old_baseline: Old
+  label_based_on: Status date of baseline
 
   # common setting page
   label_setting_create: Create EVM setting
   label_setting_edit: Edit EVM setting
+  label_working_days_and_hours: "Working days and basis hours"
   label_basis_hours_of_day: Basis hours of day
   label_evm_graph: Chart
   label_exclude_non_working_days: Exclude non-working days
@@ -154,7 +158,7 @@
   label_display_unit_hour: "Hours"
   label_display_unit_day: "Days"
   text_values_in_unit: "Values in: %{unit}"
-  text_display_unit: "The unit of the large values on the EVM page."
+  text_display_unit: "The unit of the large values on the EVM page, and of the values saved in new project reports."
   label_state_schedule_good: "On track"
   label_state_schedule_caution: "Slightly behind"
   label_state_schedule_late: "Behind"
@@ -167,18 +171,20 @@
   label_variance_changed: "Changed"
   label_variance_unchanged: "Not changed"
   label_section_plan: "Plan overview"
-  text_section_plan: "The size of the plan, the earned value and the variance from the plan, as of the basis date. The large values are in the unit of the setting, the other unit below."
+  text_section_plan: "The size of the plan, the earned value and the variance from the plan, as of the status date. The large values are in the unit of the setting, the other unit below."
   label_caption_bac: "Budget at completion"
   label_caption_pv: "Planned value"
   label_caption_ev: "Earned value"
   label_caption_ac: "Actual cost"
-  label_days_to_due: "%{count} days to the due date"
+  label_days_to_due:
+    one: "%{count} day to the due date"
+    other: "%{count} days to the due date"
   label_target_issues: "Target issues %{target} / %{total}"
   label_completion_rate: "%{value} % complete"
   label_compared_with: "compared with %{name}"
   label_due_date_change: "due date %{before} → %{after}"
   label_section_status: "Status against the plan"
-  text_section_status: "Delays and overruns against the plan (baseline), as of the basis date. SV, CV, SPI, CPI and CR are judged with the thresholds of the setting, by color, symbol and text."
+  text_section_status: "Delays and overruns against the plan (baseline), as of the status date. SV, CV, SPI, CPI and CR are judged with the thresholds of the setting, by color, symbol and text."
   label_caption_sv: "Schedule variance"
   label_caption_cv: "Cost variance"
   label_caption_spi: "Schedule performance"
@@ -194,8 +200,8 @@
   text_no_evm_issues: "Only the issues with a start date and a due date (or a due date of their target version) are in the EVM calculation. The issues left out of it are listed below."
 
   # Message
-  message_delete_baseline: Remove baseline, are you sure?
-  message_delete_report: Remove report, Are you sure?
+  message_delete_baseline: Are you sure you want to delete this baseline?
+  message_delete_report: Are you sure you want to delete this report?
 
   # Overview page
   label_no_evm_setting: You need to do the initial setup of the EVM plugin, Click on the EVM tab
@@ -218,10 +224,10 @@
   explanation_bac: "Budget at completion: total estimated hours of the issues (of the baseline, when a baseline is used)."
   explanation_sac: "Schedule at completion: the planned duration of the project in days, from the planned start date to the planned due date."
   explanation_pv: Total cost of the work scheduled/planned as of a reporting date.
-  explanation_ev: Total cost of the work completed/performed as of a reporting date. When the progress rate is set, recorded on change date.
+  explanation_ev: "Total cost of the work completed/performed as of a reporting date. When the progress rate is set, recorded on change date. With a baseline: the issues of the baseline, with its estimated hours."
   explanation_es: "Earned schedule: the duration from the beginning of the project to the date on which the PV should have been equal to the current value of EV."
-  explanation_ac: Total cost taken to complete the work as of a reporting date.
-  explanation_at: "Actual time: the duration from the beginning of the project to the basis date (to the finished date, when the project is finished)."
+  explanation_ac: "Total cost taken to complete the work as of a reporting date. With a baseline: of the issues of the baseline only."
+  explanation_at: "Actual time: the duration from the beginning of the project to the status date (to the finished date, when the project is finished)."
   explanation_sv: Schedule variance (EV - PV). Positive indicates we are ahead of schedule. Negative indicates we are behind schedule.
   explanation_cv: Cost variance (EV - AC). Positive indicates the project is under budget. Negative indicates the project is over budget.
   explanation_tv: Time variance (ES - AT). If TV value is negative, the project is behind schedule and if it is positive, it is ahead of schedule.
@@ -235,7 +241,6 @@
   explanation_etc: "The estimated cost required to complete the remainder of the project. The method is chosen in the settings. Optimistic: BAC - EV, Normal: (BAC - EV) / CPI, Pessimistic: (BAC - EV) / CR"
   explanation_vac: The variance on the total budget at the end of the project (BAC - EAC). Negative indicates the project is over budget.
   explanation_tvac: "Time variance at completion (SAC - TEAC): the estimated number of days that the project will be completed ahead (positive) or behind (negative) schedule."
-  explanation_difference_end_date: Difference between the forecast finish date and the planned due date, in calendar days. Positive indicates a delay.
   explanation_tcpi: Showing the efficiency at which the resources on the project should be utilized for the remainder of the project.
 
   # Permission
@@ -245,17 +250,17 @@
   permission_manage_evmsettings: Edit Common Setting
   permission_view_evmbaselines: View Baseline
   permission_view_project_evmreports: View Project report
+  permission_manage_project_evmreports: Edit Project report
 
   # Tab Display
   tab_display_name: EVM
 
   # incomplete_issue
-  issue_parent_id: Parent#
 
   # EVM of assignee
-  no_assignee: no assigned
+  no_assignee: Unassigned
   estimated_working_hours: Estimated working hours
   # REST API
   error_api_no_evm_setting: "The EVM setting of this project has not been made."
   error_api_baseline_option: "Baseline must be latest or none."
-  error_api_basis_date: "Basis date is not a valid date."
+  error_api_basis_date: "Status date is not a valid date."

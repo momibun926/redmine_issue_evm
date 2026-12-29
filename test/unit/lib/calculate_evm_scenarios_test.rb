@@ -95,22 +95,27 @@ class CalculateEvmScenariosTest < ActiveSupport::TestCase
     assert_equal 12.0, evm.etc
   end
 
-  def test_etc_is_zero_when_there_is_nothing_to_divide_by
-    # no work done and no cost yet -> CPI is 0, so ETC/EAC are reported as 0
-    evm = build(in_progress_issue(0, []), Date.new(2026, 1, 3), {})
+  def test_etc_eac_vac_are_nil_without_cpi_whatever_the_method
+    %w[method1 method2 method3].each do |method|
+      # no cost yet: CPI cannot be calculated; cost but no work done: CPI is 0
+      no_cost = build(in_progress_issue, Date.new(2026, 1, 3), {}, method)
+      no_work = build(in_progress_issue(0, []), Date.new(2026, 1, 3), @costs, method)
 
-    assert_equal 0.0, evm.etc
-    assert_equal 0.0, evm.eac
+      assert_equal [nil, 0.0], [no_cost.today_cpi, no_work.today_cpi]
+      [no_cost, no_work].each do |evm|
+        assert_equal [nil, nil, nil], [evm.etc, evm.eac, evm.vac], method
+        assert_equal [nil, nil, nil], [evm.etc(8), evm.eac(8), evm.vac(8)], method
+      end
+    end
   end
 
-  # ---- forecast_finish_date / delay --------------------------------------
+  # ---- forecast_finish_date ----------------------------------------------
 
   def test_forecast_finish_date_within_duration_adds_the_remaining_days_to_the_due_date
     evm = build(in_progress_issue, Date.new(2026, 1, 3))
 
     # rest days = ((6 - 4) / 0.67 / 8h).round = 0, so the planned due date stands
     assert_equal Date.new(2026, 1, 5), evm.forecast_finish_date
-    assert_equal 0, evm.delay
   end
 
   def test_forecast_finish_date_is_the_due_date_when_no_work_has_been_done
@@ -127,7 +132,6 @@ class CalculateEvmScenariosTest < ActiveSupport::TestCase
 
     assert_equal %i[progress before_plan], evm.project_state
     assert_equal Date.new(2025, 12, 28), evm.forecast_finish_date
-    assert_equal(-8, evm.delay)
   end
 
   def test_forecast_finish_date_for_an_overdue_project_counts_from_the_basis_date
@@ -138,7 +142,6 @@ class CalculateEvmScenariosTest < ActiveSupport::TestCase
     assert_equal 0.4, evm.today_spi
     # rest days = ((10 - 4) / 0.4 / 8h).round = 2 -> Jan 10 + 2
     assert_equal Date.new(2026, 1, 12), evm.forecast_finish_date
-    assert_equal 7, evm.delay
   end
 
   def test_forecast_finish_date_counts_working_days_when_holidays_are_excluded
@@ -166,7 +169,6 @@ class CalculateEvmScenariosTest < ActiveSupport::TestCase
     assert_equal false, evm.forecast
     assert_equal 100.0, evm.complete_ev
     assert_equal Date.new(2026, 1, 4), evm.forecast_finish_date
-    assert_equal(-1, evm.delay)
     assert_equal 0.0, evm.etc
     assert_equal 8.0, evm.eac
     assert_equal 2.0, evm.vac
@@ -217,6 +219,13 @@ class CalculateEvmScenariosTest < ActiveSupport::TestCase
     # PV: 1/3 per day accumulated and rounded; AC: 1/3 rounded to 0.33
     assert_equal ["PV", 0.33, 0.67, 1.0], numeric_row(rows[1])
     assert_equal ["AC", nil, 0.33, 0.33], numeric_row(rows[3])
+  end
+
+  # EV and AC have nothing to show after the basis date: the columns end with the plan
+  def test_to_csv_ends_with_the_plan_when_work_was_done_after_the_basis_date
+    evm = build(in_progress_issue, Date.new(2026, 1, 3), { Date.new(2026, 1, 20) => 1.0 })
+
+    assert_equal "2026-01-05", Date.parse(parse_csv(evm.to_csv)[0].last).iso8601
   end
 
   private

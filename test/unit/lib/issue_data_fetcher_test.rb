@@ -67,10 +67,12 @@ class IssueDataFetcherTest < ActiveSupport::TestCase
                  @fetcher.evm_costs(@project, { tracker_id: 2 }))
   end
 
-  def test_parent_issue_costs_are_the_hours_of_the_issue_and_its_descendants
-    assert_equal({ Date.new(2026, 1, 19) => 3.0, Date.new(2026, 1, 21) => 2.0 }, @fetcher.parent_issue_costs(@parent.id))
-    assert_equal({ Date.new(2026, 1, 19) => 3.0 }, @fetcher.parent_issue_costs(@child1.id))
-    assert_equal({}, @fetcher.parent_issue_costs(0))
+  def test_the_costs_of_the_parent_issues_are_the_hours_of_the_issue_and_its_descendants
+    costs = ->(id) { @fetcher.costs_of(@fetcher.parent_issues(id)) }
+
+    assert_equal({ Date.new(2026, 1, 19) => 3.0, Date.new(2026, 1, 21) => 2.0 }, costs.call(@parent.id))
+    assert_equal({ Date.new(2026, 1, 19) => 3.0 }, costs.call(@child1.id))
+    assert_equal({}, costs.call(0))
   end
 
   # ---- lists to select from ---------------------------------------------------
@@ -82,8 +84,13 @@ class IssueDataFetcherTest < ActiveSupport::TestCase
   def test_selectable_assignee_list_maps_the_name_to_the_id
     list = @fetcher.selectable_assignee_list(@project)
 
-    assert_equal([["no assigned", nil], ["John Smith", 2], ["B Team", 11]],
+    assert_equal([["Unassigned", nil], ["John Smith", 2], ["B Team", 11]],
                  list.map { |name, id| [name.to_s, id] }.sort_by { |_name, id| id.to_i })
+  end
+
+  def test_the_assignees_are_read_in_one_query
+    # the ids of the assignees, then the users and the groups
+    assert_queries_count(2) { @fetcher.selectable_assignee_list(@project) }
   end
 
   def test_selectable_version_list
@@ -103,8 +110,8 @@ class IssueDataFetcherTest < ActiveSupport::TestCase
   end
 
   def test_assignee_name
-    assert_equal "no assigned", @fetcher.assignee_name(nil)
-    assert_equal "no assigned", @fetcher.assignee_name("")
+    assert_equal "Unassigned", @fetcher.assignee_name(nil)
+    assert_equal "Unassigned", @fetcher.assignee_name("")
     assert_equal User.find(2), @fetcher.assignee_name(2)
     assert_equal Group.find(11), @fetcher.assignee_name(11)
     assert_nil @fetcher.assignee_name(0)

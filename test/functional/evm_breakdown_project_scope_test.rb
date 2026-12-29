@@ -1,9 +1,9 @@
 require File.expand_path("evm_functional_test_helper", __dir__)
 
-# The breakdown pages by parent issue and by version offer the parents and versions of the project
-# in the URL. An id that the page does not offer -- one of a project that the user may not see, or
-# of another project of the user -- is not found; no EVM is calculated for it and nothing of it
-# is shown.
+# The breakdown pages offer the parent issues, versions, assignees and trackers of the project in
+# the URL. An id that the page does not offer -- one of a project that the user may not see, or of
+# another project of the user -- is not found; no EVM is calculated for it and nothing of it is
+# shown.
 module EvmBreakdownProjectScope
   def self.included(base)
     base.include EvmFunctionalTestSupport
@@ -166,5 +166,94 @@ class EvmversionsProjectScopeTest < Redmine::ControllerTest
     version = Version.create!(project: project, name: name, effective_date: Date.new(2026, 1, 16))
     create_dated_issue(project, "Issue of #{name}", fixed_version: version)
     version
+  end
+end
+
+class EvmassigneesProjectScopeTest < Redmine::ControllerTest
+  tests EvmassigneesController
+  include EvmBreakdownProjectScope
+
+  def prepare_scenario
+    @own = assignee_with_issue(@project, 2)
+    @private_user = assignee_with_issue(@private, 4)
+    @other_user = assignee_with_issue(@other, 3)
+  end
+
+  def selected_param
+    :selected_assignee_id
+  end
+
+  def own_id
+    @own.id
+  end
+
+  def private_id
+    @private_user.id
+  end
+
+  def other_id
+    @other_user.id
+  end
+
+  def private_name
+    @private_user.name
+  end
+
+  def test_no_assignee_is_shown_when_an_issue_has_none
+    create_dated_issue(@project, "Issue of nobody", assigned_to_id: nil)
+
+    get :index, params: { project_id: @project.id, basis_date: "2026-01-08", selected_param => [""] }
+
+    assert_response :success
+    assert_equal [""], controller_ivar(:evm_data).keys
+  end
+
+  private
+
+  # The assignee is written to the column: not every one is a member of the project.
+  def assignee_with_issue(project, user_id)
+    issue = create_dated_issue(project, "Issue of user #{user_id}", assigned_to_id: nil)
+    update_issue_columns(issue, assigned_to_id: user_id)
+    User.find(user_id)
+  end
+end
+
+class EvmtrackersProjectScopeTest < Redmine::ControllerTest
+  tests EvmtrackersController
+  include EvmBreakdownProjectScope
+
+  def prepare_scenario
+    @own = tracker_with_issue(@project, "Own tracker")
+    @private_tracker = tracker_with_issue(@private, "Secret tracker")
+    @other_tracker = tracker_with_issue(@other, "Tracker of another project")
+  end
+
+  def selected_param
+    :selected_tracker_id
+  end
+
+  def own_id
+    @own.id
+  end
+
+  def private_id
+    @private_tracker.id
+  end
+
+  def other_id
+    @other_tracker.id
+  end
+
+  def private_name
+    @private_tracker.name
+  end
+
+  private
+
+  def tracker_with_issue(project, name)
+    tracker = Tracker.create!(name: name, default_status_id: 1)
+    project.trackers << tracker
+    create_dated_issue(project, "Issue of #{name}", tracker_id: tracker.id)
+    tracker
   end
 end

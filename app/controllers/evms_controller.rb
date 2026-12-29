@@ -101,11 +101,11 @@ class EvmsController < BaseevmController
     @cfg_param[:baseline_id] = default_baseline_id
   end
 
-  # Create the values handed to the report page (today's EVM values).
+  # Create the values handed to the report page (today's EVM values, in hours).
   #
   def create_report_param
     report_param = { status_date: @cfg_param[:basis_date], baseline_id: @cfg_param[:baseline_id] }
-    @report_param = report_param.merge(today_evm_values).merge(working_hours: @cfg_param[:working_hours])
+    @report_param = report_param.merge(today_evm_values)
   end
 
   # BAC and today's EVM values.
@@ -136,10 +136,13 @@ class EvmsController < BaseevmController
   def create_evm_data
     @evm_issues = evm_issues(@project).to_a
     @baseline_issues = BaselineDataFetcher.project_baseline(@cfg_param[:baseline_id])&.to_a
+    # with a baseline, EV and AC are of its issues, with or without dates now
+    @planned_issues = planned_issues(@project, @baseline_issues.map(&:issue_id)).to_a if @baseline_issues.present?
     # no data when the project has no eligible issues at all
-    @no_data = @evm_issues.empty?
+    @no_data = @evm_issues.empty? && @planned_issues.blank?
     # calculate EVM (shared with EvmHookViewListener, see ProjectEvmBuilder)
-    @project_evm = build_project_evm(@project, @cfg_param, issues: @evm_issues, baselines: @baseline_issues)
+    @project_evm = build_project_evm(@project, @cfg_param, issues: @evm_issues, baselines: @baseline_issues,
+                                                           planned: @planned_issues)
   end
 
   # create other information data
@@ -148,11 +151,8 @@ class EvmsController < BaseevmController
     # project metrics
     @project_metrics = project_metrics(@project, @project_evm)
     # count
-    @count_version_list = count_version_list(@project)
-    @count_assignee_list = count_assignee_list(@project)
-    @count_tracker_list = count_tracker_list(@project)
     @breakdown_counts = breakdown_counts
-    @exclude_count = exclude_issue_count(@project)
+    @exclude_count = @project_metrics[:total_issue_ids] - @project_metrics[:target_issue_ids]
     @parent_hours = parent_hours_summary(@project)
     # baseline difference
     @baseline_variance_amounts = baseline_variance_amounts(@project_evm, @cfg_param[:working_hours],
@@ -164,17 +164,18 @@ class EvmsController < BaseevmController
   #
   # @return [EvmHiddenRisks] the issues of each group
   def hidden_risks
-    EvmHiddenRisks.new(@evm_issues, @baseline_issues, @cfg_param[:basis_date])
+    EvmHiddenRisks.new(@planned_issues || @evm_issues, @baseline_issues, @cfg_param[:basis_date])
   end
 
-  # Counts of the items of the breakdown pages, for their links.
+  # Counts of the items that the breakdown pages offer, for their links.
   #
   # @return [Hash] controller => count
   def breakdown_counts
-    { evmversions: @count_version_list.size,
-      evmassignees: @count_assignee_list.size,
+    baseline_id = @cfg_param[:baseline_id]
+    { evmversions: selectable_version_list(@project, baseline_id).to_a.size,
+      evmassignees: assignee_ids(@project, baseline_id).size,
       evmparentissues: selectable_parent_issues_list(@project).to_a.size,
-      evmtrackers: @count_tracker_list.size }
+      evmtrackers: selectable_tracker_list(@project, baseline_id).to_a.size }
   end
 
   # The baseline selected by the request must be one of the project (404 otherwise).

@@ -1,4 +1,4 @@
-<div class="evm-page">
+<div class="<%= evm_page_class(@cfg_param) %>">
 <% evm_html_title(:label_report_show) %>
 <h2><%= l(:title_evm_tab) %></h2>
 <h3><%= l(:label_report_show) %></h3>
@@ -9,7 +9,8 @@
                 project: @project,
                 evmbaseline: @evmbaseline,
                 evm_report_prev: @evm_report_prev,
-                evm_setting: @evm_setting} %>
+                evm_setting: @evm_setting,
+                readonly: true} %>
   <%= evm_back_link(project_evmreports_path(@project)) %>
 <% end %>
 </div>

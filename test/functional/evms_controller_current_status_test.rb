@@ -69,45 +69,27 @@ class EvmsControllerCurrentStatusTest < Redmine::ControllerTest
     assert_select ".evm-section-status .evm-links strong.evm-note", text: I18n.t(:label_find_causes)
   end
 
-  # The count of the link is that of the two rows of the card of SV (issue 1: overdue on 01-20).
-  def test_the_link_to_the_issues_not_started_or_not_finished_has_the_count_of_the_rows_of_sv
+  # The lists of the issues are linked from the rows of the cards only, not once more below them.
+  def test_the_lists_of_the_issues_are_linked_from_the_cards_only
     create_evm_setting
 
     get :index, params: { project_id: @project.id, basis_date: "2026-01-20" }
-
-    assert_select ".evm-section-status .evm-links a[href*=?]", "evmincompletes" do
-      assert_select "span.evm-count-late", text: I18n.t(:label_risk_count, count: 1)
-    end
-  end
-
-  # Issue 1 started on 01-05 and is still New: not started on 01-08.
-  def test_an_issue_not_started_is_counted_in_the_link
-    create_evm_setting
-
-    get :index, params: { project_id: @project.id, basis_date: "2026-01-08" }
-
-    assert_select ".evm-section-status a[href*=?] span.evm-count-late", "evmincompletes",
-                  text: I18n.t(:label_risk_count, count: 1)
-  end
-
-  def test_without_such_issues_the_counts_are_not_highlighted
-    create_evm_setting
-
-    get :index, params: { project_id: @project.id, basis_date: "2026-01-02" }
 
     %w[evmincompletes evmoverruns].each do |page|
-      assert_select ".evm-section-status a[href*=?] span.evm-count", page, text: I18n.t(:label_risk_count, count: 0)
+      assert_select ".evm-section-status .evm-links a[href*=?]", page, 0
+      assert_select ".evm-section-status .evm-cards-status .evm-risk a[href*=?]", page, 2
     end
   end
 
-  def test_the_link_to_the_issues_over_their_estimate_has_the_count_of_the_rows_of_cv
+  # Issue 1 (overdue) was added after the baseline: the card and the list leave it out.
+  def test_with_a_baseline_only_its_issues_are_counted
     create_evm_setting
-    create_time_entry(@issue1, Date.new(2026, 1, 8), 30) # 46h spent of 40h
+    create_baseline("Plan", Time.utc(2026, 1, 1), [[@issue2, Date.new(2026, 1, 12), Date.new(2026, 1, 16), 20.0]])
 
     get :index, params: { project_id: @project.id, basis_date: "2026-01-20" }
 
-    assert_select ".evm-section-status .evm-links a[href*=?] span.evm-count-late", "evmoverruns",
-                  text: I18n.t(:label_risk_count, count: 1)
+    assert_equal 0, controller_ivar(:hidden_risks).overdue.count
+    assert_select "[data-risk=overdue] .evm-risk-amount", text: /#{Regexp.escape(I18n.t(:label_risk_count, count: 0))}/
   end
 
   # The names of the rows of the cards link to their lists on the pages of the issues.

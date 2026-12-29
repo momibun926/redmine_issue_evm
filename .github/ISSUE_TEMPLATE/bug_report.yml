@@ -14,7 +14,7 @@ body:
     attributes:
       label: Plugin version
       description: Administration > Plugins
-      placeholder: "7.0.6"
+      placeholder: "7.0.7"
     validations:
       required: true
   - type: input

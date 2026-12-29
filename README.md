@@ -72,12 +72,12 @@ The pages are in English, Japanese, Chinese, Czech, Spanish and Portuguese.
 </details>
 
 # Requirements
-* Plugin version: 7.0.6
+* Plugin version: 7.0.7
 * **Redmine 7.0 or later.** The plugin uses the features of Redmine 7 (for example, the SVG icons) and does not work with earlier versions.
 * For Redmine 5 or 6, use version 6.0.2 (the [redmine6](https://github.com/momibun926/redmine_issue_evm/tree/redmine6) branch).
 
 # Installation
-**If you upgrade from an earlier version, read [Upgrading](docs/en/upgrading.md) first.** 7.0.5 has a migration and changes the default thresholds.
+**If you upgrade from an earlier version, read [Upgrading](docs/en/upgrading.md) first.** 7.0.7 has a migration, splits the permission of the project reports and changes some EVM values.
 
 (1) Get the plugin source
 
@@ -125,11 +125,36 @@ Run (4) and restart Redmine again whenever you update the plugin and its stylesh
 
 For recommended setting values and the rules for daily use, see [Getting started with the minimum setup](docs/en/quick-start.md).
 
+# What to know before you use it
+The values are calculated from what is entered in the issues. They are right only when the following is kept.
+
+**Issues**
+* Only the issues with a start date and a due date (or, when it is empty, the due date of the target version) are counted. The main page shows the number of the issues that are not counted, with a link to them.
+* An issue whose estimated time is empty or 0 counts as 0 hours: it adds no EV when it is finished.
+* Enter the estimated time on the child issues only, **not on the parent issues**. When both have it, the hours are counted twice.
+* The dates of a parent issue come from its children. Keep "Parent tasks attributes" in **Administration > Settings > Issue tracking** of Redmine at "Calculated from subtasks" (the default).
+* The EV grows on the day an issue is closed or its done ratio is changed. Close a finished issue on the same day.
+* The AC is the spent time logged on the counted issues only. The spent time logged on the project itself is not in it.
+
+**Projects with descendants**
+* The pages of a parent project have all the issues of its descendant projects. Those who are not members of a descendant see the subjects, the assignees and so on of its issues, too.
+* So **make everyone who looks at the EVM of the parent project a member of all its descendants**. For the details, see the [feature reference](docs/en/features.md#when-a-project-has-descendants).
+
+**Baselines**
+* **As soon as a project has a baseline, the pages always calculate with a baseline** (the latest one, unless you choose another one in the options). The pages have no calculation without it.
+* **The issues added after the baseline are in none of the values**: not in BAC, PV, EV and AC, not in the breakdowns, and not in the counts of the delays and overruns. The project can be treated as finished while they are still open.
+* When you change a due date or the estimated time, BAC, PV and the judgement of the delays keep the plan of the baseline.
+* With a baseline, the plugin assumes that **you make a new baseline as soon as possible after the plan changes**. Until then, BAC and PV do not reflect the added issues, or the changed dates and estimated time.
+* So **make a new baseline when you add issues or change the plan**. "Baseline variance" on the main page shows the difference from the plan now.
+
+For the details, see [When you use baselines](docs/en/features.md#when-you-use-baselines).
+
 # Documentation
 | If you want to... | Read |
 | --- | --- |
 | Start with the simplest way to run it | [Getting started with the minimum setup](docs/en/quick-start.md) |
 | Understand the EVM values and the charts | [Reading EVM](docs/en/evm-basics.md) |
+| Know what to check when a value is bad | [When a value is bad](docs/en/investigate.md) |
 | See how the values are calculated, with examples | [How EVM is calculated](docs/en/calculation.md) |
 | Use baselines and project reports | [Going further](docs/en/advanced.md) |
 | Look up the pages, the permissions and the settings | [Feature reference](docs/en/features.md) |

@@ -2,7 +2,7 @@ require File.expand_path("../test_helper", __dir__)
 
 # Evmbaseline: the subject is required, and the dates and BAC of a baseline are read from its issues.
 class EvmbaselineTest < ActiveSupport::TestCase
-  fixtures :projects, :users
+  fixtures :projects, :users, :roles, :enabled_modules
 
   def setup
     @project = Project.find(1)
@@ -26,6 +26,16 @@ class EvmbaselineTest < ActiveSupport::TestCase
     assert_equal Date.new(2026, 1, 5), baseline.minimum_start_date
     assert_equal Date.new(2026, 1, 16), baseline.maximum_due_date
     assert_equal 60.0, baseline.bac
+  end
+
+  def test_the_summaries_are_the_dates_and_the_bac_of_each_baseline
+    planned = create_baseline_with_issues([[Date.new(2026, 1, 12), Date.new(2026, 1, 16), 20.0],
+                                           [Date.new(2026, 1, 5), Date.new(2026, 1, 9), 40.04]])
+    empty = create_baseline_with_issues([])
+
+    summaries = assert_queries_count(1) { Evmbaseline.summaries([planned, empty]) }
+
+    assert_equal({ planned.id => [planned.minimum_start_date, planned.maximum_due_date, planned.bac] }, summaries)
   end
 
   def test_a_baseline_without_issues_has_no_dates_and_no_bac
@@ -54,6 +64,21 @@ class EvmbaselineTest < ActiveSupport::TestCase
     baseline.update_columns(updated_on: baseline.created_on + 1.minute) # rubocop:disable Rails/SkipsModelValidations
 
     assert_equal I18n.t(:label_activity_message_edit), baseline.event_title
+  end
+
+  def test_the_activity_page_links_to_the_baseline
+    baseline = Evmbaseline.create!(project_id: @project.id, author_id: 2, subject: "plan")
+
+    assert_equal({ controller: "evmbaselines", action: :show, project_id: @project, id: baseline.id },
+                 baseline.event_url.except(:only_path))
+  end
+
+  def test_the_baselines_a_user_may_see_are_those_of_the_projects_with_the_permission
+    EnabledModule.create!(project_id: @project.id, name: "Issuevm")
+    baseline = Evmbaseline.create!(project_id: @project.id, author_id: 2, subject: "plan")
+
+    assert_includes Evmbaseline.visible(User.find(1)), baseline
+    assert_not_includes Evmbaseline.visible(User.anonymous), baseline
   end
 
   private

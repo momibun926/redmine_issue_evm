@@ -20,11 +20,13 @@ Redmine::Plugin.register :redmine_issue_evm do
   name "Redmine Issue Evm plugin"
   author "Hajime Nakagama"
   description "Earned value management calculation plugin."
-  version "7.0.6"
+  version "7.0.7"
   url "https://github.com/momibun926/redmine_issue_evm"
   author_url "https://github.com/momibun926"
   requires_redmine version_or_higher: "7.0.0"
   project_module :Issuevm do
+    # The permissions to view are "read" ones: Redmine keeps their pages open in a closed
+    # project, and refuses the others there.
     # The braces matter: without them, `require: :member` would become part
     # of the actions hash instead of the options.
     permission :view_evms,
@@ -38,15 +40,23 @@ Redmine::Plugin.register :redmine_issue_evm do
                  evmoverruns: :index,
                  evmparenthours: :index,
                  evmbaselinediffdetails: :index },
-               require: :member
+               require: :member,
+               read: true
     permission :manage_evmbaselines,
-               evmbaselines: %i[edit destroy new create update index show]
+               { evmbaselines: %i[edit destroy new create update index show] },
+               require: :member
     permission :view_evmbaselines,
-               evmbaselines: %i[index show]
+               { evmbaselines: %i[index show] },
+               read: true
     permission :manage_evmsettings,
-               evmsettings: %i[new edit update create]
+               { evmsettings: %i[new edit update create] },
+               require: :member
+    permission :manage_project_evmreports,
+               { evmreports: %i[edit destroy new create update index show] },
+               require: :member
     permission :view_project_evmreports,
-               evmreports: %i[index show new create edit update destroy]
+               { evmreports: %i[index show] },
+               read: true
   end
 
   # menu

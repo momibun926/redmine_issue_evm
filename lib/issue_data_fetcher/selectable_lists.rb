@@ -5,10 +5,11 @@ module IssueDataFetcher
     # Get assignee ids of the target issues of the project.
     #
     # @param [Project] proj project object
+    # @param [Integer, String, nil] baseline_id baseline of the calculation, see #listed_condition
     # @return [Array<Integer, nil>] assigned_to_id (nil for no assignee)
-    def assignee_ids(proj)
+    def assignee_ids(proj, baseline_id = nil)
       project_issues(proj).
-        where(evm_target_condition).
+        where(listed_condition(baseline_id)).
         distinct.
         pluck(:assigned_to_id)
     end
@@ -16,19 +17,24 @@ module IssueDataFetcher
     # Selectable assignee list.
     #
     # @param [Project] proj project object
+    # @param [Integer, String, nil] baseline_id see #listed_condition
     # @return [Hash] assignee (see #assignee_name) => assigned_to_id
-    def selectable_assignee_list(proj)
-      assignee_ids(proj).index_by { |id| assignee_name(id) }
+    def selectable_assignee_list(proj, baseline_id = nil)
+      ids = assignee_ids(proj, baseline_id)
+      # the users and the groups in one query
+      assignees = Principal.where(id: ids).index_by(&:id)
+      ids.index_by { |id| id ? assignees[id] : assignee_name(nil) }
     end
 
     # Selectable version list.
     #
     # @param [Project] proj project object
+    # @param [Integer, String, nil] baseline_id see #listed_condition
     # @return [ActiveRecord::Relation<Issue>] fixed_version_id and versions.name of the versions of the target issues
-    def selectable_version_list(proj)
+    def selectable_version_list(proj, baseline_id = nil)
       project_issues(proj).
         select(:fixed_version_id, "versions.name").
-        where(evm_target_condition).
+        where(listed_condition(baseline_id)).
         joins(:fixed_version).
         group(:fixed_version_id, "versions.name")
     end
@@ -36,11 +42,12 @@ module IssueDataFetcher
     # Selectable tracker list
     #
     # @param [Project] proj project object
+    # @param [Integer, String, nil] baseline_id see #listed_condition
     # @return [ActiveRecord::Relation<Issue>] tracker_id and trackers.name of the trackers of the target issues
-    def selectable_tracker_list(proj)
+    def selectable_tracker_list(proj, baseline_id = nil)
       project_issues(proj).
         select(:tracker_id, "trackers.name").
-        where(evm_target_condition).
+        where(listed_condition(baseline_id)).
         joins(:tracker).
         group(:tracker_id, "trackers.name")
     end
@@ -55,6 +62,17 @@ module IssueDataFetcher
         select(:id, :subject).
         where(parent_id: nil).
         where((Issue.arel_table[:rgt] - Issue.arel_table[:lft]).gt(1))
+    end
+
+    # The issues that the lists are made of: the target issues, and with a baseline its
+    # issues too, which are counted in EV and AC without dates of their own.
+    #
+    # @param [Integer, String, nil] baseline_id baseline id, nil for none
+    # @return [Arel::Nodes::Node] condition
+    def listed_condition(baseline_id)
+      return evm_target_condition if baseline_id.blank?
+
+      evm_target_condition.or(Issue.arel_table[:id].in(baseline_issue_ids(baseline_id).arel))
     end
 
     # user name

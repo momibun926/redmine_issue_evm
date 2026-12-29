@@ -30,12 +30,50 @@ class ProjectsControllerEvmOverviewTest < Redmine::ControllerTest
     assert_match(/#icon--zoom-in\z/, link.at("use")["href"])
   end
 
-  def test_the_icon_is_not_shown_to_those_who_cannot_view_the_evm
+  def test_the_box_is_not_shown_to_those_who_cannot_view_the_evm
     Role.find(1).remove_permission!(:view_evms)
 
     get :show, params: { id: @project.id }
 
-    assert_empty evm_heading.css("a.icon-zoom-in")
+    assert_response :success
+    assert_nil evm_heading
+    assert_select "table.evm-indicator-table", 0
+  end
+
+  def test_the_box_is_not_shown_without_the_module_of_the_plugin
+    @project.disable_module!(:Issuevm)
+
+    get :show, params: { id: @project.id }
+
+    assert_response :success
+    assert_nil evm_heading
+  end
+
+  def test_the_box_is_shown_in_a_closed_project
+    @project.close
+
+    get :show, params: { id: @project.id }
+
+    assert_response :success
+    assert evm_heading, "no heading EVM"
+  end
+
+  def test_ratios_that_cannot_be_calculated_are_dashes
+    TimeEntry.where(project_id: @project.id).delete_all
+
+    get :show, params: { id: @project.id }
+
+    rows = css_select("div.issues.box table.evm-indicator-table tr").drop(1)
+    last_cells = rows.map { |row| row.css("td").last.text }
+    assert_equal ["-", "-"], last_cells
+  end
+
+  def test_the_date_is_in_the_format_of_the_reader_and_no_baseline_is_none
+    with_settings(date_format: "%d.%m.%Y") { get :show, params: { id: @project.id } }
+
+    items = css_select("div.issues.box ul li").map { |li| li.text.squish }
+    assert_includes items, "#{I18n.t(:indicator_table_header_date)}: #{User.current.today.strftime('%d.%m.%Y')}"
+    assert_includes items, "#{I18n.t(:label_baseline)}: #{I18n.t(:label_baseline_none)}"
   end
 
   private

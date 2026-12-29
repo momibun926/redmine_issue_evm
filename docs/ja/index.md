@@ -1,6 +1,6 @@
 # redmine_issue_evm 利用ガイド
 
-このガイドは、EVMプラグイン（redmine_issue_evm 7.0.6、Redmine 7.0 以上）の使い方をまとめたものです。インストール手順は [README](../../README_ja.md) を参照してください。
+このガイドは、EVMプラグイン（redmine_issue_evm 7.0.7、Redmine 7.0 以上）の使い方をまとめたものです。インストール手順は [README](../../README_ja.md) を参照してください。
 
 [English](../en/index.md)
 
@@ -10,8 +10,10 @@
 | --- | --- |
 | とにかく使い始めたい | [最小構成で始める](quick-start.md) |
 | EVMの値やグラフの意味を知りたい | [EVMの読み方](evm-basics.md) |
+| 悪い値が出たとき、何を調べればよいか知りたい | [悪い値が出たときの調べ方](investigate.md) |
 | PV・EV・AC の計算のしかたを例で知りたい | [EVM値の計算のしかた](calculation.md) |
 | ベースラインやプロジェクト報告を使いたい | [一歩進んだ運用](advanced.md) |
+| ベースラインを使う前に、注意することを知りたい | [ベースラインを使うときの注意](features.md#ベースラインを使うときの注意) |
 | ExcelやほかのサービスからEVMの値を使いたい（REST API） | [一歩進んだ運用](advanced.md#7-rest-apiexcelや他のサービスからevm値を使う) |
 | REST API のパラメータと項目を調べたい | [REST API](rest-api.md) |
 | 各画面で何ができるかを調べたい | [機能リファレンス](features.md) |

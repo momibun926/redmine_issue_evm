@@ -1,7 +1,7 @@
 require File.expand_path("evm_functional_test_helper", __dir__)
 
-# Before anything is planned (PV 0), SPI, CPI and CR are 0.0 and SV and CV
-# are 0: they tell nothing, so they are not judged (no color, no badge),
+# Before anything is planned (PV 0), SPI and CR cannot be calculated and SV
+# and CV tell nothing, so nothing is judged (no color, no badge),
 # not "late".
 #
 # The scenario project (see EvmFunctionalTestSupport): issue 1 from
@@ -44,9 +44,9 @@ class EvmtrackersNotPlannedTest < Redmine::ControllerTest
   def test_an_item_with_nothing_planned_yet_has_no_colors
     get :index, params: { project_id: @project.id, basis_date: "2026-01-08", selected_tracker_id: %w[1 2] }
 
-    tables = css_select("table.evm-indicator-table")
-    assert_equal 2, tables.size
-    assert_equal 5, tables[0].css("td[class^=evm-cell]").size # tracker 1: planned from 01-05
-    assert_equal 0, tables[1].css("td[class^=evm-cell]").size # tracker 2: from 01-12
+    rows = css_select("table.evm-indicator-table tr").drop(1)
+    assert_equal 2, rows.size
+    assert_equal 5, rows[0].css("td[class^=evm-cell]").size # tracker 1: planned from 01-05
+    assert_equal 0, rows[1].css("td[class^=evm-cell]").size # tracker 2: from 01-12
   end
 end

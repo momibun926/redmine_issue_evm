@@ -16,6 +16,8 @@ Check these three things:
 
 This happens when the project has no common setting yet and you do not have the **Edit Common Setting** permission: the first time, the EVM tab moves you to the page that creates the common setting. Ask someone with the permission to open the EVM tab once and save the common setting.
 
+The common setting cannot be created in a closed project, so a project that was closed without one gives "403" whatever your permissions. Reopen it, save the common setting and close it again.
+
 ### The layout is broken, or the tabs show as radio buttons
 
 The plugin's stylesheet is not loaded. Run the following in the Redmine folder and restart Redmine. You also need this after updating the plugin.
@@ -34,7 +36,7 @@ No issue is in the calculation. Create issues with a start date and a due date (
 
 ### An issue I created is not in the calculation
 
-Look at **Exclude issues**. It lists issues with no start date, or with neither a due date nor a target version that has a date.
+Look at **Excluded issues**. It lists issues with no start date, or with neither a due date nor a target version that has a date.
 
 If the start date or due date field is disabled for the tracker, you cannot enter it at all. Check the standard fields in **Administration > Trackers**.
 
@@ -45,9 +47,9 @@ AC includes **only the time logged on the issues in the calculation**. These are
 - Time logged on the project without choosing an issue
 - Time logged on issues left out of the calculation (issues without a start date or due date)
 
-### CPI is 0, or ETC is 0
+### CPI or ETC is "-"
 
-With no spent time logged (AC is 0), CPI is 0 and so is ETC. They are calculated once spent time is logged. When EV is 0, SPI and CPI are 0 as well.
+With no spent time logged (AC is 0), CPI cannot be calculated: it is "-", and so are CR, ETC, EAC and VAC. They are calculated once spent time is logged. While EV is 0, CPI is 0 even with spent time, and ETC, EAC and VAC are "-". SPI is "-" while nothing is planned by the status date (PV is 0).
 
 ### I set % Done, but EV did not grow
 
@@ -77,7 +79,7 @@ The summary on the overview page is always calculated for **today** with **the l
 
 ### The values changed after I created a baseline
 
-With a baseline, the project's EVM page is calculated with **the PV of the latest baseline**. Issues added after the baseline are not in PV. When the plan changes (added hours and so on), create a new baseline; writing the reason in its description lets you follow it later. See [Going further](advanced.md#1-baselines-record-the-plan-and-see-changes) for details.
+With a baseline, the project's EVM page is calculated with **the latest baseline**. Issues added after the baseline are in none of BAC, PV, EV and AC. When the plan changes (added hours and so on), create a new baseline; writing the reason in its description lets you follow it later. See [Going further](advanced.md#1-baselines-record-the-plan-and-see-changes) for details.
 
 ## Running the plugin
 
@@ -101,11 +103,11 @@ When you create a report with the same status date as an existing one, the exist
 
 ### Are issues of subprojects included?
 
-Yes. The project's EVM includes the issues of all its subprojects.
+Yes. The project's EVM includes the issues of all its subprojects. They are counted and listed also for those who are not members of a subproject, so make everyone who looks at the EVM of the parent project a member of all of them (see [When a project has descendants](features.md#when-a-project-has-descendants)).
 
 ### I want to calculate with an older baseline
 
-In **Options > Use baseline for EVM value** on the EVM page, choose the baseline and click **Apply**.
+In **Options > Baseline for the EVM values** on the EVM page, choose the baseline and click **Apply**.
 
 ### What happens to the EVM data when a project is deleted?
 

@@ -7,6 +7,7 @@
     locals: { cfg_param: @cfg_param,
               select_field: :selected_version_id,
               select_legend: l(:label_select_version),
+              item_label: l(:field_fixed_version),
               select_options: options_from_collection_for_select(@selectable_options, :fixed_version_id, :name,
                                                                 @cfg_param[:selected_version_id]),
               evm_data: @evm_data,

@@ -27,11 +27,11 @@ A baseline is **a copy of the start date, due date and estimated time of each is
 
 ### How to create one
 
-1. Click **New Baseline** below the plan overview of the EVM page (**Baseline history** there opens the list of the baselines).
+1. Click **New baseline** below the plan overview of the EVM page (**Baseline history** there opens the list of the baselines).
 2. On the page to create it, BAC, start date and due date show values calculated from the current issues (they cannot be changed).
-3. Enter the subject, the basis date of the baseline and a description, then create it.
+3. Enter the subject, the status date of the baseline and a description, then create it.
 
-The basis date of the baseline is a date for your records (for example, the day the plan was approved). It is not used in the EVM calculation.
+The status date of the baseline is a date for your records (for example, the day the plan was approved). It is not used in the EVM calculation.
 
 ### When to create one
 
@@ -43,15 +43,15 @@ When you create a new baseline, it becomes "Latest" and the earlier ones become 
 
 ### What changes when there is a baseline
 
-- **The project's EVM page is calculated with the PV of the latest baseline** (EV and AC are calculated from the current issues). In other words, it shows how far you are against the original plan.
-- **Baseline variance** appears in the plan overview, showing whether BAC, the due date of the project or the schedule has changed. **Check the variance from the baseline** opens the lists of new, modified and removed issues.
+- **The project's EVM page is calculated with the latest baseline**. BAC and PV are the plan of the baseline; EV and AC are the progress and the spent time of the issues of the baseline (EV with the estimated time of the baseline). The issues added after the baseline are in none of the values. In other words, it shows how far you are against the original plan.
+- **Baseline variance** appears in the plan overview, showing whether BAC, the due date of the project or the schedule has changed. An item marked "Changed" opens the lists of new, modified and removed issues.
 - A line for the baseline's PV is added to the EVM chart.
 
 A project that has baselines is always calculated with a baseline (there is no calculation without one). To calculate with the current plan, create a new baseline. You can also choose an older baseline in **Options > Baseline for the EVM values**.
 
 > A project that does not use baselines is always calculated from the current issues, as long as no baseline is created.
 
-> The breakdown pages (versions, assignees, parent issues and trackers) do not use baselines. They are always calculated from the current issues.
+> The breakdown pages (versions, assignees, parent issues and trackers) are calculated with the same baseline (see [Features](features.md)).
 
 ## 2. Project reports (record the status regularly)
 
@@ -59,7 +59,10 @@ A project that has baselines is always calculated with a baseline (there is no c
 
 A project report records the EVM values at that time (BAC, PV, EV, AC, SV and CV) together with your written comments. The difference from the previous report is also shown, which helps in a weekly meeting to explain "what changed since last week".
 
-The permission needed is **View Project report**.
+| Permission | What it allows |
+| --- | --- |
+| View Project report | See the report list and the reports |
+| Edit Project report | Create, edit and delete reports |
 
 ### How to use it
 
@@ -70,7 +73,9 @@ The permission needed is **View Project report**.
 
 ### Things to know
 
-- The values in a report are in **days** (hours divided by "Basis hours of day").
+- The values in a report are in the **Unit of the large values** of the common setting (hours or days) at the time the report is created. Days are the hours divided by "Basis hours of day". The unit is recorded with the report, and shown in the report list and on the pages of the report.
+- When you change the "Unit of the large values" later, the values and the unit of the earlier reports stay as they are. When the previous report is in another unit, "Previously reported EVM differences" converts its values to the unit of the report on the page, with the current "Basis hours of day" of the common setting. Values in days have one decimal place, so a converted difference can be slightly off.
+- The values of the reports created with 7.0.6 or earlier are in **days**, whatever the setting is.
 - The report also records the baseline used on the page.
 - **If you create a report with the same status date as an existing one, the existing one is replaced** (one report per status date).
 - Reports and baselines also appear in Redmine's **Activity** and **Search**.
@@ -101,7 +106,7 @@ The values for the whole project do not tell you where the delay is. The links o
 | Parent issues | Looking at each group, when features or phases are grouped under parent issues |
 | Trackers | Looking at each kind of work, such as Feature or Bug. You can also leave out trackers you do not want to include |
 
-They all work the same way: choose items from the list in **Options** (you can choose several) and click **Apply**. A table of the EVM values is shown for each chosen item (one row in the **Unit of the large values** of the common setting, in the colors of the judgement of the cards). For example, choose all the assignees to see who is behind with little scrolling. To see the charts too, turn on **Show the EVM chart** in the options.
+They all work the same way: choose items from the list in **Options** (you can choose several) and click **Apply**. A table of the EVM values has a row for each chosen item (in the **Unit of the large values** of the common setting, in the colors of the judgement of the cards). For example, choose all the assignees to see who is behind in one table. To see the chart of each item too, turn on **Show the EVM chart** in the options.
 
 ## 4. Status date and CSV export
 
@@ -124,7 +129,7 @@ You can change the common setting at any time from **Common setting** at the top
 | ETC calculation method | When the forecast seems too optimistic or too pessimistic (see [Reading EVM](evm-basics.md#3-forecasts)) |
 | Thresholds | When too many or too few values are judged late or caution |
 | Color scheme | When the colors of the judgement are hard to tell apart (for color vision deficiency, monochrome) |
-| Unit of the large values | When you want the cards and the breakdown tables in days, not hours |
+| Unit of the large values | When you want the cards and the breakdown tables in days, not hours (the unit of the new project reports changes, too: see [Things to know](#things-to-know)) |
 
 ## 7. REST API (use the EVM values from Excel and other services)
 
@@ -181,7 +186,7 @@ in
 4. **Home > Close & Load** puts a table of "Indicator, Hours, Days" on the sheet. To get new values, use **Data > Refresh All**.
 
 - For the values without a baseline, change `baseline = "latest"` to `baseline = "none"`. For the values of a past day, add the status date: `Query = [baseline = "latest", basis_date = "2026-11-01"]`.
-- When the project is finished, ETC, EAC, VAC and TCPI are empty (shown as "-" on the EVM tab).
+- When the project is finished, ETC, EAC, VAC and TCPI are empty (shown as "-" on the EVM tab). So are the values that cannot be calculated, such as CPI without spent time.
 - **Caution**: the API access key is saved in the workbook. Do not give a workbook with your key to others; when you share a workbook, have each person put in their own key. If a key leaks, reset it on the My account page and the old key stops working.
 
 ### From other services and scripts

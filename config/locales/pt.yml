@@ -8,13 +8,17 @@ pt:
   label_nav_assignee: Cessionários
   label_nav_parent_issue: Questões dos pais
   label_nav_tracker: Rastreadores
-  label_nav_exclude: Excluir questões
+  label_nav_exclude: Questões excluídas
   label_nav_incomplete: "Questões não começadas ou não concluídas"
   label_nav_overrun: "Questões acima da estimativa"
-  text_incomplete_issues: "As questões atrasadas e não concluídas, e as questões com a data de início passada que continuam na situação padrão do seu tipo (não começadas), na data do estado. O total de SV pode escondê-las, compensadas por outras questões adiantadas. Não inclui as questões pai."
-  text_overrun_issues: "As questões cujo tempo gasto até a data do estado é maior que o tempo estimado. O total de CV pode escondê-las, compensadas por outras questões abaixo da estimativa. Não inclui as questões pai."
-  text_risk_baseline_note: "Avaliado com as datas de início, datas de fim e tempo estimado da Baseline \"%{name}\" (a lista mostra os valores atuais das questões)."
-  label_spent_until_basis_date: "Tempo gasto até a data do estado"
+  text_incomplete_issues: "As questões atrasadas e não concluídas, e as questões com a data de início passada que continuam na situação padrão do seu tipo (não começadas), na data do estado. O total de SV pode escondê-las, compensadas por outras questões adiantadas. Não inclui as questões pai. Com uma baseline: só as questões da baseline."
+  text_overrun_issues: "As questões cujo tempo gasto até a data do estado é maior que o tempo estimado. O total de CV pode escondê-las, compensadas por outras questões abaixo da estimativa. Não inclui as questões pai. Com uma baseline: só as questões da baseline."
+  label_basis_baseline: "Baseline"
+  label_spent_until_basis_date: "Tempo gasto até a data do estado (AC)"
+  label_ev_until_basis_date: "Valor agregado até a data do estado (EV)"
+  label_parent_mark: "Pai"
+  label_parent_mark_with_hours: "Pai com estimativa"
+  text_spent_hours_of_all_users: "O tempo gasto (AC) é o total de todos os usuários."
   label_nav_baseline_history: "Histórico da Baseline"
   label_nav_evm_setting: Configuração comum
   label_nav_report: Relatório do projecto
@@ -25,18 +29,23 @@ pt:
   # Main page
   subtitle_evm_indicator: Elementos de Gestão do Valor Ganho
   subtitle_es_indicator: Horário de vencimento
-  subtitle_evm_exclude_issues: Excluir questões
+  subtitle_evm_exclude_issues: Questões excluídas
+  text_excluded_in_baseline: "Com uma baseline: as questões da baseline contam no EV e no AC mesmo quando listadas aqui."
   label_nav_parent_hours: "Questões pai com tempo estimado"
   subtitle_evm_parent_hours: "Questões pai com tempo estimado"
   label_parent_hours_alert: "Há questões pai com tempo estimado"
-  text_parent_hours_alert: "%{count} questão(ões), %{hours} no total."
+  text_parent_hours_alert:
+    one: "%{count} questão, %{hours} no total."
+    other: "%{count} questões, %{hours} no total."
   label_parent_hours_show: "Ver as questões"
   text_parent_hours_explanation: "Uma questão pai é um título para suas questões filhas, que carregam o trabalho, por isso não deve ter tempo estimado. O tempo estimado dessas questões é contado como está no BAC e no PV. Quando o % concluído de uma questão pai é calculado a partir das filhas, as horas da pai não geram EV. Passe o trabalho para uma questão filha e deixe vazio o tempo estimado da pai."
   label_risk_overdue: "Atrasadas, não concluídas"
   label_risk_not_started: "Iniciadas, não começadas"
   label_risk_overrun_closed: "Acima da estimativa, concluídas"
   label_risk_overrun_open: "Acima da estimativa, não concluídas"
-  label_risk_count: "%{count} questões"
+  label_risk_count:
+    one: "%{count} questão"
+    other: "%{count} questões"
   subtitle_evm_modify_issues: Modificar questões
   subtitle_evm_new_issues: Novas questões
   subtitle_evm_remove_issues: Remover questões
@@ -56,13 +65,6 @@ pt:
   indicator_bac: BAC
   indicator_due_date: Data de vencimento do projecto
   indicator_schedule: Cronograma
-  progress: Trabalho em curso
-  finished: Acabado
-  overdue: Vencido
-  no_work: Nenhuma questão acabada
-  before_plan: Antes da data de início do projecto
-  within_duration: Dentro do período do projecto
-  more_difference_details: "Verificar a diferença com a linha de base"
 
   # Indicator table header
   indicator_table_header_date: Data do estado
@@ -102,6 +104,7 @@ pt:
   label_report_text: Detalhes do relatório
   label_report_evm_previous: EVM previamente reportado
   label_report_evm_report: EVM na data do estado
+  label_report_unit: Unidade
   label_report_evm_difference: Diferenças EVM anteriormente reportadas
 
   # baseline page
@@ -121,6 +124,7 @@ pt:
   # common setting page
   label_setting_create: Criar configuração EVM
   label_setting_edit: Editar configuração EVM
+  label_working_days_and_hours: "Dias úteis e horas base"
   label_basis_hours_of_day: Horas base do dia
   label_evm_graph: Gráfico
   label_exclude_non_working_days: Excluir dias não úteis
@@ -154,7 +158,7 @@ pt:
   label_display_unit_hour: "Horas"
   label_display_unit_day: "Dias"
   text_values_in_unit: "Unidade dos valores: %{unit}"
-  text_display_unit: "Unidade dos valores grandes na página de EVM."
+  text_display_unit: "Unidade dos valores grandes na página de EVM e dos valores guardados nos novos relatórios do projeto."
   label_state_schedule_good: "No prazo"
   label_state_schedule_caution: "Pequeno atraso"
   label_state_schedule_late: "Atrasado"
@@ -172,7 +176,9 @@ pt:
   label_caption_pv: "Valor planejado"
   label_caption_ev: "Valor agregado"
   label_caption_ac: "Custo real"
-  label_days_to_due: "%{count} dias até a data limite"
+  label_days_to_due:
+    one: "%{count} dia até a data limite"
+    other: "%{count} dias até a data limite"
   label_target_issues: "Questões alvo %{target} / %{total}"
   label_completion_rate: "%{value} % concluído"
   label_compared_with: "comparado com %{name}"
@@ -218,9 +224,9 @@ pt:
   explanation_bac: Orçamento total atribuído ao projecto.
   explanation_sac: Esta é a duração original prevista para a conclusão (data) do projecto.
   explanation_pv: Custo total do trabalho programado/planejado a partir de uma data de relatório.
-  explanation_ev: Custo total do trabalho concluído/previsto a partir de uma data de relatório. Quando a taxa de progresso é definida, registada na data de alteração.
+  explanation_ev: "Custo total do trabalho concluído/previsto a partir de uma data de relatório. Quando a taxa de progresso é definida, registada na data de alteração. Com uma baseline: só as questões da baseline, com as suas horas estimadas."
   explanation_es: Esta duração desde o início do projecto até à data em que o VP deveria ter sido igual ao valor actual de VE.
-  explanation_ac: Custo total tomado para completar o trabalho a partir de uma data de relatório.
+  explanation_ac: "Custo total tomado para completar o trabalho a partir de uma data de relatório. Com uma baseline: só as questões da baseline."
   explanation_at: Esta é a duração desde o início do projecto até à data de estatuto.
   explanation_sv: Desvio Positivo do Calendário Indica que estamos adiantados em relação ao calendário. Desvio de Cronograma Negativo Indica que estamos atrasados em relação ao cronograma.
   explanation_cv: Desvio de Custos Positivo Indica que o projecto está abaixo do orçamento. Desvio de Custos Negativo Indica que o projecto está acima do orçamento.
@@ -235,7 +241,6 @@ pt:
   explanation_etc: "O custo estimado necessário para completar o resto do projecto. O método é escolhido nas definições: BAC-EV, (BAC-EV) / CPI ou (BAC-EV) / CR"
   explanation_vac: A variação do orçamento total no final do projecto. BAC-EAC
   explanation_tvac: A Variação de Tempo na Conclusão (TVAC) dá uma indicação da quantidade de tempo estimada que o projecto será concluído com antecedência ou com atraso
-  explanation_difference_end_date: Diferença de plano no fim do dia e previsão do fim do dia.
   explanation_tcpi: Mostrar a eficiência com que os recursos do projecto devem ser utilizados para o resto do projecto.
 
   # Permission
@@ -245,12 +250,12 @@ pt:
   permission_manage_evmsettings: Editar configuração comum
   permission_view_evmbaselines: Ver Baseline
   permission_view_project_evmreports: Ver relatório do projecto
+  permission_manage_project_evmreports: Editar relatório do projecto
 
   # Tab Display
   tab_display_name: EVM
 
   # incomplete_issue
-  issue_parent_id: Pai#
 
   # EVM of assignee
   no_assignee: não atribuído
