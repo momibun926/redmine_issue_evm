@@ -43,14 +43,14 @@ jobs:
 
     steps:
       - name: Check out Redmine
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           repository: redmine/redmine
           ref: 7.0.4
           path: redmine
 
       - name: Check out the plugin
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           path: redmine/plugins/redmine_issue_evm
 
