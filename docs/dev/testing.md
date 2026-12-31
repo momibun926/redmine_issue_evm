@@ -53,7 +53,7 @@ When a later version of the plugin adds a migration, run `redmine:plugins:migrat
 
 ## 3. Run the tests
 
-All of them, the same way as GitHub Actions (about 600 tests; a few minutes):
+All of them, the same way as GitHub Actions (a few minutes):
 
 ```
 RAILS_ENV=test bundle exec ruby -Itest -e 'Dir["plugins/redmine_issue_evm/test/**/*_test.rb"].sort.each { |f| require File.expand_path(f) }'
@@ -122,6 +122,9 @@ With the basis date Thu 2026-01-08 and no baseline: BAC 60 h, PV 32 h, EV 20 h, 
   * What a page shows, its parameters or permissions → `test/functional/` with
     `EvmFunctionalTestSupport`.
   * The REST API → `test/integration/api/`.
+  * Values that change as the issues change over the days (progress, plan changes,
+    reopening) → `test/functional/evms_controller_state_change_scenario_test.rb`, which
+    moves the clock and updates the issues day by day. Add a story there.
 * **Fix the dates.** The dates of Redmine's fixtures are relative to today, so do not use them for
   EVM values. Use the scenario project (or make issues with fixed dates) and freeze the time:
 

@@ -111,16 +111,59 @@ class EvmHiddenRisksTest < ActiveSupport::TestCase
     assert_group [1, 6.0], risks.overrun_open
   end
 
+  # An issue added after the baseline (issue 1) is not counted, as in SV and CV.
+  def test_only_the_issues_of_the_baseline_are_counted
+    baseline = create_baseline("Plan", Time.utc(2026, 1, 1),
+                               [[@issue2, Date.new(2026, 1, 12), Date.new(2026, 1, 16), 2]])
+
+    risks = EvmHiddenRisks.new(issues, baseline.evmbaselineIssues, Date.new(2026, 1, 20))
+
+    assert_group [0, 0.0], risks.overdue
+    assert_equal [@issue2.id], risks.overrun_closed.issues.map(&:id) # 4h spent of 2h
+  end
+
+  # As the EVM values: the issues now are the plan.
+  def test_a_baseline_without_issues_is_not_used
+    assert_group [1, 40.0], EvmHiddenRisks.new(issues, [], Date.new(2026, 1, 12)).overdue
+  end
+
   # The pages of the issues list the issues of the groups: the oldest date of the plan first.
-  def test_a_group_holds_its_issues_and_the_spent_time_of_each
+  def test_a_group_holds_its_issues
     later = create_scenario_issue(@project, "Later", [Date.new(2026, 1, 6), Date.new(2026, 1, 10)], 5)
     earlier = create_scenario_issue(@project, "Earlier", [Date.new(2026, 1, 5), Date.new(2026, 1, 7)], 5)
 
     risks = risks_on(Date.new(2026, 1, 12))
 
     assert_equal [earlier, @issue1, later].map(&:id), risks.overdue.issues.map(&:id)
-    assert_equal 16.0, risks.spent_hours_of(@issue1)
-    assert_equal 0.0, risks.spent_hours_of(later)
+  end
+
+  # As in the PV: the due date of the version is that of an issue without one of its own.
+  def test_an_issue_without_a_due_date_is_judged_by_the_date_of_its_version
+    version = Version.create!(project: @project, name: "Late", effective_date: Date.new(2026, 1, 14))
+    issue = create_scenario_issue(@project, "No due date", [Date.new(2026, 1, 5), nil], 5, fixed_version: version)
+
+    assert_not_includes risks_on(Date.new(2026, 1, 14)).overdue.issues, issue
+    assert_includes risks_on(Date.new(2026, 1, 15)).overdue.issues, issue
+  end
+
+  def test_a_task_without_any_due_date_is_not_overdue
+    issue = create_scenario_issue(@project, "No date at all", [Date.new(2026, 1, 5), nil], 5)
+
+    risks = risks_on(Date.new(2026, 1, 20))
+
+    assert_not_includes risks.overdue.issues, issue
+    assert_includes risks.not_started.issues, issue
+  end
+
+  def test_the_queries_do_not_grow_with_the_issues
+    3.times do |i|
+      version = Version.create!(project: @project, name: "V#{i}", effective_date: Date.new(2026, 1, 14))
+      create_scenario_issue(@project, "Issue #{i}", [Date.new(2026, 1, 5), nil], 5, fixed_version: version)
+    end
+    loaded = issues
+
+    # the versions, the statuses, the trackers, the changes of the status and the spent time
+    assert_queries_count(5) { EvmHiddenRisks.new(loaded, nil, Date.new(2026, 1, 12)) }
   end
 
   def test_the_groups_of_each_card

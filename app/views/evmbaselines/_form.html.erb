@@ -19,11 +19,11 @@
   </p>
   <p>
     <%= label_tag :start_date, l(:label_baseline_start_date) %>
-    <%= text_field_tag :start_date, start_date, size: 11, readonly: true %>
+    <%= text_field_tag :start_date, format_date(start_date), size: 11, readonly: true %>
   </p>
   <p>
     <%= label_tag :due_date, l(:label_baseline_due_date) %>
-    <%= text_field_tag :due_date, due_date, size: 11, readonly: true %>
+    <%= text_field_tag :due_date, format_date(due_date), size: 11, readonly: true %>
   </p>
   <p>
     <%= f.label :description %>

@@ -14,37 +14,50 @@ class EvmbaselinediffdetailsController < BaseevmController
     @cfg_param[:basis_date] = basis_date_or_today
     @cfg_param[:baseline_id] = params[:baseline_id]
     # A baseline of this project only: not found when it is missing, unknown or of another project
-    baseline = Evmbaseline.find_by(id: params[:baseline_id], project_id: @project.id)
-    return render_404 if baseline.nil?
+    @baseline = Evmbaseline.find_by(id: params[:baseline_id], project_id: @project.id)
+    return render_404 if @baseline.nil?
 
-    assign_differences(baseline.evmbaselineIssues)
+    assign_differences(@baseline.evmbaselineIssues)
+    assign_list_values
   end
 
   private
 
-  # The attributes of an issue (and of a baseline issue) that the comparison reads.
-  PLAN_ATTRIBUTES = %i[start_date due_date estimated_hours].freeze
-  private_constant :PLAN_ATTRIBUTES
-
   # Compare the issues of the project (include descendants) with the issues of the baseline.
+  # An issue without a due date of its own is planned on the due date of its
+  # version, which is also what the baseline holds for it.
   #
   # @param [ActiveRecord::Relation<EvmbaselineIssue>] baselines issues of the baseline.
   def assign_differences(baselines)
     # plan of each issue now: issue id => dates and hours
-    actual_issue = evm_issues(@project).to_h { |issue| [issue.id, plan_of(issue)] }
+    actual_issue = actual_plans(baselines.map(&:issue_id))
     # plan of each issue in the baseline
-    @baseline_issue = baselines.to_h { |baseline| [baseline.issue_id, plan_of(baseline)] }
+    @baseline_issue = baselines.to_h { |baseline| [baseline.issue_id, EvmBaselinePlans.plan_of(baseline)] }
     # get issue data
-    @modify_issues = diff_modify_issues(actual_issue, @baseline_issue)
-    @new_issues = diff_new_issues(actual_issue, @baseline_issue)
-    @remove_issues = diff_remove_issues(actual_issue, @baseline_issue)
+    @modify_issues = diff_modify_issues(actual_issue, @baseline_issue).sort_by(&:id)
+    @new_issues = diff_new_issues(actual_issue, @baseline_issue).sort_by(&:id)
+    @remove_issues = diff_remove_issues(actual_issue, @baseline_issue).sort_by(&:id)
   end
 
-  # The plan of an issue: what the comparison reads of it.
+  # What the lists show of the issues: only the modified ones show "baseline -> now".
+  def assign_list_values
+    issues = @modify_issues + @new_issues + @remove_issues
+    plans = EvmBaselinePlans.shown(@modify_issues, @baseline_issue)
+    @list_values = EvmIssueListValues.new(issues, @cfg_param[:basis_date], baseline_plans: plans)
+  end
+
+  # The plan of each issue of the project now, on the due date of its version when it has none:
+  # the target issues, and the issues of the baseline without the dates of a plan now (they are
+  # modified, not removed, and are still counted in EV and AC).
   #
-  # @param [Issue, EvmbaselineIssue] record an issue, or the issue of a baseline
-  # @return [Hash] start_date, due_date and estimated_hours
-  def plan_of(record)
-    PLAN_ATTRIBUTES.index_with { |attribute| record.public_send(attribute) }
+  # @param [Array<Integer>] baseline_ids ids of the issues of the baseline
+  # @return [Hash{Integer => Hash}] issue id => plan
+  def actual_plans(baseline_ids)
+    issues = evm_issues(@project).to_a | planned_issues(@project, baseline_ids).to_a
+    version_dates = EvmVersionDueDates.of(issues)
+    issues.to_h do |issue|
+      due_date = issue.due_date || version_dates[issue.fixed_version_id]
+      [issue.id, EvmBaselinePlans.plan_of(issue).merge(due_date: due_date)]
+    end
   end
 end

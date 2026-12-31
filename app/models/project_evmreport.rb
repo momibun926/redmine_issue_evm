@@ -17,6 +17,17 @@ class ProjectEvmreport < ApplicationRecord
   validates :report_text,
             presence: true
 
+  # The unit of the EVM values: the one of the setting when the report was written
+  # (013_add_evm_unit_to_project_evmreports.rb).
+  validates :evm_unit,
+            inclusion: { in: Evmsetting::DISPLAY_UNITS }
+
+  # The EVM values of a report, in its unit (evm_unit). They are finite
+  # numbers: the range leaves out a number too large for a float ("1e999", which becomes Infinity).
+  EVM_VALUES = %i[evm_bac evm_pv evm_ev evm_ac evm_sv evm_cv].freeze
+
+  validates(*EVM_VALUES, numericality: { in: -Float::MAX..Float::MAX }, allow_nil: true)
+
   # for activity page.
   acts_as_event title: :activity_title,
                 description: :report_text,
@@ -37,9 +48,9 @@ class ProjectEvmreport < ApplicationRecord
   scope :list,
         ->(project_id) { where(project_id: project_id).order(status_date: :DESC).order(created_on: :DESC) }
 
-  # scope: the reports before a status date
+  # scope: the reports before a status date (none without a status date)
   scope :previous,
-        ->(status_date) { where(status_date: ...status_date) }
+        ->(status_date) { status_date ? where(status_date: ...status_date) : none }
 
   # scope: the reports of the projects the user may view them in
   scope :visible,
@@ -47,6 +58,33 @@ class ProjectEvmreport < ApplicationRecord
           joins(:project).where(Project.allowed_to_condition(args.shift || User.current,
                                                              :view_project_evmreports, *args))
         }
+
+  # Set the EVM values from hours, in the unit of the setting. A value that is not given, or that
+  # is not a finite number, stays empty.
+  #
+  # @param [Hash] hours bac, pv, ev, ac, sv and cv in hours (numbers, or strings as a request gives them)
+  # @param [Hash] cfg_param params (:display_unit "hour" or "day", :working_hours hours per day)
+  def assign_evm_hours(hours, cfg_param)
+    self.evm_unit = cfg_param[:display_unit]
+    hours_per_unit = evm_unit == "day" ? cfg_param[:working_hours] : 1
+    EVM_VALUES.each do |attribute|
+      value = Float(hours[attribute.to_s.delete_prefix("evm_")].to_s, exception: false)
+      self[attribute] = value.fdiv(hours_per_unit).round(1) if value&.finite?
+    end
+  end
+
+  # An EVM value of the report in a unit, to compare reports of different units.
+  #
+  # @param [Symbol] attribute one of EVM_VALUES
+  # @param [String] unit "hour" or "day"
+  # @param [Numeric] working_hours hours per day
+  # @return [Float, nil] value, nil when the report has none
+  def evm_value_in(attribute, unit, working_hours)
+    value = self[attribute]
+    return value if value.nil? || unit == evm_unit
+
+    unit == "day" ? value.fdiv(working_hours) : value * working_hours
+  end
 
   # Title on the activity page: edited when it was updated after it was created.
   #

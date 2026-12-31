@@ -10,6 +10,24 @@ What to check when you upgrade the plugin, the newest version first. Read every 
 2. Run steps (2) to (5) of "Installation" of the [README](../../README.md#installation) again: the gems, the migration, the assets and the restart. A step with nothing to do does no harm.
 3. Reload the page with Ctrl+F5 if the icons or the layout look wrong.
 
+## 7.0.7: a migration, the permission of the reports, and changes of the EVM values
+**If you upgrade from 7.0.6, check this.**
+
+### What to do
+1. **Run the migration** (`bundle exec rake redmine:plugins:migrate NAME=redmine_issue_evm RAILS_ENV=production`, see "Installation" of the [README](../../README.md#installation)). Migration 013 records the unit of the values of a project report.
+2. The stylesheet and the scripts changed: run `bin/rails assets:precompile RAILS_ENV=production` if you use it.
+3. Restart Redmine and clear the cache of your browser.
+4. **In Administration > Roles and permissions, give "Edit Project report" to the roles that write reports.** After the upgrade the roles can only view them.
+5. If the non-member or anonymous role has "Edit Baseline", "Edit Common Setting" and so on, save that role again (they stay until then).
+
+### Changes of the EVM values
+* **Projects with a baseline**: EV and AC count the issues of the baseline only, and EV uses the estimated time of the baseline. The four breakdowns use the baseline too. Issues of the baseline are counted even when their start date or due date has been emptied. The counts and lists of the delays and overruns have the issues of the baseline only. If your plan differs from the baseline, make a new baseline.
+* **A value that cannot be calculated is "-"** (null in the REST API) and is not judged: SPI when PV is 0, CPI when AC is 0, CR and so on, TEAC and TVAC when TPI is 0, and TCPI once AC has reached BAC. **Clients of the REST API must accept null.**
+* **Forecast finish date**: two errors are fixed, so the date can change in an overdue project whose done ratio was lowered, and in a project with work left and a completion ratio of 100.0%.
+* **Project reports**: a new report saves its values in the unit of the common setting ("Unit of the large values", hours by default). Earlier reports are treated as days.
+
+See [CHANGELOG.md](../../CHANGELOG.md) for the details.
+
 ## 7.0.6: update issues from the issue lists (no migration)
 **If you upgrade from 7.0.5, you only have to restart Redmine.**
 
@@ -21,7 +39,7 @@ What to check when you upgrade the plugin, the newest version first. Read every 
 
 * **Run the migration** (`bundle exec rake redmine:plugins:migrate NAME=redmine_issue_evm RAILS_ENV=production`, see "Installation" of the [README](../../README.md#installation)) and restart Redmine. The new migration (012) makes the index on the project of the common setting unique. **It stops without changing anything when a project has two or more settings**: keep one for each project and migrate again (the error message names the projects).
 * **The default caution thresholds changed**: SV and CV −8 h (was 0), SPI, CPI and CR 0.95 (was 1.0). A project that leaves the caution fields empty is judged differently. The thresholds of SV and CV must be zero or negative: **a setting with a positive value, or with a late threshold of SV or CV at −8 or above and an empty caution field, gets an error the next time it is saved.**
-* The cards of SV and CV show the delays and overruns that their totals can hide, and link to the lists of the issues ("Issues not started or not finished", and the new "Issues over estimate"). An issue due on the basis date and not finished, and a parent issue, are no longer in the list of incomplete issues.
+* The cards of SV and CV show the delays and overruns that their totals can hide, and link to the lists of the issues ("Issues not started or not finished", and the new "Issues over estimate"). An issue due on the status date and not finished, and a parent issue, are no longer in the list of incomplete issues.
 * **ES and TV are interpolated** (to 0.1 day), so TPI, TEAC and TVAC change, and the `es` and `tv` of the REST API are decimals. The forecast finish date counts working days when the holidays are left out.
 * See [CHANGELOG.md](../../CHANGELOG.md) for the details.
 
@@ -30,7 +48,7 @@ What to check when you upgrade the plugin, the newest version first. Read every 
 
 * A parent issue earns nothing of its own any more: the estimated hours of its descendants are earned by the descendants themselves, so counting them for the parent as well counted them twice. This happened in a project where the setting "Parent tasks attributes / % Done" is "independent of subtasks"; with the default, "derived from subtasks", it did not. **In such a project, the EV, SV, CV, SPI, CPI and CR change** (they were too high).
 * **A warning for the parent issues that hold estimated time** is new: a band on the main page with the count and the total hours, and a link to the list of the issues. A parent issue is a heading for its children, so it should not hold estimated time (see the [User Guide](quick-start.md)). The calculation is not changed: the hours of a parent are still counted in BAC and PV.
-* The charts: the vertical axis of the EVM chart has an upper limit when the daily EAC of the first days would stretch it (a note is shown below the chart), and the performance chart ends on the basis date.
+* The charts: the vertical axis of the EVM chart has an upper limit when the daily EAC of the first days would stretch it (a note is shown below the chart), and the performance chart ends on the status date.
 * The explanation of the terms is a dialog that **Explanation** at the top right of the main page opens. The option "View explanation of EVM value to sidebar" is gone.
 * The pages are faster with many issues (with 1000 issues the main page takes about a third of the time it took). Nothing changes in what they show.
 * No migration is needed.

@@ -62,11 +62,13 @@ class EvmreportsInputPageTest < Redmine::ControllerTest
 
   def test_the_report_has_its_fields_in_a_box_and_no_id_twice
     get :new, params: { project_id: @project.id, baseline_id: @baseline.id, status_date: "2026-01-08",
-                        working_hours: 8, bac: 60, pv: 32, ev: 20, ac: 16, sv: -12, cv: 4 }
+                        bac: 60, pv: 32, ev: 20, ac: 16, sv: -12, cv: 4 }
 
     assert_response :success
     assert_select "div.box.tabular p > label[for=project_name]"
-    assert_select "div.box.tabular input#project_evmreport_status_date[readonly]"
+    # the date is shown in the format of the reader, and sent as it is
+    assert_select "div.box.tabular input#status_date_shown[readonly][value=?]", "01/08/2026"
+    assert_select "input[type=hidden]#project_evmreport_status_date[value=?]", "2026-01-08"
     ids = css_select("#content [id]").pluck("id")
     assert_empty ids.tally.select { |_id, count| count > 1 }.keys, "ids that are there twice"
     assert_select "table.evm-report-values input.evm-value", 13
@@ -75,7 +77,7 @@ class EvmreportsInputPageTest < Redmine::ControllerTest
   # The date of the previous report is an input that is only shown (read only).
   def test_the_date_of_the_previous_report_is_shown_read_only
     get :new, params: { project_id: @project.id, baseline_id: @baseline.id, status_date: "2026-01-08",
-                        working_hours: 8, bac: 60, pv: 32, ev: 20, ac: 16, sv: -12, cv: 4 }
+                        bac: 60, pv: 32, ev: 20, ac: 16, sv: -12, cv: 4 }
 
     assert_select "input#previous_report_date[readonly]"
   end
@@ -110,8 +112,8 @@ class EvmbaselinesInputPageTest < Redmine::ControllerTest
   def test_the_edit_page_shows_the_values_of_the_baseline
     get :edit, params: { project_id: @project.id, id: @baseline.id }
 
-    assert_select "input#start_date[value=?]", "2026-01-05"
-    assert_select "input#due_date[value=?]", "2026-01-09"
+    assert_select "input#start_date[value=?]", "01/05/2026"
+    assert_select "input#due_date[value=?]", "01/09/2026"
     assert_select "input#evmbaseline_subject[required]:not([readonly])"
   end
 

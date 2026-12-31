@@ -42,6 +42,29 @@ class LocalesTest < ActiveSupport::TestCase
     end
   end
 
+  def test_the_count_of_the_issues_has_a_singular
+    assert_equal "1 issue", I18n.t(:label_risk_count, locale: :en, count: 1)
+    assert_equal "2 issues", I18n.t(:label_risk_count, locale: :en, count: 2)
+    assert_equal "1 件", I18n.t(:label_risk_count, locale: :ja, count: 1)
+    assert_equal "1 day to the due date", I18n.t(:label_days_to_due, locale: :en, count: 1)
+    assert_equal "1 issue, 8 h in total.", I18n.t(:text_parent_hours_alert, locale: :en, count: 1, hours: "8 h")
+  end
+
+  # cspell:ignore Problemas excluidos Questões excluídas
+  # The names of the page of the excluded issues say what it lists, not what to do
+  def test_the_page_of_the_excluded_issues_is_not_named_as_an_action
+    %i[label_nav_exclude subtitle_evm_exclude_issues].each do |key|
+      assert_equal "Problemas excluidos", I18n.t(key, locale: :es)
+      assert_equal "Questões excluídas", I18n.t(key, locale: :pt)
+    end
+  end
+
+  # The unit of the large values is also the one a new report is saved in
+  def test_the_explanation_of_the_unit_names_the_reports
+    assert_includes I18n.t(:text_display_unit, locale: :en), "project reports"
+    assert_includes I18n.t(:text_display_unit, locale: :ja), "プロジェクト報告"
+  end
+
   private
 
   def labels_of(language)

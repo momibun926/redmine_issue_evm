@@ -15,7 +15,7 @@ class EvmversionsController < EvmBreakdownController
   # (see EvmBreakdownController#selectable_options)
   # @return [ActiveRecord::Relation<Issue>] fixed_version_id and versions.name of the target issues
   def selectable_options
-    selectable_version_list(@project)
+    selectable_version_list(@project, @baseline&.id)
   end
 
   # Only the versions of the target issues of the project may be selected.
@@ -35,6 +35,6 @@ class EvmversionsController < EvmBreakdownController
     version = Version.find(id)
     condition = { fixed_version_id: id }
     description = "#{version.project.name} #{version.name}"
-    [evm_issues(@project, condition), evm_costs(@project, condition), description]
+    [*item_issues(condition), description]
   end
 end

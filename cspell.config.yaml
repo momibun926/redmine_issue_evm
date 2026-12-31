@@ -8,14 +8,18 @@ ignorePaths:
   - images
 words:
   - aevm
+  - afterprint
   - autofocus
   - autoloaded
   - autoloading
   - basedon
   - baseevm
+  - beforeprint
   - bordercolor
   - calcetc
   - chartjs
+  - colgroup
+  - contextmenu
   - cputime
   - cwday
   - cweek
@@ -48,9 +52,11 @@ words:
   - givable
   - gteq
   - hajime
+  - hascontextmenu
   - hotwired
   - hrefs
   - importmap
+  - incompletes
   - isready
   - issuelist
   - issuevm
@@ -59,6 +65,7 @@ words:
   - javascripts
   - jnls
   - jsmith
+  - judgements
   - labelledby
   - lastname
   - linecap
@@ -70,9 +77,12 @@ words:
   - noassign
   - nodata
   - nodate
+  - noevm
   - nums
   - onclick
   - pids
+  - popovertarget
+  - popovertargetaction
   - previus
   - rowspan
   - rubo

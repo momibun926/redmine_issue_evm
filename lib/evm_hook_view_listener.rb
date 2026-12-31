@@ -16,11 +16,15 @@ class EvmHookViewListener < Redmine::Hook::ViewListener
   # View hooks
   # view_projects_show_left
   #
-  # Display EVM on overview page, calculated with the latest baseline.
+  # Display EVM on overview page, calculated with the latest baseline. Only
+  # those who can view the EVM of the project (the permission view_evms, with
+  # the module of the project enabled) get the box.
   #
   # @param [Hash] context context of the hook (:project, :controller, ...)
-  # @return [String] HTML of the partial hooks/view_projects_show_left
+  # @return [String] HTML of the partial hooks/view_projects_show_left, empty without the permission
   def view_projects_show_left(context)
+    return "" unless User.current.allowed_to?(:view_evms, context[:project])
+
     evm_setting = Evmsetting.find_by(project_id: context[:project].id)
     locals = evm_setting.present? ? overview_locals(context[:project], evm_setting) : {}
     # render partial view

@@ -30,7 +30,7 @@
       <th>TCPI</th>
     </tr>
     <tr>
-      <td rowspan="2"><%=project_evm.basis_date%></td>
+      <td rowspan="2"><%= format_date(project_evm.basis_date) %></td>
       <td id="BAC_HOURS"><%=project_evm.bac%></td>
       <td><%=project_evm.complete_ev%> %</td>
       <td id="PV_HOURS"><%=project_evm.today_pv%></td>

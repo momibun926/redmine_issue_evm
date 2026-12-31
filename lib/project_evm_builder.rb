@@ -6,7 +6,7 @@
 # issues/costs, and build a CalculateEvm from them.
 #
 # Include it alongside IssueDataFetcher: #build_project_evm calls
-# #evm_issues / #evm_costs on self.
+# #evm_issues / #evm_costs / #planned_issues / #costs_of on self.
 module ProjectEvmBuilder
   # @param [Project] project project (descendants are included, same as
   #   evm_issues/evm_costs).
@@ -15,10 +15,22 @@ module ProjectEvmBuilder
   # @param [Enumerable<Issue>] issues target issues of EVM: give them when the
   #   caller has read them already (the main page uses them for the hidden risks too)
   # @param [Enumerable<EvmbaselineIssue>, nil] baselines issues of the selected baseline, likewise
+  # @param [Enumerable<Issue>, nil] planned issues of the baseline that EV and AC are of
+  #   (IssueDataFetcher#planned_issues), likewise; not used without a baseline
   # @return [CalculateEvmLogic::CalculateEvm] project-level EVM
   def build_project_evm(project, cfg_param, issues: evm_issues(project),
-                        baselines: BaselineDataFetcher.project_baseline(cfg_param[:baseline_id]))
-    actual_cost = evm_costs(project)
+                        baselines: BaselineDataFetcher.project_baseline(cfg_param[:baseline_id]),
+                        planned: nil)
+    # With a baseline, only its issues are counted: the plan, the EV and the AC are of the same work.
+    # A baseline without issues is not used (the issues now are the plan).
+    baselines = baselines.presence
+    if baselines
+      ids = baselines.map(&:issue_id)
+      cfg_param = cfg_param.merge(ev_issues: planned || planned_issues(project, ids))
+      actual_cost = costs_of(planned_issues(project, ids))
+    else
+      actual_cost = evm_costs(project)
+    end
     # Fully qualified, not bare CalculateEvm.new: Ruby resolves a bare
     # *constant* lexically (by where the code is textually written), unlike
     # a bare *method* call (resolved via the receiver's ancestor chain at

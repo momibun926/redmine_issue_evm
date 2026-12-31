@@ -1,4 +1,4 @@
-<div class="evm-page">
+<div class="<%= evm_page_class(@cfg_param) %>">
 <% evm_html_title(:indicator_baseline_variance) %>
 <%# From the difference, a baseline can be made (or the baselines looked at): "Back" there comes back
     here. The links are at the top right, as on the other sub pages. %>
@@ -7,20 +7,21 @@
   <div class="contextual evm-sub-actions"><%= safe_join(links, " ") %></div>
 <% end %>
 <section>
-  <h2><%= l(:title_evm_tab) %></h2>
+  <%= evm_title(@list_values.basis_date, baseline: @baseline.subject) %>
   <h3><%= l(:indicator_baseline_variance) %></h3>
+  <%= render partial: "/common/issue_list_notes", locals: { values: @list_values } %>
   <%= evm_issue_list_form do %>
     <section>
       <h4><%= l(:subtitle_evm_modify_issues) %></h4>
-      <%= render partial: "/common/issue_list", locals: { issues: @modify_issues, option_value: @baseline_issue } %>
+      <%= render partial: "/common/issue_list", locals: { issues: @modify_issues, values: @list_values } %>
     </section>
     <section>
       <h4><%= l(:subtitle_evm_new_issues) %></h4>
-      <%= render partial: "/common/issue_list", locals: { issues: @new_issues, option_value: {}} %>
+      <%= render partial: "/common/issue_list", locals: { issues: @new_issues, values: @list_values } %>
     </section>
     <section>
       <h4><%= l(:subtitle_evm_remove_issues) %></h4>
-      <%= render partial: "/common/issue_list", locals: { issues: @remove_issues, option_value: {} } %>
+      <%= render partial: "/common/issue_list", locals: { issues: @remove_issues, values: @list_values } %>
     </section>
   <% end %>
   <%= evm_back_link(evm_main_page_path(@project, @cfg_param)) %>

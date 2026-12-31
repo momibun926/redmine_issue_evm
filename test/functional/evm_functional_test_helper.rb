@@ -10,7 +10,7 @@ require File.expand_path("../test_helper", __dir__)
 # journals, ...) read through Redmine's models.
 module EvmFunctionalTestSupport
   PLUGIN_PERMISSIONS = %i[view_evms manage_evmbaselines view_evmbaselines
-                          manage_evmsettings view_project_evmreports].freeze
+                          manage_evmsettings view_project_evmreports manage_project_evmreports].freeze
 
   def self.included(base)
     base.fixtures :projects, :users, :email_addresses, :user_preferences, :roles, :members,
@@ -87,7 +87,7 @@ module EvmFunctionalTestSupport
   # [issue, start_date, due_date, estimated_hours].
   def create_baseline(subject, created_on, plans, project = @project)
     baseline = Evmbaseline.new(project_id: project.id, subject: subject, description: "#{subject} description",
-                               state: "current", author_id: 2, based_on: created_on.to_date,
+                               author_id: 2, based_on: created_on.to_date,
                                created_on: created_on, updated_on: created_on)
     plans.each do |issue, start_date, due_date, hours|
       baseline.evmbaselineIssues << EvmbaselineIssue.new(issue_id: issue.id, start_date: start_date,
@@ -163,9 +163,9 @@ module EvmReportTestSupport
                                updated_on: Time.utc(2026, 1, 9) }.merge(attributes))
   end
 
-  # Values of the main page's report link (hours); working_hours 8h per day
+  # Values of the main page's report link (hours)
   def new_report_params
-    { project_id: @project.id, baseline_id: @baseline.id, status_date: "2026-01-08", working_hours: 8,
+    { project_id: @project.id, baseline_id: @baseline.id, status_date: "2026-01-08",
       bac: 60, pv: 32, ev: 20, ac: 16, sv: -12, cv: 4 }
   end
 
@@ -173,5 +173,25 @@ module EvmReportTestSupport
   def report_params(status_date)
     { baseline_id: @baseline.id, status_date: status_date, report_text: "new text",
       evm_bac: 7.5, evm_pv: 4.0, evm_ev: 2.5, evm_ac: 2.0, evm_sv: -1.5, evm_cv: 0.5 }
+  end
+end
+
+# The paths of the tests of the lists that come back after a change (back_url). The test class
+# defines list_name, the controller of the list.
+module EvmListBackUrlTestSupport
+  private
+
+  def main_page
+    "/projects/#{@project.to_param}/evms?basis_date=2026-01-20"
+  end
+
+  # The list, as it is opened from the main page
+  def list_opened_from_main
+    "/projects/#{@project.to_param}/#{list_name}?back_url=#{CGI.escape(main_page)}"
+  end
+
+  # Where a change goes: the list, with the page that its "Back" goes to
+  def list_with_back_url(path)
+    "/projects/#{@project.id}/#{list_name}?back_url=#{CGI.escape(path)}"
   end
 end

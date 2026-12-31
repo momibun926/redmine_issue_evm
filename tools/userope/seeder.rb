@@ -47,7 +47,7 @@ module EvmUserope
       @today ||= @admin.today
       Mailer.with_deliveries(false) do
         ActiveRecord::Base.transaction do
-          EvmUserope.delete_project!
+          EvmUserope.delete_project!(identifier)
           build_all
         end
       end
@@ -55,6 +55,16 @@ module EvmUserope
     end
 
     private
+
+    # Identifier of the project this class makes.
+    def identifier
+      PROJECT_IDENTIFIER
+    end
+
+    # Name of the project this class makes.
+    def project_name
+      "EVM userope"
+    end
 
     # Everything, in the order it depends on.
     def build_all
@@ -109,7 +119,7 @@ module EvmUserope
     # The private project, with the trackers and the modules of the issues, the
     # time, the Gantt chart, the calendar and the plugin.
     def create_project
-      @project = Project.create!(name: "EVM userope", identifier: PROJECT_IDENTIFIER, is_public: false,
+      @project = Project.create!(name: project_name, identifier: identifier, is_public: false,
                                  enabled_module_names: %w[issue_tracking time_tracking gantt calendar Issuevm],
                                  tracker_ids: @trackers.map(&:id))
     end

@@ -20,7 +20,7 @@ class EvmparenthoursControllerTest < Redmine::ControllerTest
     assert_equal [parent.id], controller_ivar(:parent_issues).map(&:id)
     assert_equal({ count: 1, hours: 6.0 }, controller_ivar(:parent_hours))
     assert_select "table.list tr#issue-#{parent.id}"
-    assert_select "p strong", text: "1 issue(s), 6 h in total."
+    assert_select "p strong", text: "1 issue, 6 h in total."
     assert_equal Date.new(2026, 1, 8), controller_ivar(:cfg_param)[:basis_date]
   end
 

@@ -13,6 +13,8 @@ module IssueDataFetcher
     end
 
     # removed issues: issues of the baseline that are no longer target issues.
+    # They can have been moved to any project, so only those that the current
+    # user can see are returned.
     #
     # @param [Hash{Integer => Hash}] actual_issue issue id => plan (start date, due date, estimated hours) now.
     # @param [Hash{Integer => Hash}] baseline_issue issue id => plan in the baseline.
@@ -20,7 +22,7 @@ module IssueDataFetcher
     #   from Redmine is not included, since there is nothing left to show.
     def diff_remove_issues(actual_issue, baseline_issue)
       ids = baseline_issue.keys - actual_issue.keys
-      Issue.where(id: ids).index_by(&:id).values_at(*ids).compact
+      Issue.visible.where(id: ids).index_by(&:id).values_at(*ids).compact
     end
 
     # modified issues: issues in both whose plan differs from the baseline.

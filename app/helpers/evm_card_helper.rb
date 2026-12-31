@@ -7,8 +7,6 @@
 # The colors are CSS variables of .evm-page (assets/stylesheets/issue_evm.css),
 # and evm_page_class adds the color scheme of the setting.
 module EvmCardHelper
-  # The states of a judgement, the best first
-  JUDGEMENT_STATES = %i[good caution late].freeze
   # The words of a judgement by what the indicator is about: the schedule (SV,
   # SPI), the cost (CV, CPI) or both (CR), e.g. "behind" or "over budget".
   JUDGEMENT_WORDS = { sv: :schedule, spi: :schedule, cv: :cost, cpi: :cost, cr: :overall }.freeze
@@ -30,17 +28,19 @@ module EvmCardHelper
     "evm-page evm-scheme-#{scheme}"
   end
 
-  # The heading of a section of the main page, with its explanation in a
-  # tooltip of a "?" mark (shown on hover and on keyboard focus, read by
-  # screen readers through aria-label).
+  # The heading of a section of the main page, with its explanation: a "?"
+  # button opens it in a popover of the browser, which Esc, the close button
+  # and a click outside close (evm_explanation_dialog.js places it).
   #
+  # @param [Symbol] key name of the section (the id of the popover)
   # @param [String] title the heading
   # @param [String] explanation the explanation
   # @return [String] html
-  def evm_section_head(title, explanation)
-    help = tag.span("?", class: "evm-help", tabindex: 0, role: "img",
-                         "aria-label": explanation, data: { tip: explanation })
-    tag.div(tag.h3(title) + help, class: "evm-section-head")
+  def evm_section_head(key, title, explanation)
+    id = "evm-help-#{key}"
+    help = tag.button("?", type: "button", class: "evm-help", popovertarget: id,
+                           "aria-label": "#{title}: #{l(:label_help)}")
+    tag.div(tag.h3(title) + help, class: "evm-section-head") + evm_help_popover(id, title, explanation)
   end
 
   # Judgement of an indicator: late at or below limit_<indicator>, caution
@@ -69,14 +69,18 @@ module EvmCardHelper
   # @param [Hash] cfg_param params (limit_* and caution_*)
   # @param [Numeric] hours hours of the unit of the table (1, or the hours of a day)
   # @param [String, nil] id id of the cell
-  # @return [String] html <td class="evm-cell-late">value</td>
+  # @yieldparam [Numeric, nil] value the value in the unit of the table (block: to format it)
+  # @return [String] html <td class="evm-cell-late">value</td> ("-" when it cannot be calculated)
   def evm_judged_cell(indicator, evm, cfg_param, hours: 1, id: nil)
     state = evm_judgement(indicator, evm.public_send(:"today_#{indicator}"), cfg_param) if evm_planned?(evm)
-    tag.td(evm.public_send(:"today_#{indicator}", hours), class: state && "evm-cell-#{state}", id: id)
+    value = evm.public_send(:"today_#{indicator}", hours)
+    value = yield(value) if block_given?
+    tag.td(value || "-", class: state && "evm-cell-#{state}", id: id)
   end
 
   # Whether the values can be judged: something is planned by the basis date (PV is not 0).
-  # Before that, SPI, CPI and CR are 0.0 and SV and CV are 0, which tell nothing (not "late").
+  # Before that, there is no plan to be late against. (SPI, CPI and CR are not judged either when
+  # they cannot be calculated, see #evm_judgement.)
   #
   # @param [CalculateEvmLogic::CalculateEvm] evm EVM
   # @return [Boolean] true when PV is more than 0
@@ -166,6 +170,19 @@ module EvmCardHelper
   end
 
   private
+
+  # The explanation of a section: its title, a close button and the text.
+  #
+  # @param [String] id id of the popover
+  # @param [String] title the heading
+  # @param [String] explanation the explanation
+  # @return [String] html
+  def evm_help_popover(id, title, explanation)
+    close = tag.button("\u00d7", type: "button", class: "evm-help-close", popovertarget: id,
+                                 popovertargetaction: "hide", "aria-label": l(:label_close))
+    head = tag.div(tag.strong(title) + close, class: "evm-help-pop-head")
+    tag.div(head + tag.p(explanation), class: "evm-help-pop", id: id, popover: "auto")
+  end
 
   # A badge: the symbol and the text.
   #

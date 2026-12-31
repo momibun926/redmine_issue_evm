@@ -1,6 +1,6 @@
 module ChartDataMaker
   # Range of the dates on the chart: the label of a date, the start and end dates and the last dates with a value.
-  # Extended into ChartDataMaker (and included, for the case the module is mixed in).
+  # Extended into ChartDataMaker.
   module ChartRange
     # Label of a date on the chart axis: "YYYY-MM-DD". The browser formats
     # it, without a time zone (see assets/javascripts/evm_chart_controller.js).

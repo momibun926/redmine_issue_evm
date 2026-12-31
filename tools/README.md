@@ -46,6 +46,7 @@ baselines).
 
 ```
 bundle exec rake redmine_issue_evm:userope:create RAILS_ENV=development
+bundle exec rake redmine_issue_evm:userope:create_full RAILS_ENV=development
 bundle exec rake redmine_issue_evm:userope:cleanup RAILS_ENV=development
 ```
 
@@ -60,7 +61,21 @@ bundle exec rake redmine_issue_evm:userope:cleanup RAILS_ENV=development
 * The issues that start in the first six days are closed on their due date, with 16 hours spent
   on that day. No done ratio is set. The EVM setting is made (the holidays are not left out); a
   baseline is not.
-* `cleanup` deletes the project, the three users and the added trackers.
+* `create_full` makes another project, `evm-userope-full`, anew: the same data, with every case
+  to check in it. The added issues have subjects that say what they are for.
+  * An issue without a start date, 8 hours of its own on `Parent 1`, issues over their estimate
+    (one closed, one open) and overdue issues (one in progress, one not started).
+  * Every other open issue that has started is in progress, with a done ratio (25, 50 or 75 %)
+    and the hours of it.
+  * A baseline, and changes after it: one issue with another due date and estimate, one without
+    its start date and one added.
+  * One version and one subject too long for the lists.
+  * Users `evm-userope-user-tab` (the EVM tab only), `-view` (also sees the baselines and the
+    reports) and `-noevm` (member without EVM permissions), with the roles `Userope role ...`,
+    and `-outsider` (not a member). Their password is printed (`PASSWORD=...` sets it).
+  * A user or a role of these names that is already there is used again: **its password and its
+    permissions are overwritten**. Run it on a development database only.
+* `cleanup` deletes both projects, their users and the added trackers and roles.
 
 ## screenshots — the pictures of `images/`
 

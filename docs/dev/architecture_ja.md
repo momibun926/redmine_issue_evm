@@ -43,7 +43,7 @@ flowchart LR
 | 何を | どうやって |
 | --- | --- |
 | プロジェクトのモジュール `Issuevm` | `project_module :Issuevm`。モジュールを有効にしたプロジェクトでだけ、画面が使えます。 |
-| 権限 | `view_evms`（EVMの画面。メンバーのみ）、`manage_evmbaselines`、`view_evmbaselines`、`manage_evmsettings`、`view_project_evmreports` |
+| 権限 | `view_evms`（EVMの画面。メンバーのみ）、`manage_evmbaselines`、`view_evmbaselines`、`manage_evmsettings`、`view_project_evmreports`、`manage_project_evmreports`。`view_` で始まる3つは `read: true`（終了したプロジェクトでも使える） |
 | プロジェクトメニュー | EVMタブ（`menu :project_menu, :issuevm`）。`EvmsController#index` へ。 |
 | 活動と検索 | ベースラインと報告を `Redmine::Activity.register`・`Redmine::Search.available_search_types` に登録（モデルの `acts_as_event`・`acts_as_activity_provider`・`acts_as_searchable`）。 |
 | プロジェクトの削除 | `Project.include EvmProjectPatch`。プロジェクトと一緒に、プラグインのレコードを消します。 |
@@ -116,13 +116,18 @@ flowchart TD
 | `EvmSettingParamBuilder` | `lib/evm_setting_param_builder.rb` | `Evmsetting` → 計算と表示のオプション（`cfg_param`）。 |
 | `EvmBaselineVariance` | `lib/evm_baseline_variance.rb` | BAC・期日・スケジュールが、ベースラインからどれだけ動いたか。 |
 | `EvmHiddenRisks` | `lib/evm_hidden_risks.rb` | SV・CV の合計に隠れる、チケットごとの遅れと超過。 |
+| `EvmHiddenRisks::IssuePlans`、`StatusHistory` | `lib/evm_hidden_risks/` | 判定に使う計画（ベースラインか今のチケット）と、基準日でのステータス（履歴から）。 |
+| `EvmBaselinePlans` | `lib/evm_baseline_plans.rb` | 一覧の画面が比べる、チケットごとのベースラインの計画。 |
+| `EvmVersionDueDates` | `lib/evm_version_due_dates.rb` | 期日が空のチケットが使う、対象バージョンの期日（1回のクエリ）。 |
+| `EvmSpentHours` | `lib/evm_spent_hours.rb` | 基準日までの、チケットごとの作業時間（1回のクエリ）。 |
+| `EvmIssueListValues` | `lib/evm_issue_list_values.rb` | チケットの一覧に出す、チケットごとの EV・AC とベースラインの計画。 |
 
 ### 4.3 知っておきたい決まり
 
 * **対象のチケット**: プロジェクトとそのサブプロジェクトのチケットのうち、開始日があり、期日か「期日のあるバージョン」があるもの（`IssueDataFetcher#evm_target_condition`）。それ以外は「除外されているチケット」の画面に出ます。
 * **時間と日数**: 値はすべて時間で計算します。引数 `hours` を持つメソッドはその値で割るので、1日の基準時間（`working_hours`）を渡すと日数になります。
-* **ベースライン**: ベースラインを使うとき、PV と BAC はベースラインのチケット（`evmbaseline_issues`）から、EV と AC はいつも今のチケットと作業時間から計算します。ベースラインがあるプロジェクトは、画面では必ずどれか（選んだもの、なければ最新）を使います。REST API では「使わない」も選べます。
-* **親チケット**: 親自身の予定工数は、ほかのチケットと同じく BAC と PV に入りますが、親自身は EV を計上しません（子孫が計上するため。7.0.4 から）。予定工数は末端のチケットに入れる前提で、親に入っているとメイン画面が警告します。
+* **ベースライン**: ベースラインを使うとき、PV と BAC はベースラインのチケット（`evmbaseline_issues`）から計算します。EV と AC は、ベースラインにあるチケットのうち、今もプロジェクト（と子プロジェクト）にあるものを、今の開始日・期日がなくても数え、EV はベースラインの予定工数を使います。ベースラインがあるプロジェクトは、画面では必ずどれか（選んだもの、なければ最新）を使います。REST API では「使わない」も選べます。
+* **親チケット**: 親自身の予定工数は、ほかのチケットと同じく BAC と PV に入りますが、子孫の予定工数は、親の EV には入りません（子孫が計上するため。7.0.4 から）。親自身の予定工数は、親自身の進捗率で EV になります（進捗率を子から算出する設定では、親の進捗率の履歴がないので、終了するまで EV になりません）。予定工数は末端のチケットに入れる前提で、親に入っているとメイン画面が警告します。
 * **基準日**: すべて基準日（既定は今日。画面で指定もできる）で判定します。日付はユーザーのタイムゾーンで数えます。
 
 ## 5. 画面とコントローラ
@@ -136,7 +141,7 @@ flowchart TD
 | `EvmparenthoursController` | 予定工数が入っている親チケット | `view_evms` |
 | `EvmbaselinediffdetailsController` | ベースラインとの差異 | `view_evms` |
 | `EvmbaselinesController` | ベースライン（一覧・新規・表示・編集） | `view_evmbaselines`、`manage_evmbaselines` |
-| `EvmreportsController` | プロジェクト報告 | `view_project_evmreports` |
+| `EvmreportsController` | プロジェクト報告 | `view_project_evmreports`、`manage_project_evmreports` |
 | `EvmsettingsController` | プロジェクトの共通設定 | `manage_evmsettings` |
 
 `BaseevmController` が、すべての画面のためにプロジェクトを探し、共通設定（`@evm_setting`、`@cfg_param`）を読みます。画面どうしは `back_url` を受け渡し、「戻る」で開いた元の画面に戻れるようにしています（`EvmBackUrl`）。
@@ -162,7 +167,7 @@ erDiagram
 
 ### evmsettings: プロジェクトの共通設定
 
-プロジェクトに1件です（`Evmsetting.find_by(project_id:)` で読みます。データベースでは保証していません）。EVMの画面に必要で、ないとメイン画面は設定画面へ移ります。
+プロジェクトに1件です（`Evmsetting.find_by(project_id:)` で読みます。モデルの検証と `project_id` の一意の索引で保証しています。索引はマイグレーション 012）。EVMの画面に必要で、ないとメイン画面は設定画面へ移ります。
 
 | 列 | 意味 |
 | --- | --- |
@@ -185,7 +190,7 @@ erDiagram
 | `project_id` | プロジェクト |
 | `subject`、`description` | 名前と説明 |
 | `based_on` | 計画を保存した基準の日 |
-| `state` | 現在のベースラインか、古いベースラインか。**保存したユーザーの言語の文字列で入ります**（ロケールのキー `label_current_baseline`・`label_old_baseline` から） |
+| `state` | 使っていません（以前は「現在」か「古い」かを、保存したユーザーの言語の文字列で入れていました）。いちばん新しいベースライン（`created_on`）が現在のもので、一覧は表示のときに決めます |
 | `author_id`、`created_on`、`updated_on` | 作った人と日時 |
 | `update_id` | 使っていません |
 
@@ -207,7 +212,8 @@ erDiagram
 | `project_id`、`status_date` | プロジェクトと、報告の対象日 |
 | `report_text` | 報告の本文 |
 | `baseline_id` | 値の計算に使ったベースライン |
-| `evm_bac`、`evm_pv`、`evm_ev`、`evm_ac`、`evm_sv`、`evm_cv` | `status_date` での値。報告と一緒に保存します |
+| `evm_bac`、`evm_pv`、`evm_ev`、`evm_ac`、`evm_sv`、`evm_cv` | `status_date` での値。報告と一緒に、`evm_unit` の単位で保存します |
+| `evm_unit` | `hour` か `day`。報告を作成したときの共通設定の `display_unit`。7.0.6 以前の報告は日 |
 | `author_id`、`create_user_id`、`update_user_id`、`created_on`、`updated_on` | 書いた人と、最後に変えた人（`author_id` と `create_user_id` には同じユーザーが入ります） |
 
 ### レコードを削除したとき

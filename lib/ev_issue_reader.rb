@@ -40,9 +40,8 @@ module EvIssueReader
   # by CalculateEv#calculate_earned_value (see #ev_journals_by_issue).
   #
   # @param [Issue] issue target issue
-  # @param [Date] _basis_date basis date (the journals are read until then already)
-  # @return [Array<DoneRatio>] done ratio changes, oldest first
-  def journals_of(issue, _basis_date)
+  # @return [Array<DoneRatio>] done ratio changes until the basis date, oldest first
+  def journals_of(issue)
     @journals_by_issue.fetch(issue.id, [])
   end
 

@@ -63,6 +63,10 @@ class Evmsetting < ApplicationRecord
             numericality: { greater_than: 0, less_than_or_equal_to: 1.0 },
             allow_nil: true
 
+  # The holidays gem raises an error for a region it does not know
+  validates :region,
+            inclusion: { in: ->(_setting) { Holidays.available_regions.map(&:to_s) } }
+
   validates :color_scheme,
             inclusion: { in: COLOR_SCHEMES },
             allow_blank: true

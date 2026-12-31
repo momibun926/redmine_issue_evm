@@ -42,9 +42,17 @@ class EvmsPageTextsTest < Redmine::ControllerTest
     assert_select "dl.evm-explanation", 4
     assert_select "dl.evm-explanation-basis dt", text: "BAC"
     assert_select "dl.evm-explanation-forecast dd", text: I18n.t(:explanation_eac)
+    assert_select "dl.evm-explanation-forecast dt", text: "TCPI"
     assert_select "[class*=evm-explanation] li", 0
-    assert_select "B.used-baseline, b.used-baseline", 0
-    assert_select "strong.used-baseline"
+  end
+
+  # Every abbreviation in the header of the tables of the EVM and ES tabs has its explanation, and no other term
+  def test_the_explanation_has_the_terms_of_the_tables
+    get :index, params: { project_id: @project.id, basis_date: "2026-01-08" }
+
+    terms = css_select("dl.evm-explanation dt").map(&:text)
+    headers = css_select(".evm-indicator-table tr:nth-child(2) th").map(&:text)
+    assert_equal headers.sort, terms.sort
   end
 end
 

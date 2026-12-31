@@ -13,20 +13,21 @@ The "EVM" tab of the project menu
 └─ Main page (without a common setting yet, you go to New common setting)
    ├─ Top right
    │  ├─ Explanation (dialog)
-   │  ├─ Project report ─────────────── New Report
+   │  ├─ Project report ─────────────── New report
    │  ├─ Report list ───────────────── Show / edit / delete a report
    │  └─ Common setting ────────────── Edit the common setting
    ├─ Plan overview
    │  ├─ Parent issues hold estimated time (band) ─ Parent issues with estimated time
+   │  ├─ Baseline variance (inside the card)
+   │  │  ├─ An item marked "Changed" ───────────── Baseline variance details
+   │  │  └─ New baseline
    │  └─ Review the plan
-   │     ├─ Exclude issues
-   │     ├─ Check the variance from the baseline ─ Baseline variance details
-   │     ├─ New Baseline
+   │     ├─ Excluded issues
    │     └─ Baseline history ─────────── Show / edit / delete a baseline
    └─ Status against the plan
-      └─ Find the causes of delays (the six pages switch between each other at the top right)
-         ├─ Issues not started or not finished (also from the rows of the SV card)
-         ├─ Issues over estimate (also from the rows of the CV card)
+      ├─ Issues not started or not finished (the rows of the SV card)
+      ├─ Issues over estimate (the rows of the CV card)
+      └─ Find the causes of delays (with the two above, six pages that switch between each other at the top right)
          ├─ Versions
          ├─ Assignees
          ├─ Parent issues
@@ -34,7 +35,7 @@ The "EVM" tab of the project menu
 
 Other ways in
 ├─ The "EVM" box of the project overview page ─ Main page
-└─ Activity and search ─ Baseline detail, Show Report
+└─ Activity and search ─ Baseline detail, Show report
 ```
 
 ## 2. Navigation diagram
@@ -60,16 +61,16 @@ flowchart TD
   subgraph PLAN["Review the plan"]
     direction TB
     PH["Parent issues with estimated time"]
-    EXC["Exclude issues"]
+    EXC["Excluded issues"]
     DIFF["Baseline variance details"]
-    baseline_new["New Baseline"]
+    baseline_new["New baseline"]
     baseline_list["Baseline history"]
     DIFF --> baseline_new
     DIFF --> baseline_list
     baseline_list --> baseline_new
     baseline_new -. "save" .-> baseline_list
   end
-  baseline_list --> baseline_show["Baseline detail / Edit Baseline"]
+  baseline_list --> baseline_show["Baseline detail / Edit baseline"]
   baseline_show -. "save" .-> baseline_list
 
   subgraph CAUSE["Find the causes of delays (switch at the top right)"]
@@ -84,11 +85,11 @@ flowchart TD
 
   subgraph REPORT["Project report"]
     direction TB
-    report_new["New Report"]
+    report_new["New report"]
     report_list["Report list"]
     report_new -. "save" .-> report_list
   end
-  report_list --> report_show["Show Report / Edit Report"]
+  report_list --> report_show["Show report / Edit report"]
   report_show -. "save" .-> report_list
 ```
 
@@ -106,17 +107,17 @@ In the URLs, `/projects/:id` is the identifier of the project.
 | Assignees | `/projects/:id/evmassignees` | View EVM | Find the causes of delays |
 | Parent issues | `/projects/:id/evmparentissues` | View EVM | Find the causes of delays |
 | Trackers | `/projects/:id/evmtrackers` | View EVM | Find the causes of delays |
-| Issues not started or not finished | `/projects/:id/evmincompletes` | View EVM | Find the causes of delays, the rows of the SV card |
-| Issues over estimate | `/projects/:id/evmoverruns` | View EVM | Find the causes of delays, the rows of the CV card |
-| Exclude issues | `/projects/:id/evmexcludes` | View EVM | Review the plan |
+| Issues not started or not finished | `/projects/:id/evmincompletes` | View EVM | The rows of the SV card |
+| Issues over estimate | `/projects/:id/evmoverruns` | View EVM | The rows of the CV card |
+| Excluded issues | `/projects/:id/evmexcludes` | View EVM | Review the plan |
 | Parent issues with estimated time | `/projects/:id/evmparenthours` | View EVM | The warning band of the plan overview (only when there are such issues) |
-| Baseline variance details | `/projects/:id/evmbaselinediffdetails` | View EVM | Review the plan (only with a baseline) |
+| Baseline variance details | `/projects/:id/evmbaselinediffdetails` | View EVM | The card Baseline variance (only with a baseline) |
 | Baseline history | `/projects/:id/evmbaselines` | View Baseline | Review the plan, Baseline variance details |
-| New Baseline | `/projects/:id/evmbaselines/new` | Edit Baseline | Review the plan, Baseline variance details, Baseline history |
-| Baseline detail / Edit Baseline | `/projects/:id/evmbaselines/:id`, `.../:id/edit` | View Baseline (editing: Edit Baseline) | Baseline history, activity, search |
+| New baseline | `/projects/:id/evmbaselines/new` | Edit Baseline | The card Baseline variance, Baseline variance details, Baseline history |
+| Baseline detail / Edit baseline | `/projects/:id/evmbaselines/:id`, `.../:id/edit` | View Baseline (editing: Edit Baseline) | Baseline history, activity, search |
 | Report list | `/projects/:id/evmreports` | View Project report | Top right of the main page |
-| New Report | `/projects/:id/evmreports/new` | View Project report | **Project report** at the top right of the main page |
-| Show Report / Edit Report | `/projects/:id/evmreports/:id`, `.../:id/edit` | View Project report | Report list, activity, search |
+| New report | `/projects/:id/evmreports/new` | Edit Project report | **Project report** at the top right of the main page |
+| Show report / Edit report | `/projects/:id/evmreports/:id`, `.../:id/edit` | View Project report / Edit Project report | Report list, activity, search |
 | Common setting | `/projects/:id/evmsettings/new`, `.../:id/edit` | Edit Common Setting | Top right of the main page; from the EVM tab when there is none yet |
 
 Baselines and reports are deleted with **Delete** on Baseline history and Report list, after a

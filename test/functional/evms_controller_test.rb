@@ -54,7 +54,7 @@ class EvmsControllerTest < Redmine::ControllerTest
     get :index, params: { project_id: @project.id, basis_date: "2026-01-08" }
 
     assert_equal({ status_date: Date.new(2026, 1, 8), baseline_id: nil, bac: 60.0, pv: 32.0, ev: 20.0,
-                   ac: 16.0, sv: -12.0, cv: 4.0, working_hours: 8.0 },
+                   ac: 16.0, sv: -12.0, cv: 4.0 },
                  controller_ivar(:report_param))
   end
 
@@ -93,9 +93,8 @@ class EvmsControllerTest < Redmine::ControllerTest
     assert_equal 2, metrics[:target_issue_ids]
     assert_equal Date.new(2026, 1, 5), metrics[:plan_start_date]
     assert_equal Date.new(2026, 1, 16), metrics[:plan_due_date]
-    assert_equal({ "Release 1" => 1 }, controller_ivar(:count_version_list))
-    assert_equal({ "Bug" => 1, "Feature request" => 1 }, controller_ivar(:count_tracker_list))
-    assert_equal [2], controller_ivar(:count_assignee_list).keys.map(&:id)
+    assert_equal({ evmversions: 1, evmassignees: 1, evmparentissues: 0, evmtrackers: 2 },
+                 controller_ivar(:breakdown_counts))
     assert_equal({}, controller_ivar(:baseline_variance_amounts))
   end
 
@@ -104,8 +103,8 @@ class EvmsControllerTest < Redmine::ControllerTest
 
     get :index, params: { project_id: @project.id, basis_date: "2026-01-20" }
 
-    assert_select ".evm-section-status .evm-links a[href^=?][href*=?]", "/projects/#{@project.to_param}/evmincompletes",
-                  "basis_date=2026-01-20", 1
+    assert_select ".evm-section-status .evm-risk a[href^=?][href*=?]", "/projects/#{@project.to_param}/evmincompletes",
+                  "basis_date=2026-01-20", 2
   end
 
   def test_the_chart_data_covers_the_plan_from_start_to_the_day_after_the_end
@@ -139,7 +138,8 @@ class EvmsControllerTest < Redmine::ControllerTest
     end
 
     assert_equal 120.0, controller_ivar(:chart_y_max)
-    assert_select "p.evm-chart-note", text: I18n.t(:text_chart_eac_daily_capped), count: 1
+    # The daily EAC is hidden at first, and the note with it
+    assert_select "p.evm-chart-note[hidden]", text: I18n.t(:text_chart_eac_daily_capped), count: 1
     template = css_select("div[data-evm-chart-kind-value=project] template").first
     assert_equal 120.0, JSON.parse(template.content.to_s)["yMax"]
   end

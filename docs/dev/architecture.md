@@ -49,7 +49,7 @@ Everything is registered in `init.rb`.
 | What | How |
 | --- | --- |
 | Project module `Issuevm` | `project_module :Issuevm`. The pages work only in projects where the module is on. |
-| Permissions | `view_evms` (the EVM pages; members only), `manage_evmbaselines`, `view_evmbaselines`, `manage_evmsettings`, `view_project_evmreports`. |
+| Permissions | `view_evms` (the EVM pages; members only), `manage_evmbaselines`, `view_evmbaselines`, `manage_evmsettings`, `view_project_evmreports`, `manage_project_evmreports`. The three `view_` ones are `read: true` (they work in closed projects too). |
 | Project menu | The EVM tab (`menu :project_menu, :issuevm`), to `EvmsController#index`. |
 | Activity and search | `Redmine::Activity.register` and `Redmine::Search.available_search_types` for baselines and reports (`acts_as_event`, `acts_as_activity_provider`, `acts_as_searchable` in the models). |
 | Project deletion | `Project.include EvmProjectPatch`: deletes the plugin's records with the project. |
@@ -104,7 +104,8 @@ flowchart TD
   (`EvmsController`) and the overview box (`EvmHookViewListener`) both use it, so they show the same
   numbers.
 * The breakdown pages (`EvmBreakdownController` and its four subclasses) build one `CalculateEvm`
-  per version, assignee, parent issue or tracker, from the issues of that item.
+  per version, assignee, parent issue or tracker, from the issues of that item and, with a baseline,
+  the plan of those issues in the baseline (an empty list when the baseline plans none of them).
 
 ### 4.2 The classes
 
@@ -127,6 +128,11 @@ flowchart TD
 | `EvmSettingParamBuilder` | `lib/evm_setting_param_builder.rb` | `Evmsetting` → options of the calculation and of the display (`cfg_param`). |
 | `EvmBaselineVariance` | `lib/evm_baseline_variance.rb` | How much BAC, the due date and the schedule moved from the baseline. |
 | `EvmHiddenRisks` | `lib/evm_hidden_risks.rb` | Delays and overruns of single issues that the totals of SV and CV can hide. |
+| `EvmHiddenRisks::IssuePlans`, `StatusHistory` | `lib/evm_hidden_risks/` | The plan they are judged with (the baseline or the issues now), and the status at the basis date (from the history). |
+| `EvmBaselinePlans` | `lib/evm_baseline_plans.rb` | The baseline plan of each issue, which the pages with a list compare with. |
+| `EvmVersionDueDates` | `lib/evm_version_due_dates.rb` | The due date of the target version, for the issues without a due date (one query). |
+| `EvmSpentHours` | `lib/evm_spent_hours.rb` | The spent time of each issue until the basis date (one query). |
+| `EvmIssueListValues` | `lib/evm_issue_list_values.rb` | EV, AC and baseline plan of each issue, for the issue lists. |
 
 ### 4.3 Rules worth knowing
 
@@ -136,10 +142,14 @@ flowchart TD
 * **Hours and days**: every value is calculated in hours. Methods with a `hours` argument divide by
   it, so passing the basis hours of a day (`working_hours`) gives days.
 * **Baseline**: when a baseline is used, the PV and BAC come from the baseline issues
-  (`evmbaseline_issues`); EV and AC always come from the current issues and spent time. A project
+  (`evmbaseline_issues`). EV and AC count the issues of the baseline that are still in the
+  project (or its subprojects), with or without a start date and a due date now, and EV uses the
+  estimated time of the baseline. A project
   that has baselines always uses one (the selected one, or the latest).
-* **Parent issues**: a parent's own estimated time is counted in BAC and PV like any issue, but a
-  parent earns no EV of its own (its descendants do; since 7.0.4). Estimated time should be on the
+* **Parent issues**: a parent's own estimated time is counted in BAC and PV like any issue, but the
+  estimated time of its descendants is not in its EV (they earn it; since 7.0.4). Its own estimated
+  time is earned by its own done ratio (when the setting calculates the done ratio from the
+  subtasks, the parent has no history of it, so it earns nothing until it is closed). Estimated time should be on the
   leaf issues; the main page warns about parents that hold it.
 * **Basis date**: everything is judged on the basis date (today by default, or the date given on the
   page), in the time zone of the user.
@@ -155,7 +165,7 @@ flowchart TD
 | `EvmparenthoursController` | Parent issues that hold estimated time | `view_evms` |
 | `EvmbaselinediffdetailsController` | Differences from the baseline | `view_evms` |
 | `EvmbaselinesController` | Baselines (list, new, show, edit) | `view_evmbaselines`, `manage_evmbaselines` |
-| `EvmreportsController` | Project reports | `view_project_evmreports` |
+| `EvmreportsController` | Project reports | `view_project_evmreports`, `manage_project_evmreports` |
 | `EvmsettingsController` | Common setting of the project | `manage_evmsettings` |
 
 `BaseevmController` finds the project and reads the common setting (`@evm_setting`, `@cfg_param`)
@@ -184,8 +194,8 @@ A solid line is a relation declared in the models; a dotted line is an id the ta
 
 ### evmsettings: the common setting of a project
 
-One record per project (read with `Evmsetting.find_by(project_id:)`; the database does not enforce
-it). The EVM pages need it: without it, the main page goes to the setting page.
+One record per project (read with `Evmsetting.find_by(project_id:)`; a validation of the model and
+the unique index on `project_id` of migration 012 keep it so). The EVM pages need it: without it, the main page goes to the setting page.
 
 | Column | Meaning |
 | --- | --- |
@@ -208,7 +218,7 @@ it). The EVM pages need it: without it, the main page goes to the setting page.
 | `project_id` | The project. |
 | `subject`, `description` | Name and description. |
 | `based_on` | The date the plan was saved for. |
-| `state` | Whether it is the current or an old baseline. **The text is stored in the language of the user who saved it** (from the locale keys `label_current_baseline` / `label_old_baseline`). |
+| `state` | Not used (it used to say whether the baseline was the current or an old one, in the language of the user who saved it). The newest baseline (`created_on`) is the current one; the list decides it when it is shown. |
 | `author_id`, `created_on`, `updated_on` | Who made it, and when. |
 | `update_id` | Not used. |
 
@@ -231,7 +241,8 @@ calculated from these rows.
 | `project_id`, `status_date` | The project and the date the report is about. |
 | `report_text` | The text of the report. |
 | `baseline_id` | The baseline used for the values. |
-| `evm_bac`, `evm_pv`, `evm_ev`, `evm_ac`, `evm_sv`, `evm_cv` | The values on `status_date`, saved with the report. |
+| `evm_bac`, `evm_pv`, `evm_ev`, `evm_ac`, `evm_sv`, `evm_cv` | The values on `status_date`, saved with the report, in the unit of `evm_unit`. |
+| `evm_unit` | `hour` or `day`: the `display_unit` of the setting when the report was created. The reports of 7.0.6 or earlier are in days. |
 | `author_id`, `create_user_id`, `update_user_id`, `created_on`, `updated_on` | Who wrote and who last changed it (`author_id` and `create_user_id` hold the same user). |
 
 ### When a record is deleted

@@ -6,6 +6,8 @@ class EvmCardHelperTest < ActionView::TestCase
   include Redmine::I18n
   include EvmCardHelper
 
+  STATES = %i[good caution late].freeze
+
   # The defaults of the common setting (see Evmsetting).
   CFG_PARAM = { limit_sv: -16.0, limit_cv: -16.0, limit_spi: 0.9, limit_cpi: 0.9, limit_cr: 0.9,
                 caution_sv: 0.0, caution_cv: 0.0, caution_spi: 1.0, caution_cpi: 1.0, caution_cr: 1.0 }.freeze
@@ -58,7 +60,7 @@ class EvmCardHelperTest < ActionView::TestCase
   # ---- badges -------------------------------------------------------------
 
   def test_a_badge_has_the_class_the_symbol_and_the_text_of_the_state
-    EvmCardHelper::JUDGEMENT_STATES.each do |state|
+    STATES.each do |state|
       html = Nokogiri::HTML.fragment(evm_judgement_badge(:spi, state))
       badge = html.at("span.evm-badge.evm-badge-#{state}")
       assert badge, state
@@ -69,7 +71,7 @@ class EvmCardHelperTest < ActionView::TestCase
   end
 
   def test_the_states_have_different_symbols
-    paths = EvmCardHelper::JUDGEMENT_STATES.map { |state| EvmCardHelper::BADGE_SYMBOLS.fetch(state) }
+    paths = STATES.map { |state| EvmCardHelper::BADGE_SYMBOLS.fetch(state) }
 
     assert_equal paths.uniq.size, paths.size
   end
@@ -164,6 +166,6 @@ class EvmCardHelperTest < ActionView::TestCase
   private
 
   def judgement_texts(indicator)
-    EvmCardHelper::JUDGEMENT_STATES.map { |state| evm_judgement_text(indicator, state) }
+    STATES.map { |state| evm_judgement_text(indicator, state) }
   end
 end

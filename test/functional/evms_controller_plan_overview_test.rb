@@ -54,7 +54,40 @@ class EvmsControllerPlanOverviewTest < Redmine::ControllerTest
     assert_select ".evm-card-period" do
       assert_select ".evm-card-value", text: /#{Regexp.escape(format_date(Date.new(2026, 1, 5)))}/
       assert_select ".evm-card-sub", text: /#{Regexp.escape(I18n.t(:label_target_issues, target: 2, total: 2))}/
+      # no state of the project ("Work in progress" and so on)
+      assert_select ".evm-card-sub", 1
     end
+  end
+
+  # On the right of the title of the page, also while the options are closed
+  def test_the_basis_date_and_the_baseline_are_beside_the_title
+    create_evm_setting
+    create_latest_baseline
+
+    get :index, params: { project_id: @project.id, basis_date: "2026-01-08" }
+
+    date = format_date(Date.new(2026, 1, 8))
+    assert_equal ["#{I18n.t(:label_basis_date)}: #{date}", "#{I18n.t(:label_basis_baseline)}: latest"],
+                 css_select(".evm-page h2 > .evm-basis > .evm-basis-item").map(&:text)
+  end
+
+  # The style sheet cuts a long name: all of it is in the title attribute
+  def test_the_whole_name_of_the_baseline_is_in_the_title_attribute
+    create_evm_setting
+    name = "Re-plan after the change of the scope " * 5
+    create_latest_baseline.update!(subject: name.strip)
+
+    get :index, params: { project_id: @project.id, basis_date: "2026-01-08" }
+
+    assert_equal name.strip, css_select("h2 .evm-basis-baseline").first["title"]
+  end
+
+  def test_without_a_baseline_the_title_says_none
+    create_evm_setting
+
+    get :index, params: { project_id: @project.id, basis_date: "2026-01-08" }
+
+    assert_select ".evm-basis-baseline strong", text: I18n.t(:label_baseline_none)
   end
 
   def test_without_a_baseline_there_are_no_variance_badges
@@ -62,22 +95,21 @@ class EvmsControllerPlanOverviewTest < Redmine::ControllerTest
 
     get :index, params: { project_id: @project.id, basis_date: "2026-01-08" }
 
-    assert_select ".evm-band .evm-badge", 0
+    assert_select ".evm-baseline-card .evm-badge", 0
   end
 
-  def test_the_variance_band_tells_what_has_changed
+  def test_the_variance_card_tells_what_has_changed
     create_evm_setting
     create_latest_baseline
 
     get :index, params: { project_id: @project.id, basis_date: "2026-01-08" }
 
-    assert_select ".evm-band" do
-      assert_select ".evm-band-item", text: /latest/
+    assert_select ".evm-baseline-card" do
+      assert_select ".evm-card-head", text: /latest/
       assert_select ".evm-badge-changed", 3
-      assert_select "a", 0
     end
-    assert_select ".evm-section-plan .evm-links a.evm-variance-link[href*=?]", "evmbaselinediffdetails",
-                  text: /#{I18n.t(:more_difference_details)}/
+    assert_select ".evm-baseline-items a.evm-variance-link[href*=?]", "evmbaselinediffdetails", 3
+    assert_select ".evm-baseline-card .evm-card-links a.evm-variance-link", 0
   end
 
   def test_a_member_who_can_edit_baselines_gets_the_link_to_create_a_new_one
@@ -86,7 +118,7 @@ class EvmsControllerPlanOverviewTest < Redmine::ControllerTest
 
     get :index, params: { project_id: @project.id, basis_date: "2026-01-08" }
 
-    assert_select ".evm-section-plan .evm-links a.evm-new-baseline-link[href^=?]",
+    assert_select ".evm-baseline-card .evm-card-links a.evm-new-baseline-link[href^=?]",
                   "/projects/#{@project.to_param}/evmbaselines/new?back_url="
   end
 
@@ -97,7 +129,7 @@ class EvmsControllerPlanOverviewTest < Redmine::ControllerTest
 
     get :index, params: { project_id: @project.id, basis_date: "2026-01-08" }
 
-    assert_select ".evm-band"
+    assert_select ".evm-baseline-card"
     assert_select "a.evm-new-baseline-link", 0
   end
 
@@ -111,9 +143,10 @@ class EvmsControllerPlanOverviewTest < Redmine::ControllerTest
 
     get :index, params: { project_id: @project.id, basis_date: "2026-01-08" }
 
-    assert_select ".evm-band .evm-badge-unchanged", 3
-    assert_select ".evm-band .evm-badge-changed", 0
-    assert_select ".evm-section-plan .evm-links a.evm-new-baseline-link", 1
+    assert_select ".evm-baseline-card .evm-badge-unchanged", 3
+    assert_select ".evm-baseline-card .evm-badge-changed", 0
+    assert_select "a.evm-variance-link", 0
+    assert_select ".evm-baseline-card .evm-card-links a.evm-new-baseline-link", 1
   end
 
   def test_the_period_card_is_the_first
@@ -125,55 +158,59 @@ class EvmsControllerPlanOverviewTest < Redmine::ControllerTest
     assert_equal %w[period bac pv ev ac], kinds
   end
 
-  # The links of the baselines are in the row of the link to the excluded issues, after it.
-  def test_the_links_to_the_baselines_follow_the_excluded_issues
+  # Each change and a new baseline are linked inside the card of the baseline; the history
+  # follows the excluded issues in the row below.
+  def test_the_links_to_the_baselines_are_in_the_card_and_after_the_excluded_issues
     create_evm_setting
     create_latest_baseline
 
     get :index, params: { project_id: @project.id, basis_date: "2026-01-08" }
 
     assert_select ".evm-section-plan .evm-links strong.evm-note:first-child", text: I18n.t(:label_review_plan)
+    create = css_select(".evm-baseline-card .evm-card-links a").sole
+    assert_equal "/projects/#{@project.to_param}/evmbaselines/new", URI.parse(create["href"]).path
+    assert_equal I18n.t(:label_baseline_create), create.text
     links = css_select(".evm-section-plan .evm-links a")
+    assert_equal 2, links.size
     assert_includes links[0]["href"], "evmexcludes"
-    assert_includes links[1]["href"], "evmbaselinediffdetails"
-    assert_equal "/projects/#{@project.to_param}/evmbaselines/new", URI.parse(links[2]["href"]).path
-    assert_match(/#{I18n.t(:label_baseline_create)}/, links[2].text)
-    assert_equal "/projects/#{@project.to_param}/evmbaselines", URI.parse(links[3]["href"]).path
-    assert_match(/#{I18n.t(:label_nav_baseline_history)}/, links[3].text)
+    assert_equal "/projects/#{@project.to_param}/evmbaselines", URI.parse(links[1]["href"]).path
+    assert_match(/#{I18n.t(:label_nav_baseline_history)}/, links[1].text)
   end
 
-  def test_without_a_baseline_the_band_says_so_and_links_to_the_baselines
+  def test_without_a_baseline_the_card_says_so_and_links_to_the_baselines
     create_evm_setting
 
     get :index, params: { project_id: @project.id, basis_date: "2026-01-08" }
 
-    assert_select ".evm-band", 1 do
-      assert_select ".evm-band-item", text: /#{I18n.t(:label_baseline_not_used)}/
+    assert_select ".evm-baseline-card", 1 do
+      assert_select ".evm-baseline-items", text: /#{I18n.t(:label_baseline_not_used)}/
       assert_select ".evm-badge", 0
     end
-    assert_select ".evm-section-plan .evm-links" do
-      assert_select "a.evm-baselines-link[href^=?]", "/projects/#{@project.to_param}/evmbaselines?"
-      assert_select "a.evm-new-baseline-link[href^=?]", "/projects/#{@project.to_param}/evmbaselines/new?"
-      assert_select "a.evm-variance-link", 0
-    end
+    assert_select ".evm-section-plan .evm-links a.evm-baselines-link[href^=?]", "/projects/#{@project.to_param}/evmbaselines?"
+    assert_select ".evm-baseline-card .evm-card-links a.evm-new-baseline-link[href^=?]",
+                  "/projects/#{@project.to_param}/evmbaselines/new?"
+    assert_select "a.evm-variance-link", 0
   end
 
-  def test_without_a_baseline_and_the_permission_there_is_no_band
+  def test_without_a_baseline_and_the_permission_there_is_no_card
     Role.find(1).remove_permission!(:manage_evmbaselines, :view_evmbaselines)
     create_evm_setting
 
     get :index, params: { project_id: @project.id, basis_date: "2026-01-08" }
 
-    assert_select ".evm-band", 0
+    assert_select ".evm-baseline-card", 0
   end
 
-  def test_the_explanation_of_the_section_is_a_tooltip
+  def test_the_explanation_of_the_section_opens_in_a_popover
     create_evm_setting
 
     get :index, params: { project_id: @project.id, basis_date: "2026-01-08" }
 
-    assert_select ".evm-section-plan .evm-section-head span.evm-help[tabindex='0'][aria-label=?][data-tip=?]",
-                  I18n.t(:text_section_plan), I18n.t(:text_section_plan)
+    assert_select ".evm-section-plan .evm-section-head button.evm-help[type=button][popovertarget=evm-help-plan]"
+    assert_select "#evm-help-plan[popover=auto]" do
+      assert_select "p", text: I18n.t(:text_section_plan)
+      assert_select "button.evm-help-close[popovertarget=evm-help-plan][popovertargetaction=hide]"
+    end
     assert_select ".evm-section-head .evm-note", 0
   end
 

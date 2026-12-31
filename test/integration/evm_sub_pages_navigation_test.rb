@@ -81,7 +81,7 @@ class EvmSubPagesNavigationTest < Redmine::IntegrationTest
   def test_the_links_carry_the_view_options_only
     get "/projects/#{@project.id}/evms", params: { basis_date: "2026-01-08" }
 
-    hrefs = css_select(".evm-section-status .evm-links a").pluck("href")
+    hrefs = css_select(".evm-section-status a").pluck("href")
     assert_not_empty hrefs
     hrefs.each do |href|
       assert_no_match(/limit_|caution_|working_hours|etc_method|color_scheme|[?&]id=/, href)

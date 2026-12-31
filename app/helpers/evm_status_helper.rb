@@ -2,8 +2,6 @@
 # (cards of SV, CV, SPI, CPI and CR with their judgement, and the links to
 # find the causes).
 module EvmStatusHelper
-  # Indicators of the cards, with the hours (SV, CV) first.
-  STATUS_INDICATORS = %i[sv cv spi cpi cr].freeze
   # The pages of the issues of the rows of the cards of SV and CV (their names
   # and icons are in CommonHelper::INVESTIGATION_NAV).
   RISK_PAGES = { sv: :evmincompletes, cv: :evmoverruns }.freeze
@@ -16,7 +14,7 @@ module EvmStatusHelper
   # @param [Project] project project, for the links of the rows to the lists of their issues
   # @return [String] html
   def status_cards(project_evm, cfg_param, hidden_risks, project)
-    cards = STATUS_INDICATORS.map do |indicator|
+    cards = Evmsetting::INDICATORS.map do |indicator|
       status_card(indicator, project_evm, cfg_param) do |state|
         hidden_risk_rows(indicator, hidden_risks, state, cfg_param, project)
       end
@@ -104,25 +102,6 @@ module EvmStatusHelper
     else
       [evm_ratio(value), nil, l(:label_threshold_value, value: evm_ratio(cfg_param[:"limit_#{indicator}"]))]
     end
-  end
-
-  # The links to the pages of the issues of the rows of the cards: the issues
-  # not started or not finished (SV) and the issues over their estimate (CV),
-  # each with the count of the issues of its rows, as the cards count them.
-  #
-  # @param [Project] project project
-  # @param [Hash] cfg_param params (the basis date and the baseline go along)
-  # @param [EvmHiddenRisks] hidden_risks the issues of the rows
-  # @return [String] html
-  def risk_issues_links(project, cfg_param, hidden_risks)
-    links = RISK_PAGES.map do |indicator, controller|
-      count = hidden_risks.groups_of(indicator).values.sum(&:count)
-      evm_page_link(controller, project, cfg_param) do
-        shown = tag.span(l(:label_risk_count, count: count), class: count.positive? ? "evm-count-late" : "evm-count")
-        safe_join([l(CommonHelper::INVESTIGATION_NAV[controller].first), shown, "›"], " ")
-      end
-    end
-    safe_join(links, " ")
   end
 
   # The link to the issues excluded from the calculation, with their count.

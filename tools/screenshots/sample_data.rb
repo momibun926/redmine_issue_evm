@@ -1,5 +1,5 @@
 # Sample data of the screenshots: the project "E-commerce Site", from 2026-11-30 to 2026-12-30,
-# seen on 2026-12-16 (the basis date of the screenshots).
+# seen on 2026-12-16 (the status date of the screenshots).
 User.current = nil
 admin = User.find_by!(login: "admin")
 admin.update!(password: "admin1234", password_confirmation: "admin1234", must_change_passwd: false, language: "en",
@@ -26,7 +26,8 @@ manager = Role.find_by!(name: "Manager")
 developer = Role.find_by!(name: "Developer")
 Member.create!(project: project, user: admin, role_ids: [manager.id])
 [alice, bob, carol].each { |u| Member.create!(project: project, user: u, role_ids: [developer.id]) }
-manager.add_permission!(:view_evms, :manage_evmbaselines, :view_evmbaselines, :manage_evmsettings, :view_project_evmreports)
+manager.add_permission!(:view_evms, :manage_evmbaselines, :view_evmbaselines, :manage_evmsettings, :view_project_evmreports,
+                        :manage_project_evmreports)
 developer.add_permission!(:view_evms, :view_evmbaselines)
 
 r10 = Version.create!(project: project, name: "Release 1.0", effective_date: Date.new(2026, 12, 18))
@@ -140,8 +141,8 @@ Evmsetting.create!(project_id: project.id, user_id: admin.id, view_forecast: tru
                    color_scheme: "standard", display_unit: "hour")
 
 # baselines: the first plan, and the re-plan after the list page took longer
-def baseline(project, subject, description, created, rows, state)
-  b = Evmbaseline.new(project_id: project.id, subject: subject, description: description, state: state,
+def baseline(project, subject, description, created, rows)
+  b = Evmbaseline.new(project_id: project.id, subject: subject, description: description,
                       author_id: User.find_by!(login: "admin").id, based_on: created.to_date,
                       created_on: created, updated_on: created)
   rows.each do |issue, start, due, hours|
@@ -157,12 +158,19 @@ initial = [row.(:db), row.(:list, nil, d(12, 7), 16), row.(:search), row.(:cart_
 replan = [row.(:db), row.(:list), row.(:search), row.(:cart_api), row.(:cart_page),
           row.(:gateway, nil, d(12, 17), 28), row.(:checkout), row.(:mail), row.(:testing),
           row.(:import, nil, d(12, 28)), row.(:login)]
-baseline(project, "Initial plan", "The plan agreed at the kick-off.", Time.utc(2026, 11, 27, 9), initial, "old")
+baseline(project, "Initial plan", "The plan agreed at the kick-off.", Time.utc(2026, 11, 27, 9), initial)
 baseline(project, "Re-plan (12/07)", "The product list page needs 8h more; the checkout page moves to Release 1.1.",
-         Time.utc(2026, 12, 7, 9), replan, "current")
+         Time.utc(2026, 12, 7, 9), replan)
 
-ProjectEvmreport.create!(project_id: project.id, status_date: d(12, 9), baseline_id: Evmbaseline.last.id,
-                         report_text: "Catalog and cart API are done. The list page was one day late.",
-                         evm_bac: 228.0, evm_pv: 100.0, evm_ev: 92.0, evm_ac: 104.5, evm_sv: -8.0, evm_cv: -12.5,
-                         author_id: admin.id, create_user_id: admin.id, update_user_id: admin.id)
+# a report with the values the main page shows on that day, in the unit of the setting
+calculator = Object.new.extend(IssueDataFetcher, ProjectEvmBuilder, EvmSettingParamBuilder)
+cfg_param = calculator.cfg_param_from_setting(Evmsetting.find_by!(project_id: project.id)).
+            merge(basis_date: d(12, 9), baseline_id: Evmbaseline.last.id)
+evm = calculator.build_project_evm(project, cfg_param)
+report = ProjectEvmreport.new(project_id: project.id, status_date: d(12, 9), baseline_id: Evmbaseline.last.id,
+                              report_text: "Catalog and cart API are done. The list page was one day late.",
+                              author_id: admin.id, create_user_id: admin.id, update_user_id: admin.id)
+report.assign_evm_hours({ "bac" => evm.bac, "pv" => evm.today_pv, "ev" => evm.today_ev, "ac" => evm.today_ac,
+                          "sv" => evm.today_sv, "cv" => evm.today_cv }, cfg_param)
+report.save!
 puts "project #{project.id}, issues #{Issue.where(project: project).count}, time #{TimeEntry.sum(:hours)}"

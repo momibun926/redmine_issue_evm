@@ -15,7 +15,14 @@ class EvmtrackersController < EvmBreakdownController
   # (see EvmBreakdownController#selectable_options)
   # @return [ActiveRecord::Relation<Issue>] tracker_id and trackers.name of the target issues
   def selectable_options
-    selectable_tracker_list(@project)
+    selectable_tracker_list(@project, @baseline&.id)
+  end
+
+  # Only the trackers of the list may be selected.
+  #
+  # @return [Array<String>] ids of the trackers
+  def offered_ids
+    @selectable_options.map { |issue| issue.tracker_id.to_s }
   end
 
   # (see EvmBreakdownController#evm_inputs_for)
@@ -23,6 +30,6 @@ class EvmtrackersController < EvmBreakdownController
   def evm_inputs_for(id)
     condition = { tracker_id: id }
     description = Tracker.where(id: id).pluck(:name).join(" ")
-    [evm_issues(@project, condition), evm_costs(@project, condition), description]
+    [*item_issues(condition), description]
   end
 end

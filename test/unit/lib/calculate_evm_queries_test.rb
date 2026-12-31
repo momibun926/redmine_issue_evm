@@ -14,8 +14,8 @@ class CalculateEvmQueriesTest < ActiveSupport::TestCase
       {}
     end
 
-    def journals_of(issue, basis_date)
-      issue_journals_by_issue([issue.id], basis_date).fetch(issue.id, [])
+    def journals_of(issue)
+      issue_journals_by_issue([issue.id], @basis_date).fetch(issue.id, [])
     end
   end
 

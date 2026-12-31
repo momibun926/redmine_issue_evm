@@ -44,6 +44,17 @@ class EvmexcludesControllerTest < Redmine::ControllerTest
     assert_empty controller_ivar(:exclude_issues)
   end
 
+  def test_with_a_baseline_the_page_says_that_its_issues_still_count
+    get :index, params: { project_id: @project.id }
+
+    assert_select "p.evm-note", text: I18n.t(:text_excluded_in_baseline), count: 0
+
+    create_baseline("Plan", Time.utc(2026, 1, 1), [[@issue1, Date.new(2026, 1, 5), Date.new(2026, 1, 9), 40.0]])
+    get :index, params: { project_id: @project.id }
+
+    assert_select "p.evm-note", text: I18n.t(:text_excluded_in_baseline)
+  end
+
   def test_a_user_who_is_not_a_member_is_denied
     @request.session[:user_id] = 3
 

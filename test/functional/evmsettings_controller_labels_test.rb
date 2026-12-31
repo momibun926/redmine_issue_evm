@@ -43,6 +43,15 @@ class EvmsettingsControllerLabelsTest < Redmine::ControllerTest
     assert_select "#content > div.evm-page form"
   end
 
+  def test_the_first_box_is_named_after_the_working_days_and_the_hours_in_it
+    get :new, params: { project_id: @project.id }
+
+    assert_select "fieldset.box:first-of-type" do
+      assert_select "legend", text: I18n.t(:label_working_days_and_hours)
+      assert_select "#evmsetting_basis_hours, #evmsetting_exclude_holidays, #evmsetting_region", 3
+    end
+  end
+
   # A positive threshold of SV is refused, and the error names the field as
   # the form does (not "Threshold sv").
   def test_an_error_names_the_field_by_its_label

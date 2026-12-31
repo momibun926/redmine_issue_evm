@@ -53,19 +53,28 @@ class CalculateEvTest < ActiveSupport::TestCase
     assert_equal 10.0, ev.today_value
   end
 
+  # The child is an issue of the calculation too and earns its own estimated hours:
+  # crediting its parent with them as well would count them twice. The parent is a
+  # heading without estimated hours, whose done ratio Redmine takes from the child.
   def test_parent_issue_of_a_closed_child_earns_nothing_of_its_own
-    # The child is an issue of the calculation too and earns its own estimated hours there
-    # (the closed issue branch above): crediting the parent with them as well would count
-    # them twice. A parent that has a done ratio of its own is the branch above, with its
-    # own estimated hours, which a parent that is only a heading does not have.
-    parent = FakeIssue.new(nil, nil, 12.0, 0, nil, true, nil)
+    closed_on = Time.utc(2026, 1, 4, 3, 0, 0)
+    child = FakeIssue.new(nil, nil, 12.0, 100, closed_on, false, [])
+    parent = FakeIssue.new(nil, nil, nil, 100, nil, true,
+                           [FakeJournal.new(Time.utc(2026, 1, 4, 3, 0, 0), 100)])
+
+    ev = CalculateEv.new(Date.new(2026, 1, 10), [parent, child])
+
+    assert_equal 12.0, ev.today_value
+  end
+
+  # Estimated hours that a parent holds itself are earned by its own done ratio.
+  def test_parent_issue_with_estimated_hours_earns_them_by_its_done_ratio
+    parent = FakeIssue.new(nil, nil, 10.0, 50, nil, true,
+                           [FakeJournal.new(Time.utc(2026, 1, 4, 3, 0, 0), 50)])
 
     ev = CalculateEv.new(Date.new(2026, 1, 10), [parent])
 
-    earned = ev.daily.reject { |_date, value| value.to_f.zero? }
-
-    assert_empty earned
-    assert_equal 0.0, ev.today_value
+    assert_equal 5.0, ev.today_value
   end
 
   def test_state_is_no_work_when_there_are_no_issues

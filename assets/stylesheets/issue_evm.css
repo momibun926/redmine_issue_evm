@@ -1,4 +1,14 @@
 /*** General ***/
+/* The colors that do not change with the color scheme. The table of the indicators has them,
+   too: on the project overview of Redmine it is not in .evm-page. */
+.evm-page,
+.evm-indicator-table {
+  --evm-surface: #fff;
+  --evm-table-border: #bbb;
+  --evm-table-head-bg: #eee;
+  --evm-error: red;
+  --evm-readonly-bg: aliceblue;
+}
 /* The plugin's pages are wrapped in .evm-page, so these rules do not reach the
    other pages of Redmine (this file is loaded on every page). */
 .evm-page h4 {
@@ -8,19 +18,27 @@
      (one row in hours, one in days: they can be copied into a spreadsheet as they are).
      A class, not an id: the page has more than one of them. ***/
 .evm-indicator-table {
-  border: 1px solid #bbb;
+  border: 1px solid var(--evm-table-border);
   width: auto;
   border-collapse: collapse;
 }
 .evm-indicator-table th {
-  background-color: #eee;
+  background-color: var(--evm-table-head-bg);
 }
 .evm-indicator-table td,
 .evm-indicator-table th {
-  border: 1px solid #bbb;
+  border: 1px solid var(--evm-table-border);
   width: 80px;
   padding: 2px;
   text-align: center;
+}
+/* the names of the items in the table of a breakdown page */
+.evm-indicator-table th.evm-item-name,
+.evm-indicator-table td.evm-item-name {
+  width: auto;
+  max-width: 420px;
+  padding: 2px 8px;
+  text-align: left;
 }
 
 /*** the tables of the indicators: a frame that scrolls sideways, so that a table of many
@@ -35,6 +53,8 @@
 .evm-chart {
   position: relative;
   aspect-ratio: 4.5;
+  /* the box does not grow with the chart: the chart is larger for a moment when it is printed */
+  min-height: 0;
 }
 /* the note under a chart (the daily EAC cut by the upper limit of the axis) */
 .evm-page .evm-chart-note {
@@ -59,11 +79,11 @@
   width: min(1150px, 94vw);
   max-height: 85vh;
   overflow-y: auto;
-  border: 1px solid #bbb;
+  border: 1px solid var(--evm-table-border);
   border-radius: 4px;
   padding: 0 1em 1em;
   color: inherit;
-  background-color: #fff;
+  background-color: var(--evm-surface);
 }
 .evm-explanation-dialog::backdrop {
   background-color: rgba(0, 0, 0, 0.4);
@@ -76,7 +96,7 @@
   justify-content: space-between;
   gap: 1em;
   padding: 0.6em 0;
-  background-color: #fff;
+  background-color: var(--evm-surface);
 }
 .evm-explanation-head h3 {
   margin: 0;
@@ -99,11 +119,6 @@
 @media screen and (max-width: 700px) {
   .evm-explanation-groups {
     columns: 1;
-  }
-}
-@media print {
-  .evm-explanation-dialog {
-    display: none;
   }
 }
 
@@ -147,20 +162,174 @@
 /*** for validate ***/
 .evm-page .field_with_errors {
   padding: 2px;
-  background-color: red;
+  background-color: var(--evm-error);
   display: table;
 }
 
 /*** for baseline setting ***/
 .evm-page input[readonly],
 .evm-page textarea[readonly] {
-  background-color: aliceblue;
+  background-color: var(--evm-readonly-bg);
 }
 
 /*** for baseline difference detail ***/
-.baseline_diff {
+.evm-page .baseline_diff {
   font-weight: bold;
-  color: red;
+  color: var(--evm-late-line);
+}
+
+/*** the basis date and the baseline, on the right of the title of the pages. A long name of a
+     baseline is cut (the title attribute has all of it) ***/
+.evm-page .evm-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 20px;
+}
+.evm-page .evm-basis {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 16px;
+  min-width: 0;
+  color: var(--evm-text);
+  font-size: 14px;
+  font-weight: 400;
+}
+.evm-page .evm-basis-item {
+  max-width: 380px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* a phone has no mouse to see the title attribute with: the whole name, on as many lines as it takes */
+@media screen and (max-width: 600px) {
+  .evm-page .evm-basis-item {
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
+/*** for the issue lists: fixed widths, so that the columns of the lists of a page line up.
+     The table takes the width of the window, from 1452px (below it, it scrolls) to 1850px (a
+     Full HD display). The subject and the version share what the other columns leave: 212px
+     and 156px in the narrowest table, 520px and 246px in the widest. ***/
+.evm-page .evm-issue-list-box {
+  container-type: inline-size;
+}
+
+.evm-page table.evm-issue-list {
+  table-layout: fixed;
+  width: 100%;
+  min-width: 1452px;
+  max-width: 1850px;
+}
+
+.evm-page .evm-col-checkbox {
+  width: 34px;
+}
+
+.evm-page .evm-col-id {
+  width: 48px;
+}
+
+.evm-page .evm-col-project {
+  width: 116px;
+}
+
+.evm-page .evm-col-parent-mark {
+  width: 126px;
+}
+
+.evm-page .evm-col-parent-issue {
+  width: 80px;
+}
+
+.evm-page .evm-col-version {
+  width: clamp(156px, 156px + (100cqw - 1452px) * 0.226, 246px);
+}
+
+.evm-page .evm-col-subject {
+  width: auto;
+}
+
+.evm-page .evm-col-assignee {
+  width: 110px;
+}
+
+.evm-page .evm-col-status {
+  width: 86px;
+}
+
+.evm-page .evm-col-start-date {
+  width: 84px;
+}
+
+.evm-page .evm-col-due-date {
+  width: 98px;
+}
+
+.evm-page .evm-col-estimated-hours {
+  width: 84px;
+}
+
+.evm-page .evm-col-ev {
+  width: 92px;
+}
+
+.evm-page .evm-col-ac {
+  width: 86px;
+}
+
+.evm-page .evm-col-buttons {
+  width: 40px;
+}
+
+.evm-page .evm-issue-list td.evm-ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.evm-page .evm-issue-list th,
+.evm-page .evm-issue-list td {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.evm-page .evm-issue-list td.evm-issue-subject {
+  text-align: left;
+}
+
+/*** for the issue lists: the marks of the parent issues ***/
+.evm-page .evm-badge-parent,
+.evm-page .evm-badge-parent-hours {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: 0 4px;
+  border: 1px solid;
+  border-radius: 4px;
+  font-weight: bold;
+}
+
+.evm-page .evm-badge-parent {
+  color: var(--evm-accent);
+  border-color: var(--evm-accent);
+  background-color: var(--evm-highlight-bg);
+}
+
+.evm-page .evm-badge-parent-hours {
+  color: var(--evm-caution-fg);
+  border-color: var(--evm-caution-line);
+  background-color: var(--evm-caution-bg);
+}
+
+.evm-page .evm-badge-parent-hours svg {
+  flex: none;
+  stroke: currentcolor;
 }
 
 /*** for report ***/
@@ -188,7 +357,7 @@
 }
 .evm-page .tab-label {
   order: -1;
-  padding: 10px 18px;
+  padding: 8px 16px;
   margin-bottom: -1px;
   border-bottom: 3px solid transparent;
   color: var(--evm-accent);
@@ -198,7 +367,7 @@
 .evm-page .tab-content {
   width: 100%;
   display: none;
-  padding: 14px 0 0;
+  padding: 16px 0 0;
   border-top: 1px solid var(--evm-border);
 }
 .evm-page .tab-switch:checked + .tab-label {
@@ -228,7 +397,6 @@
    setting (evm-scheme-*) changes them in one place. */
 .evm-page {
   --evm-text: #2b2f33;
-  --evm-surface: #fff;
   --evm-on-accent: #fff;
   --evm-border-strong: #b9c2cc;
   --evm-muted: #4a545e;
@@ -250,14 +418,15 @@
   --evm-late-fg: #9a3300;
   --evm-late-line: #d4521a;
   --evm-late-band: rgba(255, 227, 214, 0.6);
-  --evm-changed-bg: #e9e7f7;
-  --evm-changed-fg: #43358f;
   --evm-unchanged-bg: #eef1f4;
   --evm-unchanged-fg: #4a545e;
 }
 /* For color vision deficiency: blue, yellow and vermilion, with a large
    difference of lightness. */
 .evm-page.evm-scheme-colorblind {
+  --evm-pv: #0072b2;
+  --evm-ev: #009e73;
+  --evm-ac: #d55e00;
   --evm-good-bg: #d6e9f6;
   --evm-good-fg: #00507f;
   --evm-good-line: #0072b2;
@@ -271,6 +440,9 @@
 }
 /* Monochrome: lightness and the symbols tell the states apart. */
 .evm-page.evm-scheme-mono {
+  --evm-pv: #111111;
+  --evm-ev: #555555;
+  --evm-ac: #8a8a8a;
   --evm-good-bg: #eef1f4;
   --evm-good-fg: #3a444d;
   --evm-good-line: #b9c2cc;
@@ -295,17 +467,24 @@
   padding: 12px 16px;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 4px;
   color: var(--evm-text);
   background: var(--evm-surface);
 }
 .evm-page .evm-card-head {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  gap: 6px;
-  font-size: 13px;
+  gap: 8px;
+  font-size: 14px;
   color: var(--evm-muted);
+}
+/* a long judgement ("over budget" in some languages) goes below the name of the indicator,
+   and wraps when it is wider than the card */
+.evm-page .evm-card-head .evm-badge {
+  max-width: 100%;
+  white-space: normal;
 }
 .evm-page .evm-card-name {
   color: var(--evm-text);
@@ -314,6 +493,7 @@
 .evm-page .evm-card-value {
   font-size: 28px;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
   line-height: 1.3;
 }
 .evm-page .evm-card-unit {
@@ -322,7 +502,7 @@
   color: var(--evm-muted);
 }
 .evm-page .evm-card-sub {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--evm-muted);
 }
 .evm-page .evm-card-bac { --evm-card-line: var(--evm-bac); }
@@ -337,7 +517,7 @@
   align-items: center;
   gap: 4px;
   padding: 2px 8px;
-  border-radius: 10px;
+  border-radius: 4px;
   font-size: 12px;
   font-weight: 700;
   white-space: nowrap;
@@ -352,22 +532,23 @@
 .evm-page td.evm-cell-good { background: var(--evm-good-bg); color: var(--evm-good-fg); }
 .evm-page td.evm-cell-caution { background: var(--evm-caution-bg); color: var(--evm-caution-fg); }
 .evm-page td.evm-cell-late { background: var(--evm-late-bg); color: var(--evm-late-fg); font-weight: bold; }
-.evm-page .evm-badge-changed { background: var(--evm-changed-bg); color: var(--evm-changed-fg); }
+/* "changed" from the baseline has the color of "late" of the cards of SV and CV */
+.evm-page .evm-badge-changed { background: var(--evm-late-bg); color: var(--evm-late-fg); }
 .evm-page .evm-badge-unchanged { background: var(--evm-unchanged-bg); color: var(--evm-unchanged-fg); }
 .evm-page .evm-section {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  margin: 12px 0 22px;
+  gap: 8px;
+  margin: 12px 0 24px;
   clear: both;
 }
 .evm-page .evm-section-head {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 4px 10px;
+  gap: 4px 8px;
   border-bottom: 1px solid var(--evm-border);
-  padding-bottom: 6px;
+  padding-bottom: 8px;
 }
 .evm-page .evm-section-head h3 {
   margin: 0;
@@ -397,14 +578,8 @@
   background: var(--evm-subtle-bg);
   border: 1px solid var(--evm-border);
   border-radius: 8px;
-  padding: 10px 14px;
-  font-size: 13px;
-}
-.evm-page .evm-band-item {
-  display: inline-flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 6px;
+  padding: 12px 16px;
+  font-size: 14px;
 }
 .evm-page .evm-band-warn {
   background: var(--evm-caution-bg);
@@ -414,27 +589,45 @@
 .evm-page .evm-band-warn .evm-note {
   color: inherit;
 }
-/* the baseline variance band when the plan differs from the baseline */
-.evm-page .evm-band-late {
-  background: var(--evm-late-bg);
-  border-color: var(--evm-late-line);
-  color: var(--evm-late-fg);
-}
-.evm-page .evm-band-late .evm-note {
-  color: inherit;
-}
-.evm-page .evm-band-icon {
+/* the card of the baseline variance: the look of the project period card, in the full width.
+   When the plan differs from the baseline, the top line has the color of "late" (.evm-card-late). */
+.evm-page .evm-baseline-title,
+.evm-page .evm-baseline-item {
   display: inline-flex;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
 }
-.evm-page .evm-band-icon svg {
+.evm-page .evm-baseline-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  padding-top: 4px;
+  color: var(--evm-text);
+}
+.evm-page .evm-baseline-icon {
+  display: inline-flex;
+  align-items: center;
+  color: var(--evm-late-line);
+}
+.evm-page .evm-baseline-icon svg {
   stroke: currentColor;
+}
+/* the links at the bottom of the card of the baseline, as the rows of the cards of SV and CV */
+.evm-page .evm-card-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin-top: 8px;
+  padding: 8px 4px 0;
+  border-top: 1px dashed var(--evm-border);
+  font-size: 14px;
 }
 .evm-page .evm-links {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px 22px;
-  font-size: 13px;
+  gap: 8px 24px;
+  font-size: 14px;
 }
 .evm-page .evm-cards-status {
   grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
@@ -442,19 +635,19 @@
 /* the delays and overruns that the totals of SV and CV can hide */
 .evm-page .evm-risks {
   margin-top: 8px;
-  padding-top: 6px;
+  padding-top: 8px;
   border-top: 1px dashed var(--evm-border);
   display: grid;
   gap: 2px;
-  font-size: 13px;
+  font-size: 14px;
 }
 .evm-page .evm-risk {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 2px 8px;
-  padding: 2px 6px;
-  border-radius: 5px;
+  padding: 2px 4px;
+  border-radius: 4px;
 }
 .evm-page .evm-risk-amount {
   white-space: nowrap;
@@ -468,25 +661,34 @@
   color: var(--evm-late-fg);
   font-weight: 700;
 }
+/* a changed item of the card of the baseline: a row of the cards of SV and CV that has issues */
+.evm-page a.evm-baseline-item {
+  padding: 2px 8px;
+  border-radius: 4px;
+  color: var(--evm-late-fg);
+  text-decoration: none;
+}
+.evm-page a.evm-baseline-item .evm-baseline-name { text-decoration: underline; }
+.evm-page a.evm-baseline-item .evm-note { color: inherit; }
 .evm-page .evm-risk-alert a {
   color: inherit;
   text-decoration: underline;
 }
 /* the lists of the pages of the issues that the totals of SV and CV can hide */
 .evm-page .evm-risk-issues {
-  margin: 12px 0 18px;
+  margin: 12px 0 16px;
 }
 .evm-page .evm-risk-issues h4 {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin: 0 0 6px;
+  margin: 0 0 8px;
 }
 .evm-page .evm-count,
 .evm-page .evm-count-late {
   display: inline-block;
-  border-radius: 10px;
-  padding: 1px 7px;
+  border-radius: 4px;
+  padding: 2px 8px;
   font-size: 12px;
   background: var(--evm-unchanged-bg);
   color: var(--evm-unchanged-fg);
@@ -499,16 +701,37 @@
 .evm-page .evm-separator {
   color: var(--evm-border);
 }
-/*** the actions at the top right of the main page ***/
-.evm-page .evm-page-actions {
+/*** the links at the top right of the main page and of the sub pages: on a narrow screen the
+     links wrap, not the title at their left (250px is for the longest title of the languages).
+     On a smartphone the links have the whole width, and the title is below them. ***/
+.evm-page h2 {
+  /* a box as wide as its text: it goes below the links when it does not fit beside them */
+  display: flow-root;
+  width: max-content;
+  max-width: 100%;
+}
+.evm-page .evm-page-actions,
+.evm-page .evm-sub-actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 14px;
+  justify-content: flex-end;
+  gap: 8px 16px;
+  max-width: calc(100% - 250px);
+}
+.evm-page .evm-sub-actions {
+  gap: 4px 8px;
+}
+@media screen and (max-width: 600px) {
+  .evm-page .evm-page-actions,
+  .evm-page .evm-sub-actions {
+    max-width: 100%;
+  }
 }
 .evm-page .evm-primary-button {
   background: var(--evm-accent);
   color: var(--evm-on-accent);
-  padding: 6px 14px;
+  padding: 8px 16px;
   border-radius: 8px;
   font-weight: 700;
 }
@@ -521,49 +744,59 @@
 .evm-page .evm-primary-button svg {
   stroke: var(--evm-on-accent);
 }
-/*** the explanation of a section: a tooltip of the "?" mark ***/
+/*** the explanation of a section: a popover that the "?" button opens ***/
 .evm-page .evm-help {
-  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 18px;
-  height: 18px;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  padding: 0;
   border: 1px solid var(--evm-muted);
   border-radius: 50%;
+  background: var(--evm-surface);
   color: var(--evm-muted);
   font-size: 12px;
   font-weight: 700;
   line-height: 1;
-  cursor: help;
+  cursor: pointer;
 }
-.evm-page .evm-help:focus-visible {
+.evm-page .evm-help:focus-visible,
+.evm-page .evm-help-close:focus-visible {
   outline: 2px solid var(--evm-accent);
   outline-offset: 2px;
 }
-.evm-page .evm-help::after {
-  content: attr(data-tip);
-  display: none;
-  position: absolute;
-  left: 0;
-  top: calc(100% + 6px);
-  z-index: 20;
-  width: max-content;
-  max-width: 420px;
-  padding: 8px 12px;
+.evm-page .evm-help-pop {
+  box-sizing: border-box;
+  width: min(420px, calc(100vw - 16px));
+  padding: 12px 16px;
   border: 1px solid var(--evm-border-strong);
   border-radius: 8px;
   background: var(--evm-surface);
   color: var(--evm-text);
-  box-shadow: 0 4px 12px rgba(30, 40, 50, 0.12);
-  font-size: 12px;
-  font-weight: 400;
+  box-shadow: 0 8px 16px rgba(30, 40, 50, 0.14);
+  font-size: 14px;
   line-height: 1.6;
-  white-space: normal;
 }
-.evm-page .evm-help:hover::after,
-.evm-page .evm-help:focus::after {
-  display: block;
+.evm-page .evm-help-pop p {
+  margin: 4px 0 0;
+}
+.evm-page .evm-help-pop-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.evm-page .evm-help-close {
+  margin: 0;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--evm-muted);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
 }
 /*** the main page without data ***/
 .evm-page .evm-no-data-hint {
@@ -578,4 +811,49 @@
 /*** the row that was just saved, in a list ***/
 .evm-page tr.evm-highlight td {
   background-color: var(--evm-highlight-bg);
+}
+
+/*** the columns of numbers of the lists: aligned at the right, digits of one width, so that the
+     places line up ***/
+.evm-page table.list td.evm-number {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/*** the table of the thresholds of the common setting: as wide as its content, so that the name
+     of an indicator is next to its fields; it starts where the fields above it start ***/
+.evm-page table.evm-judgement-table {
+  width: auto;
+  margin-left: 180px;
+}
+.evm-page table.evm-judgement-table th,
+.evm-page table.evm-judgement-table td {
+  padding: 4px 16px;
+}
+/* the narrow screens of Redmine (responsive.css): it makes every field of a .tabular box as
+   wide as the screen, also the radio buttons, which then are apart from their labels */
+@media screen and (max-width: 899px) {
+  .evm-page table.evm-judgement-table {
+    margin-left: 0;
+  }
+  .evm-page table.evm-judgement-table th,
+  .evm-page table.evm-judgement-table td {
+    padding: 4px;
+  }
+  .evm-page .tabular input[type="radio"] {
+    inline-size: auto;
+    margin-inline-end: 4px;
+  }
+  .evm-page .tabular label.inline {
+    display: inline;
+    inline-size: auto;
+    margin-inline-end: 16px;
+  }
+  /* a column of free text is not squeezed to a word on a line: the table scrolls instead */
+  .evm-page table.list td.description {
+    min-width: 200px;
+  }
+  .evm-page .evm-report-values td:first-child {
+    min-width: 8em;
+  }
 }

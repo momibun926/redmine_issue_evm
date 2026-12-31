@@ -33,7 +33,7 @@ class EvmoverrunsControllerTest < Redmine::ControllerTest
     assert_select "p.nodata", 2
   end
 
-  # The spent time until the basis date, at the right of the estimated time.
+  # The spent time until the basis date, after the estimated time and the EV.
   def test_the_list_has_the_spent_time_until_the_basis_date_after_the_estimate
     create_time_entry(@issue1, Date.new(2026, 1, 8), 30)
     create_time_entry(@issue1, Date.new(2026, 1, 21), 5) # after the basis date
@@ -41,10 +41,11 @@ class EvmoverrunsControllerTest < Redmine::ControllerTest
     get :index, params: { project_id: @project.id, basis_date: "2026-01-20" }
 
     headers = css_select("#evm-risk-overrun_open table.issue thead th").map(&:text)
-    assert_equal [I18n.t(:field_estimated_hours), I18n.t(:label_spent_until_basis_date)], headers[-3, 2]
+    assert_equal [I18n.t(:field_estimated_hours), I18n.t(:label_ev_until_basis_date),
+                  I18n.t(:label_spent_until_basis_date)], headers[-4, 3]
     cells = css_select("#evm-risk-overrun_open table.issue tbody tr td").map(&:text)
-    assert_equal 13, cells.size
-    assert_equal %w[40.0 46.0], cells[-3, 2]
+    assert_equal 15, cells.size
+    assert_equal %w[40.0 20.0 46.0], cells[-4, 3]
   end
 
   def test_the_page_is_one_of_the_pages_to_switch_between

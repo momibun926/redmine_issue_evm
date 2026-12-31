@@ -42,18 +42,6 @@ class EvmreportsControllerTest < Redmine::ControllerTest
 
   # ---- new ---------------------------------------------------------------
 
-  def test_new_converts_the_evm_values_from_hours_to_days
-    get :new, params: new_report_params
-
-    assert_response :success
-    report = controller_ivar(:evm_report)
-    assert_equal @project.id, report.project_id
-    assert_equal @baseline.id, report.baseline_id
-    assert_equal Date.new(2026, 1, 8), report.status_date
-    assert_equal [7.5, 4.0, 2.5, 2.0, -1.5, 0.5],
-                 [report.evm_bac, report.evm_pv, report.evm_ev, report.evm_ac, report.evm_sv, report.evm_cv]
-  end
-
   def test_new_starts_from_the_text_of_the_latest_earlier_report
     get :new, params: new_report_params
 
@@ -89,6 +77,22 @@ class EvmreportsControllerTest < Redmine::ControllerTest
     assert_equal @previous, controller_ivar(:evm_report_prev)
   end
 
+  def test_show_has_no_way_to_edit_the_text
+    get :show, params: { project_id: @project.id, id: @same_day.id }
+
+    # wiki-edit: the class of Redmine that gives the text area the width of the page
+    assert_select "textarea#project_evmreport_report_text.wiki-edit[readonly]", text: "report of the 8th"
+    assert_select "textarea[autofocus]", 0
+    assert_not_includes response.body, "jsToolBar"
+  end
+
+  def test_edit_can_edit_the_text_and_sends_it_to_the_update
+    get :edit, params: { project_id: @project.id, id: @same_day.id }
+
+    assert_select "textarea.wiki-edit[autofocus]:not([readonly])"
+    assert_select "form.edit_project_evmreport[action=?]", "/projects/#{@project.id}/evmreports/#{@same_day.id}"
+  end
+
   # ---- create ------------------------------------------------------------
 
   def test_create_saves_the_report_for_the_current_user
@@ -103,6 +107,7 @@ class EvmreportsControllerTest < Redmine::ControllerTest
     assert_equal [@project.id, @baseline.id, "new text"], [report.project_id, report.baseline_id, report.report_text]
     assert_equal [7.5, 4.0, 2.5, 2.0, -1.5, 0.5],
                  [report.evm_bac, report.evm_pv, report.evm_ev, report.evm_ac, report.evm_sv, report.evm_cv]
+    assert_equal "hour", report.evm_unit, "the unit of the setting, when the form does not say it"
     assert_in_delta Time.now.utc, report.created_on, 60
     assert_in_delta Time.now.utc, report.updated_on, 60
   end
@@ -133,6 +138,20 @@ class EvmreportsControllerTest < Redmine::ControllerTest
     post :create, params: { project_id: @project.id,
                             project_evmreport: report_params(Date.new(2026, 1, 8)).merge(report_text: "") }
 
+    assert_not_nil ProjectEvmreport.find_by(id: @same_day.id)
+  end
+
+  # The new report is not kept beside the old one of its date when that one cannot be deleted.
+  def test_create_saves_nothing_when_the_report_of_the_same_date_cannot_be_deleted
+    @controller.define_singleton_method(:delete_same_date_reports) do |_report|
+      raise ActiveRecord::StatementInvalid, "cannot delete"
+    end
+
+    assert_no_difference "ProjectEvmreport.count" do
+      assert_raises ActiveRecord::StatementInvalid do
+        post :create, params: { project_id: @project.id, project_evmreport: report_params(Date.new(2026, 1, 8)) }
+      end
+    end
     assert_not_nil ProjectEvmreport.find_by(id: @same_day.id)
   end
 
@@ -173,7 +192,7 @@ class EvmreportsControllerTest < Redmine::ControllerTest
   # ---- access control ----------------------------------------------------
 
   def test_without_the_report_permission_everything_is_denied
-    Role.find(1).remove_permission!(:view_project_evmreports)
+    Role.find(1).remove_permission!(:view_project_evmreports, :manage_project_evmreports)
 
     get :index, params: { project_id: @project.id }
     assert_response :forbidden

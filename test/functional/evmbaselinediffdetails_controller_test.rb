@@ -13,8 +13,8 @@ class EvmbaselinediffdetailsControllerTest < Redmine::ControllerTest
     @baseline = create_baseline("baseline", Time.utc(2026, 1, 1),
                                 [[@issue1, Date.new(2026, 1, 5), Date.new(2026, 1, 12), 40.0],
                                  [@removed, Date.new(2026, 1, 5), Date.new(2026, 1, 6), 4.0]])
-    # The plan no longer includes it: its dates were cleared.
-    update_issue_columns(@removed, start_date: nil, due_date: nil)
+    # The plan no longer includes it: it was moved to another project.
+    update_issue_columns(@removed, project_id: 1)
   end
 
   def test_index_lists_modified_new_and_removed_issues
@@ -28,6 +28,33 @@ class EvmbaselinediffdetailsControllerTest < Redmine::ControllerTest
     assert_equal({ start_date: Date.new(2026, 1, 5), due_date: Date.new(2026, 1, 12), estimated_hours: 40.0 },
                  controller_ivar(:baseline_issue)[@issue1.id])
     assert_equal @baseline.id.to_s, controller_ivar(:cfg_param)[:baseline_id]
+  end
+
+  def test_a_removed_issue_is_not_listed_to_those_who_cannot_see_it
+    other = Project.generate!(is_public: false)
+    update_issue_columns(@removed, project_id: other.id)
+
+    get :index, params: { project_id: @project.id, baseline_id: @baseline.id }
+
+    assert_response :success
+    assert_empty controller_ivar(:remove_issues)
+    assert_not_includes response.body, @removed.subject
+  end
+
+  # It is still counted in EV and AC, so it is not removed.
+  def test_an_issue_of_the_baseline_without_dates_is_modified_not_removed
+    update_issue_columns(@issue1, start_date: nil, due_date: nil)
+
+    get :index, params: { project_id: @project.id, baseline_id: @baseline.id }
+
+    assert_includes controller_ivar(:modify_issues).map(&:id), @issue1.id
+    assert_not_includes controller_ivar(:remove_issues).map(&:id), @issue1.id
+  end
+
+  def test_the_baseline_of_the_comparison_is_named_on_top_of_the_page
+    get :index, params: { project_id: @project.id, baseline_id: @baseline.id }
+
+    assert_select ".evm-basis-baseline strong", text: @baseline.subject
   end
 
   # The dates and the estimated hours of a modified issue read the same way: the baseline, then now.
@@ -68,6 +95,40 @@ class EvmbaselinediffdetailsControllerTest < Redmine::ControllerTest
     assert_empty controller_ivar(:modify_issues)
     assert_empty controller_ivar(:new_issues)
     assert_empty controller_ivar(:remove_issues)
+  end
+
+  # The baseline holds the due date of the version for an issue without one.
+  def test_an_issue_planned_on_the_date_of_its_version_is_not_modified
+    update_issue_columns(@issue1, due_date: nil)
+    same = create_baseline("version date", Time.utc(2026, 1, 2),
+                           [[@issue1, Date.new(2026, 1, 5), Date.new(2026, 1, 16), 40.0]])
+
+    get :index, params: { project_id: @project.id, baseline_id: same.id }
+
+    assert_empty controller_ivar(:modify_issues)
+  end
+
+  def test_a_changed_date_of_the_version_is_shown_as_the_baseline_then_now
+    update_issue_columns(@issue1, due_date: nil)
+    changed = create_baseline("old version date", Time.utc(2026, 1, 2),
+                              [[@issue1, Date.new(2026, 1, 5), Date.new(2026, 1, 9), 40.0]])
+
+    with_settings date_format: "%Y-%m-%d" do
+      get :index, params: { project_id: @project.id, baseline_id: changed.id }
+    end
+
+    assert_equal [@issue1.id], controller_ivar(:modify_issues).map(&:id)
+    assert_equal ["2026-01-09 -> 2026-01-16"], css_select("tr#issue-#{@issue1.id} div.baseline_diff").map(&:text)
+  end
+
+  def test_the_date_of_the_version_is_not_marked_when_another_value_changed
+    update_issue_columns(@issue1, due_date: nil)
+    changed = create_baseline("other hours", Time.utc(2026, 1, 2),
+                              [[@issue1, Date.new(2026, 1, 5), Date.new(2026, 1, 16), 30.0]])
+
+    get :index, params: { project_id: @project.id, baseline_id: changed.id }
+
+    assert_equal ["30.0 -> 40.0"], css_select("tr#issue-#{@issue1.id} div.baseline_diff").map(&:text)
   end
 
   def test_a_baseline_issue_that_was_deleted_is_left_out_of_the_removed_issues

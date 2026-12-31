@@ -1,6 +1,6 @@
 module ChartDataMaker
   # Series of the performance chart (SPI, CPI, CR), the interpolation of the values between dates and the rounding.
-  # Extended into ChartDataMaker (and included, for the case the module is mixed in).
+  # Extended into ChartDataMaker.
   module PerformanceSeries
     # SPI, CPI and CR of each date for performance chart.
     #
@@ -8,13 +8,21 @@ module ChartDataMaker
     # @param [Hash] new_ev EV of all dates
     # @param [Hash] new_ac AC of all dates
     # @param [Hash] new_pv PV of all dates
-    # @return [Hash{Symbol => Array}] spi, cpi and cr of each date
+    # @return [Hash{Symbol => Array}] spi, cpi and cr of each date (nil when it cannot be calculated)
     def performance_chart_series(dates, new_ev, new_ac, new_pv)
       {
-        spi: dates.map { |date| calculate_spi(new_ev[date], new_pv[date]) },
-        cpi: dates.map { |date| calculate_cpi(new_ev[date], new_ac[date]) },
-        cr: dates.map { |date| calculate_cr(new_ev[date], new_ac[date], new_pv[date]) }
+        spi: dates.map { |date| finite_value(calculate_spi(new_ev[date], new_pv[date])) },
+        cpi: dates.map { |date| finite_value(calculate_cpi(new_ev[date], new_ac[date])) },
+        cr: dates.map { |date| finite_value(calculate_cr(new_ev[date], new_ac[date], new_pv[date])) }
       }
+    end
+
+    # A ratio, or nil when its divisor was 0 (Infinity or NaN).
+    #
+    # @param [Float, nil] value ratio
+    # @return [Float, nil] value
+    def finite_value(value)
+      value if value&.finite?
     end
 
     # EV, AC and PV of all dates for performance chart.
@@ -42,6 +50,20 @@ module ChartDataMaker
         before_date = date
         before_value = value
         temp[date] = value
+      end
+    end
+
+    # The cumulative value of each date: that of the last date on or before it.
+    #
+    # @param [Hash{Date => Numeric}] cumulative cumulative values, ascending date
+    # @param [Array<Date>] dates dates, ascending
+    # @return [Hash{Date => Numeric}] date => value (nil before the first value)
+    def values_until(cumulative, dates)
+      rows = cumulative.to_a
+      value = nil
+      dates.index_with do |date|
+        value = rows.shift.last while rows.any? && rows.first.first <= date
+        value
       end
     end
 

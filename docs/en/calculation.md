@@ -18,6 +18,8 @@ If you input these into your project, the plugin calculates both the EVM of each
 * EV: After an issue is closed, you get the EV on that day. When the done ratio is set, the EV is the estimated time multiplied by the done ratio, on the day when the done ratio is set.
 * AC: Total work hours of the issues used for the PV.
 
+**With a baseline**, only the issues of the baseline are counted. The PV comes from the start date, due date and estimated time in the baseline, the EV from the done ratio and the closed date now and the estimated time in the baseline, and the AC is the spent time of the issues of the baseline. The issues added after the baseline are in none of the values. An issue of the baseline is counted in EV and AC even when its start date or due date is empty now. One that has been moved to another project (not a subproject), or deleted, stays in BAC and PV but is not in EV and AC (see [When you use baselines](features.md#when-you-use-baselines)).
+
 ## Example
 
 (1) Create an issue with:

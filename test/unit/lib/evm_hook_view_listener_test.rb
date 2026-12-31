@@ -42,10 +42,21 @@ class EvmHookViewListenerTest < ActiveSupport::TestCase
     end
   end
 
+  def test_without_the_permission_it_renders_nothing_and_builds_no_evm
+    result = stub_method(User.current, :allowed_to?, false) do
+      @listener.view_projects_show_left(@context)
+    end
+
+    assert_equal "", result
+    assert_nil @controller.rendered
+  end
+
   def test_without_an_evm_setting_it_renders_the_partial_with_nothing_and_builds_no_evm
-    result = stub_method(Evmsetting, :find_by, nil) do
-      stub_method(@listener, :build_project_evm, @build_stub) do
-        @listener.view_projects_show_left(@context)
+    result = allowed do
+      stub_method(Evmsetting, :find_by, nil) do
+        stub_method(@listener, :build_project_evm, @build_stub) do
+          @listener.view_projects_show_left(@context)
+        end
       end
     end
 
@@ -63,8 +74,10 @@ class EvmHookViewListenerTest < ActiveSupport::TestCase
       nil
     end
 
-    stub_method(Evmsetting, :find_by, finder) do
-      @listener.view_projects_show_left(@context)
+    allowed do
+      stub_method(Evmsetting, :find_by, finder) do
+        @listener.view_projects_show_left(@context)
+      end
     end
 
     assert_equal({ project_id: 7 }, received)
@@ -101,12 +114,19 @@ class EvmHookViewListenerTest < ActiveSupport::TestCase
 
   private
 
+  # Runs the block as a user who can view the EVM of the project
+  def allowed(&)
+    stub_method(User.current, :allowed_to?, true, &)
+  end
+
   # Runs the hook with the setting / baseline list stubbed in
   def render_with(setting, baselines)
-    stub_method(Evmsetting, :find_by, setting) do
-      stub_method(BaselineDataFetcher, :selectable_baseline_list, baselines) do
-        stub_method(@listener, :build_project_evm, @build_stub) do
-          @listener.view_projects_show_left(@context)
+    allowed do
+      stub_method(Evmsetting, :find_by, setting) do
+        stub_method(BaselineDataFetcher, :selectable_baseline_list, baselines) do
+          stub_method(@listener, :build_project_evm, @build_stub) do
+            @listener.view_projects_show_left(@context)
+          end
         end
       end
     end

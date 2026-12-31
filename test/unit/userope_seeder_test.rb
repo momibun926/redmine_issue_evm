@@ -1,5 +1,5 @@
 require File.expand_path("../test_helper", __dir__)
-%w[evm_userope seeder].each { |name| require File.expand_path("../../tools/userope/#{name}", __dir__) }
+%w[evm_userope seeder full_seeder].each { |name| require File.expand_path("../../tools/userope/#{name}", __dir__) }
 
 # The data for checking the screens (tools/userope).
 class UseropeSeederTest < ActiveSupport::TestCase
@@ -35,7 +35,51 @@ class UseropeSeederTest < ActiveSupport::TestCase
     assert_not Tracker.exists?(["name LIKE ?", "Userope tracker %"])
   end
 
+  # One test for the full data too
+  def test_the_full_data_has_every_case
+    full = EvmUserope::FullSeeder.new(today: TODAY, password: "userope-pass-1").run
+    issues = Issue.where(project_id: full.id)
+
+    assert_equal 105, @issues.count, "the other project is kept"
+    assert_cases(issues)
+    assert_baseline_changes(full, issues)
+    assert_members(full)
+
+    EvmUserope.cleanup!
+
+    assert_nil EvmUserope.project(EvmUserope::FULL_PROJECT_IDENTIFIER)
+    assert_not User.exists?(["login LIKE ?", "evm-userope-user-%"])
+    assert_not Role.exists?(["name LIKE ?", "Userope role %"])
+  end
+
   private
+
+  def assert_cases(issues)
+    assert_nil issues.find_by!(subject: "Excluded: no start date").start_date
+    assert_equal 8, issues.find_by!(subject: "Parent 1").estimated_hours
+    assert_equal 20, issues.find_by!(subject: "Over estimate: closed").spent_hours
+    assert_predicate issues.find_by!(subject: "Over estimate: open").spent_hours, :positive?
+    assert_predicate issues.open.where(done_ratio: 1..99).count, :positive?
+    assert_operator Version.where(project_id: issues.first.project_id).map { |v| v.name.length }.max, :>, 50
+  end
+
+  def assert_baseline_changes(project, issues)
+    baseline = Evmbaseline.latest_of(project)
+    planned = baseline.evmbaselineIssues.index_by(&:issue_id)
+    changed = issues.find_by!(subject: "Baseline: changed later")
+
+    assert_not_equal planned[changed.id].due_date, changed.due_date
+    assert planned.key?(issues.find_by!(subject: "Baseline: start date removed later").id)
+    assert_not planned.key?(issues.find_by!(subject: "Baseline: added later").id)
+  end
+
+  def assert_members(project)
+    assert User.try_to_login("evm-userope-user-view", "userope-pass-1")
+    assert User.find_by!(login: "evm-userope-user-view").allowed_to?(:view_evmbaselines, project)
+    assert_not User.find_by!(login: "evm-userope-user-tab").allowed_to?(:view_evmbaselines, project)
+    assert_not User.find_by!(login: "evm-userope-user-noevm").allowed_to?(:view_evms, project)
+    assert_not User.find_by!(login: "evm-userope-user-outsider").member_of?(project)
+  end
 
   def assert_counts
     assert_equal 105, @issues.count

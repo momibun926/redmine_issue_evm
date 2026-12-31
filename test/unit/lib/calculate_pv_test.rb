@@ -23,6 +23,13 @@ class CalculatePvTest < ActiveSupport::TestCase
     assert_equal 5, pv.sac
   end
 
+  # The due date can be that of the version, which may be before the start date of the issue
+  def test_an_issue_that_is_due_before_it_starts_has_no_pv
+    backwards = FakeIssue.new(Date.new(2026, 1, 4), Date.new(2026, 1, 2), 8.0)
+
+    assert_equal 10.0, CalculatePv.new(Date.new(2026, 1, 3), [@issue1, backwards], nil, false).bac
+  end
+
   def test_today_value_is_the_cumulative_pv_on_the_basis_date
     pv = CalculatePv.new(Date.new(2026, 1, 3), [@issue1, @issue2], nil, false)
 

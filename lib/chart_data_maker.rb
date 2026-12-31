@@ -9,12 +9,8 @@
 # by bare name.
 module ChartDataMaker
   # The helpers of the chart range and of the performance chart live in their
-  # own files (lib/chart_data_maker/). They are extended (ChartDataMaker.foo)
-  # and included, so they are reachable by their bare name from the methods
-  # below either way. When ChartDataMaker is mixed in, these helpers are public
-  # instance methods there (the methods below stay private, see above).
-  include ChartRange
-  include PerformanceSeries
+  # own files (lib/chart_data_maker/). They are extended, so the methods below
+  # reach them by their bare name.
   extend ChartRange
   extend PerformanceSeries
 
@@ -47,6 +43,14 @@ module ChartDataMaker
     add_evm_plot_data(plot_data, evm, duration)
     add_forecast_plot_data(plot_data, evm, duration) if evm.forecast
     PLOT_DATA_KIND.index_with { |kind| plot_data[kind] }
+  end
+
+  # The estimated hours of each day of the EVM chart, of the issues now (not of the baseline).
+  #
+  # @param [CalculateEvmLogic::CalculateEvm] evm evm calculation object
+  # @return [Array<Float, nil>] hours, one for each label of the chart
+  def pv_actual_daily_data(evm)
+    chart_dates(evm).map { |date| evm_round(evm.pv_actual.daily[date]) }
   end
 
   # Add the EVM chart series (PV, AC, EV, ...) of each date in the chart duration.
@@ -133,16 +137,30 @@ module ChartDataMaker
   def create_forecast_chart_data_source(evm, chart_duration)
     start_date = chart_duration[:start_date]
     end_date = chart_duration[:end_date]
+    finish_date = evm.forecast_finish_date
     {
       # top line of BAC
       bac: { start_date => evm.bac, end_date => evm.bac },
       # top line of EAC
       eac: { start_date => evm.eac, end_date => evm.eac },
       # forecast line of AC
-      ac_forecast: { evm.basis_date => evm.today_ac, evm.forecast_finish_date => evm.eac },
+      ac_forecast: forecast_line(evm, evm.today_ac, finish_date, evm.eac),
       # forecast line of EV
-      ev_forecast: { evm.basis_date => evm.today_ev, evm.forecast_finish_date => evm.bac }
+      ev_forecast: forecast_line(evm, evm.today_ev, finish_date, evm.bac)
     }
+  end
+
+  # The two ends of a forecast line, from the basis date to the forecast finish date.
+  #
+  # @param [CalculateEvmLogic::CalculateEvm] evm evm object
+  # @param [Numeric] today_value value on the basis date
+  # @param [Date, nil] finish_date forecast finish date
+  # @param [Numeric, nil] finish_value value on the forecast finish date
+  # @return [Hash{Date => Numeric}] date => value, empty (no line) without a forecast finish date or a value on it
+  def forecast_line(evm, today_value, finish_date, finish_value)
+    return {} if finish_date.nil? || finish_value.nil?
+
+    { evm.basis_date => today_value, finish_date => finish_value }
   end
 
   # create evm chart data source
@@ -172,16 +190,19 @@ module ChartDataMaker
   # calculate daily EAC: AC + (BAC - EV) / CPI of each date of EV.
   #
   # @param [Numeric] bac BAC
-  # @param [Hash] ev_hash EV adjusted for chart
-  # @param [Hash] ac_hash AC adjusted for chart
-  # @return [Hash{Date => Float}] EAC daily (no value on a date without AC)
+  # @param [Hash] ev_hash EV adjusted for chart (cumulative, ascending date)
+  # @param [Hash] ac_hash AC adjusted for chart (likewise)
+  # @return [Hash{Date => Float}] EAC daily. No value on a date on which CPI cannot be
+  #   calculated (AC is 0) or is 0, as EAC of the basis date
   def calculate_eac_daily(bac, ev_hash, ac_hash)
     temp_hash = {}
+    ac_values = values_until(ac_hash, ev_hash.keys)
     ev_hash.each do |ev_date, ev_value|
-      ac_value = ac_hash.select { |ac_date, _value| ac_date <= ev_date }.values.max
-      # EV / AC: calculate_spi only divides its first value by the second
-      cpi_value = calculate_spi(ev_value, ac_value)
-      temp_hash[ev_date] = ac_value + ((bac - ev_value) / cpi_value) unless cpi_value.nil?
+      ac_value = ac_values[ev_date]
+      cpi_value = finite_value(calculate_cpi(ev_value, ac_value))
+      next if cpi_value.nil? || cpi_value.zero?
+
+      temp_hash[ev_date] = ac_value + ((bac - ev_value) / cpi_value)
     end
     temp_hash
   end

@@ -1,11 +1,12 @@
-<div class="evm-page">
+<div class="<%= evm_page_class(@cfg_param) %>">
 <% evm_html_title(:label_setting_edit) %>
 <%# contextual %>
 <%= render partial: "/common/contextual", locals: { project: @project, cfg_param: @cfg_param } %>
 <h2><%= l(:title_evm_tab) %></h2>
 <h3><%= l(:label_setting_edit) %></h3>
 <%# contents %>
-<%= form_for @evm_settings,  url: {action: :update, method: :get} do |f| %>
+<%= error_messages_for "evm_settings" %>
+<%= form_for @evm_settings,  url: {action: :update} do |f| %>
   <%# After saving, the setting goes back to the page it was opened from. %>
   <%= hidden_field_tag(:back_url, evm_back_url) if evm_back_url %>
   <%= render partial: "/evmsettings/evmsetting", locals: { f: f , evm_setting: @evm_settings } %>

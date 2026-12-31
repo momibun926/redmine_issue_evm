@@ -31,7 +31,7 @@ class EvmsControllerParentHoursTest < Redmine::ControllerTest
     band = css_select(".evm-section-plan .evm-band-warn").sole
     assert_equal "alert", band["role"]
     assert_match(/#{Regexp.escape(I18n.t(:label_parent_hours_alert))}/, band.text)
-    assert_match(/2 issue\(s\), 10 h in total/, band.text)
+    assert_match(/2 issues, 10 h in total/, band.text)
     link = band.at_css("a[href*='evmparenthours']")
     assert_match(/#{Regexp.escape(I18n.t(:label_parent_hours_show))}/, link.text)
     assert_includes link["href"], "basis_date=2026-01-08"

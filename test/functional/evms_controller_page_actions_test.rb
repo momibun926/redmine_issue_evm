@@ -45,11 +45,20 @@ class EvmsControllerPageActionsTest < Redmine::ControllerTest
   end
 
   def test_without_the_permission_of_reports_there_are_no_report_links
-    Role.find(1).remove_permission!(:view_project_evmreports)
+    Role.find(1).remove_permission!(:view_project_evmreports, :manage_project_evmreports)
 
     get :index, params: { project_id: @project.id, basis_date: "2026-01-08" }
 
     assert_select ".evm-page-actions a[href*=?]", "evmreports", 0
+  end
+
+  def test_who_can_only_view_reports_gets_the_list_but_not_the_button
+    Role.find(1).remove_permission!(:manage_project_evmreports)
+
+    get :index, params: { project_id: @project.id, basis_date: "2026-01-13" }
+
+    assert_select ".evm-page-actions a[href*=?]", "evmreports", 1
+    assert_select ".evm-page-actions a[href*=?]", "evmreports/new", 0
   end
 
   def test_without_the_permission_of_the_setting_there_is_no_link_to_it

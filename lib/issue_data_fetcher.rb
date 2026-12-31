@@ -7,8 +7,6 @@ module IssueDataFetcher
   include SelectableLists
   include ProjectSummary
   include BaselineDiff
-  # What the EV calculation reads: the statuses of the issues and the journals of the done ratio.
-  include EvIssueReader
 
   # Condition of the issues the EVM is calculated from: an issue that has
   # a start date, and a due date or, when it has none, a version that has
@@ -55,6 +53,35 @@ module IssueDataFetcher
     Issue.cross_project_scope(proj, "descendants")
   end
 
+  # The issues of a baseline that EV and AC are of: those that are (still) in the
+  # project or its descendants, with or without the dates of #evm_target_condition
+  # now (the baseline holds their plan). An issue moved to another project, or
+  # deleted, is not one of them.
+  #
+  # @param [Project] proj project
+  # @param [Array<Integer>, ActiveRecord::Relation] issue_ids ids of the issues of the baseline
+  #   (see #baseline_issue_ids)
+  # @return [ActiveRecord::Relation<Issue>] issues
+  def planned_issues(proj, issue_ids)
+    project_issues(proj).where(id: issue_ids)
+  end
+
+  # The ids of the issues of a baseline, as a subquery.
+  #
+  # @param [Integer, String, nil] baseline_id baseline id
+  # @return [ActiveRecord::Relation] ids (none without a baseline)
+  def baseline_issue_ids(baseline_id)
+    EvmbaselineIssue.where(evmbaseline_id: baseline_id).select(:issue_id)
+  end
+
+  # Spent time of issues.
+  #
+  # @param [ActiveRecord::Relation<Issue>] issues issues
+  # @return [Hash{Date => Float}] spent_on => sum of hours
+  def costs_of(issues)
+    issues.joins(:time_entries).group(:spent_on).sum(:hours)
+  end
+
   # Get issues of EVM for PV and EV.
   # Include descendants project. Only the issues of #evm_target_condition
   # (a start date, and a due date or a version with a due date).
@@ -80,6 +107,17 @@ module IssueDataFetcher
       where(ancestors: { id: issue_id })
   end
 
+  # The issues of a baseline under a parent issue (itself and its descendants),
+  # as #planned_issues.
+  #
+  # @param [Project] proj project
+  # @param [Integer] issue_id selected issue
+  # @param [ActiveRecord::Relation] issue_ids ids of the issues of the baseline
+  # @return [ActiveRecord::Relation<Issue>] issues
+  def planned_parent_issues(proj, issue_id, issue_ids)
+    planned_issues(proj, issue_ids).joins(ancestor_join).where(ancestors: { id: issue_id })
+  end
+
   # Get spent time of project.
   # Include descendants project. Only the spent time of the issues of #evm_issues.
   #
@@ -87,23 +125,6 @@ module IssueDataFetcher
   # @param [Hash, nil] condition fieldname(symbol) condition value, nil is no condition
   # @return [Hash{Date => Float}] spent_on => sum of hours
   def evm_costs(proj, condition = nil)
-    project_issues(proj).
-      where(evm_target_condition).
-      where(condition).
-      joins(:time_entries).
-      group(:spent_on).sum(:hours)
-  end
-
-  # Get spent time of parent issue (of the issues of #parent_issues)
-  #
-  # @param [Integer] issue_id selected issue
-  # @return [Hash{Date => Float}] spent_on => sum of hours
-  def parent_issue_costs(issue_id)
-    Issue.joins(ancestor_join).
-      where(evm_target_condition).
-      where(evm_target_condition(ancestor_table)).
-      where(ancestors: { id: issue_id }).
-      joins(:time_entries).
-      group(:spent_on).sum(:hours)
+    costs_of(evm_issues(proj, condition))
   end
 end

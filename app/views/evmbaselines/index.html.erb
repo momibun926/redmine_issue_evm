@@ -1,11 +1,11 @@
-<div class="evm-page">
+<div class="<%= evm_page_class(@cfg_param) %>">
 <% evm_html_title(:label_nav_baseline_history) %>
 <%# contextual %>
 <%# The pages that the links lead to come back to this list (back_url). %>
 <% here = evm_here_params %>
 <%# The baseline that was just saved (EvmbaselinesController#redirect_to_list) is shown in its row. %>
 <% highlight_id = flash[:evm_highlight_id] %>
-<div class="contextual">
+<div class="contextual evm-sub-actions">
   <%= link_to sprite_icon("projects", l(:label_nav_main)), evm_main_link_path(@project, @cfg_param), class: "icon icon-projects" %>
   <%# Creating, editing and deleting a baseline need the permission to edit baselines. %>
   <%= link_to_if_authorized sprite_icon("add", l(:label_baseline_create)), { controller: :evmbaselines, action: :new, project_id: @project, **here }, class: "icon icon-add" %>
@@ -15,44 +15,48 @@
 <% if @evm_baselines.blank? %>
     <p class="nodata"><%= l(:label_no_data) %></p>
 <% else %>
-    <table class="list versions">
-      <thead>
-        <tr>
-          <th><%= l(:label_baseline) %></th>
-          <th><%= l(:field_description) %></th>
-          <th><%= l(:label_based_on) %></th>
-          <th><%= l(:label_baseline_bac) %></th>
-          <th><%= l(:label_baseline_start_date) %></th>
-          <th><%= l(:label_baseline_due_date) %></th>
-          <th><%= l(:field_status) %></th>
-          <th><%= l(:field_author) %></th>
-          <th><%= l(:field_created_on) %></th>
-          <th><%= l(:field_updated_on) %></th>
-          <th></th>
-        </tr>
-      </thead>
-      <tbody>
-        <% @evm_baselines.each do |baseline| %>
-          <tr class="<%= ["baseline", ("evm-highlight" if baseline.id == highlight_id)].compact.join(" ") %>">
-            <td class="subject"><%= link_to baseline.subject, {controller: :evms, action: :index, evmbaseline_id: baseline.id} %></td>
-            <td class="description"><%= textilizable truncate_lines(baseline.description, length: 50) %></td>
-            <td class="based_on"><%= format_date(baseline.based_on) %></td>
-            <td class="bac"><%= baseline.bac %></td>
-            <td class="strat_date"><%= format_date(baseline.minimum_start_date) %></td>
-            <td class="due_date"><%= format_date(baseline.maximum_due_date) %></td>
-            <td class="status"><%= baseline.state %></td>
-            <td class="author"><%= baseline.author %></td>
-            <td class="created_on"><%= format_time(baseline.created_on) %></td>
-            <td class="updated_on"><%= format_time(baseline.updated_on) %></td>
-            <td class="buttons">
-              <%= link_to sprite_icon("zoom-in", l(:button_show)), {controller: :evmbaselines, action: :show, id: baseline.id, **here}, class: "icon icon-zoom-in" %>
-              <%= link_to_if_authorized sprite_icon("edit", l(:button_edit)), {controller: :evmbaselines, action: :edit, id: baseline.id, **here}, class: "icon icon-edit" %>
-              <%= link_to_if_authorized sprite_icon("del", l(:button_delete)), {controller: :evmbaselines, action: :destroy, id: baseline.id, **here}, class: "icon icon-del", method: :delete, data: {confirm: l(:message_delete_baseline)} %>
-            </td>
+    <div class="autoscroll">
+      <table class="list versions">
+        <thead>
+          <tr>
+            <th><%= l(:label_baseline) %></th>
+            <th><%= l(:field_description) %></th>
+            <th><%= l(:label_based_on) %></th>
+            <th><%= l(:label_baseline_bac) %></th>
+            <th><%= l(:label_baseline_start_date) %></th>
+            <th><%= l(:label_baseline_due_date) %></th>
+            <th><%= l(:field_status) %></th>
+            <th><%= l(:field_author) %></th>
+            <th><%= l(:field_created_on) %></th>
+            <th><%= l(:field_updated_on) %></th>
+            <th></th>
           </tr>
-        <% end; reset_cycle %>
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          <%# The newest baseline is the current one, in the language of the reader (the column "state" is not used). %>
+          <% @evm_baselines.each_with_index do |baseline, index| %>
+            <% start_date, due_date, bac = @summaries.fetch(baseline.id, [nil, nil, 0.0]) %>
+            <tr class="<%= ["baseline", ("evm-highlight" if baseline.id == highlight_id)].compact.join(" ") %>">
+              <td class="subject"><%= link_to baseline.subject, {controller: :evms, action: :index, evmbaseline_id: baseline.id} %></td>
+              <td class="description"><%= textilizable truncate_lines(baseline.description, length: 50) %></td>
+              <td class="based_on"><%= format_date(baseline.based_on) %></td>
+              <td class="bac evm-number"><%= bac %></td>
+              <td class="start_date"><%= format_date(start_date) %></td>
+              <td class="due_date"><%= format_date(due_date) %></td>
+              <td class="status"><%= l(index.zero? ? :label_current_baseline : :label_old_baseline) %></td>
+              <td class="author"><%= baseline.author %></td>
+              <td class="created_on"><%= format_time(baseline.created_on) %></td>
+              <td class="updated_on"><%= format_time(baseline.updated_on) %></td>
+              <td class="buttons">
+                <%= link_to sprite_icon("zoom-in", l(:button_show)), {controller: :evmbaselines, action: :show, id: baseline.id, **here}, class: "icon icon-zoom-in" %>
+                <%= link_to_if_authorized sprite_icon("edit", l(:button_edit)), {controller: :evmbaselines, action: :edit, id: baseline.id, **here}, class: "icon icon-edit" %>
+                <%= link_to_if_authorized sprite_icon("del", l(:button_delete)), {controller: :evmbaselines, action: :destroy, id: baseline.id, **here}, class: "icon icon-del", method: :delete, data: {confirm: l(:message_delete_baseline)} %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
 <% end %>
 <p>
   <%= evm_back_link(project_evms_path(@project)) %>

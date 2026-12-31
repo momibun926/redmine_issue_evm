@@ -47,7 +47,7 @@
 
 ## 3. テストを動かす
 
-全部（GitHub Actions と同じ方法。約600件、数分かかります）:
+全部（GitHub Actions と同じ方法。数分かかります）:
 
 ```
 RAILS_ENV=test bundle exec ruby -Itest -e 'Dir["plugins/redmine_issue_evm/test/**/*_test.rb"].sort.each { |f| require File.expand_path(f) }'
@@ -111,6 +111,7 @@ GitHub Actions では、RuboCop と `bin/rails zeitwerk:check` も動きます�
   * データベースからどのチケット・時間を読むか → `test/unit/lib/` で本物のレコードを使う（`issue_data_fetcher_test.rb`、`calculate_evm_queries_test.rb` を参照）。
   * 画面に何が出るか、パラメータ、権限 → `test/functional/` で `EvmFunctionalTestSupport` を使う。
   * REST API → `test/integration/api/`。
+  * 日を追ってチケットが変わるときの値の動き（進捗、計画変更、再オープン） → `test/functional/evms_controller_state_change_scenario_test.rb`。日付を進めながらチケットを更新するテストです。シナリオはここに足します。
 * **日付を固定します。** Redmine のフィクスチャの日付は今日からの相対なので、EVM の値には使いません。シナリオのプロジェクト（か、日付を固定したチケット）を使い、時刻を止めます。
 
   ```ruby
