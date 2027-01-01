@@ -75,6 +75,17 @@ class EvmsettingTest < ActiveSupport::TestCase
     assert_not build_setting(caution_cv: "abc").valid?
   end
 
+  def test_the_values_have_to_be_finite
+    assert_predicate build_setting(basis_hours: "1e300", threshold_sv: "-1e300"), :valid?
+    { basis_hours: "1e999", threshold_sv: "-1e999", threshold_cv: "-1e999" }.each do |name, value|
+      setting = build_setting(name => value)
+
+      assert_not setting.valid?, name
+      assert_equal([[name, :not_a_number]], setting.errors.map { |error| [error.attribute, error.type] })
+    end
+    %i[caution_sv caution_cv].each { |name| assert_not build_setting(name => "-1e999").valid?, name }
+  end
+
   def test_the_color_scheme_and_the_unit_are_one_of_the_choices
     Evmsetting::COLOR_SCHEMES.each { |name| assert build_setting(color_scheme: name).valid?, name }
     Evmsetting::DISPLAY_UNITS.each { |name| assert build_setting(display_unit: name).valid?, name }

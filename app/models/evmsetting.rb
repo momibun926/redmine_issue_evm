@@ -75,6 +75,7 @@ class Evmsetting < ApplicationRecord
             inclusion: { in: DISPLAY_UNITS },
             allow_blank: true
 
+  validate :hours_are_finite
   validate :caution_is_above_late
 
   # @param [Symbol] indicator one of INDICATORS
@@ -100,6 +101,14 @@ class Evmsetting < ApplicationRecord
   end
 
   private
+
+  # A number too large for a float ("1e999") becomes Infinity, which the checks of one side let
+  # through. The other numbers have a limit on both sides.
+  def hours_are_finite
+    %i[basis_hours threshold_sv threshold_cv caution_sv caution_cv].each do |name|
+      errors.add(name, :not_a_number) if self[name]&.infinite?
+    end
+  end
 
   # The caution threshold has to be above the late one, or no value would be
   # judged "caution".
