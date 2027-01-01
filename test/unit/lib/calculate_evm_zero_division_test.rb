@@ -114,6 +114,14 @@ class CalculateEvmZeroDivisionTest < ActiveSupport::TestCase
                  eac_daily_labels(build(ac_first, Date.new(2026, 1, 8), { Date.new(2026, 1, 6) => 4.0 }))
   end
 
+  # EV 0.5h and AC 125h: CPI is 0.00 as it is shown, and there is no EAC either
+  def test_daily_eac_has_no_value_on_the_days_cpi_is_shown_as_zero
+    evm = build(tiny_progress_issues, Date.new(2026, 1, 9), { Date.new(2026, 1, 6) => 125.0 })
+
+    assert_equal [0.0, nil], [evm.today_cpi, evm.eac]
+    assert_empty eac_daily_labels(evm)
+  end
+
   def test_es_tv_and_tpi_are_nil_when_bac_is_zero
     evm = build_evm([january_issue(nil)], Date.new(2026, 1, 6))
 

@@ -174,7 +174,7 @@ module ChartDataMaker
     pv_chart_data_source(evm).merge(pv_daily: evm.pv.daily,
                                     ev: ev_hash,
                                     ac: ac_hash,
-                                    eac_daily: calculate_eac_daily(evm.bac, ev_hash, ac_hash))
+                                    eac_daily: calculate_eac_daily(evm.pv.bac, ev_hash, ac_hash))
   end
 
   # PV data of actual (and baseline) for chart. Always within due date.
@@ -187,13 +187,14 @@ module ChartDataMaker
     data_source
   end
 
-  # calculate daily EAC: AC + (BAC - EV) / CPI of each date of EV.
+  # calculate daily EAC: AC + (BAC - EV) / CPI of each date of EV, from the values before they are
+  # rounded, as EAC (CompletionForecast). Always with CPI, whatever the ETC method of the setting.
   #
-  # @param [Numeric] bac BAC
+  # @param [Numeric] bac BAC, not rounded
   # @param [Hash] ev_hash EV adjusted for chart (cumulative, ascending date)
   # @param [Hash] ac_hash AC adjusted for chart (likewise)
   # @return [Hash{Date => Float}] EAC daily. No value on a date on which CPI cannot be
-  #   calculated (AC is 0) or is 0, as EAC of the basis date
+  #   calculated (AC is 0) or is 0 as it is shown (two decimals), as EAC of the basis date
   def calculate_eac_daily(bac, ev_hash, ac_hash)
     temp_hash = {}
     ac_values = values_until(ac_hash, ev_hash.keys)
@@ -202,7 +203,7 @@ module ChartDataMaker
       cpi_value = finite_value(calculate_cpi(ev_value, ac_value))
       next if cpi_value.nil? || cpi_value.zero?
 
-      temp_hash[ev_date] = ac_value + ((bac - ev_value) / cpi_value)
+      temp_hash[ev_date] = ac_value + ((bac - ev_value) / ev_value.fdiv(ac_value))
     end
     temp_hash
   end

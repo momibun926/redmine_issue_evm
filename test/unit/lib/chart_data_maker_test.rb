@@ -100,10 +100,10 @@ class ChartDataMakerTest < ActiveSupport::TestCase
     assert_equal "[null,6.0,8.0,null,null,null,null,null,null,null,null]", chart[:ac].to_json
     assert_equal "[null,8.0,8.0,null,null,null,null,null,null,null,null]", chart[:ev].to_json
     # BAC is the baseline's (20h), and EV is 40% of it
-    # daily EAC = AC + (BAC - EV) / CPI: on 1/2, 6 + 12 / 1.33 = 15.02 (CPI to two
-    # decimals, as on the main page); on 1/3, 8 + 12 / 1.00 = 20
+    # daily EAC = AC + (BAC - EV) / CPI: on 1/2, 6 + 12 / (8 / 6) = 15 (CPI is not
+    # rounded, as in EAC); on 1/3, 8 + 12 / 1 = 20
     assert_equal "[20.0,null,null,null,null,null,null,null,null,null,20.0]", chart[:bac].to_json
-    assert_equal "[null,15.02,20.0,null,null,null,null,null,null,null,null]", chart[:eac_daily].to_json
+    assert_equal "[null,15.0,20.0,null,null,null,null,null,null,null,null]", chart[:eac_daily].to_json
   end
 
   def test_evm_chart_data_for_an_overdue_project_forecasts_beyond_the_due_date
@@ -162,6 +162,19 @@ class ChartDataMakerTest < ActiveSupport::TestCase
 
     assert_operator ChartDataMaker.evm_chart_data(evm)[:labels].last, :>, "2026-01-20"
     assert_equal "2026-01-08", ChartDataMaker.performance_chart_data(evm)[:labels].last
+  end
+
+  # BAC 100.04h, EV 10h, AC 78h: CPI is 0.128... (shown as 0.13)
+  # EAC = 78 + 90.04 * 78 / 10 = 780.312. With the rounded CPI it would be 770.62
+  def test_the_daily_eac_of_the_basis_date_is_eac_before_the_ratio_is_rounded
+    basis_date = Date.new(2026, 1, 5)
+    issues = [january_issue(10.0, ratio: 100, closed_on: Time.utc(2026, 1, 5, 3)), january_issue(90.04)]
+    evm = build_evm(issues, basis_date, { basis_date => 78.0 })
+
+    daily = ChartDataMaker.evm_chart_data(evm)[:eac_daily].compact
+
+    assert_equal 0.13, evm.today_cpi
+    assert_equal [780.31, 780.3], [daily.first, evm.eac]
   end
 
   def test_eac_daily_axis_max_is_nil_when_the_daily_eac_stays_within_the_limit
