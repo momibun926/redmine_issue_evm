@@ -6,7 +6,7 @@
   <p class="nodata"><%= l(:label_no_data) %></p>
   <p class="evm-no-data-hint"><%= l(:text_no_evm_issues) %></p>
   <div class="evm-links">
-    <%= link_to "#{l(:label_nav_exclude)} ›", { controller: :evmexcludes, action: :index, project_id: @project, **evm_here_params } %>
+    <%= link_to "#{l(:label_nav_exclude)} ›", { controller: :evmexcludes, action: :index, project_id: @project, **evm_params_from_here(@cfg_param) } %>
   </div>
 <% else %>
   <%# The script that opens and closes the dialog of the explanation of the terms. %>

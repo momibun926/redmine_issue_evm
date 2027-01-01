@@ -27,8 +27,14 @@ class EvmsControllerNoDataTest < Redmine::ControllerTest
   def test_it_links_to_the_issues_left_out
     get :index, params: { project_id: @project.id, basis_date: "2026-01-08" }
 
-    assert_select ".evm-links a[href^=?]", "/projects/#{@project.to_param}/evmexcludes?back_url=",
+    assert_select ".evm-links a[href^=?]", "/projects/#{@project.to_param}/evmexcludes?",
                   text: /#{I18n.t(:label_nav_exclude)}/
+  end
+
+  def test_the_link_to_the_issues_left_out_keeps_the_status_date
+    get :index, params: { project_id: @project.id, basis_date: "2026-01-08" }
+
+    assert_select ".evm-links a[href*=?]", "basis_date=2026-01-08"
   end
 
   def test_it_links_to_the_setting_but_not_to_the_reports
