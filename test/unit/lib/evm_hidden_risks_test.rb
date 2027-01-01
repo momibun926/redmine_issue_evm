@@ -221,13 +221,17 @@ class EvmHiddenRisksTest < ActiveSupport::TestCase
     assert_empty risks.groups_of(:spi)
   end
 
-  # The EV of the date has nothing of it either: it earns from the date it was created
-  def test_an_issue_created_after_the_basis_date_was_not_done_on_it
-    issue = create_scenario_issue(@project, "Added later", [Date.new(2026, 1, 1), Date.new(2026, 1, 4)], 10)
-    Issue.where(id: issue.id).update_all(done_ratio: 100, created_on: Time.utc(2026, 1, 10)) # rubocop:disable Rails/SkipsModelValidations
+  # As the EV, which has nothing of it on the date: an issue that was not there yet had neither
+  # been done nor started
+  def test_an_issue_created_after_the_basis_date_was_not_done_or_started_on_it
+    done = create_scenario_issue(@project, "Done", [Date.new(2026, 1, 1), Date.new(2026, 1, 4)], 10, done_ratio: 100)
+    going = create_scenario_issue(@project, "Going", [Date.new(2026, 1, 1), Date.new(2026, 1, 30)], 10, status_id: 2)
+    Issue.where(id: [done.id, going.id]).update_all(created_on: Time.utc(2026, 1, 10)) # rubocop:disable Rails/SkipsModelValidations
 
-    assert_includes risks_on(Date.new(2026, 1, 5)).overdue.issues, issue
-    assert_not_includes risks_on(Date.new(2026, 1, 10)).overdue.issues, issue
+    before, on_the_day = [5, 10].map { |day| risks_on(Date.new(2026, 1, day)) }
+
+    assert_equal [true, true], [before.overdue.issues.include?(done), before.not_started.issues.include?(going)]
+    assert_equal [false, false], [on_the_day.overdue.issues.include?(done), on_the_day.not_started.issues.include?(going)]
   end
 
   private

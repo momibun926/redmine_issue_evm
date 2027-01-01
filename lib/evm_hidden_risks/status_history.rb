@@ -4,13 +4,16 @@ class EvmHiddenRisks
   module StatusHistory
     module_function
 
-    # The status of each issue at the end of a date. One query.
+    # The status of each issue at the end of a date. One query. An issue created after the date
+    # had not been started on it: its status is the default one of its tracker.
     #
-    # @param [Array<Issue>] issues issues
+    # @param [Array<Issue>] issues issues (with their trackers loaded)
     # @param [Date] date date
     # @return [Hash{Integer => Integer}] issue id => status id
     def statuses_on(issues, date)
-      values_on(issues.to_h { |issue| [issue.id, issue.status_id] }, "status_id", date)
+      statuses = values_on(issues.to_h { |issue| [issue.id, issue.status_id] }, "status_id", date)
+      created_after(issues, date).each { |issue| statuses[issue.id] = issue.tracker&.default_status_id }
+      statuses
     end
 
     # The done ratio of each issue at the end of a date. One query. With the done ratio of the
@@ -22,9 +25,16 @@ class EvmHiddenRisks
     # @return [Hash{Integer => Integer}] issue id => done ratio
     def done_ratios_on(issues, date)
       ratios = values_on(issues.to_h { |issue| [issue.id, issue.done_ratio.to_i] }, "done_ratio", date)
-      day_end = EvmDayEnd.of(date)
-      issues.each { |issue| ratios[issue.id] = 0 if issue.created_on && issue.created_on > day_end }
+      created_after(issues, date).each { |issue| ratios[issue.id] = 0 }
       ratios
+    end
+
+    # @param [Array<Issue>] issues issues
+    # @param [Date] date date
+    # @return [Array<Issue>] those created after the end of the date
+    def created_after(issues, date)
+      day_end = EvmDayEnd.of(date)
+      issues.select { |issue| issue.created_on && issue.created_on > day_end }
     end
 
     # The values of an attribute at the end of a date.
