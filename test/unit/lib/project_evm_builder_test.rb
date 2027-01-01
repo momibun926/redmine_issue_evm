@@ -97,8 +97,10 @@ class ProjectEvmBuilderTest < ActiveSupport::TestCase
     host = Host.new([@issue], @costs)
     baseline_issues = [FakeIssue.new(Date.new(2026, 1, 1), Date.new(2026, 1, 10), 20.0)]
     requested_id = nil
-    finder = lambda do |baseline_id|
+    requested_project = nil
+    finder = lambda do |baseline_id, project|
       requested_id = baseline_id
+      requested_project = project
       baseline_issues
     end
 
@@ -107,6 +109,7 @@ class ProjectEvmBuilderTest < ActiveSupport::TestCase
     end
 
     assert_equal 5, requested_id
+    assert_same @project, requested_project
     assert_not_nil evm.pv_baseline
     assert_same evm.pv_baseline, evm.pv
     assert_equal 20.0, evm.bac             # the baseline's BAC

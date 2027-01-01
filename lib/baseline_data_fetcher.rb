@@ -11,10 +11,13 @@ module BaselineDataFetcher
   # Get Issues of Baseline.(start date, due date, estimated hours)
   # The caller decides the baseline (the selected one, or Evmbaseline.latest_of).
   #
-  # @param [Numeric, nil] baseline_id baseline id
+  # @param [Integer, String, nil] baseline_id baseline id
+  # @param [Project] project project of the baseline
   # @return [ActiveRecord::Relation<EvmbaselineIssue>, nil] issues of the baseline, nil when baseline_id is blank
-  def project_baseline(baseline_id)
-    Evmbaseline.where(id: baseline_id).first.evmbaselineIssues if baseline_id.present?
+  # @raise [ActiveRecord::RecordNotFound] when the project has no such baseline (a 404 page):
+  #   to calculate without it would change the values without saying so
+  def project_baseline(baseline_id, project)
+    Evmbaseline.find_by!(id: baseline_id, project_id: project.id).evmbaselineIssues if baseline_id.present?
   end
 
   # get selectable list of baseline

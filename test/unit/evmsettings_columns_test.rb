@@ -24,9 +24,10 @@ class EvmsettingsColumnsTest < ActiveSupport::TestCase
     end
   end
 
-  # The settings of the screens that are gone stay in the table.
-  def test_the_columns_of_the_old_display_settings_stay
-    assert Evmsetting.columns_hash.key?("view_performance")
-    assert Evmsetting.columns_hash.key?("view_issuelist")
+  # db/migrate/015_remove_old_display_options_from_evmsettings.rb
+  def test_the_setting_has_no_columns_of_the_old_display_options
+    %w[view_performance view_issuelist].each do |name|
+      assert_not Evmsetting.columns_hash.key?(name), name
+    end
   end
 end

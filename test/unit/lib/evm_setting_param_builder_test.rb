@@ -23,7 +23,7 @@ class EvmSettingParamBuilderTest < ActiveSupport::TestCase
 
   def setup
     # A record that is not saved: the builder reads the defaults from the model (Evmsetting#late_threshold ...).
-    @setting = Evmsetting.new(view_performance: true, view_issuelist: false, view_forecast: true,
+    @setting = Evmsetting.new(view_forecast: true,
                               threshold_spi: 0.9, threshold_cpi: 0.8, threshold_cr: 0.7,
                               etc_method: "method3", basis_hours: 8.0, exclude_holidays: true, region: "jp")
   end

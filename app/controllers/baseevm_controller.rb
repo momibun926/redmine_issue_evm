@@ -16,6 +16,10 @@ class BaseevmController < ApplicationController
   # (CalculateEvmLogic::CalculateEvm), so none of them need to be in this
   # controller's ancestor chain.
 
+  # The basis dates that can be calculated with. A date far from today makes the
+  # calculation and the charts go through every day between it and the plan.
+  BASIS_DATE_RANGE = (Date.new(2000, 1, 1)..Date.new(2099, 12, 31))
+
   # Before action
   before_action :find_project, :find_common_setting
 
@@ -59,10 +63,13 @@ class BaseevmController < ApplicationController
 
   # The basis date of the request.
   #
-  # @return [Date, nil] nil when it is not given, blank or not a date
+  # @return [Date, nil] nil when it is not given, blank, not a date or out of BASIS_DATE_RANGE
   def requested_basis_date
     value = params[:basis_date]
-    value.to_date if value.is_a?(String)
+    return unless value.is_a?(String)
+
+    date = value.to_date
+    date if BASIS_DATE_RANGE.cover?(date)
   rescue ArgumentError
     nil
   end

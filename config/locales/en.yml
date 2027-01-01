@@ -30,6 +30,7 @@
   subtitle_evm_indicator: Elements of Earned Value Management
   subtitle_es_indicator: Earned Schedule
   subtitle_evm_exclude_issues: Excluded issues
+  text_version_breakdown_note: "Issues without a target version are not counted in any version, including those whose target version was removed after the baseline was made."
   text_excluded_in_baseline: "With a baseline: the issues of the baseline are counted in EV and AC even when they are listed here."
   label_nav_parent_hours: "Parent issues with estimated time"
   subtitle_evm_parent_hours: "Parent issues with estimated time"
@@ -140,6 +141,7 @@
   text_judgement: "SV and CV are in hours (h), SPI, CPI and CR are ratios. A value at or below the late threshold is late, a value below the caution threshold is caution. The thresholds of SV and CV are zero or negative. Empty means the default."
   label_judgement_caution: "Caution (below)"
   label_judgement_late: "Late (at or below)"
+  field_based_on: Status date of baseline
   field_threshold_sv: "SV (late)"
   field_threshold_cv: "CV (late)"
   field_threshold_spi: "SPI (late)"
@@ -263,4 +265,4 @@
   # REST API
   error_api_no_evm_setting: "The EVM setting of this project has not been made."
   error_api_baseline_option: "Baseline must be latest or none."
-  error_api_basis_date: "Status date is not a valid date."
+  error_api_basis_date: "Status date must be a date from 2000-01-01 to 2099-12-31."

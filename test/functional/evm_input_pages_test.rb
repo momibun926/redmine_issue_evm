@@ -83,7 +83,7 @@ class EvmreportsInputPageTest < Redmine::ControllerTest
   end
 end
 
-# The pages new, edit and show of a baseline share the partial _form: the same fields, and the
+# The pages new and edit of a baseline share the partial _form: the same fields, and the
 # values of the baseline (BAC, the start and the due date) are always shown read only.
 class EvmbaselinesInputPageTest < Redmine::ControllerTest
   tests EvmbaselinesController
@@ -97,8 +97,8 @@ class EvmbaselinesInputPageTest < Redmine::ControllerTest
                                 [[@issue1, Date.new(2026, 1, 5), Date.new(2026, 1, 9), 40.0]])
   end
 
-  def test_the_fields_of_the_baseline_are_the_same_on_the_three_pages
-    [[:new, {}], [:edit, { id: @baseline.id }], [:show, { id: @baseline.id }]].each do |action, params|
+  def test_the_fields_of_the_baseline_are_the_same_on_the_two_pages
+    [[:new, {}], [:edit, { id: @baseline.id }]].each do |action, params|
       get action, params: { project_id: @project.id }.merge(params)
 
       assert_response :success
@@ -115,13 +115,5 @@ class EvmbaselinesInputPageTest < Redmine::ControllerTest
     assert_select "input#start_date[value=?]", "01/05/2026"
     assert_select "input#due_date[value=?]", "01/09/2026"
     assert_select "input#evmbaseline_subject[required]:not([readonly])"
-  end
-
-  def test_the_show_page_can_not_be_changed
-    get :show, params: { project_id: @project.id, id: @baseline.id }
-
-    assert_select "input#evmbaseline_subject[readonly]"
-    assert_select "textarea#evmbaseline_description[readonly]"
-    assert_select "input[type=submit]", 0
   end
 end

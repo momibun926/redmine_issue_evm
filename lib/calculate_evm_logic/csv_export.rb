@@ -21,13 +21,21 @@ module CalculateEvmLogic
     private
 
     # Dates of csv export, from the first to the last date of PV, EV and AC.
-    # EV and AC have no value after the basis date, so their later dates are left out.
+    # EV and AC have no value after the basis date, so their last dates are
+    # capped at it. The plan is exported up to its due date.
     #
     # @return [Array<Date>] dates
     def csv_date_range
-      csv_min_date = [@ev.min_date, @ac.min_date, @pv.start_date].min
-      csv_max_date = [[@ev.max_date, @ac.max_date, @basis_date].min, @ev.max_date, @pv.due_date].max
-      (csv_min_date..csv_max_date).to_a
+      csv_max_date = [[@ev.max_date, @basis_date].min, [@ac.max_date, @basis_date].min, @pv.due_date].max
+      (csv_start_date..csv_max_date).to_a
+    end
+
+    # The first date of csv export: not after the basis date, whose values are
+    # always in it (EV and AC may have dates after the basis date only).
+    #
+    # @return [Date] date
+    def csv_start_date
+      [@ev.min_date, @ac.min_date, @pv.start_date, @basis_date].min
     end
 
     # Cumulative values of each date for csv export.

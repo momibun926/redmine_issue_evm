@@ -5,7 +5,7 @@
 <%= error_messages_for "evm_baselines" %>
 <%= form_for @evm_baselines, url: {action: :update} do |f| %>
   <%= render "form", f: f, bac: @evm_baselines.bac, start_date: @evm_baselines.minimum_start_date,
-                         due_date: @evm_baselines.maximum_due_date, readonly: false %>
+                         due_date: @evm_baselines.maximum_due_date %>
   <%= submit_tag l(:button_save) %>&emsp;
   <%= evm_back_link(project_evmbaselines_path(@project)) %>
 <% end %>

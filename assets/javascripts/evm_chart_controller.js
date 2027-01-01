@@ -395,7 +395,8 @@ class EvmChartController extends Controller {
     const data = JSON.parse(this.dataTarget.content.textContent)
     // It is loaded lazily at runtime, as in Redmine's own charts
     import("chart.js").then((chart) => {
-      if (this.chart) return
+      // the element can have left the page while the library was loading
+      if (this.chart || !this.element.isConnected) return
       const config = chartConfig(this.kindValue, data, this.element)
       const toggle = chart.default.defaults.plugins.legend.onClick
       config.options.plugins.legend.onClick = (event, item, legend) => {

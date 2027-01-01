@@ -65,6 +65,23 @@ class EvmsControllerParamsTest < Redmine::ControllerTest
     assert_response :not_found
   end
 
+  # The lowest id of a list would be read: here that of a baseline of another project.
+  def test_a_list_of_baseline_ids_is_not_found
+    create_evm_setting
+    other = create_baseline("other project", Time.utc(2026, 1, 2), [], Project.find(1))
+    own = create_baseline("own", Time.utc(2026, 1, 3), [[@issue1, Date.new(2026, 1, 5), Date.new(2026, 1, 9), 30.0]])
+
+    formats = %w[html csv]
+    [[own.id, other.id], [own.id], [""], { "id" => own.id }].each do |value|
+      formats.each do |format|
+        get :index, params: { project_id: @project.id, basis_date: "2026-01-08", evmbaseline_id: value },
+                    format: format
+
+        assert_response :not_found, "#{value} #{format}"
+      end
+    end
+  end
+
   # No baseline is left out any more (the option not to use it is gone): a blank id is the latest.
   def test_a_blank_baseline_id_calculates_with_the_latest_baseline
     create_evm_setting

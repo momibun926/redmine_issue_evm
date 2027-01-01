@@ -368,6 +368,12 @@ class EvmversionsControllerTest < Redmine::ControllerTest
     update_issue_columns(@issue2, fixed_version_id: @version2.id)
   end
 
+  def test_the_page_says_that_issues_without_a_version_are_in_no_item
+    get :index, params: { project_id: @project.id }
+
+    assert_select "p.evm-note", I18n.t(:text_version_breakdown_note)
+  end
+
   def selected_param
     :selected_version_id
   end

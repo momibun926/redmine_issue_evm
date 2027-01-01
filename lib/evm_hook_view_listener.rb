@@ -32,6 +32,7 @@ class EvmHookViewListener < Redmine::Hook::ViewListener
                               partial: "hooks/view_projects_show_left",
                               locals: { project: context[:project],
                                         evm: locals[:evm],
+                                        cfg_param: locals[:cfg_param],
                                         working_hours: locals[:working_hours],
                                         baseline_subject: locals[:baseline_subject] })
   end
@@ -42,7 +43,7 @@ class EvmHookViewListener < Redmine::Hook::ViewListener
   #
   # @param [Project] project target project
   # @param [Evmsetting] evm_setting the project's EVM plugin settings record
-  # @return [Hash] evm, working_hours and baseline_subject
+  # @return [Hash] evm, cfg_param, working_hours and baseline_subject
   def overview_locals(project, evm_setting)
     # same shape as BaseevmController#find_common_setting, so the numbers
     # this widget shows can't silently drift from the main EVM page's
@@ -54,6 +55,7 @@ class EvmHookViewListener < Redmine::Hook::ViewListener
     cfg_param[:baseline_id] = baseline.id if baseline
     # calculate EVM (shared with EvmsController, see ProjectEvmBuilder)
     { evm: build_project_evm(project, cfg_param),
+      cfg_param: cfg_param,
       working_hours: evm_setting.basis_hours,
       baseline_subject: baseline&.subject }
   end

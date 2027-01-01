@@ -3,6 +3,8 @@ require File.expand_path("evm_calculation_test_helper", __dir__)
 # The cases in which a divisor of an EVM value is 0: no error, and no
 # "Infinity" or "NaN" (the value is nil, or the forecast line is not drawn).
 class CalculateEvmZeroDivisionTest < ActiveSupport::TestCase
+  include EvmCalculationBuilder
+
   # one open issue, Jan 5-9 2026
   def open_issue(hours, start_date = Date.new(2026, 1, 5), due_date = Date.new(2026, 1, 9))
     FakeIssue.new(start_date, due_date, hours, 0, nil, false, [])
@@ -13,9 +15,7 @@ class CalculateEvmZeroDivisionTest < ActiveSupport::TestCase
   end
 
   def build(issues, basis_date, costs = {}, etc_method: "method2")
-    CalculateEvmLogic::CalculateEvm.new(nil, issues, costs,
-                                        basis_date: basis_date, working_hours: 8, forecast: true,
-                                        etc_method: etc_method, exclude_holiday: false, region: nil)
+    build_evm(issues, basis_date, costs, etc_method: etc_method)
   end
 
   def assert_no_forecast_lines(evm)
@@ -55,13 +55,15 @@ class CalculateEvmZeroDivisionTest < ActiveSupport::TestCase
     [open_issue(nil), closed_issue(8, Date.new(2026, 1, 6), *later), open_issue(8, *later)]
   end
 
-  def test_spi_and_cr_are_nil_and_no_forecast_finish_date_when_there_is_ev_but_no_pv_yet
+  # the issue without hours does not move the start of the plan (02-02), so the
+  # basis date is before it: the forecast finish date is the due date
+  def test_spi_and_cr_are_nil_when_there_is_ev_before_the_plan_starts
     evm = build(early_work_issues, Date.new(2026, 1, 7), { Date.new(2026, 1, 6) => 4.0 })
 
     assert_equal [0.0, 8.0], [evm.today_pv, evm.today_ev]
     assert_equal [nil, 2.0, nil], [evm.today_spi, evm.today_cpi, evm.today_cr]
     assert_equal [nil, 2.0, nil], [evm.today_spi(8), evm.today_cpi(8), evm.today_cr(8)]
-    assert_no_forecast_lines(evm)
+    assert_equal Date.new(2026, 2, 6), evm.forecast_finish_date
   end
 
   # Only the pessimistic method divides by CR
@@ -112,8 +114,14 @@ class CalculateEvmZeroDivisionTest < ActiveSupport::TestCase
                  eac_daily_labels(build(ac_first, Date.new(2026, 1, 8), { Date.new(2026, 1, 6) => 4.0 }))
   end
 
-  def test_tcpi_is_zero_when_no_issue_has_estimated_time
-    assert_equal 0.0, build([open_issue(0)], Date.new(2026, 1, 7)).tcpi
+  def test_es_tv_and_tpi_are_nil_when_bac_is_zero
+    evm = build_evm([january_issue(nil)], Date.new(2026, 1, 6))
+
+    assert_equal [nil, nil, nil, nil], [evm.today_es, evm.today_tv, evm.today_tpi, evm.teac]
+  end
+
+  def test_tcpi_is_nil_when_no_issue_has_estimated_time
+    assert_nil build([open_issue(0)], Date.new(2026, 1, 7)).tcpi
   end
 
   def test_tcpi_is_nil_when_ac_has_reached_bac
@@ -138,6 +146,14 @@ class CalculateEvmZeroDivisionTest < ActiveSupport::TestCase
     assert_nil evm.today_tpi
     assert_nil evm.teac
     assert_nil evm.tvac
+  end
+
+  def test_tpi_is_nil_on_a_status_date_before_the_planned_start_date
+    evm = build([open_issue(8, Date.new(2026, 2, 2), Date.new(2026, 2, 6))], Date.new(2026, 1, 30))
+
+    assert_equal [0, 0], [evm.today_es, evm.today_at]
+    assert_nil evm.today_tpi
+    assert_nil evm.teac
   end
 
   def test_teac_and_tvac_are_nil_when_nothing_is_earned

@@ -11,11 +11,8 @@ module CalculateEvmLogic
     #   is 0 or cannot be calculated, whatever the method (there is no cost to forecast from), and
     #   when the divisor is.
     def etc(hours = 1)
-      div_value = etc_div_value(hours)
-      return if [today_cpi(hours), div_value].any? { |value| value.nil? || value.zero? }
-
-      etc = (bac(hours) - today_ev(hours)) / div_value
-      etc.round(1)
+      value = remaining_cost
+      shown_hours(value, hours) if value
     end
 
     # Estimate at Completion
@@ -25,20 +22,21 @@ module CalculateEvmLogic
     # @param [Numeric] hours hours per day
     # @return [Numeric, nil] AC + ETC. nil without ETC.
     def eac(hours = 1)
-      etc = etc(hours)
-      (today_ac(hours) + etc).round(1) if etc
+      value = cost_at_completion
+      shown_hours(value, hours) if value
     end
 
     # Time estimate at completion (TEAC).
     # The estimated duration (working days) of the project, from earned schedule.
     #
-    # @return [Numeric, nil] SAC / TPI (whole days). nil when TPI is 0 (nothing earned yet)
-    #   or cannot be calculated.
+    # @return [Numeric, nil] SAC / TPI (whole days), from ES / AT before they are rounded.
+    #   nil when TPI is 0 as it is shown (nothing earned yet) or cannot be calculated.
     def teac
       tpi = today_tpi
       return if tpi.nil? || tpi.zero?
 
-      (@pv.sac / tpi).round(0)
+      # SAC / (ES / AT)
+      comparable_hours(@pv.sac * today_at / @pv.today_es(@ev.today_value).to_f).round(0)
     end
 
     # Variance at Completion
@@ -48,8 +46,8 @@ module CalculateEvmLogic
     # @param [Numeric] hours hours per day
     # @return [Numeric, nil] BAC - EAC. nil without EAC.
     def vac(hours = 1)
-      eac = eac(hours)
-      (bac(hours) - eac).round(1) if eac
+      value = cost_at_completion
+      shown_hours(@pv.bac - value, hours) if value
     end
 
     # Time Variance at Completion (TVAC)
@@ -64,34 +62,20 @@ module CalculateEvmLogic
 
     # End of project day.(forecast)
     #
-    # @return [Date, nil] End of project date. nil when there is no pace to
-    #   forecast it from: work has been done, but SPI is 0 (to 2 decimals)
-    #   or cannot be calculated
+    # @return [Date, nil] the finished date, the planned due date without a pace yet, or the
+    #   TEAC-th working day. nil when there is EV but no TEAC to count (TPI is 0 to 2 decimals)
     def forecast_finish_date
       # already finished project
-      return @ev.max_date if all_earned?
+      return @finished_date if @finished_date
 
-      # not worked yet
-      return @pv.due_date if today_ev.zero?
+      # not worked yet, or before the planned start date: there is no pace yet
+      return @pv.due_date if no_hours?(@ev.today_value) || @basis_date < @pv.start_date
 
-      # before schedule date
-      return @basis_date if @basis_date < @pv.start_date
+      # no pace: there is no TEAC to count
+      days = teac
+      return if days.nil? || days.zero?
 
-      # no pace: the rest days cannot be divided by SPI
-      return if today_spi.to_f.zero?
-
-      @pv.due_date < @basis_date ? overdue_forecast_finish_date : in_progress_forecast_finish_date
-    end
-
-    # Rest days: the remaining work (PV - EV) at the pace of SPI, in days.
-    #
-    # @param [Numeric] pv_value pv
-    # @param [Numeric] ev_value ev
-    # @param [Numeric] spi_value spi
-    # @param [Numeric] basis_hours hours per day (plugin setting)
-    # @return [Integer] rest days
-    def rest_days(pv_value, ev_value, spi_value, basis_hours)
-      ((pv_value - ev_value) / spi_value / basis_hours).round(0)
+      teac_finish_date(days)
     end
 
     # Divisor of ETC by the ETC method of the setting:
@@ -114,31 +98,44 @@ module CalculateEvmLogic
 
     private
 
-    # Whether EV has reached BAC. Not by the completion rate: rounded to 0.1 %, it
-    # is 100.0 with work still left.
+    # ETC in hours, not rounded. Whether there is one is judged by CPI and the
+    # divisor as they are shown (two decimals); the calculation does not use the
+    # rounded ratios.
     #
-    # @return [Boolean]
-    def all_earned?
-      bac.positive? && today_ev >= bac
+    # @return [Float, nil] hours
+    def remaining_cost
+      return if [today_cpi, etc_div_value].any? { |value| value.nil? || value.zero? }
+
+      (@pv.bac - @ev.today_value) / unrounded_etc_divisor
     end
 
-    # forecast finish date, when the basis date is after the planned due date.
-    # The rest days are working days: with the holidays left out by the
-    # setting, they are counted over the working days only.
+    # EAC in hours, not rounded.
     #
-    # @return [Date] basis date + rest days
-    def overdue_forecast_finish_date
-      days = rest_days(@pv.cumulative[@pv.due_date], today_ev, today_spi, @working_hours)
-      shift_working_days(@basis_date, days, @exclude_holiday, @region)
+    # @return [Float, nil] hours
+    def cost_at_completion
+      value = remaining_cost
+      @ac.today_value + value if value
     end
 
-    # forecast finish date, when the basis date is on or before the planned due date.
-    # The rest days are working days, as above.
+    # The divisor of ETC (see #etc_div_value) before it is rounded. Called only
+    # when CPI (and with method3, CR) can be calculated.
     #
-    # @return [Date] due date + rest days
-    def in_progress_forecast_finish_date
-      days = rest_days(today_pv, today_ev, today_spi, @working_hours)
-      shift_working_days(@pv.due_date, days, @exclude_holiday, @region)
+    # @return [Float] divisor
+    def unrounded_etc_divisor
+      return 1.0 if @etc_method == "method1"
+
+      cpi = @ev.today_value.fdiv(@ac.today_value)
+      @etc_method == "method3" ? cpi * @ev.today_value.fdiv(@pv.today_value) : cpi
+    end
+
+    # The last of TEAC working days from the planned start date, as the earned
+    # schedule table counts the duration. Not before the basis date: work is
+    # left, and TPI is rounded.
+    #
+    # @param [Numeric] days TEAC
+    # @return [Date] forecast finish date
+    def teac_finish_date(days)
+      [shift_working_days(@pv.start_date - 1, days, @exclude_holiday, @region), @basis_date].max
     end
   end
 end

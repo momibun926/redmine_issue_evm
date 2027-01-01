@@ -347,6 +347,80 @@
   text-align: right;
 }
 
+/*** the pages that show a baseline or a report ***/
+.evm-page .evm-document {
+  max-width: 960px;
+  margin-bottom: 12px;
+  padding: 16px 24px 20px;
+  border: 1px solid var(--evm-border);
+  border-radius: 8px;
+  background-color: var(--evm-surface);
+}
+.evm-page .evm-document-kind {
+  margin: 0;
+  color: var(--evm-muted);
+  font-size: 12px;
+}
+.evm-page .evm-document > h3 {
+  margin: 4px 0 0;
+  font-size: 20px;
+  overflow-wrap: anywhere;
+}
+.evm-page .evm-document > h4 {
+  margin: 20px 0 8px;
+  padding-bottom: 4px;
+  border-bottom: 2px solid var(--evm-accent);
+  font-size: 14px;
+}
+.evm-page .evm-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 32px;
+  margin: 12px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--evm-border);
+}
+.evm-page .evm-facts dt {
+  color: var(--evm-muted);
+  font-size: 12px;
+}
+.evm-page .evm-facts dd {
+  margin: 2px 0 0;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+.evm-page .evm-document .wiki {
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.evm-page .evm-document-values {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.evm-page .evm-document-values th,
+.evm-page .evm-document-values td {
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--evm-border);
+  text-align: right;
+  white-space: nowrap;
+}
+.evm-page .evm-document-values th:first-child {
+  text-align: left;
+}
+.evm-page .evm-document-values thead th {
+  background-color: var(--evm-subtle-bg);
+  color: var(--evm-muted);
+}
+.evm-page .evm-document-values tbody th {
+  font-weight: normal;
+}
+.evm-page .evm-document-values .evm-document-current th,
+.evm-page .evm-document-values .evm-document-current td {
+  background-color: var(--evm-highlight-bg);
+  font-weight: bold;
+}
+
 /*** tabs of the trend and details ***/
 /* Radio buttons and their labels. The buttons are hidden from the eye but not
    from the keyboard: Tab reaches the selected one, the arrow keys move. */

@@ -5,10 +5,12 @@
 class CalculatePv < BaseCalculateEvm
   include EvmWorkingDays
   include EvmEarnedSchedule
+  include EvmPlanPeriod
 
-  # start date (exclude basis date)
+  # planned start date: the earliest start date of the issues with estimated
+  # hours (the basis date without issues)
   attr_reader :start_date
-  # due date (exclude basis date)
+  # planned due date: the latest due date of the same issues
   attr_reader :due_date
   # state on basis date
   # overdue: basis date is overdue, before_plan: basis date is before start date
@@ -28,12 +30,8 @@ class CalculatePv < BaseCalculateEvm
     @region = region
     # exclude holiday
     @exclude_holiday = exclude_holiday
-    # daily PV
-    @daily = calculate_planned_value(issues)
-    # planned start date
-    @start_date = @daily.keys.min || @basis_date
-    # planned due date
-    @due_date = @daily.keys.max || @basis_date
+    # daily PV, and the period of the plan
+    plan_period_and_daily_value(issues)
     # state
     @state = check_state
     # basis date
@@ -60,13 +58,6 @@ class CalculatePv < BaseCalculateEvm
     amount_working_days(start_date, due_date)
   end
 
-  # Today's planned value
-  #
-  # @return [Numeric] cumulative PV on the basis date
-  def today_value
-    @cumulative[@basis_date]
-  end
-
   # Actual Time (AT)
   # This is the duration from the beginning of the project to basis date.
   #
@@ -78,15 +69,29 @@ class CalculatePv < BaseCalculateEvm
 
   private
 
+  # Set the daily PV, the planned start date and the planned due date. Both
+  # dates are those of the issues, also when they are not working days.
+  #
+  # @param [Array<Issue>, Array<EvmbaselineIssue>] issues target issues of EVM
+  def plan_period_and_daily_value(issues)
+    issues = Array(issues)
+    @version_due_dates = EvmVersionDueDates.of(issues)
+    planned = issues_of_the_period(issues)
+    @daily = calculate_planned_value(planned)
+    # the first day with PV: ES counts from it
+    @first_day = @daily.keys.min || @basis_date
+    @start_date, @due_date = plan_period(planned)
+    # the cumulative PV has a value on the due date
+    @daily[@due_date] ||= 0.0 if planned.any?
+  end
+
   # Calculate PV.
   #
   # @note If the due date has not been entered, we will use the due date of the version
-  # @param [Array<Issue>, Array<EvmbaselineIssue>] issues target issues of EVM
+  # @param [Array<Issue>, Array<EvmbaselineIssue>] issues issues of the plan
   # @return [Hash] EVM hash. Key:Date, Value:PV of each days
   def calculate_planned_value(issues)
     temp_pv = {}
-    issues = Array(issues)
-    @version_due_dates = EvmVersionDueDates.of(issues)
     prepare_span_working_days(issues)
     issues.each { |issue| add_issue_planned_value(issue, temp_pv) }
     temp_pv
@@ -147,14 +152,6 @@ class CalculatePv < BaseCalculateEvm
     pv_days.each do |date|
       temp_pv[date] = add_daily_evm_value(temp_pv[date], hours_per_day)
     end
-  end
-
-  # Due date of an issue: its own, or that of its version.
-  #
-  # @param [Issue, EvmbaselineIssue] issue target issue
-  # @return [Date] due date
-  def due_date_of(issue)
-    issue.due_date || @version_due_dates[issue.fixed_version_id]
   end
 
   # Estimated time per day.

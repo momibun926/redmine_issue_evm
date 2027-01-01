@@ -135,9 +135,8 @@ spend(issues[:cart_page], bob, activity, workdays.(d(12, 10), d(12, 16)).map { |
 spend(issues[:rounding], carol, activity, [[d(12, 15), 3], [d(12, 16), 2]])
 spend(issues[:gateway], alice, activity, workdays.(d(12, 10), d(12, 16)).map { |day| [day, 4] })
 
-Evmsetting.create!(project_id: project.id, user_id: admin.id, view_forecast: true, view_performance: true,
-                   view_issuelist: true, etc_method: "method2", basis_hours: 8, threshold_spi: 0.9,
-                   threshold_cpi: 0.9, threshold_cr: 0.9, region: "us", exclude_holidays: true,
+Evmsetting.create!(project_id: project.id, user_id: admin.id, view_forecast: true, etc_method: "method2",
+                   basis_hours: 8, threshold_spi: 0.9, threshold_cpi: 0.9, threshold_cr: 0.9, region: "us", exclude_holidays: true,
                    color_scheme: "standard", display_unit: "hour")
 
 # baselines: the first plan, and the re-plan after the list page took longer
@@ -169,7 +168,7 @@ cfg_param = calculator.cfg_param_from_setting(Evmsetting.find_by!(project_id: pr
 evm = calculator.build_project_evm(project, cfg_param)
 report = ProjectEvmreport.new(project_id: project.id, status_date: d(12, 9), baseline_id: Evmbaseline.last.id,
                               report_text: "Catalog and cart API are done. The list page was one day late.",
-                              author_id: admin.id, create_user_id: admin.id, update_user_id: admin.id)
+                              author_id: admin.id, update_user_id: admin.id)
 report.assign_evm_hours({ "bac" => evm.bac, "pv" => evm.today_pv, "ev" => evm.today_ev, "ac" => evm.today_ac,
                           "sv" => evm.today_sv, "cv" => evm.today_cv }, cfg_param)
 report.save!

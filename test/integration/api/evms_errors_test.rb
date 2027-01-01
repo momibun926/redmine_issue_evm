@@ -38,7 +38,24 @@ class EvmsApiErrorsTest < Redmine::ApiTest::Base
     get evms_path(basis_date: "2026-02-30"), headers: credentials("jsmith")
 
     assert_response :unprocessable_content
-    assert_equal ["Status date is not a valid date."], response.parsed_body["errors"]
+    assert_equal ["Status date must be a date from 2000-01-01 to 2099-12-31."], response.parsed_body["errors"]
+  end
+
+  def test_a_basis_date_out_of_the_range_is_an_error
+    %w[1999-12-31 2100-01-01].each do |date|
+      get evms_path(basis_date: date), headers: credentials("jsmith")
+
+      assert_response :unprocessable_content, date
+    end
+  end
+
+  def test_the_ends_of_the_range_of_the_basis_date_are_accepted
+    %w[2000-01-01 2099-12-31].each do |date|
+      get evms_path(basis_date: date), headers: credentials("jsmith")
+
+      assert_response :success, date
+      assert_equal date, response.parsed_body["evm"]["basis_date"]
+    end
   end
 
   def test_both_errors_are_given

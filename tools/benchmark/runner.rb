@@ -87,7 +87,7 @@ module EvmBenchmark
     # the calculation and the hidden risks (EvmsController#create_evm_data).
     def calculate_main(cfg)
       issues = evm_issues(@project).to_a
-      baselines = BaselineDataFetcher.project_baseline(cfg[:baseline_id])&.to_a
+      baselines = BaselineDataFetcher.project_baseline(cfg[:baseline_id], @project)&.to_a
       planned = planned_issues(@project, baselines.map(&:issue_id)).to_a if baselines.present?
       evm = build_project_evm(@project, cfg, issues: issues, baselines: baselines, planned: planned)
       ChartDataMaker.evm_chart_data(evm)
@@ -101,7 +101,7 @@ module EvmBenchmark
     # The delays and overruns that the totals of SV and CV can hide, read from
     # the records (the pages of their issues read them on their own).
     def hidden_risks(cfg)
-      rows = BaselineDataFetcher.project_baseline(cfg[:baseline_id]).to_a
+      rows = BaselineDataFetcher.project_baseline(cfg[:baseline_id], @project).to_a
       issues = rows.empty? ? evm_issues(@project) : planned_issues(@project, rows.map(&:issue_id))
       EvmHiddenRisks.new(issues, rows, cfg[:basis_date])
     end
@@ -173,7 +173,7 @@ module EvmBenchmark
       plans = baseline_plans(cfg)
       selectable_parent_issues_list(@project).limit(limit).pluck(:id).each do |id|
         planned = planned_parent_issues(@project, id, baseline_issue_ids(cfg[:baseline_id])) if plans
-        calculate_item(cfg, plans, parent_issues(id), planned)
+        calculate_item(cfg, plans, parent_issues(@project, id), planned)
       end
     end
 
@@ -193,7 +193,7 @@ module EvmBenchmark
 
     # The issues of the baseline, read once for the page (EvmBreakdownController#baseline_issues_by_id).
     def baseline_plans(cfg)
-      BaselineDataFetcher.project_baseline(cfg[:baseline_id])&.group_by(&:issue_id)
+      BaselineDataFetcher.project_baseline(cfg[:baseline_id], @project)&.group_by(&:issue_id)
     end
 
     # The table of the results, the numbers aligned to the right.

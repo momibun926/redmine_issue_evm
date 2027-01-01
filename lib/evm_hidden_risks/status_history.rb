@@ -26,7 +26,7 @@ class EvmHiddenRisks
 
       rows = Journal.where(journalized_type: "Issue", journalized_id: issue_ids,
                            journal_details: { property: "attr", prop_key: "status_id" }).
-               where("journals.created_on > ?", date.end_of_day).
+               where("journals.created_on > ?", EvmDayEnd.of(date)).
                joins(:details).
                order("journals.created_on", "journals.id").
                pluck(Arel.sql("journals.journalized_id"), Arel.sql("journal_details.old_value"))

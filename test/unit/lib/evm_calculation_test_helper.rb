@@ -1,7 +1,7 @@
 # Shared test support for unit-testing the EVM calculation core
 # (BaseCalculateEvm / CalculateAc / CalculatePv / CalculateEv / CalculateEvm).
 #
-# CalculateEv reads the journals of the done ratio and a child Issue from the database
+# CalculateEv reads the journals of the done ratio and the statuses from the database
 # (EvIssueReader, see lib/calculate_ev.rb and lib/ev_issue_reader.rb). That collaboration
 # is exactly what a *unit* test for the calculation logic should not depend on: pulling in
 # real Journal/Issue fixtures would turn every EV test into a full integration test.
@@ -15,9 +15,9 @@
 require File.expand_path("../../test_helper", __dir__)
 
 # Minimal stand-in for a change of the done ratio (EvIssueReader::DoneRatio),
-# exposing only what CalculateEv#daily_done_ratio actually reads: created_on
-# and the new done ratio of that journal entry.
-FakeJournal = Struct.new(:created_on, :ratio)
+# exposing only what EvDoneRatios actually reads: created_on, the new done ratio
+# of that journal entry and the one before it.
+FakeJournal = Struct.new(:created_on, :ratio, :old_ratio)
 
 # Minimal stand-in for a Redmine Issue, exposing only what
 # CalculatePv#calculate_planned_value and CalculateEv#calculate_earned_value
@@ -27,7 +27,7 @@ FakeJournal = Struct.new(:created_on, :ratio)
 #   seam below.
 # - id: the same for an issue and its row in a baseline (nil in the tests of one issue).
 FakeIssue = Struct.new(:start_date, :due_date, :estimated_hours, :done_ratio,
-                       :closed_on, :has_children, :journal_entries, :id) do
+                       :closed_on, :has_children, :journal_entries, :id, :created_on) do
   # the row of an issue in a baseline (EvmbaselineIssue) names its issue so
   alias_method :issue_id, :id
 
@@ -36,6 +36,10 @@ FakeIssue = Struct.new(:start_date, :due_date, :estimated_hours, :done_ratio,
   end
 
   def children?
+    !!has_children
+  end
+
+  def done_ratio_derived?
     !!has_children
   end
 end
@@ -48,7 +52,7 @@ module EvCalculationTestSeam
   # Real issues still go through EvIssueReader, so loading this file does not change
   # other tests that run in the same process (e.g. under `rake redmine:plugins:test`).
   # See file comment above.
-  def ev_journals_by_issue(issues, basis_date)
+  def ev_journals_by_issue(issues)
     return {} if issues.any?(FakeIssue)
 
     super
@@ -95,6 +99,35 @@ module EvmTestStubs
 
   def own_singleton_method?(singleton, name)
     singleton.method_defined?(name, false) || singleton.private_method_defined?(name, false)
+  end
+end
+
+# Builds a CalculateEvm from fake issues, for the tests that include it.
+module EvmCalculationBuilder
+  # Options of CalculateEvm: ETC by CPI, with the forecast, the holidays not left out.
+  #
+  # @param [Date] basis_date basis date
+  # @param [Hash] overrides other options, or other values of them
+  # @return [Hash] options
+  def evm_options(basis_date, **overrides)
+    { basis_date: basis_date, forecast: true, etc_method: "method2",
+      exclude_holiday: false, region: nil }.merge(overrides)
+  end
+
+  # @param [Array<FakeIssue>] issues issues
+  # @param [Date] basis_date basis date
+  # @param [Hash{Date => Numeric}] costs spent time of each date
+  # @param [Array<FakeIssue>, nil] baselines issues of the baseline
+  # @param [Hash] overrides see #evm_options
+  # @return [CalculateEvmLogic::CalculateEvm]
+  def build_evm(issues, basis_date, costs = {}, baselines: nil, **overrides)
+    CalculateEvmLogic::CalculateEvm.new(baselines, issues, costs, evm_options(basis_date, **overrides))
+  end
+
+  # An issue planned on Jan 5-9 2026 (five days). A done ratio is set on Jan 5.
+  def january_issue(hours, ratio: 0, closed_on: nil)
+    journals = ratio.positive? ? [FakeJournal.new(Time.utc(2026, 1, 5, 3), ratio)] : []
+    FakeIssue.new(Date.new(2026, 1, 5), Date.new(2026, 1, 9), hours, ratio, closed_on, false, journals)
   end
 end
 

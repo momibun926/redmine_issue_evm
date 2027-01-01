@@ -22,7 +22,7 @@ The common setting cannot be created in a closed project, so a project that was 
 
 The plugin's stylesheet is not loaded. Run the following in the Redmine folder and restart Redmine. You also need this after updating the plugin.
 
-```
+```bash
 bin/rails assets:precompile RAILS_ENV=production
 ```
 
@@ -53,11 +53,11 @@ With no spent time logged (AC is 0), CPI cannot be calculated: it is "-", and so
 
 ### I set % Done, but EV did not grow
 
-EV is counted **on the day % Done is changed**. If you set % Done when you created the issue, there is no record of the change (journal), so it is not counted as EV. Update % Done after creating the issue, or close the issue: on the day it is closed, the whole estimated time becomes EV.
+EV is counted **on the day % Done is changed**. The % Done set when the issue was created is counted **on the day the issue was created**. A change made after the status date you are looking at is not counted. An issue without estimated time adds no EV. On the day an issue is closed, the rest of its estimated time becomes EV. A parent issue whose % Done comes from its subtasks counts nothing on the day it was created.
 
 ### BAC is bigger than I expected
 
-Check that you have not entered estimated time on both a parent issue and its children. The plugin calculates each issue on its own, so if the parent also has the total of its children, it is counted twice. We recommend entering estimated time only on child issues. When a parent issue holds estimated time, the main page shows a warning band (**Parent issues hold estimated time**) with a link to the issues.
+Check that you have not entered estimated time on both a parent issue and its children. The plugin calculates each issue on its own, so if the parent also has the total of its children, it is counted twice. We recommend entering estimated time only on child issues (make a child issue for work of the parent itself too). When a parent issue holds estimated time, the main page shows a warning band (**Parent issues hold estimated time**) with a link to the issues.
 
 ### Days off and holidays are included in PV
 
@@ -91,7 +91,12 @@ The [minimum setup](quick-start.md) is enough: enter the start date, due date an
 
 Leave them empty: a parent issue is a heading for its children. In **Administration > Settings > Issue tracking**, set "Parent tasks attributes" (Start date / Due date, Priority and % Done) to "Calculated from subtasks", and the values of a parent come from its children.
 
-Estimated time entered on a parent as well as on its children is counted twice: BAC and PV become twice what was planned. The main page warns of the parent issues that hold estimated time (the band **Parent issues hold estimated time**, with a link to the list); the hours are still counted as they are, so move them to a child issue and empty the estimated time of the parent. This also happens to an issue that was a single issue and got children later: Redmine then overwrites its dates and (with "Calculated from subtasks") its % Done from the children, so its own hours earn no EV. A % Done entered by hand on a parent is earned too, if the parent has estimated time of its own (a parent whose estimated time is empty adds nothing to PV and EV).
+Estimated time entered on a parent is counted in BAC and PV together with that of its children.
+
+- **The total of the children entered on the parent**: the same work is counted twice, and BAC and PV become about twice what was planned. Empty the estimated time of the parent.
+- **Hours for work of the parent itself (meetings, putting things together and so on)**: nothing is counted twice, but these hours are hard to earn: with % Done "Calculated from subtasks", they become EV only when the parent is closed. Make a child issue and move them there.
+
+The main page warns of the parent issues that hold estimated time (the band **Parent issues hold estimated time**, with a link to the list); the hours are still counted as they are, so correct them in one of the two ways above. This also happens to an issue that was a single issue and got children later: Redmine then overwrites its dates and (with "Calculated from subtasks") its % Done from the children, so its own hours earn no EV. A % Done entered by hand on a parent is earned too, if the parent has estimated time of its own (a parent whose estimated time is empty adds nothing to PV and EV).
 
 ### How big should issues be?
 
@@ -115,12 +120,12 @@ The common setting, baselines and project reports are deleted with it (including
 
 In older versions of the plugin, the EVM data stayed after the project was deleted. To see how many such records are left, run this in the Redmine folder:
 
-```
+```bash
 bundle exec rake redmine_issue_evm:orphans:count RAILS_ENV=production
 ```
 
 To delete them, run the following. This cannot be undone, so back up the database first.
 
-```
+```bash
 bundle exec rake redmine_issue_evm:orphans:delete RAILS_ENV=production
 ```

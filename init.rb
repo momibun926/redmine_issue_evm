@@ -14,13 +14,15 @@ Project.include EvmProjectPatch unless Project.include?(EvmProjectPatch)
 # when they are first used: nothing else uses this one, so it is loaded here (it adds the style
 # sheet to every page and the EVM box to the overview page of a project).
 EvmHookViewListener.instance
+# the EVM box of the overview page colors its cells as the table of the main page does
+ProjectsController.helper :evm_card
 
 # module define
 Redmine::Plugin.register :redmine_issue_evm do
   name "Redmine Issue Evm plugin"
   author "Hajime Nakagama"
   description "Earned value management calculation plugin."
-  version "7.0.7"
+  version "7.0.8"
   url "https://github.com/momibun926/redmine_issue_evm"
   author_url "https://github.com/momibun926"
   requires_redmine version_or_higher: "7.0.0"

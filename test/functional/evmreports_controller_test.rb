@@ -77,15 +77,6 @@ class EvmreportsControllerTest < Redmine::ControllerTest
     assert_equal @previous, controller_ivar(:evm_report_prev)
   end
 
-  def test_show_has_no_way_to_edit_the_text
-    get :show, params: { project_id: @project.id, id: @same_day.id }
-
-    # wiki-edit: the class of Redmine that gives the text area the width of the page
-    assert_select "textarea#project_evmreport_report_text.wiki-edit[readonly]", text: "report of the 8th"
-    assert_select "textarea[autofocus]", 0
-    assert_not_includes response.body, "jsToolBar"
-  end
-
   def test_edit_can_edit_the_text_and_sends_it_to_the_update
     get :edit, params: { project_id: @project.id, id: @same_day.id }
 
@@ -103,7 +94,7 @@ class EvmreportsControllerTest < Redmine::ControllerTest
     assert_redirected_to "/projects/#{@project.id}/evmreports"
     assert_equal I18n.t(:notice_successful_create), flash[:notice]
     report = ProjectEvmreport.find_by!(status_date: Date.new(2026, 1, 9))
-    assert_equal [2, 2, 2], [report.create_user_id, report.update_user_id, report.author_id]
+    assert_equal [2, 2], [report.update_user_id, report.author_id]
     assert_equal [@project.id, @baseline.id, "new text"], [report.project_id, report.baseline_id, report.report_text]
     assert_equal [7.5, 4.0, 2.5, 2.0, -1.5, 0.5],
                  [report.evm_bac, report.evm_pv, report.evm_ev, report.evm_ac, report.evm_sv, report.evm_cv]

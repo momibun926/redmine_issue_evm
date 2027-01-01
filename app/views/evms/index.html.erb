@@ -74,10 +74,6 @@
         <%= render partial: "/evms/measure_evm",
             locals: { project_evm: @project_evm,
                       cfg_param: @cfg_param } %>
-        <%# Exports %>
-        <% other_formats_links do |f| %>
-          <%= f.link_to "CSV", :url => {:action => :index} %>
-        <% end %>
       </div>
       <%= trend_tab_radio("TAB-04") %><label class="tab-label" for="TAB-04"><%= l(:subtitle_es_indicator)%></label>
       <div class="tab-content">
@@ -88,5 +84,11 @@
       </div>
     </div>
   </section>
+  <%# Exports: at the end of the page, as on the pages of Redmine, whichever tab is selected. %>
+  <% other_formats_links do |f| %>
+    <%# The values of the file are those of the page: its status date and baseline. %>
+    <%= f.link_to "CSV", url: { action: :index, basis_date: @cfg_param[:basis_date],
+                                evmbaseline_id: @cfg_param[:baseline_id] } %>
+  <% end %>
 <% end %>
 </div>

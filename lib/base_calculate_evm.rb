@@ -17,12 +17,32 @@ class BaseCalculateEvm
     @basis_date = basis_date
   end
 
+  # The value of today: PV, EV or AC on the basis date.
+  #
+  # @return [Numeric] cumulative value on the basis date
+  def today_value
+    @cumulative[@basis_date]
+  end
+
   # Cumulative values up to the target date.
   #
   # @param [Date] target_date last date to include
   # @return [Hash{Date => Numeric}] cumulative values of the dates on or before the target date
   def cumulative_at(target_date)
     @cumulative.select { |k, _v| k <= target_date }
+  end
+
+  # Give a date its cumulative value, when there is a value before it, so that the
+  # total is shown on a chart or a CSV that starts after that value.
+  #
+  # @param [Date] date the first date shown
+  def show_from(date)
+    return if date > @basis_date || @cumulative.key?(date)
+
+    before = @cumulative.keys.select { |day| day < date }.max
+    return if before.nil?
+
+    @cumulative = @cumulative.merge(date => @cumulative[before]).sort.to_h
   end
 
   private

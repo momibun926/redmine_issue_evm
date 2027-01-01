@@ -32,23 +32,32 @@ class IssueDataFetcherTest < ActiveSupport::TestCase
   end
 
   def test_parent_issues_are_the_issue_and_its_descendants
-    assert_equal ids(:parent, :child1, :child2), sorted_ids(@fetcher.parent_issues(@parent.id))
-    assert_equal ids(:child1), sorted_ids(@fetcher.parent_issues(@child1.id))
-    assert_equal ids(:issue1), sorted_ids(@fetcher.parent_issues(@issue1.id))
-    assert_empty @fetcher.parent_issues(0)
+    assert_equal ids(:parent, :child1, :child2), sorted_ids(@fetcher.parent_issues(@project, @parent.id))
+    assert_equal ids(:child1), sorted_ids(@fetcher.parent_issues(@project, @child1.id))
+    assert_equal ids(:issue1), sorted_ids(@fetcher.parent_issues(@project, @issue1.id))
+    assert_empty @fetcher.parent_issues(@project, 0)
   end
 
   def test_parent_issues_are_empty_when_the_issue_itself_has_no_dates
     update_issue_columns(@parent, start_date: nil, due_date: nil)
 
-    assert_empty @fetcher.parent_issues(@parent.id)
+    assert_empty @fetcher.parent_issues(@project, @parent.id)
   end
 
   def test_parent_issues_leave_out_the_issues_without_dates
     @child2.reload
     update_issue_columns(@child2, due_date: nil)
 
-    assert_equal ids(:parent, :child1), sorted_ids(@fetcher.parent_issues(@parent.id))
+    assert_equal ids(:parent, :child1), sorted_ids(@fetcher.parent_issues(@project, @parent.id))
+  end
+
+  def test_parent_issues_leave_out_the_subtasks_of_other_projects
+    with_settings cross_project_subtasks: "system" do
+      @child2.reload
+      @child2.update!(project: @other.project)
+    end
+
+    assert_equal ids(:parent, :child1), sorted_ids(@fetcher.parent_issues(@project, @parent.id))
   end
 
   # ---- spent time -----------------------------------------------------------
@@ -68,7 +77,7 @@ class IssueDataFetcherTest < ActiveSupport::TestCase
   end
 
   def test_the_costs_of_the_parent_issues_are_the_hours_of_the_issue_and_its_descendants
-    costs = ->(id) { @fetcher.costs_of(@fetcher.parent_issues(id)) }
+    costs = ->(id) { @fetcher.costs_of(@fetcher.parent_issues(@project, id)) }
 
     assert_equal({ Date.new(2026, 1, 19) => 3.0, Date.new(2026, 1, 21) => 2.0 }, costs.call(@parent.id))
     assert_equal({ Date.new(2026, 1, 19) => 3.0 }, costs.call(@child1.id))

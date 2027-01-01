@@ -71,10 +71,5 @@
     </table>
   </div>
   <br>
-  <%# The page that only shows the report has no way to edit its text. %>
-  <% if local_assigns[:readonly] %>
-    <%= f.text_area :report_text, class: "wiki-edit", rows: 20, readonly: true %>
-  <% else %>
-    <%= f.text_area :report_text, class: "wiki-edit", rows: 20, required: true, autofocus: true %>
-    <%= wikitoolbar_for "project_evmreport_report_text" %>
-  <% end %>
+  <%= f.text_area :report_text, class: "wiki-edit", rows: 20, required: true, autofocus: true %>
+  <%= wikitoolbar_for "project_evmreport_report_text" %>

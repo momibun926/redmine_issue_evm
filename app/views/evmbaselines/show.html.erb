@@ -1,10 +1,20 @@
 <div class="<%= evm_page_class(@cfg_param) %>">
 <% evm_html_title(:label_baseline_show) %>
 <h2><%= l(:title_evm_tab) %></h2>
-<h3><%= l(:label_baseline_show) %></h3>
-<%= form_for @evm_baselines, url: {action: :show, method: :get} do |f| %>
-  <%= render "form", f: f, bac: @evm_baselines.bac, start_date: @evm_baselines.minimum_start_date,
-                         due_date: @evm_baselines.maximum_due_date, readonly: true %>
-  <%= evm_back_link(project_evmbaselines_path(@project)) %>
-<% end %>
+<%# The page is for reading: the values as text, the description formatted as the text of Redmine. %>
+<div class="evm-document">
+  <p class="evm-document-kind"><%= l(:label_baseline_show) %></p>
+  <h3><%= @evm_baselines.subject %></h3>
+  <dl class="evm-facts">
+    <div><dt><%= l(:label_based_on) %></dt><dd><%= format_date(@evm_baselines.based_on) %></dd></div>
+    <div><dt><%= l(:label_baseline_bac) %></dt><dd><%= @evm_baselines.bac %></dd></div>
+    <div><dt><%= l(:label_baseline_start_date) %></dt><dd><%= format_date(@evm_baselines.minimum_start_date) %></dd></div>
+    <div><dt><%= l(:label_baseline_due_date) %></dt><dd><%= format_date(@evm_baselines.maximum_due_date) %></dd></div>
+    <div><dt><%= l(:field_author) %></dt><dd><%= link_to_user(@evm_baselines.author) %></dd></div>
+    <div><dt><%= l(:field_updated_on) %></dt><dd><%= format_time(@evm_baselines.updated_on) %></dd></div>
+  </dl>
+  <h4><%= l(:field_description) %></h4>
+  <div class="wiki"><%= textilizable(@evm_baselines.description) %></div>
+</div>
+<%= evm_back_link(project_evmbaselines_path(@project)) %>
 </div>

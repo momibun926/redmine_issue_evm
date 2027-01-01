@@ -30,6 +30,7 @@
   subtitle_evm_indicator: Hodnoty EVM
   subtitle_es_indicator: Harmonogram hodnoty
   subtitle_evm_exclude_issues: Nezahrnuté úkoly
+  text_version_breakdown_note: "Úkoly bez cílové verze se nezapočítávají do žádné verze, ani ty, jimž byla cílová verze odebrána po vytvoření základního plánu."
   text_excluded_in_baseline: "Se základním plánem: úkoly ze základního plánu se počítají do EV a AC, i když jsou uvedeny zde."
   label_nav_parent_hours: "Nadřazené úkoly s odhadovaným časem"
   subtitle_evm_parent_hours: "Nadřazené úkoly s odhadovaným časem"
@@ -140,6 +141,7 @@
   text_judgement: "SV a CV se zadávají v hodinách (h), SPI, CPI a CR jako poměr. Hodnota rovná nebo nižší než práh zpoždění je zpoždění, hodnota nižší než práh pozornosti je pozornost. Prahy SV a CV jsou nula nebo záporné. Prázdné pole znamená výchozí hodnotu."
   label_judgement_caution: "Pozornost (pod)"
   label_judgement_late: "Zpoždění (rovno nebo pod)"
+  field_based_on: Datum schválení Baseline
   field_threshold_sv: "SV (zpoždění)"
   field_threshold_cv: "CV (zpoždění)"
   field_threshold_spi: "SPI (zpoždění)"
@@ -261,4 +263,4 @@
   # REST API
   error_api_no_evm_setting: "Tento projekt nemá nastavení EVM."
   error_api_baseline_option: "Baseline musí být latest nebo none."
-  error_api_basis_date: "Datum reportu není platné datum."
+  error_api_basis_date: "Datum reportu musí být datum od 2000-01-01 do 2099-12-31."

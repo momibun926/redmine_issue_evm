@@ -54,7 +54,7 @@ Everything is registered in `init.rb`.
 | Activity and search | `Redmine::Activity.register` and `Redmine::Search.available_search_types` for baselines and reports (`acts_as_event`, `acts_as_activity_provider`, `acts_as_searchable` in the models). |
 | Project deletion | `Project.include EvmProjectPatch`: deletes the plugin's records with the project. |
 | View hook | `EvmHookViewListener`: adds the style sheet to every page and the EVM box to the overview page of a project (`view_projects_show_left`). |
-| Routes | `config/routes.rb`: one resource per page under `projects/:project_id/`. |
+| Routes | `config/routes.rb`: one resource per page under `projects/:project_id/`, with routes only for the actions the page has (`only:`). |
 | Gems | `holidays` (public holidays of a region), in `Gemfile`. |
 
 ## 3. Folders
@@ -111,17 +111,21 @@ flowchart TD
 
 | Class / module | File | Role |
 | --- | --- | --- |
-| `BaseCalculateEvm` | `lib/base_calculate_evm.rb` | Base of PV, EV and AC: `daily` (date => value), `cumulative` (running total by date), `cumulative_at`. |
+| `BaseCalculateEvm` | `lib/base_calculate_evm.rb` | Base of PV, EV and AC: `daily` (date => value), `cumulative` (running total by date), `cumulative_at`, `today_value` (the value on the basis date). |
 | `CalculatePv` | `lib/calculate_pv.rb` | PV: the estimated time of each issue spread evenly over its working days (start date to due date; without a due date, the due date of its version). Also BAC, SAC, the state of the plan on the basis date and AT. |
 | `EvmEarnedSchedule` | `lib/evm_earned_schedule.rb` | ES, read from the cumulative PV, with the part of a day interpolated. Mixed into `CalculatePv`. |
+| `EvmPlanPeriod` | `lib/evm_plan_period.rb` | The issues the plan is made of (those with estimated hours above 0, or all of them when there is none) and its start and due date. Mixed into `CalculatePv` and `EvmPlanSummary`. |
+| `EvmPlanSummary` | `lib/evm_plan_summary.rb` | The start date, the due date and the BAC of the plan without spreading the PV over the days (the page of a new baseline). |
 | `CalculateEv` | `lib/calculate_ev.rb` | EV: on each change of the done ratio, estimated time × the change; a closed issue reaches 100% on the date it was closed. |
 | `EvIssueReader` | `lib/ev_issue_reader.rb` | Reads the done ratio journals of all the issues in one query. |
+| `EvDoneRatios` | `lib/ev_done_ratios.rb` | The done ratio of an issue on each date: the one it was created with and the changes of it. Mixed into `CalculateEv`. |
 | `CalculateAc` | `lib/calculate_ac.rb` | AC: spent time by date. |
 | `CalculateEvmLogic::CalculateEvm` | `lib/calculate_evm_logic.rb` | Puts PV (baseline or actual), EV and AC together: BAC, complete ratio, finished date, state of the project. |
 | `PerformanceIndicators` | `lib/calculate_evm_logic/performance_indicators.rb` | SPI, CPI, CR, TCPI, ES, AT, TV, TPI. |
 | `CompletionForecast` | `lib/calculate_evm_logic/completion_forecast.rb` | ETC (by the ETC method), EAC, VAC, TEAC, TVAC, forecast finish date. |
 | `CsvExport` | `lib/calculate_evm_logic/csv_export.rb` | PV, EV and AC of each date as CSV. |
 | `EvmWorkingDays` | `lib/evm_working_days.rb` | Working days: Redmine's non-working days of the week and the public holidays of the region (`holidays` gem), when the setting leaves holidays out. |
+| `EvmHoursPrecision` | `lib/evm_hours_precision.rb` | The rounding of hours (to 6 decimals) before they are compared, which leaves out only the error of adding decimal fractions. |
 | `ChartDataMaker` | `lib/chart_data_maker.rb` (+ `chart_data_maker/`) | Series of the EVM chart and the performance chart (pure functions of a `CalculateEvm`). |
 | `IssueDataFetcher` | `lib/issue_data_fetcher.rb` (+ `issue_data_fetcher/`) | The queries: target issues, spent time, lists for the breakdowns, counts, baseline differences. |
 | `BaselineDataFetcher` | `lib/baseline_data_fetcher.rb` | The issues of a baseline, the selectable baselines. |
@@ -186,7 +190,7 @@ erDiagram
   issues ||..o{ evmbaseline_issues : "issue_id (id only)"
   evmbaselines |o..o{ project_evmreports : "baseline_id (id only)"
   users ||..o{ evmbaselines : "author_id"
-  users ||..o{ project_evmreports : "author_id, create_user_id, update_user_id"
+  users ||..o{ project_evmreports : "author_id, update_user_id"
   users ||..o{ evmsettings : "user_id (last updated by)"
 ```
 
@@ -209,7 +213,6 @@ the unique index on `project_id` of migration 012 keep it so). The EVM pages nee
 | `color_scheme` | `standard`, `colorblind` or `mono`. |
 | `display_unit` | `hour` or `day`. |
 | `user_id`, `created_on`, `updated_on` | Who saved it last, and when. |
-| `view_performance`, `view_issuelist` | Old options, no longer read. |
 
 ### evmbaselines: a baseline (a saved plan)
 
@@ -218,9 +221,7 @@ the unique index on `project_id` of migration 012 keep it so). The EVM pages nee
 | `project_id` | The project. |
 | `subject`, `description` | Name and description. |
 | `based_on` | The date the plan was saved for. |
-| `state` | Not used (it used to say whether the baseline was the current or an old one, in the language of the user who saved it). The newest baseline (`created_on`) is the current one; the list decides it when it is shown. |
 | `author_id`, `created_on`, `updated_on` | Who made it, and when. |
-| `update_id` | Not used. |
 
 ### evmbaseline_issues: the issues of a baseline
 
@@ -243,7 +244,7 @@ calculated from these rows.
 | `baseline_id` | The baseline used for the values. |
 | `evm_bac`, `evm_pv`, `evm_ev`, `evm_ac`, `evm_sv`, `evm_cv` | The values on `status_date`, saved with the report, in the unit of `evm_unit`. |
 | `evm_unit` | `hour` or `day`: the `display_unit` of the setting when the report was created. The reports of 7.0.6 or earlier are in days. |
-| `author_id`, `create_user_id`, `update_user_id`, `created_on`, `updated_on` | Who wrote and who last changed it (`author_id` and `create_user_id` hold the same user). |
+| `author_id`, `update_user_id`, `created_on`, `updated_on` | Who wrote and who last changed it. |
 
 ### When a record is deleted
 

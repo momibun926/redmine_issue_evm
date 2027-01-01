@@ -28,7 +28,7 @@ A baseline is **a copy of the start date, due date and estimated time of each is
 ### How to create one
 
 1. Click **New baseline** below the plan overview of the EVM page (**Baseline history** there opens the list of the baselines).
-2. On the page to create it, BAC, start date and due date show values calculated from the current issues (they cannot be changed).
+2. On the page to create it, BAC, start date and due date show values calculated from the current issues (they cannot be changed). Start date and due date are the period of the plan of the EVM: of the issues with estimated hours (of all of them when none has), with the due date of the version for an issue without a due date. The list and the page of a baseline show the same.
 3. Enter the subject, the status date of the baseline and a description, then create it.
 
 The status date of the baseline is a date for your records (for example, the day the plan was approved). It is not used in the EVM calculation.
@@ -50,7 +50,7 @@ When you create a new baseline, it becomes "Latest" and the earlier ones become 
 A project that has baselines is always calculated with a baseline (there is no calculation without one). To calculate with the current plan, create a new baseline. You can also choose an older baseline in **Options > Baseline for the EVM values**.
 
 > A project that does not use baselines is always calculated from the current issues, as long as no baseline is created.
-
+>
 > The breakdown pages (versions, assignees, parent issues and trackers) are calculated with the same baseline (see [Features](features.md)).
 
 ## 2. Project reports (record the status regularly)
@@ -84,7 +84,7 @@ A project report records the EVM values at that time (BAC, PV, EV, AC, SV and CV
 
 If you use the same headings every time, you only need to edit the previous text.
 
-```
+```text
 h3. Status
 SPI 0.85, CPI 0.92. Implementation is still behind.
 
@@ -112,7 +112,7 @@ They all work the same way: choose items from the list in **Options** (you can c
 
 - **Status date**: set "Status date" in Options to a past date to see the values as of that day. Useful for retrospectives or for writing a report afterwards. **Clear** returns to today.
 - **Explanation**: click **Explanation** at the top right of the main page to open what each value means in a dialog. It has a box for each group (the value on the status date, the variance, the performance and the forecast), in two columns on a wide screen. Esc, **Close** or a click outside the box closes it. Handy when looking at the page with members who are new to EVM.
-- **CSV**: the **CSV** link below the table on the EVM tab exports the cumulative PV, EV and AC for each date.
+- **CSV**: the **CSV** link at the bottom of the main page exports the cumulative PV, EV and AC for each date.
 
 ## 5. The project overview page
 
@@ -145,7 +145,7 @@ When another service calls the API regularly, create a user just for it and make
 
 ### How to call it
 
-```
+```text
 https://<Redmine address>/projects/<project identifier>/evms.json
 ```
 
@@ -164,7 +164,7 @@ With Power Query in Excel (Microsoft 365, or Excel 2016 or later for Windows), *
 1. Choose **Data > Get Data > From Other Sources > Blank Query**.
 2. In the Power Query Editor, open **Home > Advanced Editor** and replace the text with the following. Change `url`, `project` and `apiKey` for your environment.
 
-```
+```text
 let
     url = "https://redmine.example.com",
     project = "myproject",
@@ -193,7 +193,7 @@ in
 
 curl is handy to try it from the command line:
 
-```
+```bash
 curl -H "X-Redmine-API-Key: <API access key>" "https://redmine.example.com/projects/myproject/evms.json?baseline=none"
 ```
 

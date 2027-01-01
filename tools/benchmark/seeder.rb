@@ -247,14 +247,15 @@ module EvmBenchmark
 
     # The EVM setting of the project (the holidays of Japan left out).
     def create_setting
-      Evmsetting.create!(project_id: @project.id, user_id: @admin.id, view_forecast: true, view_performance: true,
-                         view_issuelist: true, etc_method: "method2", basis_hours: 8, threshold_spi: 0.9,
-                         threshold_cpi: 0.9, threshold_cr: 0.9, region: "jp", exclude_holidays: true)
+      Evmsetting.create!(project_id: @project.id, user_id: @admin.id, view_forecast: true, etc_method: "method2",
+                         basis_hours: 8, threshold_spi: 0.9, threshold_cpi: 0.9, threshold_cr: 0.9,
+                         region: "jp", exclude_holidays: true)
     end
 
     # A baseline of the plan now, made the way EvmbaselinesController does.
     def create_baseline
       baseline = Evmbaseline.create!(project_id: @project.id, subject: "Benchmark baseline", author_id: @admin.id,
+                                     description: "The plan of the benchmark data.",
                                      based_on: @today,
                                      updated_on: Time.now.utc)
       version_dates = @versions.to_h { |version| [version.id, version.effective_date] }

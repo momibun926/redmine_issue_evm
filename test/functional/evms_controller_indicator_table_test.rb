@@ -47,10 +47,4 @@ class EvmsControllerIndicatorTableTest < Redmine::ControllerTest
     assert_equal expected, rows[3].css("td[class^=evm-cell]").pluck("class")
     assert_select "#{EVM_TAB} td#SV_HOURS.evm-cell-caution"
   end
-
-  def test_the_csv_link_is_below_the_table
-    get :index, params: { project_id: @project.id, basis_date: "2026-01-08" }
-
-    assert_select "#{EVM_TAB} a[href*=?]", ".csv"
-  end
 end

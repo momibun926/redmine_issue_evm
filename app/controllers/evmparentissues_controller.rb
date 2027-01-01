@@ -29,6 +29,6 @@ class EvmparentissuesController < EvmBreakdownController
   # The issues are the parent issue and its descendants; the description is its subject.
   def evm_inputs_for(id)
     planned = planned_parent_issues(@project, id, baseline_issue_ids(@baseline.id)) if baseline_issues_by_id
-    [parent_issues(id), planned, Issue.find(id).subject]
+    [parent_issues(@project, id), planned, Issue.find(id).subject]
   end
 end

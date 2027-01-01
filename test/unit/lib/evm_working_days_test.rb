@@ -22,6 +22,16 @@ class EvmWorkingDaysTest < ActiveSupport::TestCase
     EvmWorkingDays.clear_holiday_cache!
   end
 
+  # ---- dates without holiday data ------------------------------------------
+
+  # The holidays gem raises an error for these dates of jp.
+  def test_a_date_without_holiday_data_is_not_a_holiday
+    assert_equal false, @util.public_holiday?(Date.new(2206, 1, 1), :jp)
+    assert_equal false, @util.public_holiday?(Date.new(1800, 1, 1), :jp)
+    # Wed Jan 1 .. Fri Jan 3, 2206
+    assert_equal 3, @util.working_days(Date.new(2206, 1, 1), Date.new(2206, 1, 3), true, :jp).length
+  end
+
   # ---- working_days ------------------------------------------------------
 
   def test_working_days_includes_every_day_when_holidays_are_not_excluded

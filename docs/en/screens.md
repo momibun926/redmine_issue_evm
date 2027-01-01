@@ -8,7 +8,7 @@ shows, see the [Feature reference](features.md).
 
 ## 1. Site map
 
-```
+```text
 The "EVM" tab of the project menu
 └─ Main page (without a common setting yet, you go to New common setting)
    ├─ Top right
@@ -140,5 +140,5 @@ confirmation (there is no page of its own for deleting).
 
 | Output | URL | How |
 | --- | --- | --- |
-| CSV (PV, EV and AC of each date) | `/projects/:id/evms.csv` | **CSV** below the table of the EVM tab of the main page |
+| CSV (PV, EV and AC of each date) | `/projects/:id/evms.csv` | **CSV** at the bottom of the main page |
 | REST API (the EVM values) | `/projects/:id/evms.json`, `.xml` | Called with an API key (see [Going further](advanced.md)) |

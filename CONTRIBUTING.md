@@ -38,7 +38,9 @@ are all welcome.
 3. Add or change tests for what you changed (see [Tests](#tests)).
 4. Run RuboCop and the tests on your machine (see below). GitHub Actions runs them again on the
    pull request: RuboCop, the autoload check (`bin/rails zeitwerk:check`) and all the tests, on
-   Redmine 7.0.4, Ruby 4.0 and PostgreSQL (`.github/workflows/tests.yml`).
+   Redmine 7.0.4 and Ruby 4.0, once with PostgreSQL and once with MySQL, and the browser check below (`.github/workflows/tests.yml`). Once a
+   week they also run against the development version of Redmine; to do that by hand, use "Run
+   workflow" on the "Actions" tab with `master` as the Redmine version.
 5. Open the pull request against `redmine7` and fill in the template.
 
 Please **do not**:
@@ -63,22 +65,30 @@ environment of Redmine, with Redmine's test database.
 
 Run all of them from the Redmine folder, the same way as GitHub Actions:
 
-```
+```bash
 bundle exec ruby -Itest -e 'Dir["plugins/redmine_issue_evm/test/**/*_test.rb"].sort.each { |f| require File.expand_path(f) }'
 ```
 
 or one file:
 
-```
+```bash
 bundle exec ruby -Itest plugins/redmine_issue_evm/test/unit/locales_test.rb
 ```
 
 ## Coding style
 
+* **Browser check** (needs Google Chrome): opens the main pages in headless Chrome and checks that
+  there is no JavaScript error and that the charts are drawn. It is not part of "all the tests";
+  run it after a change of the views, the JavaScript or the style sheets.
+
+  ```bash
+  bin/rails test plugins/redmine_issue_evm/test/system/evm_pages_check.rb
+  ```
+
 * **RuboCop**: the settings are in `.rubocop.yml` (with rubocop-rails and rubocop-performance).
   Run it in the plugin folder with Redmine's Gemfile, as GitHub Actions does:
 
-  ```
+  ```bash
   cd plugins/redmine_issue_evm
   BUNDLE_GEMFILE=../../Gemfile bundle exec rubocop --ignore-parent-exclusion
   ```
@@ -95,10 +105,17 @@ bundle exec ruby -Itest plugins/redmine_issue_evm/test/unit/locales_test.rb
 * **Text on the pages**: do not write text in the views or the controllers; add a key to the
   language files (see [Translations](#translations)).
 * **Line endings**: text files have LF line endings, also on Windows (`.gitattributes`).
+* **Markdown**: GitHub Actions checks every `.md` file with markdownlint (Node.js 22 or later). The
+  rules, and why some are switched off, are in `.markdownlint.jsonc`.
+
+  ```bash
+  npx markdownlint-cli2@0.25.0 "**/*.md" "#.github/pull_request_template.md"
+  ```
+
 * **Spell check** (optional, not run by GitHub Actions): the settings and the list of accepted words
   are in `cspell.config.yaml`.
 
-  ```
+  ```bash
   npx cspell --no-progress "**/*.{rb,erb,rsb,js,css,yml,yaml,md,rake,sh,py}"
   ```
 
@@ -142,7 +159,7 @@ The tables of the plugin are made by the migrations in `db/migrate/`
 The classes and methods have YARD comments, so you can read them as HTML on your machine.
 The generated files are not committed (`doc/` and `.yardoc/` are in `.gitignore`).
 
-```
+```text
 gem install yard
 cd plugins/redmine_issue_evm
 yard doc                  # writes doc/index.html
