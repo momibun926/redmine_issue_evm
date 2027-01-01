@@ -69,10 +69,7 @@ class EvmWorkingDaysTest < ActiveSupport::TestCase
   end
 
   def test_working_days_excludes_public_holidays_of_the_given_region
-    # Christmas Day 2026 is a Friday. Depends on the holidays gem knowing it
-    # for :us, so skip (rather than fail) if that data is not available.
-    skip "holidays gem has no :us Christmas Day" unless Holidays.on(Date.new(2026, 12, 25), :us).any?
-
+    # Christmas Day 2026 is a Friday, a holiday of :us in the holidays gem.
     days = @util.working_days(Date.new(2026, 12, 23), Date.new(2026, 12, 28), true, :us)
 
     assert_not_includes days, Date.new(2026, 12, 25)

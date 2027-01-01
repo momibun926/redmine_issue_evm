@@ -59,8 +59,8 @@ with sync_playwright() as p:
             go(page, f"{P}/evms?{D}")
             bottom = page.locator(".evm-section-status").bounding_box()
             page.screenshot(path=OUT + name + ".png", clip={"x": 0, "y": 0, "width": 1920, "height": bottom["y"] + bottom["height"] + 16})
-        elif name in ("screenshot_main2", "screenshot_main3", "screenshot_main4", "screenshot_main_es"):
-            tab = {"screenshot_main2": 1, "screenshot_main3": 2, "screenshot_main4": 3, "screenshot_main_es": 4}[name]
+        elif name in ("screenshot_main2", "screenshot_main3", "screenshot_main4"):
+            tab = {"screenshot_main2": 1, "screenshot_main3": 2, "screenshot_main4": 3}[name]
             box = trend(page, tab)
             page.screenshot(path=OUT + name + ".png", full_page=True,
                             clip={"x": 0, "y": box["y"] - 16, "width": 1920, "height": box["height"] + 32})
