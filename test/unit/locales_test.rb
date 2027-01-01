@@ -32,6 +32,22 @@ class LocalesTest < ActiveSupport::TestCase
     end
   end
 
+  # The messages of the validations begin with the name of the attribute. Without a field_ key in
+  # Redmine or in the plugin, that name is the one of the column, in English ("Etc method").
+  def test_every_validated_attribute_has_a_name_in_every_language
+    models = [Evmbaseline, ProjectEvmreport, Evmsetting]
+    attributes = models.flat_map { |model| model.validators.flat_map(&:attributes) }
+    # caution_is_above_late is not a validator of Rails
+    attributes += Evmsetting::INDICATORS.map { |indicator| :"caution_#{indicator}" }
+    # Redmine drops "_id" (project_id is field_project)
+    keys = attributes.map { |attribute| :"field_#{attribute.to_s.delete_suffix('_id')}" }.uniq
+
+    LANGUAGES.each do |language|
+      missing = keys.reject { |key| I18n.exists?(key, language.to_sym, fallback: false) }
+      assert_empty missing, "#{language} lacks names of validated attributes"
+    end
+  end
+
   # YAML keeps the last of two equal keys without a word, so a new key with the name of an old
   # one would silently change the old message.
   def test_no_language_file_has_a_key_twice

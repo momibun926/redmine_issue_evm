@@ -46,7 +46,10 @@ class ProjectEvmreport < ApplicationRecord
   # The columns of these values
   EVM_VALUES = VALUE_NAMES.map { |name| :"evm_#{name}" }.freeze
 
-  validates(*EVM_VALUES, numericality: { in: -VALUE_LIMIT..VALUE_LIMIT }, allow_nil: true)
+  # Not "in:": Redmine has no message of its own for it, so it would be in English in every language.
+  validates(*EVM_VALUES,
+            numericality: { greater_than_or_equal_to: -VALUE_LIMIT, less_than_or_equal_to: VALUE_LIMIT },
+            allow_nil: true)
 
   # for activity page.
   acts_as_event title: :activity_title,

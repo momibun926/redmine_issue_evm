@@ -95,4 +95,14 @@ class ProjectEvmreportTest < ActiveSupport::TestCase
 
     assert report.reload.update(report_text: "Edited")
   end
+
+  def test_a_value_out_of_the_range_is_refused_in_the_language_of_the_user
+    report = ProjectEvmreport.new(evm_unit: "hour", evm_bac: "1e999", evm_sv: -ProjectEvmreport::VALUE_LIMIT - 1)
+
+    I18n.with_locale(:ja) do
+      report.valid?
+      assert_equal ["BAC は1000000000以下の値にしてください"], report.errors.full_messages_for(:evm_bac)
+      assert_equal ["SV は-1000000000以上の値にしてください"], report.errors.full_messages_for(:evm_sv)
+    end
+  end
 end
