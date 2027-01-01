@@ -23,7 +23,7 @@ module CalculateEvmLogic
     attr_reader :ac
     # whether the forecast is shown (false when the project is finished)
     attr_reader :forecast
-    # caption of the calculation, shown on the breakdown pages (version, tracker, assignee)
+    # caption of the calculation, shown on the breakdown pages (version, assignee, tracker, parent issue)
     attr_accessor :description
     # project finished date
     attr_reader :finished_date
