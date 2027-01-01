@@ -13,6 +13,8 @@ module EvmBenchmark
     include EvmSettingParamBuilder
     include EvmBaselineVariance
 
+    # The step of the whole calculation
+    WHOLE = "CalculateEvm (all of the above)".freeze
     # Columns of the table: title and width
     COLUMNS = [["step", 20], ["queries", 8], ["wall(ms)", 10], ["cpu(ms)", 10]].freeze
 
@@ -69,17 +71,35 @@ module EvmBenchmark
     # is the sum of the steps above it, not a step of its own).
     def calculate_values
       @issues = issues = stage("read the issues") { evm_issues(@project).to_a }
-      costs = stage("read the costs") { evm_costs(@project) }
       @baselines = baselines = stage("read the baseline") do
         BaselineDataFetcher.project_baseline(@cfg[:baseline_id], @project)&.to_a
       end
-      stage("EV") { CalculateEv.new(@cfg[:basis_date], issues) }
+      # With a baseline, the EV, the AC and the hidden risks are of its issues (ProjectEvmBuilder)
+      @planned = planned = read_planned_issues(baselines)
+      costs = read_costs(baselines)
+      stage("EV") do
+        CalculateEv.new(@cfg[:basis_date], planned || issues, baselines&.to_h { |r| [r.issue_id, r.estimated_hours] })
+      end
       stage("AC") { CalculateAc.new(@cfg[:basis_date], costs) }
       stage("PV (issues)") { calculate_pv(issues) }
       stage("PV (baseline)") { calculate_pv(baselines) } if baselines.present?
-      @evm = stage("CalculateEvm (all of the above)") do
-        CalculateEvmLogic::CalculateEvm.new(baselines, issues, costs, @cfg)
+      @evm = stage(WHOLE) do
+        CalculateEvmLogic::CalculateEvm.new(baselines, issues, costs, @cfg.merge(ev_issues: planned))
       end
+    end
+
+    # The spent time of the issues of the page: those of the baseline, if any.
+    def read_costs(baselines)
+      return stage("read the costs") { evm_costs(@project) } if baselines.blank?
+
+      stage("read their costs") { costs_of(planned_issues(@project, baselines.map(&:issue_id))) }
+    end
+
+    # The issues of the baseline, nil without one.
+    def read_planned_issues(baselines)
+      return if baselines.blank?
+
+      stage("read planned issues") { planned_issues(@project, baselines.map(&:issue_id)).to_a }
     end
 
     # PV of the issues, as CalculateEvm makes it.
@@ -101,7 +121,7 @@ module EvmBenchmark
       end
       # With the issues and the baseline read above, as the main page shares them
       # (EvmsController#create_evm_data).
-      stage("hidden risks (SV, CV)") { EvmHiddenRisks.new(@issues, @baselines, @cfg[:basis_date]) }
+      stage("hidden risks (SV, CV)") { EvmHiddenRisks.new(@planned || @issues, @baselines, @cfg[:basis_date]) }
     end
 
     # Measure a step and keep its numbers.
@@ -117,8 +137,14 @@ module EvmBenchmark
     # The table of the steps and their total, the numbers aligned to the right.
     def format_table(stages)
       rows = stages.map { |stage| [stage[:name], stage[:queries], stage[:wall], stage[:cpu]] }
-      total = ["total", stages.sum { |s| s[:queries] }, stages.sum { |s| s[:wall] }, stages.sum { |s| s[:cpu] }]
-      [COLUMNS.map(&:first), *rows, total].map { |row| table_line(row) }.join("\n")
+      [COLUMNS.map(&:first), *rows, total_row(stages)].map { |row| table_line(row) }.join("\n")
+    end
+
+    # The total of the steps. The whole CalculateEvm object calculates what the steps above it
+    # do: it is not in the total.
+    def total_row(stages)
+      steps = stages.reject { |s| s[:name] == WHOLE }
+      ["total", *%i[queries wall cpu].map { |key| steps.sum { |s| s[key] } }]
     end
 
     # A line of the table: the name aligned to the left, the numbers to the right.

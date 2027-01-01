@@ -39,7 +39,10 @@ class BenchmarkTest < ActiveSupport::TestCase
     out = StringIO.new
     stages = EvmBenchmark::StageRunner.new(repeat: 1, out: out).run
 
-    assert_not_empty stages
+    names = stages.pluck(:name)
+    # the baseline of the data: its issues are read, and the EV and the AC are of them
+    assert_includes names, "read planned issues"
+    assert_includes names, "read their costs"
     assert_includes out.string, "total"
   end
 end
