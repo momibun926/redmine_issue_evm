@@ -130,6 +130,18 @@ class EvmbaselineTest < ActiveSupport::TestCase
     assert_not_includes Evmbaseline.visible(User.anonymous), baseline
   end
 
+  def test_of_baselines_of_the_same_time_the_one_saved_last_is_the_latest
+    project = Project.find(1)
+    time = Time.utc(2026, 1, 1)
+    first, second = %w[First Second].map do |subject|
+      Evmbaseline.create!(project: project, author_id: 1, subject: subject, based_on: Date.new(2026, 1, 1),
+                          description: "Plan", created_on: time)
+    end
+
+    assert_equal second, Evmbaseline.latest_of(project)
+    assert_equal [second, first], Evmbaseline.newest_first(project).first(2)
+  end
+
   private
 
   # @param [Array] rows [start date, due date, estimated hours] of each issue

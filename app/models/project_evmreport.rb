@@ -53,7 +53,7 @@ class ProjectEvmreport < ApplicationRecord
                      date_column: :updated_on
   # scope: the reports of a project, the latest status date first
   scope :list,
-        ->(project_id) { where(project_id: project_id).order(status_date: :DESC).order(created_on: :DESC) }
+        ->(project_id) { where(project_id: project_id).order(status_date: :DESC, created_on: :DESC, id: :DESC) }
 
   # scope: the reports before a status date (none without a status date)
   scope :previous,

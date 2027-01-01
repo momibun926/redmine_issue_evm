@@ -10,8 +10,9 @@ class Evmbaseline < ApplicationRecord
   validates :subject, :based_on, :description, presence: true
 
   # The baselines of a project, the newest first. The first one is the latest,
-  # which the EVM pages use when no baseline is selected.
-  scope :newest_first, ->(project) { where(project_id: project.id).order(created_on: :desc) }
+  # which the EVM pages use when no baseline is selected (of those of the same time, the one
+  # saved last).
+  scope :newest_first, ->(project) { where(project_id: project.id).order(created_on: :desc, id: :desc) }
 
   # The latest baseline of a project.
   #
