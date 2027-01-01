@@ -14,13 +14,17 @@ class EvmHiddenRisks
     end
 
     # The done ratio of each issue at the end of a date. One query. With the done ratio of the
-    # statuses, Redmine records its changes in the journals too.
+    # statuses, Redmine records its changes in the journals too. An issue created after the date
+    # had none done on it, as in the EV, which earns the ratio of the creation on the creation date.
     #
     # @param [Array<Issue>] issues issues
     # @param [Date] date date
     # @return [Hash{Integer => Integer}] issue id => done ratio
     def done_ratios_on(issues, date)
-      values_on(issues.to_h { |issue| [issue.id, issue.done_ratio.to_i] }, "done_ratio", date)
+      ratios = values_on(issues.to_h { |issue| [issue.id, issue.done_ratio.to_i] }, "done_ratio", date)
+      day_end = EvmDayEnd.of(date)
+      issues.each { |issue| ratios[issue.id] = 0 if issue.created_on && issue.created_on > day_end }
+      ratios
     end
 
     # The values of an attribute at the end of a date.
