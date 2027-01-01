@@ -42,7 +42,7 @@ class EvmHookViewListener < Redmine::Hook::ViewListener
   #
   # @param [Project] project target project
   # @param [Evmsetting] evm_setting the project's EVM plugin settings record
-  # @return [Hash] evm, cfg_param, working_hours and baseline_subject
+  # @return [Hash] evm, cfg_param and baseline_subject
   def overview_locals(project, evm_setting)
     # same shape as BaseevmController#find_common_setting, so the numbers
     # this widget shows can't silently drift from the main EVM page's
