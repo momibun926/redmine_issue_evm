@@ -120,7 +120,7 @@ flowchart TD
 | `EvIssueReader` | `lib/ev_issue_reader.rb` | Reads the done ratio journals of all the issues in one query. |
 | `EvDoneRatios` | `lib/ev_done_ratios.rb` | The done ratio of an issue on each date: the one it was created with and the changes of it. Mixed into `CalculateEv`. |
 | `CalculateAc` | `lib/calculate_ac.rb` | AC: spent time by date. |
-| `CalculateEvmLogic::CalculateEvm` | `lib/calculate_evm_logic.rb` | Puts PV (baseline or actual), EV and AC together: BAC, complete ratio, finished date, state of the project. |
+| `CalculateEvmLogic::CalculateEvm` | `lib/calculate_evm_logic.rb` | Puts PV (baseline or actual), EV and AC together: BAC, complete ratio, finished date. |
 | `PerformanceIndicators` | `lib/calculate_evm_logic/performance_indicators.rb` | SPI, CPI, CR, TCPI, ES, AT, TV, TPI. |
 | `CompletionForecast` | `lib/calculate_evm_logic/completion_forecast.rb` | ETC (by the ETC method), EAC, VAC, TEAC, TVAC, forecast finish date. |
 | `CsvExport` | `lib/calculate_evm_logic/csv_export.rb` | PV, EV and AC of each date as CSV. |

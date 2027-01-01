@@ -37,7 +37,7 @@ class CalculateEvmScenariosTest < ActiveSupport::TestCase
     assert_equal 8.0, evm.today_ac
     assert_equal(-2.0, evm.today_sv) # EV - PV
     assert_equal(-4.0, evm.today_cv) # EV - AC
-    assert_equal %i[progress within_duration], evm.project_state
+    assert_equal %i[progress within_duration], [evm.ev.state(evm.pv), evm.pv.state]
     assert_nil evm.finished_date
   end
 
@@ -128,14 +128,14 @@ class CalculateEvmScenariosTest < ActiveSupport::TestCase
 
     evm = build(issue, Date.new(2025, 12, 28), {})
 
-    assert_equal %i[progress before_plan], evm.project_state
+    assert_equal %i[progress before_plan], [evm.ev.state(evm.pv), evm.pv.state]
     assert_equal Date.new(2026, 1, 5), evm.forecast_finish_date
   end
 
   def test_forecast_finish_date_for_an_overdue_project_counts_teac_from_the_start_date
     evm = build(in_progress_issue, Date.new(2026, 1, 10))
 
-    assert_equal %i[progress overdue], evm.project_state
+    assert_equal %i[progress overdue], [evm.ev.state(evm.pv), evm.pv.state]
     assert_equal 10.0, evm.today_pv
     assert_equal 0.4, evm.today_spi
     # ES 2 of AT 10 days: TPI 0.2, TEAC = 5 / 0.2 = 25 days from Jan 1
@@ -161,7 +161,7 @@ class CalculateEvmScenariosTest < ActiveSupport::TestCase
 
     evm = build(issue, Date.new(2026, 1, 10))
 
-    assert_equal [:finished], evm.project_state
+    assert_equal :finished, evm.ev.state(evm.pv)
     assert_equal Date.new(2026, 1, 4), evm.finished_date
     assert_equal false, evm.forecast
     assert_equal 100.0, evm.complete_ev

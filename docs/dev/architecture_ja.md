@@ -108,7 +108,7 @@ flowchart TD
 | `EvIssueReader` | `lib/ev_issue_reader.rb` | 全チケットの進捗率の履歴を、1回のクエリで読みます。 |
 | `EvDoneRatios` | `lib/ev_done_ratios.rb` | チケットの日付ごとの進捗率（作成したときの値と、その後の変更）。`CalculateEv` に組み込み。 |
 | `CalculateAc` | `lib/calculate_ac.rb` | AC。日付ごとの作業時間。 |
-| `CalculateEvmLogic::CalculateEvm` | `lib/calculate_evm_logic.rb` | PV（ベースラインか今のチケット）・EV・AC をまとめます。BAC、完了率、完了日、プロジェクトの状態。 |
+| `CalculateEvmLogic::CalculateEvm` | `lib/calculate_evm_logic.rb` | PV（ベースラインか今のチケット）・EV・AC をまとめます。BAC、完了率、完了日。 |
 | `PerformanceIndicators` | `lib/calculate_evm_logic/performance_indicators.rb` | SPI、CPI、CR、TCPI、ES、AT、TV、TPI。 |
 | `CompletionForecast` | `lib/calculate_evm_logic/completion_forecast.rb` | ETC（ETCの計算方法による）、EAC、VAC、TEAC、TVAC、完了予想日。 |
 | `CsvExport` | `lib/calculate_evm_logic/csv_export.rb` | 日付ごとの PV・EV・AC の CSV。 |

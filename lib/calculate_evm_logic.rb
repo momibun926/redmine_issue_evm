@@ -27,8 +27,6 @@ module CalculateEvmLogic
     attr_accessor :description
     # project finished date
     attr_reader :finished_date
-    # Project status: state of EV, and of PV unless EV is :finished
-    attr_reader :project_state
 
     # Constructor
     #
@@ -55,10 +53,6 @@ module CalculateEvmLogic
       @finished_date = @ev.reached_date(@pv.bac) unless unplanned
       # Forecast is invalid when project is finished, or without a plan
       @forecast = false if unplanned || @finished_date.present?
-      # project state, EV and PV
-      ev_state = @ev.state(@pv)
-      @project_state = [ev_state]
-      @project_state << @pv.state if ev_state != :finished
     end
 
     # Budget at completion.

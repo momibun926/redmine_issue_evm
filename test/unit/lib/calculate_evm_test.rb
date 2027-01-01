@@ -28,6 +28,6 @@ class CalculateEvmTest < ActiveSupport::TestCase
     assert_equal 0.3, evm.today_cv(8)
     assert_equal 1.0, evm.today_spi(8)
     assert_equal 1.25, evm.today_cpi(8) # 10h / 8h, not 1.3 days / 1.0 day
-    assert_equal [:finished], evm.project_state
+    assert_equal :finished, evm.ev.state(evm.pv)
   end
 end

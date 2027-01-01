@@ -9,14 +9,14 @@ class CalculateEvmFinishedTest < ActiveSupport::TestCase
     evm = build_evm([january_issue(nil)], Date.new(2026, 1, 6))
 
     assert_nil evm.finished_date
-    assert_equal :progress, evm.project_state.first
+    assert_equal :progress, evm.ev.state(evm.pv)
     assert_equal Date.new(2026, 1, 9), evm.forecast_finish_date
   end
 
   def test_a_plan_of_0_hours_is_finished_when_all_its_issues_are_closed
     evm = build_evm([january_issue(nil, ratio: 100, closed_on: Time.utc(2026, 1, 5, 3))], Date.new(2026, 1, 6))
 
-    assert_equal [:finished], evm.project_state
+    assert_equal :finished, evm.ev.state(evm.pv)
     assert_nil evm.finished_date
   end
 
