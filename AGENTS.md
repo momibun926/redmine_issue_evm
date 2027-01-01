@@ -17,7 +17,9 @@ requests are described there and are not repeated here.
 * Calculate with the values as they are, and round once, the value that is shown or given out.
 * A value or a judgement must not depend on the unit (hours or days). Judge SV and CV in hours.
 * A value that cannot be calculated is `nil` ("-" on the pages, null in the REST API), not 0.
-* Hours and days have one decimal. SPI, CPI, CR, TCPI and TPI have two.
+  The completion rate is the exception: it is 0.0 when BAC is 0.
+* Hours and days have one decimal; those of the charts, the CSV and each issue in the lists have
+  two. SPI, CPI, CR, TCPI and TPI have two.
 * A Float divided by zero does not raise. Check the divisor first (`no_hours?` for hours).
   `round` and `round(0)` raise `FloatDomainError` for `NaN` and `Infinity`; `round(1)` and more
   return them as they are.

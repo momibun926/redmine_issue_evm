@@ -113,6 +113,7 @@ flowchart TD
 | `CompletionForecast` | `lib/calculate_evm_logic/completion_forecast.rb` | ETC（ETCの計算方法による）、EAC、VAC、TEAC、TVAC、完了予想日。 |
 | `CsvExport` | `lib/calculate_evm_logic/csv_export.rb` | 日付ごとの PV・EV・AC の CSV。 |
 | `EvmWorkingDays` | `lib/evm_working_days.rb` | 作業日。設定で休日を除くとき、Redmine の休業日（曜日）と地域の祝日（`holidays` gem）を除きます。 |
+| `EvmDayEnd` | `lib/evm_day_end.rb` | 基準日の最後の時刻（利用者のタイムゾーン）。終了したチケットと、チケットの変更の履歴を、ここまで数えます。 |
 | `EvmHoursPrecision` | `lib/evm_hours_precision.rb` | 時間を比べる前の丸め（小数6桁）。小数を足した誤差だけを除きます。 |
 | `ChartDataMaker` | `lib/chart_data_maker.rb`（＋ `chart_data_maker/`） | EVMチャートとパフォーマンスチャートの系列（`CalculateEvm` だけから作る純粋な関数）。 |
 | `IssueDataFetcher` | `lib/issue_data_fetcher.rb`（＋ `issue_data_fetcher/`） | クエリ。対象のチケット、作業時間、内訳の一覧、件数、ベースラインとの差。 |
@@ -125,6 +126,7 @@ flowchart TD
 | `EvmVersionDueDates` | `lib/evm_version_due_dates.rb` | 期日が空のチケットが使う、対象バージョンの期日（1回のクエリ）。 |
 | `EvmSpentHours` | `lib/evm_spent_hours.rb` | 基準日までの、チケットごとの作業時間（1回のクエリ）。 |
 | `EvmIssueListValues` | `lib/evm_issue_list_values.rb` | チケットの一覧に出す、チケットごとの EV・AC とベースラインの計画。 |
+| `EvmOrphanRecords` | `lib/evm_orphan_records.rb` | `EvmProjectPatch` より前に削除したプロジェクトのレコード。rake タスク（`orphans`）が数えて消します。 |
 
 ### 4.3 知っておきたい決まり
 

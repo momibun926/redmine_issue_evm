@@ -125,6 +125,7 @@ flowchart TD
 | `CompletionForecast` | `lib/calculate_evm_logic/completion_forecast.rb` | ETC (by the ETC method), EAC, VAC, TEAC, TVAC, forecast finish date. |
 | `CsvExport` | `lib/calculate_evm_logic/csv_export.rb` | PV, EV and AC of each date as CSV. |
 | `EvmWorkingDays` | `lib/evm_working_days.rb` | Working days: Redmine's non-working days of the week and the public holidays of the region (`holidays` gem), when the setting leaves holidays out. |
+| `EvmDayEnd` | `lib/evm_day_end.rb` | The last moment of the basis date, in the time zone of the user: the closed issues and the changes of an issue are counted until it. |
 | `EvmHoursPrecision` | `lib/evm_hours_precision.rb` | The rounding of hours (to 6 decimals) before they are compared, which leaves out only the error of adding decimal fractions. |
 | `ChartDataMaker` | `lib/chart_data_maker.rb` (+ `chart_data_maker/`) | Series of the EVM chart and the performance chart (pure functions of a `CalculateEvm`). |
 | `IssueDataFetcher` | `lib/issue_data_fetcher.rb` (+ `issue_data_fetcher/`) | The queries: target issues, spent time, lists for the breakdowns, counts, baseline differences. |
@@ -137,6 +138,7 @@ flowchart TD
 | `EvmVersionDueDates` | `lib/evm_version_due_dates.rb` | The due date of the target version, for the issues without a due date (one query). |
 | `EvmSpentHours` | `lib/evm_spent_hours.rb` | The spent time of each issue until the basis date (one query). |
 | `EvmIssueListValues` | `lib/evm_issue_list_values.rb` | EV, AC and baseline plan of each issue, for the issue lists. |
+| `EvmOrphanRecords` | `lib/evm_orphan_records.rb` | The records left behind by projects deleted before `EvmProjectPatch`, which the rake tasks of `orphans` count and delete. |
 
 ### 4.3 Rules worth knowing
 
