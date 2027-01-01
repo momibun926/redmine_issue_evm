@@ -133,7 +133,7 @@ class EvmBreakdownController < BaseevmController
   # 2. chart data (only when the chart is shown)
   #
   def create_evm_data
-    Array(selected_ids).each do |id|
+    Array(selected_ids).uniq.each do |id|
       issues, planned, description = evm_inputs_for(id)
       evm = item_evm(issues.to_a, planned&.to_a, planned || issues)
       evm.description = description

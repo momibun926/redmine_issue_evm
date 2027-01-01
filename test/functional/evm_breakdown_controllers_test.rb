@@ -132,6 +132,16 @@ module EvmBreakdownBaselineContract
     assert_equal([30.0, 32.0, 8.0], %i[pv_baseline pv_actual pv_daily].map { |kind| data[kind][index] })
   end
 
+  # A request may repeat an id: it is calculated once
+  def test_a_repeated_id_is_calculated_once
+    id = selected_values.first
+    # the first request also reads what later ones keep
+    get_items(selected_param => [id])
+    once = sql_of { get_items(selected_param => [id]) }.size
+
+    assert_equal once, sql_of { get_items(selected_param => [id] * 5) }.size
+  end
+
   private
 
   def create_plan(subject, day, hours)
