@@ -87,15 +87,25 @@ class EvmBaselineVarianceTest < ActiveSupport::TestCase
     assert schedule_changed({ date => 0.6 }, { date => 0.6, date + 1 => 0.1 })
   end
 
-  def test_bac_is_compared_to_two_decimals
-    # 10.004 and 10.001 differ by 0.003: not a change
-    actual = FakePv.new(10.004, Date.new(2026, 1, 5), {})
-    baseline = FakePv.new(10.001, Date.new(2026, 1, 5), {})
+  # as the PV of the days: only the error of the sums is not a change
+  def test_the_error_of_the_sum_of_the_bac_is_not_a_change
+    actual = FakePv.new(0.1 + 0.2, Date.new(2026, 1, 5), {})
+    baseline = FakePv.new(0.3, Date.new(2026, 1, 5), {})
 
     amounts = @util.baseline_variance_amounts(FakeProjectEvm.new(actual, baseline), 8, false, nil)
 
     assert_not amounts[:bac_changed]
     assert_not amounts[:changed]
+  end
+
+  def test_a_difference_of_the_bac_below_two_decimals_is_a_change
+    actual = FakePv.new(10.004, Date.new(2026, 1, 5), {})
+    baseline = FakePv.new(10.001, Date.new(2026, 1, 5), {})
+
+    amounts = @util.baseline_variance_amounts(FakeProjectEvm.new(actual, baseline), 8, false, nil)
+
+    assert amounts[:bac_changed]
+    assert_equal [0.0, 0.0], amounts.values_at(:bac_hours, :bac_days)
   end
 
   def test_a_due_date_moved_only_over_the_weekend_is_a_change_of_0_working_days

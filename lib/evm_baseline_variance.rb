@@ -61,11 +61,11 @@ module EvmBaselineVariance
   # @param [Numeric] baseline_bac BAC of the baseline
   # @param [Numeric] working_hours basis hours of a day
   # @return [Hash] bac_hours, bac_days (nil without the basis hours) and
-  #   bac_changed (they differ, to two decimals)
+  #   bac_changed (they differ, by more than the error of the sums)
   def bac_variance_amounts(actual_bac, baseline_bac, working_hours)
-    hours = (actual_bac.to_f - baseline_bac.to_f).round(2)
-    days = working_hours.to_f.positive? ? (hours / working_hours.to_f).round(1) : nil
-    { bac_hours: hours, bac_days: days, bac_changed: !hours.zero? }
+    difference = actual_bac.to_f - baseline_bac.to_f
+    days = working_hours.to_f.positive? ? shown_hours(difference, working_hours.to_f) : nil
+    { bac_hours: comparable_hours(difference).round(2) + 0.0, bac_days: days, bac_changed: !no_hours?(difference) }
   end
 
   # Days the due date moved from the baseline: the days after the earlier
