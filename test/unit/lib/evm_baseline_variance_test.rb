@@ -76,6 +76,17 @@ class EvmBaselineVarianceTest < ActiveSupport::TestCase
     assert @util.baseline_variance_amounts(FakeProjectEvm.new(actual, baseline), 8, false, nil)[:schedule_changed]
   end
 
+  # The issues of the two plans are added in another order
+  def test_the_error_of_the_sum_of_the_hours_is_not_a_changed_schedule
+    date = Date.new(2026, 1, 1)
+    sums = [0.1 + 0.2 + 0.3, 0.3 + 0.2 + 0.1]
+    assert_not_equal(*sums)
+
+    assert_not schedule_changed(*sums.map { |hours| { date => hours } })
+    assert schedule_changed({ date => 0.6 }, { date => 0.61 })
+    assert schedule_changed({ date => 0.6 }, { date => 0.6, date + 1 => 0.1 })
+  end
+
   def test_bac_is_compared_to_two_decimals
     # 10.004 and 10.001 differ by 0.003: not a change
     actual = FakePv.new(10.004, Date.new(2026, 1, 5), {})
@@ -137,5 +148,12 @@ class EvmBaselineVarianceTest < ActiveSupport::TestCase
 
   def test_the_due_date_difference_without_a_date_is_zero
     assert_equal 0, @util.due_date_variance_days(nil, Date.new(2026, 6, 19), false, nil)
+  end
+
+  private
+
+  def schedule_changed(actual_daily, baseline_daily)
+    plans = [actual_daily, baseline_daily].map { |daily| FakePv.new(0.6, Date.new(2026, 1, 5), daily) }
+    @util.baseline_variance_amounts(FakeProjectEvm.new(*plans), 8, false, nil)[:schedule_changed]
   end
 end

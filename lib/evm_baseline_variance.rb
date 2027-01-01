@@ -3,6 +3,8 @@
 module EvmBaselineVariance
   # The due date is counted in working days (when asked for), see EvmWorkingDays.
   include EvmWorkingDays
+  # The hours of the days are compared without the error of their sums.
+  include EvmHoursPrecision
 
   # Amounts of the variance of the baseline and the actual plan: how much
   # BAC and the due date of the project have moved.
@@ -23,8 +25,22 @@ module EvmBaselineVariance
 
     due_date = due_date_variance_amounts(actual.due_date, baseline.due_date, exclude_holiday, region)
     amounts = bac_variance_amounts(actual.bac, baseline.bac, working_hours).merge(due_date)
-    amounts[:schedule_changed] = actual.daily != baseline.daily
+    amounts[:schedule_changed] = schedule_changed?(actual, baseline)
     amounts.merge(changed: amounts.values_at(:bac_changed, :due_date_changed, :schedule_changed).any?)
+  end
+
+  # Whether the PV of a day differs. The PV of a day is a sum over the issues, whose error depends
+  # on the order they are added in: a difference of the error only is not a change.
+  #
+  # @param [CalculatePv] actual PV of the actual plan
+  # @param [CalculatePv] baseline PV of the baseline
+  # @return [Boolean] true when they have different days or hours
+  def schedule_changed?(actual, baseline)
+    return true if actual.daily.size != baseline.daily.size
+
+    actual.daily.any? do |date, hours|
+      !baseline.daily.key?(date) || !no_hours?(hours - baseline.daily[date])
+    end
   end
 
   # Amount of the due date variance.

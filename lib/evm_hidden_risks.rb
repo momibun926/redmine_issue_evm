@@ -28,6 +28,8 @@
 # list the issues of the groups from this class too, so that the counts of
 # the cards and of the lists are always the same.
 class EvmHiddenRisks
+  include EvmHoursPrecision
+
   # The issues of a group, their count and their hours
   class Group
     # @return [Integer] count of the issues
@@ -147,13 +149,14 @@ class EvmHiddenRisks
   end
 
   # Count the issues with more spent time than their estimate, in the order of their ids.
+  # The sum of the spent time is not exact (0.1 + 0.2 is over 0.3): only the error is not over.
   #
   # @param [Array<Issue>] leaves leaf issues
   def count_overruns(leaves)
     spent = EvmSpentHours.by_issue(leaves.map(&:id), @basis_date)
     leaves.sort_by(&:id).each do |issue|
       over = spent.fetch(issue.id, 0.0).to_f - @plans.hours_of(issue)
-      @groups[finished?(issue) ? :overrun_closed : :overrun_open].add(over, issue) if over.positive?
+      @groups[finished?(issue) ? :overrun_closed : :overrun_open].add(over, issue) if comparable_hours(over).positive?
     end
   end
 

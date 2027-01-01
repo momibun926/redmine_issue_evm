@@ -77,6 +77,18 @@ class EvmHiddenRisksTest < ActiveSupport::TestCase
     assert_group [1, 4.0], risks.overrun_closed
   end
 
+  # 0.1 + 0.2 is 0.30000000000000004
+  def test_the_error_of_the_sum_of_the_spent_time_is_not_an_overrun
+    update_issue_columns(@issue2, estimated_hours: 0.3)
+    TimeEntry.where(issue_id: @issue2.id).delete_all
+    [0.1, 0.2].each { |hours| create_time_entry(@issue2, Date.new(2026, 1, 13), hours) }
+
+    assert_group [0, 0.0], risks_on(Date.new(2026, 1, 20)).overrun_closed
+
+    create_time_entry(@issue2, Date.new(2026, 1, 13), 0.01)
+    assert_equal 1, risks_on(Date.new(2026, 1, 20)).overrun_closed.count
+  end
+
   def test_the_spent_time_after_the_basis_date_is_not_counted
     create_time_entry(@issue1, Date.new(2026, 1, 9), 30)
 
