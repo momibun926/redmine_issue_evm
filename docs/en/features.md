@@ -17,6 +17,8 @@ Set them under "EVM" in **Administration > Roles and permissions**.
 | View Project report | Project report list and details |
 | Edit Project report | Create, edit and delete project reports (viewing included). Members of the project only |
 
+**View Baseline** and **View Project report**, which are not limited to the members, can be given to the roles "Non member" and "Anonymous" too. Then, in a public project, those who are not members (with "Anonymous", also those who are not logged in) can read the baselines (name, description, BAC, period and so on) and the values and texts of the project reports. Do not give them to these roles if you do not want that.
+
 ### Closed projects
 
 In a closed project, those who have a permission to view (View EVM, View Baseline, View Project report) can still see the EVM pages, the baselines, the project reports and the EVM box of the overview page. The CSV export, the REST API, the activity page and the search work too. Nothing can be created, edited or deleted, and the common setting cannot be changed (as with the issues of Redmine).
@@ -56,7 +58,7 @@ Open **Options** at the top of the page to change what is shown, then click **Ap
 
 | Option | Page | What it does |
 | --- | --- | --- |
-| Status date | all | The date the values are calculated for. When you first open the page, it is today's date on your browser (device) |
+| Status date | all | The date the values are calculated for. When you first open the page, it is today's date on your browser (device). It can be from 2000-01-01 to 2099-12-31 (a date out of this range is taken as today) |
 | Baseline for the EVM values | Project, the four breakdown pages | Shown only when there are baselines. The latest baseline unless you choose another. A project that has baselines is always calculated with one of them |
 | Selection | the four breakdown pages | Choose versions, assignees, parent issues or trackers (several can be chosen) |
 | Show the EVM chart | the four breakdown pages | Shows a table and the EVM chart for each chosen item. Off at first (one table, to compare the items) |
@@ -94,7 +96,7 @@ The page has three parts; the **?** mark next to the heading of each part opens 
 | --- | --- |
 | EVM Charts | Cumulative PV, EV and AC. The baseline's PV and forecast lines (when enabled). The legend is in the language of the user. The PV, EV and AC lines are told apart by the shape of their points too (circle, triangle, square; the same for SPI, CPI and CR). The charts are not animated when the system or the browser is set to reduce motion. The daily EAC is hidden at first; a click on the legend shows it. When it becomes extremely large at the start and squeezes the other lines, the part above the upper limit of the axis (1.5 times the largest of BAC, EAC, ...) is cut, with a note below the chart |
 | Performance Charts | SPI, CPI and CR over time, up to the status date (the finished date, if finished) |
-| Elements of Earned Value Management | BAC, % Complete, PV, EV, AC, SV, CV, SPI, CPI, CR, EAC, ETC, VAC, TCPI in one table: the upper row in hours, the lower row in days, so that it can be copied into a spreadsheet as it is. The cells of SV, CV, SPI, CPI and CR are in the colors of the judgement of the cards (both rows judged by the values in hours). A **CSV** export link below the table |
+| Elements of Earned Value Management | BAC, % Complete, PV, EV, AC, SV, CV, SPI, CPI, CR, EAC, ETC, VAC, TCPI in one table: the upper row in hours, the lower row in days, so that it can be copied into a spreadsheet as it is. The cells of SV, CV, SPI, CPI and CR are in the colors of the judgement of the cards (both rows judged by the values in hours). |
 | Earned Schedule | SAC, ES, AT, TV, TPI, TEAC, TVAC (in days) in one table. ES is the working days before the day on which the PV goes above EV, and the part of that day that EV has earned (the standard way). ES and TV are to 0.1 day |
 
 ![Main page](../../images/screenshot_main1.png)
@@ -116,9 +118,9 @@ In a project with baselines, the values are calculated with the same baseline as
 - An issue deleted or excluded after the baseline is in no item, so the total of BAC can be smaller than on the main page.
 - The chart (when shown) has a line for the PV of the baseline. The estimated working hours per day of the assignees are those of the issues now.
 
-- **Versions**: calculated from the issues of this project (and its subprojects) with that target version. For a version that another project shares, the issues of the other projects are not included.
+- **Versions**: calculated from the issues of this project (and its subprojects) with that target version. For a version that another project shares, the issues of the other projects are not included. Issues without a target version (including those whose target version was removed after the baseline was made) are not counted in any version, as the page says.
 - **Assignees**: calculated for each assignee. Issues with no assignee are grouped as "Unassigned". The chart (when shown) has the estimated working hours per day and a line for "Basis hours of day".
-- **Parent issues**: calculated from the chosen parent issue and its descendants.
+- **Parent issues**: calculated from the chosen parent issue and its descendants. As on the main page, only the issues of this project and its descendant projects are counted (subtasks in other projects are not).
 - **Trackers**: calculated for each tracker.
 
 ![Assignees](../../images/screenshot_assignee.png)
@@ -172,6 +174,7 @@ Without it:
 
 - BAC, PV, EV and AC count the issues of the baseline only, with the estimated time of the baseline. **The progress and the spent time of the issues added after the baseline are in none of the values.** The project can be treated as finished while the added issues are still open (ETC, EAC, VAC and TCPI are "-", and the vertical line of the chart is at the finished date)
 - When an issue of the baseline is moved to another project (not a sub project) or deleted, it stays in BAC and PV but is not in EV and AC, so SV and CV look worse than they are. Make a new baseline in this case too
+- When every issue of the baseline has been moved or deleted and no other issue can be calculated, no value is shown: the page says that there is no data
 - The hidden delays and overruns (the rows below the cards and their lists) are judged with the start dates, due dates and estimated time of the baseline. The issues added after the baseline are not shown, also when they are late (see them in the added issues of the variance from the baseline). When they differ from the plan now, an issue can be shown late when it is not, or the other way round
 
 When the top line of the card "Baseline variance" of the main page has the color of "late" and the card has a warning icon, the plan differs from the baseline. Look at it through the items marked "Changed" on the card, and correct it.
@@ -211,7 +214,8 @@ An issue without a due date is compared with the due date of its target version 
 | --- | --- |
 | Baseline history | List of baselines (name, description, status date of the baseline, BAC, start date, due date, status, author, created, updated). Status is "Latest" or "Old" |
 | New baseline | Enter the subject, status date of the baseline and description. BAC, start date and due date are filled in from the current issues |
-| Baseline detail / Edit baseline | View or fix the subject, status date and description (the recorded plan of the issues cannot be changed) |
+| Baseline detail | Shows the subject, status date, BAC, start date, due date, author, update time and description. The description is formatted with the text formatting of Redmine (Textile, Markdown) |
+| Edit baseline | Fix the subject, status date and description (the recorded plan of the issues cannot be changed) |
 
 ![New baseline](../../images/screenshot_new_baseline.png)
 
@@ -221,7 +225,8 @@ An issue without a due date is compared with the due date of its target version 
 | --- | --- |
 | New report | Records the EVM values (in the "Unit of the large values" of the common setting) for the status date and baseline of the main page, with the report details. Shows the difference from the previous report |
 | Report list | List of reports (newest status date first), with the unit of the values |
-| Show report / Edit report | View a report, fix its details, or delete it |
+| Show report | Shows the status date, the baseline and the author, the table of the EVM values (this report, the previous one and the difference), and the report details, formatted with the text formatting of Redmine (Textile, Markdown) |
+| Edit report | Fix the report details, or delete the report |
 
 ## Common setting
 

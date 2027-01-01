@@ -4,9 +4,13 @@ require File.expand_path("evm_calculation_test_helper", __dir__)
 #
 # Called as ChartDataMaker.evm_chart_data(evm) /
 # ChartDataMaker.performance_chart_data(evm) (see EvmsController and
-# EvmBreakdownController). Every value here was produced by running this code
-# against a real CalculateEvm built the same way CalculateEvmTest builds one.
+# EvmBreakdownController), with a real CalculateEvm built the same way
+# CalculateEvmTest builds one. The comments of each test derive the expected
+# values by hand. No day is left out (exclude_holiday is off), and a date
+# "1/2" below is 2026-01-02.
 class ChartDataMakerTest < ActiveSupport::TestCase
+  include EvmCalculationBuilder
+
   def test_evm_chart_data_for_a_finished_project_has_no_forecast_series
     # Same fixture as CalculateEvmTest: closes on day 4, basis date day 10 ->
     # already finished, so CalculateEvm forces forecast off regardless of
@@ -15,9 +19,7 @@ class ChartDataMakerTest < ActiveSupport::TestCase
                           Time.utc(2026, 1, 4, 3, 0, 0), false,
                           [FakeJournal.new(Time.utc(2026, 1, 2, 1, 0, 0), 60)])
     costs = { Date.new(2026, 1, 2) => 5.0, Date.new(2026, 1, 4) => 3.0 }
-    options = { basis_date: Date.new(2026, 1, 10), working_hours: 8, forecast: true,
-                etc_method: "method2", exclude_holiday: false, region: nil }
-    evm = CalculateEvmLogic::CalculateEvm.new(nil, [issue], costs, options)
+    evm = build_evm([issue], Date.new(2026, 1, 10), costs)
 
     chart = ChartDataMaker.evm_chart_data(evm)
 
@@ -25,7 +27,9 @@ class ChartDataMakerTest < ActiveSupport::TestCase
                  chart.keys
     assert_equal 6, chart[:labels].length
     assert_equal %w[2026-01-01 2026-01-06], [chart[:labels].first, chart[:labels].last]
+    # PV: 10h over 1/1-1/5 = 2h a day, nothing on 1/6 (the day after the end)
     assert_equal "[2.0,4.0,6.0,8.0,10.0,null]", chart[:pv_actual].to_json
+    # EV: 60% of 10h on 1/2, the rest on the close (1/4). AC: 5h, then 5 + 3
     assert_equal "[null,6.0,null,10.0,null,null]", chart[:ev].to_json
     assert_equal "[null,5.0,null,8.0,null,null]", chart[:ac].to_json
     # finished_date present -> CalculateEvm#initialize forces @forecast = false,
@@ -40,17 +44,19 @@ class ChartDataMakerTest < ActiveSupport::TestCase
     issue = FakeIssue.new(Date.new(2026, 1, 1), Date.new(2026, 1, 5), 10.0, 40,
                           nil, false, [FakeJournal.new(Time.utc(2026, 1, 2, 1, 0, 0), 40)])
     costs = { Date.new(2026, 1, 2) => 3.0 }
-    options = { basis_date: Date.new(2026, 1, 3), working_hours: 8, forecast: true,
-                etc_method: "method2", exclude_holiday: false, region: nil }
-    evm = CalculateEvmLogic::CalculateEvm.new(nil, [issue], costs, options)
+    evm = build_evm([issue], Date.new(2026, 1, 3), costs)
     assert evm.forecast, "fixture should keep forecast on (project not finished)"
 
     chart = ChartDataMaker.evm_chart_data(evm)
 
-    assert_equal "[10.0,null,null,null,null,10.0]", chart[:bac].to_json
-    assert_equal "[7.5,null,null,null,null,7.5]", chart[:eac].to_json
-    assert_equal "[null,null,3.0,null,7.5,null]", chart[:ac_forecast].to_json
-    assert_equal "[null,null,4.0,null,10.0,null]", chart[:ev_forecast].to_json
+    # basis 1/3: PV 6, EV 4 (40% of 10h), AC 3. BAC 10
+    # EAC = AC + (BAC - EV) / CPI = 3 + 6 / 1.33 = 7.5
+    # ES = 2 (PV is 4 on 1/2), AT = 3, TEAC = SAC 5 * 3 / 2 = 7.5, rounded to 8 days:
+    # the forecast lines end on 1/8, and the chart on 1/9
+    assert_equal "[10.0,null,null,null,null,null,null,null,10.0]", chart[:bac].to_json
+    assert_equal "[7.5,null,null,null,null,null,null,null,7.5]", chart[:eac].to_json
+    assert_equal "[null,null,3.0,null,null,null,null,7.5,null]", chart[:ac_forecast].to_json
+    assert_equal "[null,null,4.0,null,null,null,null,10.0,null]", chart[:ev_forecast].to_json
   end
 
   def test_performance_chart_data_returns_spi_cpi_cr_series
@@ -58,18 +64,18 @@ class ChartDataMakerTest < ActiveSupport::TestCase
                           Time.utc(2026, 1, 4, 3, 0, 0), false,
                           [FakeJournal.new(Time.utc(2026, 1, 2, 1, 0, 0), 60)])
     costs = { Date.new(2026, 1, 2) => 5.0, Date.new(2026, 1, 4) => 3.0 }
-    options = { basis_date: Date.new(2026, 1, 10), working_hours: 8, forecast: false,
-                etc_method: "method2", exclude_holiday: false, region: nil }
-    evm = CalculateEvmLogic::CalculateEvm.new(nil, [issue], costs, options)
+    evm = build_evm([issue], Date.new(2026, 1, 10), costs, forecast: false)
 
     perf = ChartDataMaker.performance_chart_data(evm)
 
     assert_equal %i[labels spi cpi cr], perf.keys
     # the chart ends on the finished date (Jan 4), not on the day after the due date
     assert_equal 4, perf[:labels].length
-    assert_equal "[null,1.5,1.67,1.25]", perf[:spi].to_json
-    assert_equal "[null,1.2,1.25,1.25]", perf[:cpi].to_json
-    assert_equal "[null,1.8,2.08,1.56]", perf[:cr].to_json
+    # 1/2, 1/3, 1/4: EV 6, 8, 10 and AC 5, 6.5, 8 (1/3 is halfway), PV 4, 6, 8
+    # SPI = EV / PV, CPI = EV / AC, CR = SPI * CPI (before rounding)
+    assert_equal "[null,1.5,1.33,1.25]", perf[:spi].to_json
+    assert_equal "[null,1.2,1.23,1.25]", perf[:cpi].to_json
+    assert_equal "[null,1.8,1.64,1.56]", perf[:cr].to_json
   end
 
   # ---- more scenarios (added before splitting evm_chart_data & co. into
@@ -83,7 +89,7 @@ class ChartDataMakerTest < ActiveSupport::TestCase
     issue = FakeIssue.new(Date.new(2026, 1, 1), Date.new(2026, 1, 5), 10.0, 40, nil, false,
                           [FakeJournal.new(Time.utc(2026, 1, 2, 1, 0, 0), 40)])
     costs = { Date.new(2026, 1, 2) => 6.0, Date.new(2026, 1, 3) => 2.0 }
-    evm = CalculateEvmLogic::CalculateEvm.new(baseline, [issue], costs, scenario_options(Date.new(2026, 1, 3)))
+    evm = build_evm([issue], Date.new(2026, 1, 3), costs, baselines: baseline)
 
     chart = ChartDataMaker.evm_chart_data(evm)
 
@@ -94,6 +100,8 @@ class ChartDataMakerTest < ActiveSupport::TestCase
     assert_equal "[null,6.0,8.0,null,null,null,null,null,null,null,null]", chart[:ac].to_json
     assert_equal "[null,8.0,8.0,null,null,null,null,null,null,null,null]", chart[:ev].to_json
     # BAC is the baseline's (20h), and EV is 40% of it
+    # daily EAC = AC + (BAC - EV) / CPI: on 1/2, 6 + 12 / 1.33 = 15.02 (CPI to two
+    # decimals, as on the main page); on 1/3, 8 + 12 / 1.00 = 20
     assert_equal "[20.0,null,null,null,null,null,null,null,null,null,20.0]", chart[:bac].to_json
     assert_equal "[null,15.02,20.0,null,null,null,null,null,null,null,null]", chart[:eac_daily].to_json
   end
@@ -102,15 +110,19 @@ class ChartDataMakerTest < ActiveSupport::TestCase
     issue = FakeIssue.new(Date.new(2026, 1, 1), Date.new(2026, 1, 5), 10.0, 40, nil, false,
                           [FakeJournal.new(Time.utc(2026, 1, 2, 1, 0, 0), 40)])
     costs = { Date.new(2026, 1, 2) => 6.0, Date.new(2026, 1, 3) => 2.0 }
-    evm = CalculateEvmLogic::CalculateEvm.new(nil, [issue], costs, scenario_options(Date.new(2026, 1, 10)))
+    evm = build_evm([issue], Date.new(2026, 1, 10), costs)
 
     chart = ChartDataMaker.evm_chart_data(evm)
 
-    # forecast finish is Jan 12, so the chart runs to Jan 13
-    assert_equal 13, chart[:labels].length
+    # basis 1/10: EV 4, AC 8, so CPI 0.5 and EAC = 8 + 6 / 0.5 = 20
+    # ES = 2, AT = 10, TPI = 0.2, TEAC = SAC 5 / 0.2 = 25 days
+    # forecast finish is Jan 25, so the chart runs to Jan 26
+    assert_equal 26, chart[:labels].length
     assert_equal "[]", chart[:pv_baseline].to_json
-    assert_equal "[null,null,null,null,null,null,null,null,null,8.0,null,20.0,null]", chart[:ac_forecast].to_json
-    assert_equal "[null,null,null,null,null,null,null,null,null,4.0,null,10.0,null]", chart[:ev_forecast].to_json
+    assert_equal "[null,null,null,null,null,null,null,null,null,8.0,null,null,null," \
+                 "null,null,null,null,null,null,null,null,null,null,null,20.0,null]", chart[:ac_forecast].to_json
+    assert_equal "[null,null,null,null,null,null,null,null,null,4.0,null,null,null," \
+                 "null,null,null,null,null,null,null,null,null,null,null,10.0,null]", chart[:ev_forecast].to_json
   end
 
   def test_performance_chart_data_fills_the_days_between_dates_with_values
@@ -121,7 +133,7 @@ class ChartDataMakerTest < ActiveSupport::TestCase
                            FakeJournal.new(Time.utc(2026, 1, 9, 1, 0, 0), 50),
                            FakeJournal.new(Time.utc(2026, 1, 15, 1, 0, 0), 70)])
     costs = { Date.new(2026, 1, 2) => 4.0, Date.new(2026, 1, 9) => 9.0, Date.new(2026, 1, 15) => 5.0 }
-    evm = CalculateEvmLogic::CalculateEvm.new(nil, [issue], costs, scenario_options(Date.new(2026, 1, 16)))
+    evm = build_evm([issue], Date.new(2026, 1, 16), costs)
 
     perf = ChartDataMaker.performance_chart_data(evm)
     chart = ChartDataMaker.evm_chart_data(evm)
@@ -129,21 +141,24 @@ class ChartDataMakerTest < ActiveSupport::TestCase
     # the performance chart ends on the basis date (Jan 16), the EVM chart runs to the end of the plan
     assert_equal 16, perf[:labels].length
     assert_equal "2026-01-16", perf[:labels].last
-    assert_equal "[null,2.0,1.67,1.5,1.4,1.33,1.29,1.25,1.11,1.08,1.05,1.03,1.02,1.0,0.93,0.88]",
+    # PV is 2h a day. EV is 8, 20, 28 on 1/2, 1/9, 1/15 and AC is 4, 13, 18,
+    # on a straight line between them; on 1/16 both stay as on 1/15.
+    # e.g. 1/3: EV = 8 + 12/7 = 9.71, AC = 4 + 9/7 = 5.29, PV 6: SPI 1.62, CPI 1.84
+    #      1/16: EV 28, AC 18, PV 32: SPI 0.88, CPI 1.56
+    assert_equal "[null,2.0,1.62,1.43,1.31,1.24,1.18,1.14,1.11,1.07,1.03,1.0,0.97,0.95,0.93,0.88]",
                  perf[:spi].to_json
-    assert_equal "[null,2.0,1.82,1.71,1.65,1.6,1.57,1.54,1.54,1.54,1.55,1.55,1.55,1.56,1.56,1.56]",
+    assert_equal "[null,2.0,1.84,1.74,1.67,1.63,1.59,1.56,1.54,1.54,1.55,1.55,1.55,1.55,1.56,1.56]",
                  perf[:cpi].to_json
     # EV: 20% / 50% / 70% of 40h
-    assert_equal "[null,8.0,null,null,null,null,null,null,20.0,null,null,null,null,null,28.0,28.0,null,null,null,null,null,null]",
+    assert_equal "[null,8.0,null,null,null,null,null,null,20.0,null,null,null," \
+                 "null,null,28.0,28.0,null,null,null,null,null,null,null,null]",
                  chart[:ev].to_json
   end
 
   def test_performance_chart_ends_on_the_basis_date_even_when_the_forecast_runs_far_after_it
     issue = FakeIssue.new(Date.new(2026, 1, 1), Date.new(2026, 1, 20), 40.0, 10, nil, false,
                           [FakeJournal.new(Time.utc(2026, 1, 2, 1, 0, 0), 10)])
-    options = { basis_date: Date.new(2026, 1, 8), working_hours: 8, forecast: true,
-                etc_method: "method2", exclude_holiday: false, region: nil }
-    evm = CalculateEvmLogic::CalculateEvm.new(nil, [issue], { Date.new(2026, 1, 2) => 8.0 }, options)
+    evm = build_evm([issue], Date.new(2026, 1, 8), { Date.new(2026, 1, 2) => 8.0 })
 
     assert_operator ChartDataMaker.evm_chart_data(evm)[:labels].last, :>, "2026-01-20"
     assert_equal "2026-01-08", ChartDataMaker.performance_chart_data(evm)[:labels].last
@@ -167,12 +182,5 @@ class ChartDataMakerTest < ActiveSupport::TestCase
   def test_eac_daily_axis_max_is_nil_without_values
     assert_nil ChartDataMaker.eac_daily_axis_max(labels: [], pv_actual: [], eac_daily: [])
     assert_nil ChartDataMaker.eac_daily_axis_max(labels: %w[a], pv_actual: [0.0], eac_daily: [5.0])
-  end
-
-  private
-
-  def scenario_options(basis_date)
-    { basis_date: basis_date, working_hours: 8, forecast: true,
-      etc_method: "method2", exclude_holiday: false, region: nil }
   end
 end

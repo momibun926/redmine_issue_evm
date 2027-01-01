@@ -33,7 +33,7 @@ EVMプラグインに関心を持っていただき、ありがとうござい�
 1. リポジトリをフォークし、`redmine7` からブランチを作ります。
 2. 1つのプルリクエストには1つの変更だけを入れ、レビューできる大きさにします。
 3. 変更したところのテストを追加・修正します（[テスト](#テスト) を参照）。
-4. 手元で RuboCop とテストを実行します（下を参照）。プルリクエストでは GitHub Actions がもう一度、RuboCop、自動読み込みのチェック（`bin/rails zeitwerk:check`）、全テストを Redmine 7.0.4・Ruby 4.0・PostgreSQL で実行します（`.github/workflows/tests.yml`）。
+4. 手元で RuboCop とテストを実行します（下を参照）。プルリクエストでは GitHub Actions がもう一度、RuboCop、自動読み込みのチェック（`bin/rails zeitwerk:check`）、全テストを Redmine 7.0.4・Ruby 4.0 で、PostgreSQL と MySQL のそれぞれについて実行します。下の「ブラウザーでの確認」も実行します（`.github/workflows/tests.yml`）。週に1回は開発版の Redmine でもテストします。手動で実行するときは、「Actions」タブの「Run workflow」で、Redmine のバージョンに `master` を指定します。
 5. `redmine7` に向けてプルリクエストを作り、テンプレートを埋めます。
 
 次のことは **しないでください**。
@@ -51,21 +51,27 @@ EVMプラグインに関心を持っていただき、ありがとうござい�
 
 全テストは、Redmine のフォルダで、GitHub Actions と同じ方法で実行します。
 
-```
+```bash
 bundle exec ruby -Itest -e 'Dir["plugins/redmine_issue_evm/test/**/*_test.rb"].sort.each { |f| require File.expand_path(f) }'
 ```
 
 1ファイルだけなら、次のとおりです。
 
-```
+```bash
 bundle exec ruby -Itest plugins/redmine_issue_evm/test/unit/locales_test.rb
 ```
 
 ## コーディング規約
 
+* **ブラウザーでの確認**（Google Chrome が必要）: 主な画面をヘッドレスの Chrome で開き、JavaScript のエラーがないこと、グラフが描かれることを確かめます。「全テスト」には含まれません。画面、JavaScript、スタイルシートを変えたときに実行してください。
+
+  ```bash
+  bin/rails test plugins/redmine_issue_evm/test/system/evm_pages_check.rb
+  ```
+
 * **RuboCop**: 設定は `.rubocop.yml` にあります（rubocop-rails、rubocop-performance を使用）。GitHub Actions と同じく、プラグインのフォルダで、Redmine の Gemfile を使って実行します。
 
-  ```
+  ```bash
   cd plugins/redmine_issue_evm
   BUNDLE_GEMFILE=../../Gemfile bundle exec rubocop --ignore-parent-exclusion
   ```
@@ -77,9 +83,15 @@ bundle exec ruby -Itest plugins/redmine_issue_evm/test/unit/locales_test.rb
 * **コメント**: クラスとメソッドのコメントは英語で、YARD のタグ（`@param`、`@return`）を付けて書きます。[コードリファレンス（YARD）](#コードリファレンスyard) を参照してください。
 * **画面の文言**: ビューやコントローラに文言を直接書かず、言語ファイルにキーを追加します（[翻訳](#翻訳) を参照）。
 * **改行コード**: テキストファイルは、Windows でも LF です（`.gitattributes`）。
+* **Markdown**: GitHub Actions は、すべての `.md` ファイルを markdownlint で検査します（Node.js 22 以上）。ルールと、無効にしている理由は `.markdownlint.jsonc` にあります。
+
+  ```bash
+  npx markdownlint-cli2@0.25.0 "**/*.md" "#.github/pull_request_template.md"
+  ```
+
 * **スペルチェック**（任意。GitHub Actions では実行しません）: 設定と、許可する単語の一覧は `cspell.config.yaml` にあります。
 
-  ```
+  ```bash
   npx cspell --no-progress "**/*.{rb,erb,rsb,js,css,yml,yaml,md,rake,sh,py}"
   ```
 
@@ -109,7 +121,7 @@ bundle exec ruby -Itest plugins/redmine_issue_evm/test/unit/locales_test.rb
 
 クラスとメソッドには YARD のコメントがあるので、手元で HTML として読めます。生成したファイルはコミットしません（`doc/` と `.yardoc/` は `.gitignore` にあります）。
 
-```
+```text
 gem install yard
 cd plugins/redmine_issue_evm
 yard doc                  # doc/index.html を作る

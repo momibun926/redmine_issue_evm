@@ -2,7 +2,7 @@
 # the start of the plan to the point at which the PV equals EV, with the
 # part of a day interpolated (the standard way of the earned schedule).
 # It uses the instance variables of CalculatePv (@state, @cumulative,
-# @start_date, @basis_date) and its #amount_working_days.
+# @start_date, @first_day, @basis_date) and its #amount_working_days.
 module EvmEarnedSchedule
   # Earned schedule (ES)
   # This duration from the beginning of the project to the date
@@ -48,8 +48,8 @@ module EvmEarnedSchedule
   # Working days of the plan before a date.
   #
   # @param [Date] date date
-  # @return [Integer] working days from the start date to the day before the date
+  # @return [Integer] working days from the first day with PV to the day before the date
   def working_days_before(date)
-    date > @start_date ? amount_working_days(@start_date, date - 1) : 0
+    date > @first_day ? amount_working_days(@first_day, date - 1) : 0
   end
 end

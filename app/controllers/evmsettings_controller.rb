@@ -56,8 +56,6 @@ class EvmsettingsController < BaseevmController
 
   # Attributes of the setting that the form can change
   PERMITTED_ATTRIBUTES = %i[view_forecast
-                            view_performance
-                            view_issuelist
                             basis_hours
                             etc_method
                             exclude_holidays

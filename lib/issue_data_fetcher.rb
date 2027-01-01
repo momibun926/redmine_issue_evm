@@ -97,11 +97,14 @@ module IssueDataFetcher
 
   # Get the issues of a parent issue: the issue itself and its descendants
   # that are targets (#evm_target_condition), when the parent issue is a target too.
+  # As #evm_issues, only those of the project and its descendant projects (a
+  # subtask can be in another project).
   #
+  # @param [Project] proj project
   # @param [Integer] issue_id selected issue
   # @return [ActiveRecord::Relation<Issue>] the issue and its descendants
-  def parent_issues(issue_id)
-    Issue.joins(ancestor_join).
+  def parent_issues(proj, issue_id)
+    project_issues(proj).joins(ancestor_join).
       where(evm_target_condition).
       where(evm_target_condition(ancestor_table)).
       where(ancestors: { id: issue_id })

@@ -14,9 +14,9 @@
 
 ## 1. 必要なもの
 
-* Redmine 7.0 のソース（GitHub Actions は Redmine 7.0.4、Ruby 4.0、PostgreSQL）
+* Redmine 7.0 のソース（GitHub Actions は Redmine 7.0.4、Ruby 4.0、PostgreSQL と MySQL）
 * その Redmine の `plugins/redmine_issue_evm` に置いたプラグイン
-* テスト用のデータベース。GitHub Actions は PostgreSQL ですが、手元なら SQLite で十分です
+* テスト用のデータベース。GitHub Actions は PostgreSQL と MySQL ですが、手元なら SQLite で十分です
 
 テストは Redmine のテスト環境のもの（Minitest、`ActiveSupport::TestCase`、`Redmine::ControllerTest`、Redmine のフィクスチャ）なので、いつも **Redmine のフォルダ** で実行します。プラグインのフォルダでは動きません。
 
@@ -32,13 +32,13 @@
 
 2. test グループ **も含めて** gem を入れます（`BUNDLE_WITHOUT=test` を付けない）。
 
-   ```
+   ```bash
    bundle install
    ```
 
 3. Redmine とプラグインのテーブルを作ります。
 
-   ```
+   ```bash
    bundle exec rake generate_secret_token
    RAILS_ENV=test bundle exec rake db:create db:migrate redmine:plugins:migrate
    ```
@@ -49,7 +49,7 @@
 
 全部（GitHub Actions と同じ方法。数分かかります）:
 
-```
+```bash
 RAILS_ENV=test bundle exec ruby -Itest -e 'Dir["plugins/redmine_issue_evm/test/**/*_test.rb"].sort.each { |f| require File.expand_path(f) }'
 ```
 
@@ -57,18 +57,18 @@ RAILS_ENV=test bundle exec ruby -Itest -e 'Dir["plugins/redmine_issue_evm/test/*
 
 1ファイルだけ:
 
-```
+```bash
 RAILS_ENV=test bundle exec ruby -Itest plugins/redmine_issue_evm/test/unit/lib/calculate_pv_test.rb
 ```
 
 ファイルの中の1つのテストだけ（名前で。スラッシュで囲むと名前の一部で）:
 
-```
+```bash
 RAILS_ENV=test bundle exec ruby -Itest plugins/redmine_issue_evm/test/unit/lib/calculate_pv_test.rb -n test_today_value_is_the_cumulative_pv_on_the_basis_date
 RAILS_ENV=test bundle exec ruby -Itest plugins/redmine_issue_evm/test/unit/lib/calculate_pv_test.rb -n "/state/"
 ```
 
-GitHub Actions では、RuboCop と `bin/rails zeitwerk:check` も動きます。実行方法は [CONTRIBUTING](../../CONTRIBUTING_ja.md#コーディング規約) を見てください。
+GitHub Actions では、RuboCop、`bin/rails zeitwerk:check`、実際のブラウザーでの確認（`test/system/evm_pages_check.rb`。Google Chrome が必要）も動きます。実行方法は [CONTRIBUTING](../../CONTRIBUTING_ja.md#コーディング規約) を見てください。
 
 1つの SQLite のデータベースで、2つのテストを同時に流さないでください（同じデータベースを使います）。
 
@@ -89,7 +89,7 @@ GitHub Actions では、RuboCop と `bin/rails zeitwerk:check` も動きます�
 | ファイル | 何があるか |
 | --- | --- |
 | `test/test_helper.rb` | Redmine の `test/test_helper.rb` を読み込みます。すべてのテストファイルが（直接か、ヘルパー経由で）読みます。 |
-| `test/unit/lib/evm_calculation_test_helper.rb` | `FakeIssue` と `FakeJournal`。チケットと進捗率の変更の代わりになる、ただの Ruby のオブジェクトで、データベースなしで計算をテストできます。`CalculateEv` に prepend したモジュールが、履歴をこれらから読ませます。 |
+| `test/unit/lib/evm_calculation_test_helper.rb` | `FakeIssue` と `FakeJournal`。チケットと進捗率の変更の代わりになる、ただの Ruby のオブジェクトで、データベースなしで計算をテストできます。`CalculateEv` に prepend したモジュールが、履歴をこれらから読ませます。 `EvmCalculationBuilder` は、それらから `CalculateEvm` を作ります（`build_evm`）。 |
 | `test/functional/evm_functional_test_helper.rb` | `EvmFunctionalTestSupport`。画面に必要なフィクスチャ、`sign_in_as_project_member`（プラグインの全権限を持つユーザー2）、**日付が固定の** プロジェクトを作る `create_evm_scenario_project`。 |
 | `test/integration/api/evms_api_test_helper.rb` | `EvmsApiTestSupport`。設定ありのシナリオのプロジェクトと、REST API の期待値。 |
 | `test/unit/lib/issue_data_fetcher_scenario.rb` | クエリのテスト用のチケット。数えるものと数えないもの（期日なし、期日のないバージョン、開始日なし）、親子、サブプロジェクト、関係のないプロジェクト。 |

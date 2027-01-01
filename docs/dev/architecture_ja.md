@@ -48,7 +48,7 @@ flowchart LR
 | 活動と検索 | ベースラインと報告を `Redmine::Activity.register`・`Redmine::Search.available_search_types` に登録（モデルの `acts_as_event`・`acts_as_activity_provider`・`acts_as_searchable`）。 |
 | プロジェクトの削除 | `Project.include EvmProjectPatch`。プロジェクトと一緒に、プラグインのレコードを消します。 |
 | ビューのフック | `EvmHookViewListener`。全ページにスタイルシートを、プロジェクトの概要ページに EVM 欄を足します（`view_projects_show_left`）。 |
-| ルート | `config/routes.rb`。`projects/:project_id/` の下に、画面ごとに1つのリソース。 |
+| ルート | `config/routes.rb`。`projects/:project_id/` の下に、画面ごとに1つのリソース。ルートは画面にあるアクションの分だけ作ります（`only:`）。 |
 | gem | `holidays`（地域の祝日）。`Gemfile` にあります。 |
 
 ## 3. フォルダ
@@ -99,17 +99,21 @@ flowchart TD
 
 | クラス・モジュール | ファイル | 役割 |
 | --- | --- | --- |
-| `BaseCalculateEvm` | `lib/base_calculate_evm.rb` | PV・EV・AC の親。`daily`（日付 => 値）、`cumulative`（日付順の累計）、`cumulative_at`。 |
+| `BaseCalculateEvm` | `lib/base_calculate_evm.rb` | PV・EV・AC の親。`daily`（日付 => 値）、`cumulative`（日付順の累計）、`cumulative_at`、`today_value`（基準日の値）。 |
 | `CalculatePv` | `lib/calculate_pv.rb` | PV。各チケットの予定工数を、その作業日（開始日から期日まで。期日がなければバージョンの期日）に均等に割り振ります。BAC、SAC、基準日での計画の状態、AT も。 |
 | `EvmEarnedSchedule` | `lib/evm_earned_schedule.rb` | ES。PV の累計から読み、1日の途中は補間します。`CalculatePv` に組み込み。 |
+| `EvmPlanPeriod` | `lib/evm_plan_period.rb` | 計画に使うチケット（予定工数が 0 より大きいもの。1件もなければ全部）と、計画の開始日・期日。`CalculatePv` と `EvmPlanSummary` に組み込み。 |
+| `EvmPlanSummary` | `lib/evm_plan_summary.rb` | PV を日付に割り振らずに求める、計画の開始日・期日と BAC（ベースラインの作成画面）。 |
 | `CalculateEv` | `lib/calculate_ev.rb` | EV。進捗率が変わるたびに「予定工数 × 変化した分」を計上。終了したチケットは、終了した日に 100% になります。 |
 | `EvIssueReader` | `lib/ev_issue_reader.rb` | 全チケットの進捗率の履歴を、1回のクエリで読みます。 |
+| `EvDoneRatios` | `lib/ev_done_ratios.rb` | チケットの日付ごとの進捗率（作成したときの値と、その後の変更）。`CalculateEv` に組み込み。 |
 | `CalculateAc` | `lib/calculate_ac.rb` | AC。日付ごとの作業時間。 |
 | `CalculateEvmLogic::CalculateEvm` | `lib/calculate_evm_logic.rb` | PV（ベースラインか今のチケット）・EV・AC をまとめます。BAC、完了率、完了日、プロジェクトの状態。 |
 | `PerformanceIndicators` | `lib/calculate_evm_logic/performance_indicators.rb` | SPI、CPI、CR、TCPI、ES、AT、TV、TPI。 |
 | `CompletionForecast` | `lib/calculate_evm_logic/completion_forecast.rb` | ETC（ETCの計算方法による）、EAC、VAC、TEAC、TVAC、完了予想日。 |
 | `CsvExport` | `lib/calculate_evm_logic/csv_export.rb` | 日付ごとの PV・EV・AC の CSV。 |
 | `EvmWorkingDays` | `lib/evm_working_days.rb` | 作業日。設定で休日を除くとき、Redmine の休業日（曜日）と地域の祝日（`holidays` gem）を除きます。 |
+| `EvmHoursPrecision` | `lib/evm_hours_precision.rb` | 時間を比べる前の丸め（小数6桁）。小数を足した誤差だけを除きます。 |
 | `ChartDataMaker` | `lib/chart_data_maker.rb`（＋ `chart_data_maker/`） | EVMチャートとパフォーマンスチャートの系列（`CalculateEvm` だけから作る純粋な関数）。 |
 | `IssueDataFetcher` | `lib/issue_data_fetcher.rb`（＋ `issue_data_fetcher/`） | クエリ。対象のチケット、作業時間、内訳の一覧、件数、ベースラインとの差。 |
 | `BaselineDataFetcher` | `lib/baseline_data_fetcher.rb` | ベースラインのチケット、選べるベースラインの一覧。 |
@@ -159,7 +163,7 @@ erDiagram
   issues ||..o{ evmbaseline_issues : "issue_id（IDだけ）"
   evmbaselines |o..o{ project_evmreports : "baseline_id（IDだけ）"
   users ||..o{ evmbaselines : "author_id"
-  users ||..o{ project_evmreports : "author_id, create_user_id, update_user_id"
+  users ||..o{ project_evmreports : "author_id, update_user_id"
   users ||..o{ evmsettings : "user_id（最終更新者）"
 ```
 
@@ -181,7 +185,6 @@ erDiagram
 | `color_scheme` | `standard`、`colorblind`、`mono` |
 | `display_unit` | `hour` か `day` |
 | `user_id`、`created_on`、`updated_on` | 最後に保存した人と日時 |
-| `view_performance`、`view_issuelist` | 古いオプション。いまは読んでいません |
 
 ### evmbaselines: ベースライン（保存した計画）
 
@@ -190,9 +193,7 @@ erDiagram
 | `project_id` | プロジェクト |
 | `subject`、`description` | 名前と説明 |
 | `based_on` | 計画を保存した基準の日 |
-| `state` | 使っていません（以前は「現在」か「古い」かを、保存したユーザーの言語の文字列で入れていました）。いちばん新しいベースライン（`created_on`）が現在のもので、一覧は表示のときに決めます |
 | `author_id`、`created_on`、`updated_on` | 作った人と日時 |
-| `update_id` | 使っていません |
 
 ### evmbaseline_issues: ベースラインのチケット
 
@@ -214,7 +215,7 @@ erDiagram
 | `baseline_id` | 値の計算に使ったベースライン |
 | `evm_bac`、`evm_pv`、`evm_ev`、`evm_ac`、`evm_sv`、`evm_cv` | `status_date` での値。報告と一緒に、`evm_unit` の単位で保存します |
 | `evm_unit` | `hour` か `day`。報告を作成したときの共通設定の `display_unit`。7.0.6 以前の報告は日 |
-| `author_id`、`create_user_id`、`update_user_id`、`created_on`、`updated_on` | 書いた人と、最後に変えた人（`author_id` と `create_user_id` には同じユーザーが入ります） |
+| `author_id`、`update_user_id`、`created_on`、`updated_on` | 書いた人と、最後に変えた人 |
 
 ### レコードを削除したとき
 

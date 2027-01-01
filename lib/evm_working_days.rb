@@ -72,11 +72,24 @@ module EvmWorkingDays
   # Whether a date is a public holiday of the region (holidays gem). Each date
   # and region is looked up once for the whole process (see HOLIDAY_CACHE):
   # the calculations of a page make many objects that need the same days.
+  # The holidays of some regions are known for a range of years only (jp: 1852
+  # to 2149); a date out of it is not a holiday.
   #
   # @param [Date] date date
   # @param [String] region region of the holidays
   # @return [Boolean] true if it is a holiday
   def public_holiday?(date, region)
-    HOLIDAY_CACHE.compute_if_absent([date, region]) { Holidays.on(date, region).present? }
+    HOLIDAY_CACHE.compute_if_absent([date, region]) { holiday_on?(date, region) }
+  end
+
+  private
+
+  # @param [Date] date date
+  # @param [String] region region of the holidays
+  # @return [Boolean] what the holidays gem says, false when it has no data for the date
+  def holiday_on?(date, region)
+    Holidays.on(date, region).present?
+  rescue IndexError
+    false
   end
 end

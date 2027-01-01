@@ -1,0 +1,18 @@
+// markdownlint (GitHub Actions runs it on every Markdown file). Rules that do
+// not fit these documents are switched off or narrowed, with the reason.
+{
+  // Lines are not wrapped: one paragraph is one line (Japanese has no spaces to wrap at)
+  "MD013": false,
+  // A changelog repeats the headings "Added", "Fixed" and so on in every version
+  "MD024": { "siblings_only": true },
+  // The sections of the README are level 1 headings, as on the released pages
+  "MD025": false,
+  // A numbered list goes on after a table or a picture that interrupts it
+  "MD029": false,
+  // Line breaks in table cells, the folded part of the README, subscripts in formulas
+  "MD033": { "allowed_elements": ["b", "br", "details", "sub", "summary"] },
+  // Bold labels of short parts that are not sections of the contents
+  "MD036": false,
+  // Tables are written by hand, with or without spaces around the pipes
+  "MD060": false
+}

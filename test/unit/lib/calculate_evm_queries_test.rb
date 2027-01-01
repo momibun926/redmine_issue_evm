@@ -10,12 +10,12 @@ class CalculateEvmQueriesTest < ActiveSupport::TestCase
   class OneQueryPerIssueEv < CalculateEv
     private
 
-    def ev_journals_by_issue(_issues, _basis_date)
+    def ev_journals_by_issue(_issues)
       {}
     end
 
     def journals_of(issue)
-      issue_journals_by_issue([issue.id], @basis_date).fetch(issue.id, [])
+      issue_journals_by_issue([issue.id]).fetch(issue.id, [])
     end
   end
 
@@ -66,7 +66,7 @@ class CalculateEvmQueriesTest < ActiveSupport::TestCase
       Issue.new(start_date: Date.new(2026, 2, 23), due_date: nil, fixed_version_id: version.id, estimated_hours: 5)
     end
 
-    pv = assert_queries_match(/FROM "versions"/, count: 1) { CalculatePv.new(BASIS_DATE, undated, "jp", true) }
+    pv = assert_queries_match(/FROM .versions./, count: 1) { CalculatePv.new(BASIS_DATE, undated, "jp", true) }
 
     assert_equal Date.new(2026, 2, 27), pv.due_date
     assert_in_delta 15.0, pv.bac

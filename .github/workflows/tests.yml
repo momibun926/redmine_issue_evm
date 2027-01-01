@@ -1,37 +1,88 @@
 name: Tests
 
-# Runs RuboCop and the plugin's tests on Redmine 7 with PostgreSQL.
+# Checks the Markdown files, and runs RuboCop and the plugin's tests on Redmine 7 with PostgreSQL
+# and with MySQL. Once a week the same tests run against the development
+# version of Redmine, so that changes of the next Redmine are found early.
 on:
   push:
     branches: [master, redmine7, modernUI]
   pull_request:
     branches: [master, redmine7, modernUI]
   workflow_dispatch:
+    inputs:
+      redmine_ref:
+        description: Redmine tag or branch to test with ("master" is the development version)
+        default: "7.0.4"
+  # Mondays 00:00 in Japan. GitHub runs schedules on the default branch only,
+  # and turns them off after 60 days without activity in the repository.
+  schedule:
+    - cron: "0 15 * * 0"
 
 # The workflow only reads the repository (checkout).
 permissions:
   contents: read
 
+env:
+  REDMINE_REF: ${{ github.event_name == 'schedule' && 'master' || inputs.redmine_ref || '7.0.4' }}
+
 jobs:
+  markdown:
+    name: Markdown lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Check out the plugin
+        uses: actions/checkout@v7
+
+      - name: Install Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+
+      # The rules are in .markdownlint.jsonc. The pull request template has no
+      # title of its own, so it is left out.
+      - name: markdownlint
+        run: npx --yes markdownlint-cli2@0.25.0 "**/*.md" "#.github/pull_request_template.md"
+
   test:
-    name: RuboCop and tests (Redmine 7.0.4, Ruby 4.0, PostgreSQL)
+    name: Tests (Redmine ${{ github.event_name == 'schedule' && 'master' || inputs.redmine_ref || '7.0.4' }}, Ruby 4.0, ${{ matrix.database }})
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
+    strategy:
+      # A failure with one database does not stop the run with the other.
+      fail-fast: false
+      matrix:
+        include:
+          - database: PostgreSQL
+            adapter: postgresql
+            image: postgres:16
+            port: 5432
+            health: pg_isready
+          - database: MySQL
+            adapter: mysql2
+            image: mysql:8.4
+            port: 3306
+            health: mysqladmin ping -h 127.0.0.1 -proot
+
     services:
-      postgres:
-        image: postgres:16
+      db:
+        image: ${{ matrix.image }}
+        # Each image reads its own variables and ignores the others.
         env:
           POSTGRES_DB: redmine_test
           POSTGRES_USER: root
           POSTGRES_PASSWORD: root
+          MYSQL_DATABASE: redmine_test
+          MYSQL_ROOT_PASSWORD: root
         ports:
-          - 5432:5432
+          - ${{ matrix.port }}:${{ matrix.port }}
         options: >-
-          --health-cmd pg_isready
+          --health-cmd "${{ matrix.health }}"
           --health-interval 10s
           --health-timeout 5s
-          --health-retries 5
+          --health-retries 10
 
     env:
       RAILS_ENV: test
@@ -43,14 +94,14 @@ jobs:
 
     steps:
       - name: Check out Redmine
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           repository: redmine/redmine
-          ref: 7.0.4
+          ref: ${{ env.REDMINE_REF }}
           path: redmine
 
       - name: Check out the plugin
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           path: redmine/plugins/redmine_issue_evm
 
@@ -60,12 +111,20 @@ jobs:
         run: |
           cat > config/database.yml <<YAML
           test:
-            adapter: postgresql
+            adapter: ${{ matrix.adapter }}
             database: redmine_test
             username: root
             password: root
             host: 127.0.0.1
           YAML
+          # The settings Redmine recommends for MySQL (config/database.yml.example)
+          if [ "${{ matrix.adapter }}" = "mysql2" ]; then
+            cat >> config/database.yml <<YAML
+            encoding: utf8mb4
+            variables:
+              transaction_isolation: "READ-COMMITTED"
+          YAML
+          fi
 
       - name: Install Ruby and gems
         uses: ruby/setup-ruby@v1
@@ -84,7 +143,10 @@ jobs:
       # with Redmine's Gemfile (it has RuboCop in its test group).
       # --ignore-parent-exclusion: Redmine's .rubocop.yml excludes plugins/**,
       # so without it no file of the plugin is inspected (and the step passes).
+      # Once is enough: the result does not depend on the database. Not in the
+      # weekly run: it checks how the plugin works with the next Redmine.
       - name: RuboCop
+        if: matrix.adapter == 'postgresql' && github.event_name != 'schedule'
         working-directory: redmine/plugins/redmine_issue_evm
         env:
           BUNDLE_GEMFILE: ${{ github.workspace }}/redmine/Gemfile
@@ -98,3 +160,9 @@ jobs:
         run: >-
           bundle exec ruby -Itest -e
           'Dir["plugins/redmine_issue_evm/test/**/*_test.rb"].sort.each { |f| require File.expand_path(f) }'
+
+      # A few pages in headless Chrome (of the runner): no error of JavaScript, the charts
+      # are drawn. Once is enough: the browser does not depend on the database.
+      - name: Browser check
+        if: matrix.adapter == 'postgresql'
+        run: bin/rails test plugins/redmine_issue_evm/test/system/evm_pages_check.rb

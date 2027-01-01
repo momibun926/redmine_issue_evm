@@ -71,7 +71,7 @@ module EvmBenchmark
       @issues = issues = stage("read the issues") { evm_issues(@project).to_a }
       costs = stage("read the costs") { evm_costs(@project) }
       @baselines = baselines = stage("read the baseline") do
-        BaselineDataFetcher.project_baseline(@cfg[:baseline_id])&.to_a
+        BaselineDataFetcher.project_baseline(@cfg[:baseline_id], @project)&.to_a
       end
       stage("EV") { CalculateEv.new(@cfg[:basis_date], issues) }
       stage("AC") { CalculateAc.new(@cfg[:basis_date], costs) }

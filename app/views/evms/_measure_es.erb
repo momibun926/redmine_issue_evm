@@ -20,9 +20,9 @@
     <tr>
       <td><%= format_date(project_evm.basis_date) %></td>
       <td><%=project_evm.sac%></td>
-      <td><%=project_evm.today_es%></td>
+      <td><%=project_evm.today_es || "-"%></td>
       <td><%=project_evm.today_at%></td>
-      <td><%=project_evm.today_tv%></td>
+      <td><%=project_evm.today_tv || "-"%></td>
       <td><%=project_evm.today_tpi || "-"%></td>
       <%=forecast_value_finished(project_evm.finished_date, project_evm.teac)%>
       <%=forecast_value_finished(project_evm.finished_date, project_evm.tvac)%>

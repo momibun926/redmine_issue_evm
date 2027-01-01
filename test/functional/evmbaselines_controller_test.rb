@@ -20,9 +20,7 @@ class EvmbaselinesControllerTest < Redmine::ControllerTest
     assert_equal [@latest.id, @old.id], controller_ivar(:evm_baselines).map(&:id)
   end
 
-  # The column "state" has the texts of the earlier versions, in the language of who saved it
   def test_index_shows_the_newest_as_the_current_one_in_the_language_of_the_reader
-    @old.update!(state: "saved text")
     User.find(2).update!(language: "ja")
 
     get :index, params: { project_id: @project.id }
@@ -112,14 +110,14 @@ class EvmbaselinesControllerTest < Redmine::ControllerTest
   end
 
   def test_a_new_baseline_is_the_current_one_of_the_list
-    post :create, params: { project_id: @project.id, evmbaseline: { subject: "new baseline", based_on: "2026-01-08" } }
+    post :create, params: { project_id: @project.id, evmbaseline: { subject: "new", description: "d", based_on: "2026-01-08" } }
 
-    assert_equal ["new baseline"], current_baselines
+    assert_equal ["new"], current_baselines
   end
 
   def test_create_without_a_subject_shows_the_form_again_with_the_error_and_saves_nothing
     assert_no_difference "Evmbaseline.count" do
-      post :create, params: { project_id: @project.id, evmbaseline: { subject: "", based_on: "2026-01-08" } }
+      post :create, params: { project_id: @project.id, evmbaseline: { subject: "", description: "d", based_on: "2026-01-08" } }
     end
 
     assert_response :success

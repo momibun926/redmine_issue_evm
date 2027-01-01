@@ -142,7 +142,11 @@ class EvmreportsControllerInputCheckTest < Redmine::ControllerTest
     get action, params: { project_id: @project.id, id: @report.id }
 
     assert_response :success
-    assert_select "input#baseline_subject[value=?]", ""
+    if action == :show
+      assert_select "dd.evm-baseline-name", "-"
+    else
+      assert_select "input#baseline_subject[value=?]", ""
+    end
   end
 
   def post_report(attributes)

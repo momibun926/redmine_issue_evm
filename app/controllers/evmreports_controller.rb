@@ -136,10 +136,9 @@ class EvmreportsController < BaseevmController
   #
   # @param [ProjectEvmreport] evm_report new report
   def stamp_creator(evm_report)
-    evm_report.create_user_id = User.current.id
     evm_report.created_on = Time.now.utc
-    stamp_updater(evm_report)
     evm_report.author_id = User.current.id
+    stamp_updater(evm_report)
   end
 
   # Save a new report and delete the other ones of its status date, both or neither.

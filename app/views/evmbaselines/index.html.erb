@@ -33,7 +33,7 @@
           </tr>
         </thead>
         <tbody>
-          <%# The newest baseline is the current one, in the language of the reader (the column "state" is not used). %>
+          <%# The newest baseline is the current one, in the language of the reader. %>
           <% @evm_baselines.each_with_index do |baseline, index| %>
             <% start_date, due_date, bac = @summaries.fetch(baseline.id, [nil, nil, 0.0]) %>
             <tr class="<%= ["baseline", ("evm-highlight" if baseline.id == highlight_id)].compact.join(" ") %>">

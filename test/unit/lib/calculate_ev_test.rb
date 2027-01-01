@@ -3,13 +3,12 @@ require File.expand_path("evm_calculation_test_helper", __dir__)
 # Unit tests for CalculateEv (Earned Value).
 #
 # calculate_earned_value (lib/calculate_ev.rb) branches on three cases per issue:
-#   1. closed issue        -> EV built from its done_ratio journal history, capped at
-#                              100% on the close date
-#   2. open issue with a   -> EV built from its done_ratio journal history
-#      positive done_ratio
+#   1. closed issue -> EV built from its done ratios (EvDoneRatios), 100% on the close date
+#   2. open issue   -> EV built from its done ratios, also when the ratio is 0 now
+#   3. open parent whose done ratio comes from its children and is 0 -> nothing
 #
-# A parent issue earns nothing of its own: its children are issues of the calculation
-# too, and each of them earns its own estimated hours.
+# A parent issue does not earn the hours of its children: they are issues of the
+# calculation too, and each of them earns its own estimated hours.
 #
 # See evm_calculation_test_helper.rb for FakeIssue/FakeJournal and for why
 # journals_of is stubbed instead of hitting the database.

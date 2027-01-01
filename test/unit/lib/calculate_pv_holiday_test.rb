@@ -26,7 +26,9 @@ class CalculatePvHolidayTest < ActiveSupport::TestCase
     assert_equal 10.0, pv.bac
     assert_equal 10.0, pv.today_value
     assert_equal Date.new(2026, 6, 15), pv.start_date
-    assert_equal Date.new(2026, 6, 19), pv.cumulative.keys.max
+    # the plan ends on the due date of the issue, a Sunday, without PV on it
+    assert_equal Date.new(2026, 6, 21), pv.due_date
+    assert_equal 0.0, pv.daily[pv.due_date]
   end
 
   def test_the_non_working_days_of_redmine_decide_the_working_days
@@ -35,7 +37,7 @@ class CalculatePvHolidayTest < ActiveSupport::TestCase
 
     assert_equal 6, pv.sac
     assert_in_delta 10.0 / 6, pv.daily[Date.new(2026, 6, 20)], 1e-9
-    assert_nil pv.daily[Date.new(2026, 6, 21)]
+    assert_equal 0.0, pv.daily[Date.new(2026, 6, 21)]
   end
 
   def test_estimate_is_spread_over_all_days_when_holidays_are_not_excluded

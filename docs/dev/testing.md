@@ -16,9 +16,9 @@ built, see [Architecture](architecture.md).
 
 ## 1. What you need
 
-* A Redmine 7.0 checkout (GitHub Actions uses Redmine 7.0.4, Ruby 4.0 and PostgreSQL).
+* A Redmine 7.0 checkout (GitHub Actions uses Redmine 7.0.4, Ruby 4.0, PostgreSQL and MySQL).
 * The plugin in `plugins/redmine_issue_evm` of that Redmine.
-* A database for the tests. PostgreSQL is what GitHub Actions uses; SQLite is enough on your
+* A database for the tests. GitHub Actions uses PostgreSQL and MySQL; SQLite is enough on your
   machine.
 
 The tests are those of Redmine's test environment (Minitest, `ActiveSupport::TestCase`,
@@ -37,13 +37,13 @@ never from the plugin folder.
 
 2. Install the gems **with** the test group (do not set `BUNDLE_WITHOUT=test`):
 
-   ```
+   ```bash
    bundle install
    ```
 
 3. Make the tables of Redmine and of the plugin:
 
-   ```
+   ```bash
    bundle exec rake generate_secret_token
    RAILS_ENV=test bundle exec rake db:create db:migrate redmine:plugins:migrate
    ```
@@ -55,7 +55,7 @@ When a later version of the plugin adds a migration, run `redmine:plugins:migrat
 
 All of them, the same way as GitHub Actions (a few minutes):
 
-```
+```bash
 RAILS_ENV=test bundle exec ruby -Itest -e 'Dir["plugins/redmine_issue_evm/test/**/*_test.rb"].sort.each { |f| require File.expand_path(f) }'
 ```
 
@@ -64,18 +64,19 @@ RAILS_ENV=test bundle exec ruby -Itest -e 'Dir["plugins/redmine_issue_evm/test/*
 
 One file:
 
-```
+```bash
 RAILS_ENV=test bundle exec ruby -Itest plugins/redmine_issue_evm/test/unit/lib/calculate_pv_test.rb
 ```
 
 One test of a file (by name, or by a part of the name between slashes):
 
-```
+```bash
 RAILS_ENV=test bundle exec ruby -Itest plugins/redmine_issue_evm/test/unit/lib/calculate_pv_test.rb -n test_today_value_is_the_cumulative_pv_on_the_basis_date
 RAILS_ENV=test bundle exec ruby -Itest plugins/redmine_issue_evm/test/unit/lib/calculate_pv_test.rb -n "/state/"
 ```
 
-GitHub Actions also runs RuboCop and `bin/rails zeitwerk:check`; see
+GitHub Actions also runs RuboCop, `bin/rails zeitwerk:check` and a check in a real browser
+(`test/system/evm_pages_check.rb`, needs Google Chrome); see
 [CONTRIBUTING](../../CONTRIBUTING.md#coding-style) for how to run them.
 
 Do not run two test runs at the same time on one SQLite database: they share it.
@@ -97,7 +98,7 @@ A file is run only when its name ends with `_test.rb`. The helpers below have ot
 | File | What it gives |
 | --- | --- |
 | `test/test_helper.rb` | Loads Redmine's `test/test_helper.rb`. Every test file requires it (directly or through a helper). |
-| `test/unit/lib/evm_calculation_test_helper.rb` | `FakeIssue` and `FakeJournal`: plain Ruby stand-ins for an issue and a done ratio change, so that the calculation can be tested without the database. A module prepended to `CalculateEv` makes it read the journals from them. |
+| `test/unit/lib/evm_calculation_test_helper.rb` | `FakeIssue` and `FakeJournal`: plain Ruby stand-ins for an issue and a done ratio change, so that the calculation can be tested without the database. A module prepended to `CalculateEv` makes it read the journals from them. `EvmCalculationBuilder` makes a `CalculateEvm` of them (`build_evm`). |
 | `test/functional/evm_functional_test_helper.rb` | `EvmFunctionalTestSupport`: the fixtures the pages need, `sign_in_as_project_member` (user 2 with every permission of the plugin), and `create_evm_scenario_project`, a project with **fixed dates**. |
 | `test/integration/api/evms_api_test_helper.rb` | `EvmsApiTestSupport`: the scenario project with a setting, and the expected values of the REST API. |
 | `test/unit/lib/issue_data_fetcher_scenario.rb` | Issues for the query tests: issues that are counted and not counted (no due date, version without a due date, no start date), parents and children, a subproject, an unrelated project. |

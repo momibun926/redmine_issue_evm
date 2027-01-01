@@ -51,7 +51,7 @@ class IssueDataFetcherSummaryTest < ActiveSupport::TestCase
 
   def test_project_metrics
     evm = CalculateEvmLogic::CalculateEvm.new(nil, @fetcher.evm_issues(@project), @fetcher.evm_costs(@project),
-                                              basis_date: Date.new(2026, 1, 20), working_hours: 8, forecast: true,
+                                              basis_date: Date.new(2026, 1, 20), forecast: true,
                                               etc_method: "method2", exclude_holiday: false, region: nil)
 
     metrics = @fetcher.project_metrics(@project, evm)
@@ -66,54 +66,53 @@ class IssueDataFetcherSummaryTest < ActiveSupport::TestCase
 
   # ---- issue tree and journals -----------------------------------------------
 
-  # The reader of the journals that CalculateEv includes
+  # CalculateEv reads the journals (EvIssueReader), here on a basis date after all of them
   def reader
-    @reader ||= Class.new { include EvIssueReader }.new
+    @reader ||= CalculateEv.new(Date.new(2026, 12, 31), [])
   end
 
   # The journals of one issue, as issue_journals_by_issue returns them
-  def journals_of(issue, basis_date)
-    reader.issue_journals_by_issue([issue.id], basis_date).fetch(issue.id, [])
+  def journals_of(issue)
+    reader.issue_journals_by_issue([issue.id]).fetch(issue.id, [])
   end
 
-  def test_the_journals_are_the_done_ratio_changes_until_the_end_of_the_basis_date_oldest_first
+  def test_the_journals_are_the_done_ratio_changes_oldest_first_with_the_ratio_before
     first = Journal.where(journalized_id: @issue1.id).order(:id).last # 50% on 2026-01-07
     note = create_journal(@issue1, Time.utc(2026, 1, 7, 2), notes: "only a note")
     second = create_journal(@issue1, Time.utc(2026, 1, 9, 3), done_ratio: %w[50 80])
 
-    assert_equal [first.id, second.id], journals_of(@issue1, Date.new(2026, 1, 10)).map(&:id)
-    assert_equal [first.id], journals_of(@issue1, Date.new(2026, 1, 8)).map(&:id)
-    assert_empty journals_of(@issue1, Date.new(2026, 1, 6))
-    assert_not_includes journals_of(@issue1, Date.new(2026, 1, 10)).map(&:id), note.id
+    assert_equal [first.id, second.id], journals_of(@issue1).map(&:id)
+    assert_equal 50, journals_of(@issue1).last.old_ratio.to_i
+    assert_not_includes journals_of(@issue1).map(&:id), note.id
   end
 
   def test_the_journals_leave_out_journals_of_other_objects_with_the_same_id
     # rubocop:disable Rails/SkipsModelValidations
-    other = Journal.insert!({ journalized_type: "Project", journalized_id: @issue1.id, user_id: 2,
-                              created_on: Time.utc(2026, 1, 8, 3), private_notes: false })
-    JournalDetail.insert!({ journal_id: other.rows.first.first, property: "attr", prop_key: "done_ratio",
+    Journal.insert!({ journalized_type: "Project", journalized_id: @issue1.id, user_id: 2,
+                      created_on: Time.utc(2026, 1, 8, 3), private_notes: false })
+    other_id = Journal.where(journalized_type: "Project", journalized_id: @issue1.id).maximum(:id)
+    JournalDetail.insert!({ journal_id: other_id, property: "attr", prop_key: "done_ratio",
                             old_value: "0", value: "90" })
     # rubocop:enable Rails/SkipsModelValidations
 
-    assert_not_includes journals_of(@issue1, Date.new(2026, 1, 10)).map(&:id), other.rows.first.first
+    assert_not_includes journals_of(@issue1).map(&:id), other_id
   end
 
   def test_issue_journals_by_issue_are_the_journals_of_each_issue_read_alone
     create_journal(@issue1, Time.utc(2026, 1, 9, 3), done_ratio: %w[50 80])
     create_journal(@issue2, Time.utc(2026, 1, 13, 3), done_ratio: %w[0 40])
     create_journal(@issue2, Time.utc(2026, 1, 20, 3), done_ratio: %w[40 70])
-    basis_date = Date.new(2026, 1, 15)
 
-    journals = reader.issue_journals_by_issue([@issue1.id, @issue2.id, @dated.id], basis_date)
+    journals = reader.issue_journals_by_issue([@issue1.id, @issue2.id, @dated.id])
 
     [@issue1, @issue2].each do |issue|
-      assert_equal journals_of(issue, basis_date).map(&:id), journals[issue.id].map(&:id)
+      assert_equal journals_of(issue).map(&:id), journals[issue.id].map(&:id)
     end
     assert_not journals.key?(@dated.id)
   end
 
   def test_issue_journals_by_issue_is_empty_without_issues
-    assert_no_queries { assert_equal({}, reader.issue_journals_by_issue([], Date.new(2026, 1, 15))) }
+    assert_no_queries { assert_equal({}, reader.issue_journals_by_issue([])) }
   end
 
   # ---- difference from a baseline --------------------------------------------

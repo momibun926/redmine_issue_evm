@@ -125,7 +125,7 @@ class EvmsController < BaseevmController
   def send_evm_csv
     send_data @project_evm.to_csv,
               type: "text/csv; header=present",
-              filename: "evm_#{@project.name}_#{Date.current}.csv"
+              filename: "evm_#{@project.name}_#{@cfg_param[:basis_date]}.csv"
   end
 
   # create EVM data
@@ -135,7 +135,7 @@ class EvmsController < BaseevmController
   #
   def create_evm_data
     @evm_issues = evm_issues(@project).to_a
-    @baseline_issues = BaselineDataFetcher.project_baseline(@cfg_param[:baseline_id])&.to_a
+    @baseline_issues = BaselineDataFetcher.project_baseline(@cfg_param[:baseline_id], @project)&.to_a
     # with a baseline, EV and AC are of its issues, with or without dates now
     @planned_issues = planned_issues(@project, @baseline_issues.map(&:issue_id)).to_a if @baseline_issues.present?
     # no data when the project has no eligible issues at all
@@ -179,10 +179,13 @@ class EvmsController < BaseevmController
   end
 
   # The baseline selected by the request must be one of the project (404 otherwise).
+  # The parameter is compared as a whole: a list of ids is not one of them, even when one of its
+  # ids is a baseline of the project.
   def find_selected_baseline
     return if params[:evmbaseline_id].blank?
 
-    render_404 unless Evmbaseline.exists?(id: params[:evmbaseline_id], project_id: @project.id)
+    ids = Evmbaseline.newest_first(@project).ids.map(&:to_s)
+    render_404 unless ids.include?(params[:evmbaseline_id])
   end
 
   # The baseline of the calculation: the selected one, or the latest. A

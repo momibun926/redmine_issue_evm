@@ -25,7 +25,7 @@ class EvmbaselinesController < BaseevmController
   #
   def new
     @evm_baselines = Evmbaseline.new
-    @evm_baselines.based_on = Time.zone.today
+    @evm_baselines.based_on = User.current.today
     assign_new_form_values
   end
 
@@ -121,22 +121,13 @@ class EvmbaselinesController < BaseevmController
       leaf: issue.leaf? }
   end
 
-  # Latest due date of the versions of the issues. It is the due date of an
-  # issue that has no due date of its own (see baseline_issue_row).
-  #
-  # @param [ActiveRecord::Relation] issues issues of the project
-  # @return [Date, nil] nil when no issue has a version with a due date
-  def version_due_date(issues)
-    Version.where(id: issues.select(:fixed_version_id)).maximum(:effective_date)
-  end
-
   # Dates and hours of the project's issues, shown in the form of a new baseline
   # (@start_date, @due_date and @bac).
   def assign_new_form_values
-    issues = evm_issues(@project)
-    @start_date = issues.minimum(:start_date)
-    @due_date = issues.maximum(:due_date) || version_due_date(issues)
-    @bac = issues.sum(:estimated_hours).to_f
+    plan = EvmPlanSummary.new(evm_issues(@project).to_a)
+    @start_date = plan.start_date
+    @due_date = plan.due_date
+    @bac = plan.bac
   end
 
   # Save the baseline with a copy of the plan of the issues. Nothing is saved when it

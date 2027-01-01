@@ -68,6 +68,21 @@ class ProjectsControllerEvmOverviewTest < Redmine::ControllerTest
     assert_equal ["-", "-"], last_cells
   end
 
+  def test_ratios_have_two_decimals_and_the_cells_the_colors_of_the_main_page
+    create_scenario_issue(@project, "Overview", [User.current.today - 10, User.current.today - 1], 40)
+
+    get :show, params: { id: @project.id }
+
+    rows = css_select("div.issues.box div.evm-page.evm-scheme-standard table.evm-indicator-table tr").drop(1)
+    assert_equal 2, rows.size
+    rows.each do |row|
+      judged = row.css("td").to_a.last(4)
+      judged.last(2).each { |cell| assert_match(/\A(\d+\.\d\d|-)\z/, cell.text) }
+      # nothing is earned of a plan that is over: SV and SPI are late
+      assert_equal(%w[evm-cell-late evm-cell-late], judged.values_at(0, 2).map { |cell| cell["class"] })
+    end
+  end
+
   def test_the_date_is_in_the_format_of_the_reader_and_no_baseline_is_none
     with_settings(date_format: "%d.%m.%Y") { get :show, params: { id: @project.id } }
 

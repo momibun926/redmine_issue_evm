@@ -1,16 +1,66 @@
 <div class="<%= evm_page_class(@cfg_param) %>">
 <% evm_html_title(:label_report_show) %>
 <h2><%= l(:title_evm_tab) %></h2>
-<h3><%= l(:label_report_show) %></h3>
-<%= form_for @evm_report, url: {action: :show, method: :get} do |f| %>
-  <%= render partial: "/evmreports/common",
-      locals: { f: f,
-                evm_report: @evm_report,
-                project: @project,
-                evmbaseline: @evmbaseline,
-                evm_report_prev: @evm_report_prev,
-                evm_setting: @evm_setting,
-                readonly: true} %>
-  <%= evm_back_link(project_evmreports_path(@project)) %>
-<% end %>
+<%# The page is for reading: the values as text, the report formatted as the text of Redmine. %>
+<% value_names = %w[bac pv ev ac sv cv] %>
+<div class="evm-document">
+  <p class="evm-document-kind"><%= l(:label_report_show) %></p>
+  <h3><%= @project.name %> (<%= format_date(@evm_report.status_date) %>)</h3>
+  <dl class="evm-facts">
+    <div><dt><%= l(:label_basis_date) %></dt><dd><%= format_date(@evm_report.status_date) %></dd></div>
+    <div><dt><%= l(:label_baseline) %></dt><dd class="evm-baseline-name"><%= baseline_name(@evmbaseline).presence || "-" %></dd></div>
+    <div><dt><%= l(:field_author) %></dt><dd><%= link_to_user(@evm_report.author) %></dd></div>
+  </dl>
+  <h4>EVM (<%= evm_report_unit(@evm_report) %>)</h4>
+  <%# The values of this report, of the previous one and the difference, one row each. %>
+  <div class="autoscroll">
+    <table class="evm-document-values">
+      <thead>
+        <tr>
+          <th></th>
+          <th><%= l(:label_basis_date) %></th>
+          <% value_names.each do |name| %>
+            <th><%= name.upcase %></th>
+          <% end %>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="evm-document-current">
+          <th><%= l(:label_report_evm_report) %></th>
+          <td><%= format_date(@evm_report.status_date) %></td>
+          <% value_names.each do |name| %>
+            <td class="evm-<%= name %>"><%= @evm_report["evm_#{name}"] || "-" %></td>
+          <% end %>
+        </tr>
+        <tr class="evm-document-previous">
+          <th>
+            <%= l(:label_report_evm_previous) %>
+            <% if @evm_report_prev.persisted? %>
+              (<%= evm_report_unit(@evm_report_prev) %>)
+            <% end %>
+          </th>
+          <td><%= format_date(@evm_report_prev.status_date) || "-" %></td>
+          <% value_names.each do |name| %>
+            <td class="evm-<%= name %>"><%= @evm_report_prev["evm_#{name}"] || "-" %></td>
+          <% end %>
+        </tr>
+        <tr class="evm-document-difference">
+          <%# In the unit of this report: the previous one can have another unit. %>
+          <th><%= l(:label_report_evm_difference) %> (<%= evm_report_unit(@evm_report) %>)</th>
+          <td>
+            <%= evm_report_status_date_difference(@evm_report.status_date, @evm_report_prev.status_date,
+                                                  @evm_setting.exclude_holidays, @evm_setting.region) || "-" %>
+          </td>
+          <% value_names.each do |name| %>
+            <% previous = @evm_report_prev.evm_value_in(:"evm_#{name}", @evm_report.evm_unit, @evm_setting.basis_hours) %>
+            <td class="evm-<%= name %>"><%= evm_report_difference(@evm_report["evm_#{name}"], previous).presence || "-" %></td>
+          <% end %>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <h4><%= l(:label_report_text) %></h4>
+  <div class="wiki"><%= textilizable(@evm_report.report_text) %></div>
+</div>
+<%= evm_back_link(project_evmreports_path(@project)) %>
 </div>

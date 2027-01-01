@@ -36,7 +36,7 @@ class EvmChartsTest < Redmine::ControllerTest
     assert_chart_script_loaded
     data = chart_data("project").sole
     assert_equal "2026-01-05", data["labels"].first
-    assert_equal 15, data["labels"].size
+    assert_equal 20, data["labels"].size
     expected = controller_ivar(:evm_chart_data).except(:labels).transform_keys(&:to_s)
     assert_equal JSON.parse(expected.to_json), data["series"]
     assert_equal "2026-01-08", data["basisDate"]
@@ -47,7 +47,7 @@ class EvmChartsTest < Redmine::ControllerTest
     get :index, params: { project_id: @project.id, basis_date: "2026-01-08" }
 
     texts = css_select(".evm-chart canvas[role=img]").pluck("aria-label")
-    first, last, basis_date = [5, 19, 8].map { |day| ApplicationController.helpers.format_date(Date.new(2026, 1, day)) }
+    first, last, basis_date = [5, 24, 8].map { |day| ApplicationController.helpers.format_date(Date.new(2026, 1, day)) }
     assert_equal "#{I18n.t(:subtitle_evm_chart_main)}, #{first} – #{last}, #{I18n.t(:label_basis_date)}: #{basis_date}",
                  texts.first
     assert texts.last.start_with?("#{I18n.t(:subtitle_evm_chart_performance)}, ")
@@ -59,17 +59,6 @@ class EvmChartsTest < Redmine::ControllerTest
     data = chart_data("performance").sole
     assert_equal %w[cpi cr spi], data["series"].keys.sort
     assert_equal data["labels"].size, data["series"]["spi"].size
-  end
-
-  # The setting of the performance chart is no longer on the setting page; the
-  # column stays, and an old value of it does not hide the chart.
-  def test_the_performance_chart_is_shown_whatever_the_old_setting_says
-    Evmsetting.where(project_id: @project.id).update_all(view_performance: false) # rubocop:disable Rails/SkipsModelValidations
-
-    get :index, params: { project_id: @project.id, basis_date: "2026-01-08" }
-
-    assert_equal 1, chart_data("performance").size
-    assert_equal 1, chart_data("project").size
   end
 
   def test_a_finished_project_draws_the_line_at_the_finished_date

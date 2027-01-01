@@ -46,13 +46,16 @@ class EvmreportsControllerUnitTest < Redmine::ControllerTest
     @same_day.update!(evm_unit: "hour", evm_bac: 20.0)
     Evmsetting.find_by(project_id: @project.id).update!(display_unit: "day")
 
-    %i[show edit].each do |action|
-      get action, params: { project_id: @project.id, id: @same_day.id }
+    get :show, params: { project_id: @project.id, id: @same_day.id }
 
-      assert_unit_of_the_report :label_display_unit_hour
-      assert_select "input[type=hidden]#project_evmreport_evm_unit[value=?]", "hour"
-      assert_select "input#evm_difference_bac[value=?]", "12.0"
-    end
+    assert_select ".evm-document > h4", "EVM (#{I18n.t(:label_display_unit_hour)})"
+    assert_select "tr.evm-document-difference td.evm-bac", "12.0"
+
+    get :edit, params: { project_id: @project.id, id: @same_day.id }
+
+    assert_unit_of_the_report :label_display_unit_hour
+    assert_select "input[type=hidden]#project_evmreport_evm_unit[value=?]", "hour"
+    assert_select "input#evm_difference_bac[value=?]", "12.0"
   end
 
   def test_without_an_earlier_report_the_previous_row_has_no_unit

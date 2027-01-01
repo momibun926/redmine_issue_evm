@@ -5,7 +5,8 @@ class EvmbaselineIssueTest < ActiveSupport::TestCase
   fixtures :projects, :users
 
   def test_it_belongs_to_the_baseline
-    baseline = Evmbaseline.create!(project_id: 1, author_id: 2, subject: "plan")
+    baseline = Evmbaseline.create!(project_id: 1, author_id: 2, subject: "plan",
+                                   description: "d", based_on: Date.new(2026, 1, 1))
     record = EvmbaselineIssue.create!(evmbaseline_id: baseline.id, issue_id: 1, start_date: Date.new(2026, 1, 5),
                                       due_date: Date.new(2026, 1, 9), estimated_hours: 8.0)
 
@@ -14,7 +15,8 @@ class EvmbaselineIssueTest < ActiveSupport::TestCase
   end
 
   def test_the_issues_are_deleted_with_the_baseline
-    baseline = Evmbaseline.create!(project_id: 1, author_id: 2, subject: "plan")
+    baseline = Evmbaseline.create!(project_id: 1, author_id: 2, subject: "plan",
+                                   description: "d", based_on: Date.new(2026, 1, 1))
     EvmbaselineIssue.create!(evmbaseline_id: baseline.id, issue_id: 1)
 
     assert_difference "EvmbaselineIssue.count", -1 do

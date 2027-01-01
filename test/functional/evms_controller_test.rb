@@ -113,10 +113,10 @@ class EvmsControllerTest < Redmine::ControllerTest
     get :index, params: { project_id: @project.id, basis_date: "2026-01-08" }
 
     chart = controller_ivar(:evm_chart_data)
-    assert_equal 15, chart[:labels].length # 2026-01-05 .. 2026-01-19
-    assert_equal "[8.0,16.0,24.0,32.0,40.0,null,null,44.0,48.0,52.0,56.0,60.0,null,null,null]", chart[:pv_actual].to_json
-    assert_equal "[null,8.0,16.0,16.0,null,null,null,null,null,null,null,null,null,null,null]", chart[:ac].to_json
-    assert_equal "[null,null,20.0,20.0,null,null,null,null,null,null,null,null,null,null,null]", chart[:ev].to_json
+    assert_equal 20, chart[:labels].length # 2026-01-05 .. 2026-01-24 (day after the forecast)
+    assert_equal "[8.0,16.0,24.0,32.0,40.0,null,null,44.0,48.0,52.0,56.0,60.0#{',null' * 8}]", chart[:pv_actual].to_json
+    assert_equal "[null,8.0,16.0,16.0#{',null' * 16}]", chart[:ac].to_json
+    assert_equal "[null,null,20.0,20.0#{',null' * 16}]", chart[:ev].to_json
     # the performance chart ends on the basis date (2026-01-08)
     assert_equal 4, controller_ivar(:performance_chart_data)[:spi].length
   end
@@ -185,7 +185,7 @@ class EvmsControllerTest < Redmine::ControllerTest
     assert_response :success
     assert_match %r{\Atext/csv}, response.media_type
     assert_includes response.headers["Content-Type"], "header=present"
-    assert_match(/filename="?evm_EVM scenario_#{Date.current}\.csv"?/, response.headers["Content-Disposition"])
+    assert_match(/filename="?evm_EVM scenario_2026-01-08\.csv"?/, response.headers["Content-Disposition"])
     assert_equal controller_ivar(:project_evm).to_csv, response.body
     assert_match(/^PV,/, response.body)
   end

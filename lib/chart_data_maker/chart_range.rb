@@ -27,7 +27,7 @@ module ChartDataMaker
     # @param [CalculateEvmLogic::CalculateEvm] evm evm calculation object
     # @return [Array<Date>] dates
     def performance_chart_dates(evm)
-      start_date = chart_start_date(evm)
+      start_date = evm.chart_start_date
       end_date = [chart_adjust_date(evm), *chart_last_value_dates(evm)].compact.max
       (start_date..[start_date, end_date].max).to_a
     end
@@ -45,17 +45,7 @@ module ChartDataMaker
     # @param [CalculateEvmLogic::CalculateEvm] evm evm calculation object
     # @return [Hash{Symbol => Date}] start_date and end_date of chart
     def chart_duration(evm)
-      { start_date: chart_start_date(evm), end_date: chart_end_date(evm) }
-    end
-
-    # Start date of chart
-    #
-    # @param [CalculateEvmLogic::CalculateEvm] evm evm calculation object
-    # @return [Date] start date
-    def chart_start_date(evm)
-      min_date = [evm.pv.start_date, evm.pv_actual.start_date, evm.ev.min_date, evm.ac.min_date]
-      min_date << evm.pv_baseline.start_date if evm.pv_baseline.present?
-      min_date.min
+      { start_date: evm.chart_start_date, end_date: chart_end_date(evm) }
     end
 
     # End date of chart (the day after the last day with a value)

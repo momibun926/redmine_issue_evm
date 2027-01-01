@@ -64,6 +64,7 @@ words:
   - ivar
   - javascripts
   - jnls
+  - journaled
   - jsmith
   - judgements
   - labelledby
@@ -72,6 +73,7 @@ words:
   - linejoin
   - lteq
   - myproject
+  - mysqladmin
   - nakagama
   - networkidle
   - noassign
@@ -83,7 +85,9 @@ words:
   - pids
   - popovertarget
   - popovertargetaction
+  - Prefs
   - previus
+  - proot
   - rowspan
   - rubo
   - rubocop

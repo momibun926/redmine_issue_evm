@@ -30,6 +30,7 @@
   subtitle_evm_indicator: Elementos de gestión del valor ganado
   subtitle_es_indicator: "Programación ganada"
   subtitle_evm_exclude_issues: Problemas excluidos
+  text_version_breakdown_note: "Los problemas sin versión prevista no cuentan en ninguna versión, incluidos aquellos cuya versión prevista se quitó después de crear la línea base."
   text_excluded_in_baseline: "Con una línea base: los problemas de la línea base cuentan en EV y AC aunque aparezcan en esta lista."
   label_nav_parent_hours: "Problemas padre con tiempo estimado"
   subtitle_evm_parent_hours: "Problemas padre con tiempo estimado"
@@ -140,6 +141,7 @@
   text_judgement: "SV y CV se indican en horas (h); SPI, CPI y CR como razón. Un valor igual o inferior al umbral de retraso es retraso; un valor inferior al umbral de atención es atención. Los umbrales de SV y CV son cero o negativos. Vacío significa el valor por defecto."
   label_judgement_caution: "Atención (por debajo de)"
   label_judgement_late: "Retraso (igual o inferior a)"
+  field_based_on: "Fecha de base de la línea base"
   field_threshold_sv: "SV (retraso)"
   field_threshold_cv: "CV (retraso)"
   field_threshold_spi: "SPI (retraso)"
@@ -262,4 +264,4 @@
   # REST API
   error_api_no_evm_setting: "Este proyecto no tiene la configuración de EVM."
   error_api_baseline_option: "La línea base debe ser latest o none."
-  error_api_basis_date: "La fecha de estado no es una fecha válida."
+  error_api_basis_date: "La fecha de estado debe ser una fecha entre 2000-01-01 y 2099-12-31."

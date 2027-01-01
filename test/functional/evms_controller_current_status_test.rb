@@ -35,7 +35,7 @@ class EvmsControllerCurrentStatusTest < Redmine::ControllerTest
     names = cards.map { |card| card.at(".evm-card-name").text }
     values = cards.map { |card| card.at(".evm-card-value").text }
     assert_equal %w[SV CV SPI CPI CR], names
-    assert_equal ["-12 h", "4 h", "0.63", "1.25", "0.79"], values
+    assert_equal ["-12 h", "4 h", "0.63", "1.25", "0.78"], values
     assert_equal "-1.5 #{I18n.t(:label_day_plural)}", cards[0].at(".evm-card-sub").text
     assert_equal I18n.t(:label_threshold_value, value: "0.90"), cards[2].at(".evm-card-sub").text
   end

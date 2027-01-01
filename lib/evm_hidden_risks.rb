@@ -163,7 +163,14 @@ class EvmHiddenRisks
   # @param [Issue] issue issue
   # @return [Boolean] true when finished
   def finished?(issue)
-    closed = issue.closed? && (issue.closed_on.nil? || issue.closed_on <= @basis_date.end_of_day)
+    closed = issue.closed? && (issue.closed_on.nil? || issue.closed_on <= end_of_basis_date)
     closed || issue.done_ratio.to_i >= 100
+  end
+
+  # The last moment of the basis date, made once: it is compared with every closed issue.
+  #
+  # @return [Time, ActiveSupport::TimeWithZone] time (see EvmDayEnd)
+  def end_of_basis_date
+    @end_of_basis_date ||= EvmDayEnd.of(@basis_date)
   end
 end

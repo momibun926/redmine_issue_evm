@@ -19,7 +19,7 @@ module ProjectEvmBuilder
   #   (IssueDataFetcher#planned_issues), likewise; not used without a baseline
   # @return [CalculateEvmLogic::CalculateEvm] project-level EVM
   def build_project_evm(project, cfg_param, issues: evm_issues(project),
-                        baselines: BaselineDataFetcher.project_baseline(cfg_param[:baseline_id]),
+                        baselines: BaselineDataFetcher.project_baseline(cfg_param[:baseline_id], project),
                         planned: nil)
     # With a baseline, only its issues are counted: the plan, the EV and the AC are of the same work.
     # A baseline without issues is not used (the issues now are the plan).

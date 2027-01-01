@@ -8,6 +8,7 @@
               select_field: :selected_version_id,
               select_legend: l(:label_select_version),
               item_label: l(:field_fixed_version),
+              note: l(:text_version_breakdown_note),
               select_options: options_from_collection_for_select(@selectable_options, :fixed_version_id, :name,
                                                                 @cfg_param[:selected_version_id]),
               evm_data: @evm_data,

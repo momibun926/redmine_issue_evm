@@ -35,7 +35,7 @@ class EvmsettingsControllerTest < Redmine::ControllerTest
     assert_redirected_to "/projects/#{@project.id}/evms"
     setting = Evmsetting.find_by!(project_id: @project.id)
     assert_equal 2, setting.user_id
-    assert_equal [true, true, false], [setting.view_forecast, setting.view_performance, setting.view_issuelist]
+    assert setting.view_forecast
     assert_equal ["method3", 7.5, 0.8, 0.7, 0.6, "us"],
                  [setting.etc_method, setting.basis_hours, setting.threshold_spi, setting.threshold_cpi,
                   setting.threshold_cr, setting.region]
@@ -176,18 +176,14 @@ class EvmsettingsControllerTest < Redmine::ControllerTest
     assert_response :forbidden
   end
 
-  private
+  # the columns are gone (migration 015), and a request that still sends them is not an error
+  def test_update_ignores_the_old_display_options
+    setting = create_evm_setting(user_id: 3)
 
-  def judgement_params
-    { threshold_sv: -8, threshold_cv: -4, caution_sv: -2, caution_cv: -1,
-      caution_spi: 0.95, caution_cpi: 0.97, caution_cr: 0.99,
-      color_scheme: "colorblind", display_unit: "day" }
-  end
+    patch :update, params: { project_id: @project.id, id: setting.id,
+                             evmsetting: { basis_hours: 6, view_performance: "1", view_issuelist: "1" } }
 
-  def setting_params
-    { view_forecast: "1", view_performance: "1", view_issuelist: "0", basis_hours: 7.5,
-      etc_method: "method3", exclude_holidays: "1", region: "us",
-      threshold_spi: 0.8, threshold_cpi: 0.7, threshold_cr: 0.6 }
+    assert_equal 6, setting.reload.basis_hours
   end
 
   # ---- back to the page the setting was opened from (back_url) -----------------
@@ -218,5 +214,19 @@ class EvmsettingsControllerTest < Redmine::ControllerTest
                              back_url: "https://example.com/" }
 
     assert_redirected_to "/projects/#{@project.id}/evms"
+  end
+
+  private
+
+  def judgement_params
+    { threshold_sv: -8, threshold_cv: -4, caution_sv: -2, caution_cv: -1,
+      caution_spi: 0.95, caution_cpi: 0.97, caution_cr: 0.99,
+      color_scheme: "colorblind", display_unit: "day" }
+  end
+
+  def setting_params
+    { view_forecast: "1", basis_hours: 7.5,
+      etc_method: "method3", exclude_holidays: "1", region: "us",
+      threshold_spi: 0.8, threshold_cpi: 0.7, threshold_cr: 0.6 }
   end
 end

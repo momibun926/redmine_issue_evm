@@ -216,6 +216,34 @@ module EvmBasicScenarios
   end
 end
 
+# Story 3: an issue closed without 100% is reopened and closed again (the example
+# of docs/*/calculation.md).
+module EvmReopenScenarios
+  include EvmScenarioSteps
+
+  def test_reopening_an_issue_closed_below_100_percent_changes_the_past_values
+    on(5) { freeze_plan }
+    on(6) { update_issue(@a, done_ratio: 50) }
+    on(7) do
+      update_issue(@a, status_id: CLOSED)
+      assert_values 7, bac: 80, pv: 24, ev: 40, ac: 0
+    end
+
+    on(8) do
+      # what the closing earned is gone, on the day of the close too
+      update_issue(@a, status_id: OPEN)
+      assert_values 7, bac: 80, pv: 24, ev: 20, ac: 0
+    end
+
+    on(9) do
+      # closed again: the closed date is this one now
+      update_issue(@a, status_id: CLOSED)
+      assert_values 7, bac: 80, pv: 24, ev: 20, ac: 0
+      assert_values 9, bac: 80, pv: 40, ev: 40, ac: 0
+    end
+  end
+end
+
 # Scenarios of the main page while the issues change: the clock is moved to each
 # day, the issues are updated as users update them (with their journals), and the
 # values of the page are checked.
@@ -233,6 +261,7 @@ class EvmsControllerStateChangeScenarioTest < Redmine::ControllerTest
   include EvmFunctionalTestSupport
   include EvmScenarioSteps
   include EvmBasicScenarios
+  include EvmReopenScenarios
 
   def setup
     make_story_project
@@ -329,6 +358,7 @@ class EvmsControllerBaselineStateChangeScenarioTest < Redmine::ControllerTest
   include EvmFunctionalTestSupport
   include EvmScenarioSteps
   include EvmBasicScenarios
+  include EvmReopenScenarios
 
   def setup
     make_story_project

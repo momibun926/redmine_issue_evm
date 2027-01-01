@@ -1,17 +1,16 @@
-<%# The fields of a baseline, shared by the pages new, edit and show.
+<%# The fields of a baseline, shared by the pages new and edit.
     f: the form builder
-    bac, start_date, due_date: the values of the baseline (always read only)
-    readonly: true on the page show (nothing can be changed) %>
+    bac, start_date, due_date: the values of the baseline (always read only) %>
 <%# After saving, the list goes back to the main page the chain of pages began at. %>
-<%= hidden_field_tag(:back_url, evm_back_url) if evm_back_url && !readonly %>
+<%= hidden_field_tag(:back_url, evm_back_url) if evm_back_url %>
 <div class="box tabular">
   <p>
     <%= f.label :subject %>
-    <%= f.text_field :subject, size: 60, required: !readonly, readonly: readonly %>
+    <%= f.text_field :subject, size: 60, required: true %>
   </p>
   <p>
     <%= f.label :based_on, l(:label_based_on) %>
-    <%= f.date_field :based_on, size: 8, required: !readonly, readonly: readonly %><%= calendar_for(:based_on) %>
+    <%= f.date_field :based_on, size: 8, required: true %><%= calendar_for(:based_on) %>
   </p>
   <p>
     <%= label_tag :bac, l(:label_baseline_bac) %>
@@ -28,7 +27,7 @@
   <p>
     <%= f.label :description %>
     <span>
-      <%= f.text_area :description, class: "wiki-edit", rows: 10, required: !readonly, readonly: readonly %>
+      <%= f.text_area :description, class: "wiki-edit", rows: 10, required: true %>
     </span>
   </p>
   <%= wikitoolbar_for "evmbaseline_description" %>

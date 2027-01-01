@@ -6,7 +6,8 @@ class Evmbaseline < ApplicationRecord
   belongs_to :project
   has_many :evmbaselineIssues, dependent: :delete_all
   # Validate
-  validates :subject, presence: true
+  # the form requires them, and a request that does not come from it must give them too
+  validates :subject, :based_on, :description, presence: true
 
   # The baselines of a project, the newest first. The first one is the latest,
   # which the EVM pages use when no baseline is selected.
@@ -20,37 +21,53 @@ class Evmbaseline < ApplicationRecord
     newest_first(project).first
   end
 
+  # The issues of a baseline that its period and BAC are of, as the EVM calculation takes
+  # them (see EvmPlanPeriod): those with both dates, and of them those with
+  # estimated hours, all of them when none has hours.
+  DATED = "start_date <= due_date".freeze
+  PLANNED = "#{DATED} AND estimated_hours > 0".freeze
+
   # The period and the BAC of baselines, in one query (the list of the baselines).
   #
   # @param [Enumerable<Evmbaseline>] baselines baselines
-  # @return [Hash{Integer => Array}] baseline id => minimum start date, maximum due date and BAC,
+  # @return [Hash{Integer => Array}] baseline id => planned start date, planned due date and BAC,
   #   as #minimum_start_date, #maximum_due_date and #bac. A baseline without issues is not in it
   def self.summaries(baselines)
     EvmbaselineIssue.where(evmbaseline_id: baselines.map(&:id)).group(:evmbaseline_id).
-      pluck(:evmbaseline_id, Arel.sql("MIN(start_date)"), Arel.sql("MAX(due_date)"), Arel.sql("SUM(estimated_hours)")).
+      pluck(:evmbaseline_id, Arel.sql(period_sql("MIN", "start_date")), Arel.sql(period_sql("MAX", "due_date")),
+            Arel.sql("SUM(CASE WHEN #{DATED} THEN estimated_hours END)")).
       # to_date: SQLite gives the dates of MIN and MAX as strings
       to_h { |id, first, last, hours| [id, [first&.to_date, last&.to_date, hours.to_f.round(1)]] }
   end
 
-  # Minimum start date of baseline.
+  # @param [String] function MIN or MAX
+  # @param [String] column start_date or due_date
+  # @return [String] SQL of one end of the period
+  def self.period_sql(function, column)
+    "COALESCE(#{function}(CASE WHEN #{PLANNED} THEN #{column} END), " \
+      "#{function}(CASE WHEN #{DATED} THEN #{column} END))"
+  end
+  private_class_method :period_sql
+
+  # Planned start date of baseline.
   #
-  # @return [Date, nil] minimum of start date (nil when the baseline has no issues)
+  # @return [Date, nil] (nil when the baseline has no issues)
   def minimum_start_date
-    evmbaselineIssues.minimum(:start_date)
+    self.class.summaries([self]).dig(id, 0)
   end
 
-  # maximum due date of baseline.
+  # Planned due date of baseline.
   #
-  # @return [Date, nil] maximum of due date (nil when the baseline has no issues)
+  # @return [Date, nil] (nil when the baseline has no issues)
   def maximum_due_date
-    evmbaselineIssues.maximum(:due_date)
+    self.class.summaries([self]).dig(id, 1)
   end
 
   # BAC of baseline.
   #
-  # @return [Numeric] BAC of baseline (total estimated hours, to 0.1 hour)
+  # @return [Numeric] BAC of baseline (estimated hours of its plan, to 0.1 hour)
   def bac
-    evmbaselineIssues.sum(:estimated_hours).round(1)
+    self.class.summaries([self]).dig(id, 2) || 0.0
   end
 
   # for activity page.

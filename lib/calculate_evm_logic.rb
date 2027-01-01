@@ -4,6 +4,7 @@ module CalculateEvmLogic
   # Calculate EVM and create data for chart
   class CalculateEvm
     include EvmWorkingDays
+    include EvmHoursPrecision
     include PerformanceIndicators
     include CompletionForecast
     include CsvExport
@@ -37,7 +38,6 @@ module CalculateEvmLogic
     # @param [Array<Issue>] issues target issues: those with the dates of a plan
     # @param [Hash{Date => Numeric}] costs spent time of each date (with a baseline, of its issues only).
     # @param [Hash] options calculationEVM options.
-    # @option options [Numeric] working_hours hours per day.
     # @option options [Date] basis_date basis date.
     # @option options [Boolean] forecast forecast of option.
     # @option options [String] etc_method etc method of option.
@@ -48,10 +48,11 @@ module CalculateEvmLogic
     def initialize(baselines, issues, costs, options = {})
       assign_options(options)
       calculate_ev_ac_pv(baselines, issues, costs)
+      show_earned_value_from_the_start
       # Finished date is set when project is finished
       # (work that the baseline did not plan has no BAC to reach)
       unplanned = !baselines.nil? && baselines.empty?
-      @finished_date = check_finished_date(@ev, @pv) unless unplanned
+      @finished_date = @ev.reached_date(@pv.bac) unless unplanned
       # Forecast is invalid when project is finished, or without a plan
       @forecast = false if unplanned || @finished_date.present?
       # project state, EV and PV
@@ -81,11 +82,14 @@ module CalculateEvmLogic
 
     # CompleteEV
     #
-    # @param [Numeric] hours hours per day
-    # @return [Numeric] EV / BAC * 100 (percent)
-    def complete_ev(hours = 1)
-      complete_ev = bac(hours).zero? ? 0.0 : (today_ev(hours) / bac(hours)) * 100.0
-      complete_ev.round(1)
+    # Calculated from EV and BAC as they are, as the ratios of PerformanceIndicators:
+    # the same in hours and in days.
+    #
+    # @return [Numeric] EV / BAC * 100 (percent). 0.0 when BAC is 0.
+    def complete_ev(_hours = 1)
+      return 0.0 if no_hours?(@pv.bac)
+
+      (@ev.today_value / @pv.bac * 100.0).round(1)
     end
 
     # Planned value
@@ -124,8 +128,7 @@ module CalculateEvmLogic
     # @param [Numeric] hours hours per day
     # @return [Numeric] EV - PV on basis date
     def today_sv(hours = 1)
-      sv = today_ev(hours) - today_pv(hours)
-      sv.round(1)
+      shown_hours(@ev.today_value - @pv.today_value, hours)
     end
 
     # Cost variance
@@ -135,28 +138,28 @@ module CalculateEvmLogic
     # @param [Numeric] hours hours per day
     # @return [Numeric] EV - AC on basis date
     def today_cv(hours = 1)
-      cv = today_ev(hours) - today_ac(hours)
-      cv.round(1)
+      shown_hours(@ev.today_value - @ac.today_value, hours)
     end
 
-    # Check finished date
-    # The first date on which the cumulative EV reaches BAC of PV (actual or baseline).
+    # The first date of the charts: that of the CSV, or the start of a plan before it.
     #
-    # @param [CalculateEv] calc_ev EV class
-    # @param [CalculatePv] calc_pv PV class
-    # @return [Date, nil] project finished date, nil is not finished.
-    def check_finished_date(calc_ev, calc_pv)
-      bac = calc_pv.bac.round(1)
-      calc_ev.cumulative.select { |_k, v| bac <= v }.keys.min
+    # @return [Date] date, not after the basis date
+    def chart_start_date
+      [csv_start_date, @pv_actual.start_date, @pv_baseline&.start_date].compact.min
     end
 
     private
+
+    # The EV earned before the first date of the chart or the CSV (by the done
+    # ratio of the creation dates) is shown from that date.
+    def show_earned_value_from_the_start
+      [chart_start_date, csv_start_date].each { |date| @ev.show_from(date) }
+    end
 
     # Set the calculation options.
     #
     # @param [Hash] options calculationEVM options. See #initialize.
     def assign_options(options)
-      @working_hours = options[:working_hours]
       @basis_date = options[:basis_date].to_date
       @forecast = options[:forecast]
       @etc_method = options[:etc_method]

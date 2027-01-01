@@ -30,6 +30,7 @@ pt:
   subtitle_evm_indicator: Elementos de Gestão do Valor Ganho
   subtitle_es_indicator: Horário de vencimento
   subtitle_evm_exclude_issues: Questões excluídas
+  text_version_breakdown_note: "As questões sem versão prevista não contam em nenhuma versão, incluindo aquelas cuja versão prevista foi removida depois de criar a baseline."
   text_excluded_in_baseline: "Com uma baseline: as questões da baseline contam no EV e no AC mesmo quando listadas aqui."
   label_nav_parent_hours: "Questões pai com tempo estimado"
   subtitle_evm_parent_hours: "Questões pai com tempo estimado"
@@ -140,6 +141,7 @@ pt:
   text_judgement: "SV e CV são em horas (h); SPI, CPI e CR são razões. Um valor igual ou abaixo do limite de atraso é atraso; um valor abaixo do limite de atenção é atenção. Os limites de SV e CV são zero ou negativos. Vazio significa o valor padrão."
   label_judgement_caution: "Atenção (abaixo de)"
   label_judgement_late: "Atraso (igual ou abaixo de)"
+  field_based_on: "Data base da base de referência"
   field_threshold_sv: "SV (atraso)"
   field_threshold_cv: "CV (atraso)"
   field_threshold_spi: "SPI (atraso)"
@@ -263,4 +265,4 @@ pt:
   # REST API
   error_api_no_evm_setting: "Este projeto não tem a configuração de EVM."
   error_api_baseline_option: "A base deve ser latest ou none."
-  error_api_basis_date: "A data do estado não é uma data válida."
+  error_api_basis_date: "A data do estado deve ser uma data entre 2000-01-01 e 2099-12-31."

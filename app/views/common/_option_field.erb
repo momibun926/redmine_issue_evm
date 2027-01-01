@@ -30,7 +30,9 @@
         <div style="display: none;">
           <div id="list-definition">
             <%= evm_option_row(label_tag(:basis_date, l(:label_basis_date))) do %>
-              <%= date_field_tag("basis_date", @cfg_param[:basis_date], size: 8) %><%= calendar_for("basis_date") %>
+              <%= date_field_tag("basis_date", @cfg_param[:basis_date], size: 8,
+                                                min: BaseevmController::BASIS_DATE_RANGE.first,
+                                                max: BaseevmController::BASIS_DATE_RANGE.last) %><%= calendar_for("basis_date") %>
             <% end %>
             <%# additional option of each page %>
             <%= yield :additional_option %>

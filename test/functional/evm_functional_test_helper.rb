@@ -143,8 +143,7 @@ module EvmFunctionalTestSupport
   # The project's EVM plugin setting, as a project member would have saved it.
   def create_evm_setting(attributes = {}, project = @project)
     Evmsetting.create!({ project_id: project.id, user_id: 2,
-                         view_forecast: true, view_performance: true,
-                         view_issuelist: true, etc_method: "method2", basis_hours: 8,
+                         view_forecast: true, etc_method: "method2", basis_hours: 8,
                          threshold_spi: 0.9, threshold_cpi: 0.9, threshold_cr: 0.9,
                          region: "jp" }.merge(attributes))
   end
@@ -158,7 +157,7 @@ module EvmReportTestSupport
   # The attributes override these values (project_id, created_on, ...).
   def create_report(status_date, text, attributes = {})
     ProjectEvmreport.create!({ project_id: @project.id, status_date: status_date, report_text: text,
-                               baseline_id: @baseline&.id, evm_bac: 1.0, author_id: 3, create_user_id: 3,
+                               baseline_id: @baseline&.id, evm_bac: 1.0, author_id: 3,
                                update_user_id: 3, created_on: Time.utc(2026, 1, 9),
                                updated_on: Time.utc(2026, 1, 9) }.merge(attributes))
   end

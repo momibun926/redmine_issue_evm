@@ -11,7 +11,7 @@ Measures the calculation of the pages with a project of many issues, in a **deve
 environment (the tasks stop in production). It made the numbers of the performance work of
 version 7.0.4 (1000 issues, PostgreSQL).
 
-```
+```bash
 bundle exec rake redmine_issue_evm:benchmark:seed[1000] RAILS_ENV=development
 bundle exec rake redmine_issue_evm:benchmark:run RAILS_ENV=development
 bundle exec rake redmine_issue_evm:benchmark:stages RAILS_ENV=development
@@ -44,7 +44,7 @@ Makes the project `evm-userope` anew, in a **development** environment (the task
 production), to operate the screens with (close issues, set done ratios, spend time, make
 baselines).
 
-```
+```bash
 bundle exec rake redmine_issue_evm:userope:create RAILS_ENV=development
 bundle exec rake redmine_issue_evm:userope:create_full RAILS_ENV=development
 bundle exec rake redmine_issue_evm:userope:cleanup RAILS_ENV=development

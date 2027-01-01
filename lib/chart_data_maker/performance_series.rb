@@ -31,9 +31,12 @@ module ChartDataMaker
     # @return [Array] EV, AC and PV hash. Key:Date, Value:cumulative value of each days
     def performance_chart_source(evm)
       adjust_date = chart_adjust_date(evm)
-      [complement_evm_value(evm.ev.cumulative_at(adjust_date)),
-       complement_evm_value(evm.ac.cumulative_at(adjust_date)),
-       complement_evm_value(evm.pv.cumulative)]
+      start_date = evm.chart_start_date
+      [evm.ev.cumulative_at(adjust_date), evm.ac.cumulative_at(adjust_date), evm.pv.cumulative].map do |values|
+        # nothing is made for the days before the chart: the EV of an old creation
+        # date is in the value of the start date (BaseCalculateEvm#show_from)
+        complement_evm_value(values.select { |date, _value| date >= start_date })
+      end
     end
 
     # EVM value of each date, for performance chart: the days without a value
@@ -46,7 +49,9 @@ module ChartDataMaker
       before_value = evm_hash[before_date]
       evm_hash.each_with_object({}) do |(date, value), temp|
         dif_days = (date - before_date - 1).to_i
-        temp.merge!(interpolate_evm_value(before_date, before_value, dif_days, (value - before_value) / dif_days))
+        # one step more than the days between, so that the value is reached on its own date
+        step = (value - before_value).fdiv(dif_days + 1)
+        temp.merge!(interpolate_evm_value(before_date, before_value, dif_days, step))
         before_date = date
         before_value = value
         temp[date] = value

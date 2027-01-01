@@ -15,7 +15,8 @@
       <li><%= l(:indicator_table_header_date)%>: <%= format_date(evm.basis_date) %></li>
       <li><%= l(:label_baseline) %>: <%= baseline_subject.presence || l(:label_baseline_none) %></li>
     </ul>
-    <div class="evm-table-scroll">
+    <%# SV, CV, SPI and CPI are shown and colored as in the table of the main page. %>
+    <div class="<%= evm_page_class(cfg_param) %> evm-table-scroll">
       <table class="evm-indicator-table">
       <tr>
         <th>BAC</th>
@@ -32,20 +33,24 @@
         <td><%= evm.today_pv %></td>
         <td><%= evm.today_ev %></td>
         <td><%= evm.today_ac %></td>
-        <td><%= evm.today_sv %></td>
-        <td><%= evm.today_cv %></td>
-        <td><%= evm.today_spi || "-" %></td>
-        <td><%= evm.today_cpi || "-" %></td>
+        <% %i[sv cv].each do |indicator| %>
+          <%= evm_judged_cell(indicator, evm, cfg_param) %>
+        <% end %>
+        <% %i[spi cpi].each do |indicator| %>
+          <%= evm_judged_cell(indicator, evm, cfg_param) { |value| evm_ratio(value) } %>
+        <% end %>
       </tr>
       <tr>
         <td><%= evm.bac(working_hours) %></td>
         <td><%= evm.today_pv(working_hours) %></td>
         <td><%= evm.today_ev(working_hours) %></td>
         <td><%= evm.today_ac(working_hours) %></td>
-        <td><%= evm.today_sv(working_hours) %></td>
-        <td><%= evm.today_cv(working_hours) %></td>
-        <td><%= evm.today_spi(working_hours) || "-" %></td>
-        <td><%= evm.today_cpi(working_hours) || "-" %></td>
+        <% %i[sv cv].each do |indicator| %>
+          <%= evm_judged_cell(indicator, evm, cfg_param, hours: working_hours) %>
+        <% end %>
+        <% %i[spi cpi].each do |indicator| %>
+          <%= evm_judged_cell(indicator, evm, cfg_param, hours: working_hours) { |value| evm_ratio(value) } %>
+        <% end %>
       </tr>
       </table>
     </div>

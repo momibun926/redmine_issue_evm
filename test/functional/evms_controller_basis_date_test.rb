@@ -36,6 +36,14 @@ class EvmsControllerBasisDateTest < Redmine::ControllerTest
     assert_select "input#basis_date[value=?]", "2026-01-08"
   end
 
+  def test_a_basis_date_out_of_the_range_is_today
+    get :index, params: { project_id: @project.id, basis_date: "3000-01-01" }
+
+    assert_response :success
+    assert_select "input#basis_date[value=?][min=?][max=?]",
+                  User.current.time_to_date(Time.current).to_s, "2000-01-01", "2099-12-31"
+  end
+
   def test_the_clear_link_uses_the_date_of_the_device
     get :index, params: { project_id: @project.id, basis_date: "2026-01-08" }
 

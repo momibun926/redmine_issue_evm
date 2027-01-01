@@ -85,6 +85,14 @@ class EvmsControllerZeroDivisionTest < Redmine::ControllerTest
     assert_equal "-", css_select("table.evm-indicator-table").last.css("td")[5].text.strip
   end
 
+  def test_tpi_is_a_dash_on_a_status_date_before_the_planned_start_date
+    create_issue("Later", [Date.new(2026, 2, 2), Date.new(2026, 2, 6)], 8)
+
+    show "2026-01-30"
+
+    assert_equal "-", css_select("table.evm-indicator-table").last.css("td")[5].text.strip
+  end
+
   private
 
   def show(basis_date)

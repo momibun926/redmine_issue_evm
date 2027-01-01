@@ -18,7 +18,7 @@ class EvmbaselinesControllerBackUrlTest < Redmine::ControllerTest
 
   def test_create_from_the_main_page_goes_to_the_list_that_goes_back_to_it
     post :create, params: { project_id: @project.id, back_url: main_page,
-                            evmbaseline: { subject: "new baseline", based_on: "2026-01-08" } }
+                            evmbaseline: { subject: "new baseline", description: "d", based_on: "2026-01-08" } }
 
     assert_redirected_to list_with_back_url(main_page)
     assert_equal Evmbaseline.find_by!(subject: "new baseline").id, flash[:evm_highlight_id]
@@ -29,13 +29,14 @@ class EvmbaselinesControllerBackUrlTest < Redmine::ControllerTest
                  "&back_url=#{CGI.escape(main_page)}"
 
     post :create, params: { project_id: @project.id, back_url: difference,
-                            evmbaseline: { subject: "new baseline", based_on: "2026-01-08" } }
+                            evmbaseline: { subject: "new baseline", description: "d", based_on: "2026-01-08" } }
 
     assert_redirected_to list_with_back_url(main_page)
   end
 
   def test_create_without_a_page_it_was_opened_from_goes_to_the_list
-    post :create, params: { project_id: @project.id, evmbaseline: { subject: "new baseline", based_on: "2026-01-08" } }
+    post :create, params: { project_id: @project.id, evmbaseline: { subject: "new baseline", description: "d",
+                                                                    based_on: "2026-01-08" } }
 
     assert_redirected_to "/projects/#{@project.id}/evmbaselines"
   end
@@ -57,7 +58,7 @@ class EvmbaselinesControllerBackUrlTest < Redmine::ControllerTest
 
   def test_an_address_of_another_site_is_not_followed
     post :create, params: { project_id: @project.id, back_url: "https://example.com/evms",
-                            evmbaseline: { subject: "new baseline", based_on: "2026-01-08" } }
+                            evmbaseline: { subject: "new baseline", description: "d", based_on: "2026-01-08" } }
 
     assert_redirected_to "/projects/#{@project.id}/evmbaselines"
   end

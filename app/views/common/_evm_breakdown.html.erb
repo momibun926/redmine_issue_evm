@@ -22,6 +22,7 @@
     chart_kind         - String, kind of chart: "basic" or "assignee" (see
                           assets/javascripts/evm_chart_controller.js)
     extra_chart_data   - Hash, extra data of the chart of that kind
+    note               - String, optional; which issues the items leave out
     heading_link_method - Symbol or nil; when present, a helper method(id) whose
                           (html-safe) result is shown before the EVM description
                           in the section heading (used by parent issues to link
@@ -46,6 +47,9 @@
 <%= render partial: "/common/option_field", locals: { baseline_name: @baseline&.subject } %>
 <%# contents %>
 <section>
+  <% if local_assigns[:note] %>
+    <p class="evm-note"><%= note %></p>
+  <% end %>
   <%= display_no_data(cfg_param[select_field]) %>
   <% if evm_data.present? && !cfg_param[:display_chart] %>
     <h4><%= l(:subtitle_evm_indicator) %></h4>

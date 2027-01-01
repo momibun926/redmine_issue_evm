@@ -6,7 +6,7 @@
 
 ## 1. サイトマップ
 
-```
+```text
 プロジェクトメニューの「EVM」タブ
 └─ メイン画面（共通設定がまだなければ、共通設定の作成へ）
    ├─ 右上
@@ -128,5 +128,5 @@ URL の `/projects/:id` は、プロジェクトの識別子です。
 
 | 出力 | URL | 開き方 |
 | --- | --- | --- |
-| CSV（日付ごとの PV・EV・AC） | `/projects/:id/evms.csv` | メイン画面の EVM タブの表の下の **CSV** |
+| CSV（日付ごとの PV・EV・AC） | `/projects/:id/evms.csv` | メイン画面のいちばん下の **CSV** |
 | REST API（EVM の値） | `/projects/:id/evms.json`、`.xml` | API キーで呼び出し（[一歩進んだ運用](advanced.md) を参照） |

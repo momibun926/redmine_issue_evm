@@ -29,11 +29,4 @@ class CalculateAc < BaseCalculateEvm
     @cumulative = create_cumulative_evm(@daily)
     @cumulative.reject! { |k, _v| @basis_date < k }
   end
-
-  # Today's Actual cost
-  #
-  # @return [Numeric] AC on basis date
-  def today_value
-    @cumulative[@basis_date]
-  end
 end
