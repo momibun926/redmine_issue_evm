@@ -91,6 +91,17 @@ class ProjectsControllerEvmOverviewTest < Redmine::ControllerTest
     assert_includes items, "#{I18n.t(:label_baseline)}: #{I18n.t(:label_baseline_none)}"
   end
 
+  def test_without_an_evm_setting_the_box_says_so
+    Evmsetting.where(project_id: @project.id).delete_all
+
+    get :show, params: { id: @project.id }
+
+    assert_response :success
+    assert evm_heading, "no heading EVM"
+    assert_select "div.issues.box p.nodata", text: I18n.t(:label_no_evm_setting)
+    assert_select "table.evm-indicator-table", 0
+  end
+
   private
 
   # The boxes of Redmine have a link of the same kind, so the heading of the EVM box is looked up.
