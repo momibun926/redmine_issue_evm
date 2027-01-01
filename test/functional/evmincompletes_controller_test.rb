@@ -36,6 +36,17 @@ class EvmincompletesControllerTest < Redmine::ControllerTest
     assert_equal [@issue1.id], listed_risk_issue_ids[:overdue]
   end
 
+  def test_a_baseline_is_not_found_by_a_list_or_a_hash
+    baseline = create_baseline("Plan", Time.utc(2026, 1, 1),
+                               [[@issue1, Date.new(2026, 1, 5), Date.new(2026, 1, 9), 40.0]])
+
+    [[baseline.id], { "0" => baseline.id }].each do |id|
+      get :index, params: { project_id: @project.id, baseline_id: id }
+
+      assert_response :not_found, id.inspect
+    end
+  end
+
   def test_an_issue_past_its_start_date_and_still_new_is_not_started
     get :index, params: { project_id: @project.id, basis_date: "2026-01-08" }
 

@@ -11,12 +11,12 @@ class EvmbaselinediffdetailsController < BaseevmController
   #
   def index
     # basis date and baseline (Back goes to the main page with them)
-    @cfg_param[:basis_date] = basis_date_or_today
-    @cfg_param[:baseline_id] = params[:baseline_id]
     # A baseline of this project only: not found when it is missing, unknown or of another project
-    @baseline = Evmbaseline.find_by(id: params[:baseline_id], project_id: @project.id)
+    @baseline = project_baseline(params[:baseline_id])
     return render_404 if @baseline.nil?
 
+    @cfg_param[:basis_date] = basis_date_or_today
+    @cfg_param[:baseline_id] = @baseline.id
     assign_differences(@baseline.evmbaselineIssues)
     assign_list_values
   end

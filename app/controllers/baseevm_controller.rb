@@ -88,8 +88,16 @@ class BaseevmController < ApplicationController
   # evmbaseline_id, the name on the main page, is read too.
   def find_view_baseline
     id = params[:baseline_id].presence || params[:evmbaseline_id].presence
-    @baseline = id ? Evmbaseline.find_by(id: id, project_id: @project.id) : Evmbaseline.latest_of(@project)
+    @baseline = id ? project_baseline(id) : Evmbaseline.latest_of(@project)
     render_404 if id && @baseline.nil?
+  end
+
+  # A baseline of the project by an id of the request.
+  #
+  # @param [String, Integer, Object] id id; a list or a hash of a request is not one
+  # @return [Evmbaseline, nil] nil when the project has no such baseline
+  def project_baseline(id)
+    Evmbaseline.find_by(id: id, project_id: @project.id) if id.is_a?(String) || id.is_a?(Integer)
   end
 
   # find project object (404 when it does not exist)

@@ -27,7 +27,7 @@ class EvmbaselinediffdetailsControllerTest < Redmine::ControllerTest
     assert_equal [@issue1.id, @removed.id].sort, controller_ivar(:baseline_issue).keys.sort
     assert_equal({ start_date: Date.new(2026, 1, 5), due_date: Date.new(2026, 1, 12), estimated_hours: 40.0 },
                  controller_ivar(:baseline_issue)[@issue1.id])
-    assert_equal @baseline.id.to_s, controller_ivar(:cfg_param)[:baseline_id]
+    assert_equal @baseline.id, controller_ivar(:cfg_param)[:baseline_id]
   end
 
   def test_a_removed_issue_is_not_listed_to_those_who_cannot_see_it
@@ -161,6 +161,14 @@ class EvmbaselinediffdetailsControllerTest < Redmine::ControllerTest
     get :index, params: { project_id: @project.id, baseline_id: Evmbaseline.maximum(:id).to_i + 1 }
 
     assert_response :not_found
+  end
+
+  def test_a_baseline_is_not_found_by_a_list_or_a_hash
+    [[@baseline.id], { "0" => @baseline.id }].each do |id|
+      get :index, params: { project_id: @project.id, baseline_id: id }
+
+      assert_response :not_found, id.inspect
+    end
   end
 
   def test_a_baseline_of_another_project_is_not_found

@@ -31,7 +31,7 @@ class EvmreportsController < BaseevmController
   #
   def new
     @evm_report = ProjectEvmreport.new(project_id: @project.id, baseline_id: params[:baseline_id],
-                                       status_date: params[:status_date])
+                                       status_date: requested_status_date)
     @evm_report.assign_evm_hours(params, @cfg_param)
     # previous report and baseline
     previous_report_and_baseline_data
@@ -108,7 +108,14 @@ class EvmreportsController < BaseevmController
     id = action_name == "new" ? params[:baseline_id] : evm_report_params[:baseline_id]
     return if id.blank? || id.to_s == @evm_report&.baseline_id.to_s
 
-    render_404 unless Evmbaseline.exists?(id: id, project_id: @project.id)
+    render_404 unless project_baseline(id)
+  end
+
+  # The status date of the form of a new report. A text that is not a date is left empty by the model.
+  #
+  # @return [String, nil] nil when it is not given or not a text (a list, a hash)
+  def requested_status_date
+    params[:status_date] if params[:status_date].is_a?(String)
   end
 
   # New report of the project of the URL (whatever project the form says), by the current user.

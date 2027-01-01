@@ -39,6 +39,14 @@ class EvmreportsControllerInputCheckTest < Redmine::ControllerTest
     assert_not_includes response.body, "secret plan"
   end
 
+  def test_new_does_not_find_a_baseline_by_a_list_or_a_hash
+    [[@baseline.id], { "0" => @baseline.id }].each do |id|
+      get :new, params: new_report_params.merge(baseline_id: id)
+
+      assert_response :not_found, id.inspect
+    end
+  end
+
   def test_create_and_update_do_not_take_a_baseline_of_another_project
     assert_no_difference "ProjectEvmreport.count" do
       post_report(baseline_id: @other.id)
@@ -121,6 +129,15 @@ class EvmreportsControllerInputCheckTest < Redmine::ControllerTest
     end
     assert_response :success
     assert_select "div#errorExplanation li", 1
+  end
+
+  def test_new_leaves_a_status_date_empty_that_is_a_list_or_a_hash
+    [["2026-01-09"], { "0" => "2026-01-09" }].each do |date|
+      get :new, params: new_report_params.merge(status_date: date)
+
+      assert_response :success, date.inspect
+      assert_nil controller_ivar(:evm_report).status_date
+    end
   end
 
   def test_a_status_date_that_is_not_a_date_is_an_error
