@@ -10,4 +10,14 @@ module EvmAttachmentPreview
     @text = params[:text].to_s
     render partial: "common/preview"
   end
+
+  private
+
+  # The id of the record of the preview. It comes from the query, so it can be a list or a
+  # hash, which would find records that the request does not name: only a single value counts.
+  #
+  # @return [String, nil]
+  def preview_record_id
+    params[:id] if params[:id].is_a?(String)
+  end
 end

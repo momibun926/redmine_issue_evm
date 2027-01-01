@@ -95,7 +95,7 @@ class EvmbaselinesController < BaseevmController
   #
   # @return [Array<Evmbaseline>]
   def preview_attachment_sources
-    Evmbaseline.where(id: params[:id], project_id: @project.id).to_a
+    Evmbaseline.where(id: preview_record_id, project_id: @project.id).to_a
   end
 
   # New baseline of the project, by the current user.

@@ -127,6 +127,25 @@ class EvmAttachmentsTest < EvmAttachmentTestCase
     assert_equal ["d.png", "e+f.png"], ProjectEvmreport.last.attachments.map(&:filename).sort
   end
 
+  def test_the_preview_takes_only_a_single_id
+    report = create_report(Date.new(2026, 1, 8), "text")
+    attach(report, "a.png")
+    baseline = create_baseline("B", Time.utc(2026, 1, 1), [])
+    attach(baseline, "b.png")
+
+    { "evmreports" => [report, "a.png"], "evmbaselines" => [baseline, "b.png"] }.each do |pages, (record, name)|
+      post "/projects/#{@project.id}/#{pages}/preview?id=#{record.id}", params: { text: "!#{name}!" }
+
+      assert_select "img[src*=?]", "/attachments/"
+      ["id[]=#{record.id}", "id[x]=#{record.id}"].each do |query|
+        post "/projects/#{@project.id}/#{pages}/preview?#{query}", params: { text: "!#{name}!" }
+
+        assert_response :success
+        assert_select "img[src*=?]", "/attachments/", 0
+      end
+    end
+  end
+
   def test_deleting_a_taken_over_file_keeps_the_file_of_the_previous_report
     previous = create_report(Date.new(2026, 1, 8), "text")
     original = attach(previous, "used.png")

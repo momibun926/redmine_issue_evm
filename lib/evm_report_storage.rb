@@ -64,7 +64,7 @@ module EvmReportStorage
   #
   # @return [Array<ProjectEvmreport>]
   def preview_attachment_sources
-    return ProjectEvmreport.where(id: params[:id], project_id: @project.id).to_a if params[:id].present?
+    return ProjectEvmreport.where(id: preview_record_id, project_id: @project.id).to_a if params[:id].present?
 
     attachment_sources(ProjectEvmreport.new(status_date: requested_status_date).status_date)
   end
