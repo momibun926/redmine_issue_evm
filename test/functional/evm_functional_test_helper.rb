@@ -69,13 +69,16 @@ module EvmFunctionalTestSupport
   end
 
   # Change attributes of an issue (done_ratio, status_id, ...) with a journal
-  # entry created at the given time
+  # entry created at the given time. The change is made on a new object of the
+  # issue: Issue#init_journal of the same object would add it to the journal of
+  # the change before, and move that change to this time.
   def record_change(issue, attributes, time)
+    changed = Issue.find(issue.id)
+    journal = changed.init_journal(User.find(2))
+    changed.attributes = attributes
+    changed.save!
+    journal.update_columns(created_on: time) # rubocop:disable Rails/SkipsModelValidations
     issue.reload
-    issue.init_journal(User.find(2))
-    issue.attributes = attributes
-    issue.save!
-    issue.journals.last.update_columns(created_on: time) # rubocop:disable Rails/SkipsModelValidations
   end
 
   def create_time_entry(issue, spent_on, hours)
