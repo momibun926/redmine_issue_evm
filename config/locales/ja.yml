@@ -74,8 +74,8 @@ ja:
   indicator_table_header_forecast: 予測
 
   # Indicator table legend
-  explanation_upper_row: 上段は時間.
-  explanation_lower_row: 下段は日数.
+  explanation_upper_row: 上段は時間。
+  explanation_lower_row: 下段は日数。
   explanation_es_unit: 単位は日数
 
   # Option - common

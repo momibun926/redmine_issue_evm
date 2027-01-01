@@ -6,7 +6,7 @@
   label_nav_main: Principal
   label_nav_version: Versiones
   label_nav_assignee: Responsables
-  label_nav_parent_issue: Problemas principales
+  label_nav_parent_issue: Problemas padre
   label_nav_tracker: Seguimientos
   label_nav_exclude: Problemas excluidos
   label_nav_incomplete: "Problemas sin comenzar o sin terminar"
@@ -135,7 +135,7 @@
   label_calculate : "Método de cálculo ETC"
   label_calc_method1: Optimista
   label_calc_method2: Normal
-  label_calc_method3: Pessimista
+  label_calc_method3: Pesimista
 
   label_judgement: "Evaluación (SV, CV, SPI, CPI, CR)"
   text_judgement: "SV y CV se indican en horas (h); SPI, CPI y CR como razón. Un valor igual o inferior al umbral de retraso es retraso; un valor inferior al umbral de atención es atención. Los umbrales de SV y CV son cero o negativos. Vacío significa el valor por defecto."

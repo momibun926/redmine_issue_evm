@@ -28,7 +28,7 @@
 
   # Main page
   subtitle_evm_indicator: Hodnoty EVM
-  subtitle_es_indicator: Harmonogram hodnoty
+  subtitle_es_indicator: Získaný harmonogram
   subtitle_evm_exclude_issues: Nezahrnuté úkoly
   text_version_breakdown_note: "Úkoly bez cílové verze se nezapočítávají do žádné verze, ani ty, jimž byla cílová verze odebrána po vytvoření základního plánu."
   text_excluded_in_baseline: "Se základním plánem: úkoly ze základního plánu se počítají do EV a AC, i když jsou uvedeny zde."
