@@ -1,5 +1,8 @@
 version: "0.2"
+# Spell check of the plugin: `npx cspell --no-progress "**/*.{rb,erb,rsb,js,css,yml,yaml,md,rake,sh,py}"`
+# (run by hand; it is not part of the GitHub Actions tests).
 ignorePaths:
+  # Six languages (en, ja, es, cs, pt, zh): a spell check in English does not fit them.
   - config/locales/*.yml
   - .git
   - images
