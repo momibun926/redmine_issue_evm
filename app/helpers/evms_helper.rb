@@ -49,7 +49,7 @@ module EvmsHelper
   # @param [Hash] cfg_param params (:working_hours, :display_unit)
   # @return [String] html
   def plan_value_card(name, project_evm, cfg_param)
-    hours = name == :bac ? project_evm.bac : project_evm.public_send(:"today_#{name}")
+    hours = project_evm.unrounded(name)
     value, unit, sub = evm_hours_and_days(hours, cfg_param[:working_hours], cfg_param[:display_unit])
     sub = [sub, l(:label_completion_rate, value: project_evm.complete_ev)].compact.join(" · ") if name == :ev
     evm_card(name.to_s.upcase, value, caption: l(:"label_caption_#{name}"), unit: unit, sub: sub, kind: name)

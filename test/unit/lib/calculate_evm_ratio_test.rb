@@ -83,6 +83,18 @@ class CalculateEvmRatioTest < ActiveSupport::TestCase
     assert_equal [0.3, 0.08], [evm.today_es, evm.today_tpi]
   end
 
+  # 9.96 h are 1.245 days: 1.2 as in the tables, not the 1.3 of the 10.0 h that are shown
+  def test_the_values_not_rounded_give_the_days_of_the_tables
+    evm = build_evm([january_issue(9.96)], Date.new(2026, 1, 9))
+
+    assert_in_delta 9.96, evm.unrounded(:bac)
+    assert_equal 1.2, evm.today_pv(8)
+    report = ProjectEvmreport.new
+    report.assign_evm_hours({ "pv" => evm.unrounded(:pv).to_s }, { display_unit: "day", working_hours: 8 })
+
+    assert_equal 1.2, report.evm_pv
+  end
+
   private
 
   def build(hours, done_ratio, costs, due_date: Date.new(2026, 1, 5))

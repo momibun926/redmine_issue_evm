@@ -196,4 +196,12 @@ class ChartDataMakerTest < ActiveSupport::TestCase
     assert_nil ChartDataMaker.eac_daily_axis_max(labels: [], pv_actual: [], eac_daily: [])
     assert_nil ChartDataMaker.eac_daily_axis_max(labels: %w[a], pv_actual: [0.0], eac_daily: [5.0])
   end
+
+  # A day on which only the spent time grew has its own point: 40 + (10 - 5) / (5 / 40)
+  def test_the_daily_eac_has_a_point_on_a_day_of_spent_time_only
+    evm = build_evm([january_issue(10, ratio: 50)], Date.new(2026, 1, 9),
+                    { Date.new(2026, 1, 5) => 5.0, Date.new(2026, 1, 7) => 35.0 })
+
+    assert_equal [10.0, 80.0], ChartDataMaker.evm_chart_data(evm)[:eac_daily].compact.first(2)
+  end
 end

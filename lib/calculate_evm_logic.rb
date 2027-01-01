@@ -148,6 +148,22 @@ module CalculateEvmLogic
       [csv_start_date, @pv_actual.start_date, @pv_baseline&.start_date].compact.min
     end
 
+    # BAC and today's EVM values in hours, not rounded to be shown: what is shown in days or
+    # saved in days is converted from these, and rounded once, as in the tables.
+    #
+    # @param [Symbol] name :bac, :pv, :ev, :ac, :sv or :cv
+    # @return [Float] hours
+    def unrounded(name)
+      case name
+      when :bac then @pv.bac
+      when :pv then @pv.today_value
+      when :ev then @ev.today_value
+      when :ac then @ac.today_value
+      when :sv then comparable_hours(@ev.today_value - @pv.today_value) + 0.0
+      when :cv then comparable_hours(@ev.today_value - @ac.today_value) + 0.0
+      end
+    end
+
     private
 
     # The EV earned before the first date of the chart or the CSV (by the done

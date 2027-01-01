@@ -187,8 +187,8 @@ module ChartDataMaker
     data_source
   end
 
-  # calculate daily EAC: AC + (BAC - EV) / CPI of each date of EV, from the values before they are
-  # rounded, as EAC (CompletionForecast). Always with CPI, whatever the ETC method of the setting.
+  # calculate daily EAC: AC + (BAC - EV) / CPI of each date of EV or AC, from the values before they
+  # are rounded, as EAC (CompletionForecast). Always with CPI, whatever the ETC method of the setting.
   #
   # @param [Numeric] bac BAC, not rounded
   # @param [Hash] ev_hash EV adjusted for chart (cumulative, ascending date)
@@ -196,15 +196,25 @@ module ChartDataMaker
   # @return [Hash{Date => Float}] EAC daily. No value on a date on which CPI cannot be
   #   calculated (AC is 0) or is 0 as it is shown (two decimals), as EAC of the basis date
   def calculate_eac_daily(bac, ev_hash, ac_hash)
-    temp_hash = {}
-    ac_values = values_until(ac_hash, ev_hash.keys)
-    ev_hash.each do |ev_date, ev_value|
-      ac_value = ac_values[ev_date]
-      cpi_value = finite_value(calculate_cpi(ev_value, ac_value))
-      next if cpi_value.nil? || cpi_value.zero?
-
-      temp_hash[ev_date] = ac_value + ((bac - ev_value) / ev_value.fdiv(ac_value))
+    dates = (ev_hash.keys | ac_hash.keys).sort
+    ev_values = values_until(ev_hash, dates)
+    ac_values = values_until(ac_hash, dates)
+    dates.each_with_object({}) do |date, eac_hash|
+      value = eac_of(bac, ev_values[date], ac_values[date])
+      eac_hash[date] = value if value
     end
-    temp_hash
+  end
+
+  # AC + (BAC - EV) / CPI of a day.
+  #
+  # @param [Numeric] bac BAC, not rounded
+  # @param [Numeric, nil] ev_value EV of the day
+  # @param [Numeric, nil] ac_value AC of the day
+  # @return [Float, nil] EAC, nil when CPI cannot be calculated or is 0 as it is shown
+  def eac_of(bac, ev_value, ac_value)
+    cpi_value = finite_value(calculate_cpi(ev_value, ac_value))
+    return if cpi_value.nil? || cpi_value.zero?
+
+    ac_value + ((bac - ev_value) / ev_value.fdiv(ac_value))
   end
 end

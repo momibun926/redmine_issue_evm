@@ -108,16 +108,11 @@ class EvmsController < BaseevmController
     @report_param = report_param.merge(today_evm_values)
   end
 
-  # BAC and today's EVM values.
+  # BAC and today's EVM values, not rounded: the report rounds them once, in its unit.
   #
-  # @return [Hash] bac, pv, ev, ac, sv and cv
+  # @return [Hash] bac, pv, ev, ac, sv and cv in hours
   def today_evm_values
-    { bac: @project_evm.bac,
-      pv: @project_evm.today_pv,
-      ev: @project_evm.today_ev,
-      ac: @project_evm.today_ac,
-      sv: @project_evm.today_sv,
-      cv: @project_evm.today_cv }
+    %i[bac pv ev ac sv cv].index_with { |name| @project_evm.unrounded(name) }
   end
 
   # Send the EVM as a CSV file.

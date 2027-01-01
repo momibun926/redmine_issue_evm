@@ -34,7 +34,9 @@ module EvmStatusHelper
   def status_card(indicator, project_evm, cfg_param)
     value = project_evm.public_send(:"today_#{indicator}")
     state = evm_judgement(indicator, value, cfg_param) if evm_planned?(project_evm)
-    shown, unit, sub = status_card_value(indicator, value, cfg_param)
+    # SV and CV are turned into days before they are rounded, as in the tables
+    amount = Evmsetting::HOUR_INDICATORS.include?(indicator) ? project_evm.unrounded(indicator) : value
+    shown, unit, sub = status_card_value(indicator, amount, cfg_param)
     evm_card(indicator.to_s.upcase, shown, caption: l(:"label_caption_#{indicator}"), unit: unit, sub: sub,
                                            badge: evm_judgement_badge(indicator, state), kind: state,
                                            extra: (yield(state) if block_given?))
