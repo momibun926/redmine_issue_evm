@@ -7,7 +7,7 @@ module CalculateEvmLogic
     # to complete the remainder of the project.
     #
     # @param [Numeric] hours hours per day
-    # @return [Numeric, nil] (BAC - EV) / divisor of the ETC method (see #etc_div_value). nil when CPI
+    # @return [Numeric, nil] (BAC - EV) / divisor of the ETC method (see #etc_divisor). nil when CPI
     #   is 0 or cannot be calculated, whatever the method (there is no cost to forecast from), and
     #   when the divisor is.
     def etc(hours = 1)
@@ -79,40 +79,43 @@ module CalculateEvmLogic
       teac_finish_date(days)
     end
 
-    # Divisor of ETC by the ETC method of the setting:
-    # method1 is 1.0, method2 is CPI, method3 is CR (SPI * CPI). Others are CPI.
+    private
+
+    # The divisor of ETC by the method of the setting. method1 is 1.0, method2 is CPI,
+    # method3 is CR (SPI * CPI). Without a method of these, it is CPI.
     #
-    # @param [Numeric] hours hours per day
-    # @return [Numeric, nil] divisor. nil when CPI or CR cannot be calculated.
-    def etc_div_value(hours = 1)
+    # @param [Numeric, nil] cpi CPI
+    # @param [Numeric, nil] ratio CR
+    # @return [Numeric, nil] divisor
+    def etc_divisor(cpi, ratio)
       case @etc_method
-      when "method1"
-        1.0
-      when "method2"
-        today_cpi(hours)
-      when "method3"
-        today_cr(hours)
-      else
-        today_cpi(hours)
+      when "method1" then 1.0
+      when "method3" then ratio
+      else cpi
       end
     end
-
-    private
 
     # @return [Date, nil] the planned due date, nil when it is before the basis date
     def due_date_ahead
       @pv.due_date unless @pv.due_date < @basis_date
     end
 
-    # ETC in hours, not rounded. Whether there is one is judged by CPI and the
-    # divisor as they are shown (two decimals); the calculation does not use the
-    # rounded ratios.
+    # Whether there is an ETC: judged by CPI and the divisor as they are shown (two decimals).
     #
-    # @return [Float, nil] hours
-    def remaining_cost
-      return if [today_cpi, etc_div_value].any? { |value| value.nil? || value.zero? }
+    # @return [Boolean] false when one of them is 0.00 or cannot be calculated
+    def etc_available?
+      [today_cpi, etc_divisor(today_cpi, today_cr)].none? { |value| value.nil? || value.zero? }
+    end
 
-      (@pv.bac - @ev.today_value) / unrounded_etc_divisor
+    # BAC minus EV, divided by the divisor of the ETC method (see #etc_divisor).
+    #
+    # @return [Float, nil] hours. nil without an ETC (see #etc_available?)
+    def remaining_cost
+      return unless etc_available?
+
+      # divided by the values before they are rounded
+      cpi = @ev.today_value.fdiv(@ac.today_value)
+      (@pv.bac - @ev.today_value) / etc_divisor(cpi, cpi * @ev.today_value.fdiv(@pv.today_value))
     end
 
     # EAC in hours, not rounded.
@@ -121,17 +124,6 @@ module CalculateEvmLogic
     def cost_at_completion
       value = remaining_cost
       @ac.today_value + value if value
-    end
-
-    # The divisor of ETC (see #etc_div_value) before it is rounded. Called only
-    # when CPI (and with method3, CR) can be calculated.
-    #
-    # @return [Float] divisor
-    def unrounded_etc_divisor
-      return 1.0 if @etc_method == "method1"
-
-      cpi = @ev.today_value.fdiv(@ac.today_value)
-      @etc_method == "method3" ? cpi * @ev.today_value.fdiv(@pv.today_value) : cpi
     end
 
     # The last of TEAC working days from the planned start date, as the earned

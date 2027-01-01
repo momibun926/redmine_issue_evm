@@ -20,7 +20,7 @@ class Evmsetting < ApplicationRecord
   COLOR_SCHEMES = %w[standard colorblind mono].freeze
   # The color scheme when the setting has none
   DEFAULT_COLOR_SCHEME = "standard".freeze
-  # The methods of ETC (see CalculateEvmLogic::CompletionForecast#etc_div_value)
+  # The methods of ETC (see CalculateEvmLogic::CompletionForecast#etc_divisor)
   ETC_METHODS = %w[method1 method2 method3].freeze
   # Units the values are shown in
   DISPLAY_UNITS = %w[hour day].freeze

@@ -88,7 +88,6 @@ class CalculateEvmScenariosTest < ActiveSupport::TestCase
   def test_an_unknown_etc_method_falls_back_to_the_cpi_based_calculation
     evm = build(in_progress_issue, Date.new(2026, 1, 3), @costs, "no_such_method")
 
-    assert_equal 0.5, evm.etc_div_value
     assert_equal 12.0, evm.etc
   end
 
