@@ -140,7 +140,7 @@ The values are calculated from what is entered in the issues. They are right onl
 * An issue whose estimated time is empty or 0 counts as 0 hours: it adds no EV when it is finished.
 * Enter the estimated time on the child issues only, **not on the parent issues**. When both have it, the hours are counted twice.
 * The dates of a parent issue come from its children. Keep "Parent tasks attributes" in **Administration > Settings > Issue tracking** of Redmine at "Calculated from subtasks" (the default).
-* The EV grows on the day an issue is closed or its done ratio is changed. Close a finished issue on the same day.
+* The EV grows on the day an issue is closed or its done ratio is changed (a done ratio entered when the issue is created counts on that day). Close a finished issue on the same day.
 * The AC is the spent time logged on the counted issues only. The spent time logged on the project itself is not in it.
 
 **Projects with descendants**
