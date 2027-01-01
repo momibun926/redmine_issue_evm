@@ -147,7 +147,7 @@ the pull request that it is not done, and the maintainer will do it).
 The tables of the plugin are made by the migrations in `db/migrate/`
 (`evmsettings`, `evmbaselines`, `evmbaseline_issues` and `project_evmreports`).
 
-* Number a new migration after the last one (`012_...`).
+* Number a new migration after the last one (`016_...`).
 * Write `up` and `down`, so that `bundle exec rake redmine:plugins:migrate NAME=redmine_issue_evm VERSION=0`
   can remove the plugin. Guard the changes as the existing migrations do
   (`column_exists?`, `if_not_exists: true`).

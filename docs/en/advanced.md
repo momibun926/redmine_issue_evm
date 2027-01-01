@@ -112,7 +112,7 @@ They all work the same way: choose items from the list in **Options** (you can c
 
 - **Status date**: set "Status date" in Options to a past date to see the values as of that day. Useful for retrospectives or for writing a report afterwards. **Clear** returns to today.
 - **Explanation**: click **Explanation** at the top right of the main page to open what each value means in a dialog. It has a box for each group (the value on the status date, the variance, the performance and the forecast), in two columns on a wide screen. Esc, **Close** or a click outside the box closes it. Handy when looking at the page with members who are new to EVM.
-- **CSV**: the **CSV** link at the bottom of the main page exports the cumulative PV, EV and AC for each date.
+- **CSV**: the **CSV** link at the bottom of the main page exports the cumulative PV, EV and AC for each date. The values are hours with two decimals (the cards of the page show one decimal, so the last digit can look different).
 
 ## 5. The project overview page
 

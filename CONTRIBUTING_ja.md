@@ -113,7 +113,7 @@ bundle exec ruby -Itest plugins/redmine_issue_evm/test/unit/locales_test.rb
 
 プラグインのテーブル（`evmsettings`、`evmbaselines`、`evmbaseline_issues`、`project_evmreports`）は、`db/migrate/` のマイグレーションで作ります。
 
-* 新しいマイグレーションには、最後の番号の次を付けます（`012_...`）。
+* 新しいマイグレーションには、最後の番号の次を付けます（`016_...`）。
 * `up` と `down` を書き、`bundle exec rake redmine:plugins:migrate NAME=redmine_issue_evm VERSION=0` でプラグインを外せるようにします。既存のマイグレーションと同じように、変更には条件を付けます（`column_exists?`、`if_not_exists: true`）。
 * マイグレーションが必要なことを、プルリクエストに書いてください。利用者はみな、更新のときに `bundle exec rake redmine:plugins:migrate` を実行する必要があります。
 
