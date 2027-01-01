@@ -111,11 +111,14 @@ class EvmreportsController < BaseevmController
     render_404 unless project_baseline(id)
   end
 
-  # The status date of the form of a new report. A text that is not a date is left empty by the model.
+  # The status date of the form of a new report. A text that is not a date is left empty by the model,
+  # and a date out of BASIS_DATE_RANGE is left empty here.
   #
-  # @return [String, nil] nil when it is not given or not a text (a list, a hash)
+  # @return [String, nil] nil when it is not given, not a text (a list, a hash) or out of the range
   def requested_status_date
-    params[:status_date] if params[:status_date].is_a?(String)
+    value = params[:status_date]
+    date = ActiveModel::Type::Date.new.cast(value) if value.is_a?(String)
+    value if date ? BASIS_DATE_RANGE.cover?(date) : value.is_a?(String)
   end
 
   # New report of the project of the URL (whatever project the form says), by the current user.

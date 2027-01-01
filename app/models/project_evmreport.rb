@@ -14,6 +14,13 @@ class ProjectEvmreport < ApplicationRecord
   validates :status_date,
             presence: true
 
+  # As the basis date of the pages: the days between two reports are counted one by one, so a
+  # date far away would take very long. Only a date that is set or changed is checked.
+  validates :status_date,
+            inclusion: { in: ->(_report) { BaseevmController::BASIS_DATE_RANGE } },
+            allow_nil: true,
+            if: :will_save_change_to_status_date?
+
   validates :report_text,
             presence: true
 

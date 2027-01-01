@@ -192,4 +192,11 @@ class EvmreportsControllerTest < Redmine::ControllerTest
     end
     assert_response :forbidden
   end
+
+  def test_new_leaves_a_status_date_out_of_the_range_empty
+    get :new, params: new_report_params.merge(status_date: "9999-12-31")
+
+    assert_response :success
+    assert_nil controller_ivar(:evm_report).status_date
+  end
 end

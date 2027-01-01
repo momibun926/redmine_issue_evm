@@ -47,4 +47,22 @@ class ProjectEvmreportTest < ActiveSupport::TestCase
     assert_includes ProjectEvmreport.visible(User.find(1)), report
     assert_not_includes ProjectEvmreport.visible(User.anonymous), report
   end
+
+  # As the basis date of the pages
+  def test_a_status_date_out_of_the_range_is_not_saved
+    %w[1999-12-31 2100-01-01 9999-12-31].each do |date|
+      report = ProjectEvmreport.new(project_id: 1, author_id: 2, status_date: date, report_text: "Report")
+
+      assert_not report.valid?, date
+      assert report.errors.include?(:status_date), date
+    end
+  end
+
+  def test_a_report_saved_out_of_the_range_can_still_be_edited
+    report = ProjectEvmreport.create!(project_id: 1, author_id: 2, status_date: Date.new(2026, 1, 8),
+                                      report_text: "Report")
+    report.update_columns(status_date: Date.new(9999, 12, 31)) # rubocop:disable Rails/SkipsModelValidations
+
+    assert report.reload.update(report_text: "Edited")
+  end
 end

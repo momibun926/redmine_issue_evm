@@ -18,11 +18,13 @@ module EvmreportsHelper
   # @param [Date, String, nil] prev_status_date previously reported date
   # @param [Boolean] exclude_holiday leave out the non-working days and holidays?
   # @param [String] region region of the holidays
-  # @return [Integer, nil] number of working days, nil without a previous report or a status date
+  # @return [Integer, nil] number of working days, nil without a previous report or a status date,
+  #   and with a date out of BaseevmController::BASIS_DATE_RANGE (a report saved before it was checked)
   def evm_report_status_date_difference(status_date, prev_status_date, exclude_holiday, region)
-    return if status_date.nil? || prev_status_date.nil?
+    dates = [prev_status_date, status_date].compact.map(&:to_date)
+    return unless dates.size == 2 && dates.all? { |date| BaseevmController::BASIS_DATE_RANGE.cover?(date) }
 
-    working_days(prev_status_date.to_date, status_date.to_date, exclude_holiday, region).size
+    working_days(dates.first, dates.last, exclude_holiday, region).size
   end
 
   # The unit of the EVM values of a report.
