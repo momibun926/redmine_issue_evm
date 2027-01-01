@@ -29,6 +29,12 @@ class EvmbaselinesDescriptionColumnTest < Redmine::ControllerTest
     assert_equal "Before Hidden", cell_of("Before\n\n{{collapse\nHidden\n}}", "textile")
   end
 
+  def test_an_image_is_shown_as_its_name
+    assert_equal "plan.png", cell_of("!plan.png!", "textile")
+    assert_equal "Before the plan after", cell_of("Before ![the plan](plan.png) after", "common_mark")
+    assert_select "td.description img", 0
+  end
+
   def test_a_long_description_is_cut
     assert_equal "#{'a' * 197}...", cell_of("a" * 300, "textile")
   end

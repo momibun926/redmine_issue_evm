@@ -12,6 +12,18 @@ module EvmbaselinesHelper
     fragment = Nokogiri::HTML5.fragment(textilizable(text, headings: false))
     # the links that open and close a {{collapse}} macro are not text of the description
     fragment.css("a.collapsible").remove
+    # an image is shown as its name, or a description of images only would be an empty cell
+    fragment.css("img").each do |image|
+      image.replace(image.document.create_text_node(" #{evm_image_name(image)} "))
+    end
     fragment.text.squish.truncate(200)
+  end
+
+  private
+
+  # @param [Nokogiri::XML::Element] image img element
+  # @return [String] its alternative text, or the name of its file
+  def evm_image_name(image)
+    image["alt"].presence || URI::DEFAULT_PARSER.unescape(File.basename(image["src"].to_s)).scrub
   end
 end
