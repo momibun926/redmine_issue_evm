@@ -179,4 +179,19 @@ class EvmbaselineTest < ActiveSupport::TestCase
     end
     baseline
   end
+
+  def test_the_basis_date_is_one_that_the_database_holds
+    baseline = Evmbaseline.new(subject: "s", description: "d", project_id: 1, author_id: 1)
+
+    %w[0999-12-31 10000-01-01].each do |date|
+      baseline.based_on = date
+
+      assert_not baseline.valid?, date
+      assert_predicate baseline.errors[:based_on], :any?, date
+    end
+
+    baseline.based_on = "9999-12-31"
+
+    assert_predicate baseline, :valid?
+  end
 end

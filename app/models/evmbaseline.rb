@@ -19,6 +19,13 @@ class Evmbaseline < ApplicationRecord
   # MySQL hold 65,535 bytes, and a character takes up to 4 of them.
   TEXT_MAX_LENGTH = 16_000
 
+  # The dates that the date columns of MySQL hold.
+  BASED_ON_RANGE = (Date.new(1000, 1, 1)..Date.new(9999, 12, 31))
+
+  validates :based_on,
+            comparison: { greater_than_or_equal_to: BASED_ON_RANGE.begin, less_than_or_equal_to: BASED_ON_RANGE.end },
+            allow_blank: true, if: :will_save_change_to_based_on?
+
   # Only a text that is set or changed is checked: a longer one that is already saved
   # (PostgreSQL has no limit) does not stop the change of the other fields.
   validates :subject, length: { maximum: SUBJECT_MAX_LENGTH }, if: :will_save_change_to_subject?
