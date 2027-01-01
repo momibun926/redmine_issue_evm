@@ -903,6 +903,14 @@
 .evm-page table.evm-judgement-table td {
   padding: 4px 16px;
 }
+/* a free text in a list: one line, so that the rows have the same height. Its width follows
+   the window, so that the other columns keep their room */
+.evm-page table.list .evm-one-line {
+  max-width: clamp(12em, 20vw, 30em);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 /* the narrow screens of Redmine (responsive.css): it makes every field of a .tabular box as
    wide as the screen, also the radio buttons, which then are apart from their labels */
 @media screen and (max-width: 899px) {
@@ -921,10 +929,6 @@
     display: inline;
     inline-size: auto;
     margin-inline-end: 16px;
-  }
-  /* a column of free text is not squeezed to a word on a line: the table scrolls instead */
-  .evm-page table.list td.description {
-    min-width: 200px;
   }
   .evm-page .evm-report-values td:first-child {
     min-width: 8em;

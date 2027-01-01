@@ -38,7 +38,7 @@
             <% start_date, due_date, bac = @summaries.fetch(baseline.id, [nil, nil, 0.0]) %>
             <tr class="<%= ["baseline", ("evm-highlight" if baseline.id == highlight_id)].compact.join(" ") %>">
               <td class="subject"><%= link_to baseline.subject, {controller: :evms, action: :index, evmbaseline_id: baseline.id} %></td>
-              <td class="description"><%= textilizable truncate_lines(baseline.description, length: 50) %></td>
+              <td class="description"><div class="evm-one-line"><%= evm_plain_description(baseline.description) %></div></td>
               <td class="based_on"><%= format_date(baseline.based_on) %></td>
               <td class="bac evm-number"><%= bac %></td>
               <td class="start_date"><%= format_date(start_date) %></td>

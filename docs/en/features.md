@@ -212,7 +212,7 @@ An issue without a due date is compared with the due date of its target version 
 
 | Page | Content |
 | --- | --- |
-| Baseline history | List of baselines (name, description, status date of the baseline, BAC, start date, due date, status, author, created, updated). Status is "Latest" or "Old" |
+| Baseline history | List of baselines (name, description, status date of the baseline, BAC, start date, due date, status, author, created, updated). Status is "Latest" or "Old". The description is shown as plain text on one line, cut when it is long (the page of the baseline shows it formatted) |
 | New baseline | Enter the subject, status date of the baseline and description. BAC, start date and due date are filled in from the current issues |
 | Baseline detail | Shows the subject, status date, BAC, start date, due date, author, update time and description. The description is formatted with the text formatting of Redmine (Textile, Markdown) |
 | Edit baseline | Fix the subject, status date and description (the recorded plan of the issues cannot be changed) |
