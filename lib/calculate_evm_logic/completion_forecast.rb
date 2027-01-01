@@ -63,13 +63,14 @@ module CalculateEvmLogic
     # End of project day.(forecast)
     #
     # @return [Date, nil] the finished date, the planned due date without a pace yet, or the
-    #   TEAC-th working day. nil when there is EV but no TEAC to count (TPI is 0 to 2 decimals)
+    #   TEAC-th working day. nil when there is EV but no TEAC to count (TPI is 0 to 2 decimals),
+    #   and when nothing is earned and the due date is past
     def forecast_finish_date
       # already finished project
       return @finished_date if @finished_date
 
       # not worked yet, or before the planned start date: there is no pace yet
-      return @pv.due_date if no_hours?(@ev.today_value) || @basis_date < @pv.start_date
+      return due_date_ahead if no_hours?(@ev.today_value) || @basis_date < @pv.start_date
 
       # no pace: there is no TEAC to count
       days = teac
@@ -97,6 +98,11 @@ module CalculateEvmLogic
     end
 
     private
+
+    # @return [Date, nil] the planned due date, nil when it is before the basis date
+    def due_date_ahead
+      @pv.due_date unless @pv.due_date < @basis_date
+    end
 
     # ETC in hours, not rounded. Whether there is one is judged by CPI and the
     # divisor as they are shown (two decimals); the calculation does not use the

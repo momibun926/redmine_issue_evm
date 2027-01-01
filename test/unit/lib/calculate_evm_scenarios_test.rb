@@ -191,4 +191,11 @@ class CalculateEvmScenariosTest < ActiveSupport::TestCase
     assert_nil evm.pv_baseline
     assert_same evm.pv_actual, evm.pv
   end
+
+  def test_there_is_no_forecast_finish_date_when_nothing_is_earned_after_the_due_date
+    evm = build(in_progress_issue(0, []), Date.new(2026, 1, 10), {})
+
+    assert_nil evm.forecast_finish_date
+    assert_empty ChartDataMaker.evm_chart_data(evm)[:ev_forecast].compact
+  end
 end
