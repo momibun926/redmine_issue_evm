@@ -112,7 +112,7 @@ class EvmsController < BaseevmController
   #
   # @return [Hash] bac, pv, ev, ac, sv and cv in hours
   def today_evm_values
-    %i[bac pv ev ac sv cv].index_with { |name| @project_evm.unrounded(name) }
+    ProjectEvmreport::VALUE_NAMES.index_with { |name| @project_evm.unrounded(name) }
   end
 
   # Send the EVM as a CSV file.
@@ -147,7 +147,7 @@ class EvmsController < BaseevmController
     @project_metrics = project_metrics(@project, @project_evm)
     # count
     @breakdown_counts = breakdown_counts
-    @exclude_count = @project_metrics[:total_issue_ids] - @project_metrics[:target_issue_ids]
+    @exclude_count = @project_metrics[:total_issue_count] - @project_metrics[:target_issue_count]
     @parent_hours = parent_hours_summary(@project)
     # baseline difference
     @baseline_variance_amounts = baseline_variance_amounts(@project_evm, @cfg_param[:working_hours],

@@ -89,8 +89,8 @@ class EvmsControllerTest < Redmine::ControllerTest
     get :index, params: { project_id: @project.id, basis_date: "2026-01-08" }
 
     metrics = controller_ivar(:project_metrics)
-    assert_equal 2, metrics[:total_issue_ids]
-    assert_equal 2, metrics[:target_issue_ids]
+    assert_equal 2, metrics[:total_issue_count]
+    assert_equal 2, metrics[:target_issue_count]
     assert_equal Date.new(2026, 1, 5), metrics[:plan_start_date]
     assert_equal Date.new(2026, 1, 16), metrics[:plan_due_date]
     assert_equal({ evmversions: 1, evmassignees: 1, evmparentissues: 0, evmtrackers: 2 },

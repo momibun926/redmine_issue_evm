@@ -18,13 +18,12 @@
   </div>
   <h4><%= l(:label_report_text) %></h4>
   <%# The values of the previous report, of this report and the difference, one row each. %>
-  <% value_names = %w[bac pv ev ac sv cv] %>
   <div class="autoscroll">
     <table class="evm-report-values">
       <tr>
         <th></th>
         <th><%= l(:label_basis_date) %></th>
-        <% value_names.each do |name| %>
+        <% ProjectEvmreport::VALUE_NAMES.each do |name| %>
           <th><%= name.upcase %></th>
         <% end %>
       </tr>
@@ -36,7 +35,7 @@
           <% end %>
         </td>
         <td><%= text_field_tag :previous_report_date, format_date(evm_report_prev.status_date), size: 8, readonly: true %></td>
-        <% value_names.each do |name| %>
+        <% ProjectEvmreport::VALUE_NAMES.each do |name| %>
           <td><%= text_field_tag "evm_previous_#{name}", evm_report_prev["evm_#{name}"], size: 8, readonly: true, class: "evm-value" %></td>
         <% end %>
       </tr>
@@ -47,7 +46,7 @@
           <%= f.hidden_field :evm_unit %>
         </td>
         <td><%= text_field_tag :evm_report_status_date, format_date(evm_report.status_date), size: 8, readonly: true %></td>
-        <% value_names.each do |name| %>
+        <% ProjectEvmreport::VALUE_NAMES.each do |name| %>
           <td><%= f.text_field "evm_#{name}", size: 8, readonly: true %></td>
         <% end %>
       </tr>
@@ -60,7 +59,7 @@
                                                                  evm_setting.exclude_holidays,
                                                                  evm_setting.region),
                                size: 8, readonly: true, class: "evm-value" %></td>
-        <% value_names.each do |name| %>
+        <% ProjectEvmreport::VALUE_NAMES.each do |name| %>
           <td><%= text_field_tag "evm_difference_#{name}",
                                  evm_report_difference(evm_report["evm_#{name}"],
                                                        evm_report_prev.evm_value_in(:"evm_#{name}", evm_report.evm_unit,

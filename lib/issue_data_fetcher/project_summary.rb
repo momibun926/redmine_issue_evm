@@ -70,13 +70,11 @@ module IssueDataFetcher
     # Amount of the issues of the project.
     #
     # @param [Project] proj project object
-    # @return [Hash] total_issue_ids and target_issue_ids (counts, despite the names)
+    # @return [Hash] total_issue_count and target_issue_count
     def issue_amount_metrics(proj)
       {
-        # amount of total issue ids
-        total_issue_ids: total_issue_count(proj),
-        # amount of target issue ids
-        target_issue_ids: target_issue_count(proj)
+        total_issue_count: total_issue_count(proj),
+        target_issue_count: target_issue_count(proj)
       }
     end
 

@@ -38,7 +38,7 @@
       <td id="AC_HOURS"><%=project_evm.today_ac%></td>
       <%= evm_judged_cell(:sv, project_evm, cfg_param, id: "SV_HOURS") %>
       <%= evm_judged_cell(:cv, project_evm, cfg_param, id: "CV_HOURS") %>
-      <% %i[spi cpi cr].each do |indicator| %>
+      <% Evmsetting::RATIO_INDICATORS.each do |indicator| %>
         <%= evm_judged_cell(indicator, project_evm, cfg_param) %>
       <% end %>
       <%=forecast_value_finished(project_evm.finished_date, project_evm.eac)%>
@@ -52,7 +52,7 @@
       <td><%=project_evm.today_pv(cfg_param[:working_hours])%></td>
       <td><%=project_evm.today_ev(cfg_param[:working_hours])%></td>
       <td><%=project_evm.today_ac(cfg_param[:working_hours])%></td>
-      <% %i[sv cv spi cpi cr].each do |indicator| %>
+      <% Evmsetting::INDICATORS.each do |indicator| %>
         <%= evm_judged_cell(indicator, project_evm, cfg_param, hours: cfg_param[:working_hours]) %>
       <% end %>
       <%=forecast_value_finished(project_evm.finished_date, project_evm.eac(cfg_param[:working_hours]))%>

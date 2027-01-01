@@ -78,8 +78,8 @@ module EvmsHelper
   # @return [String] the days to the due date and the target issues
   def project_period_sub(project_metrics)
     [l(:label_days_to_due, count: project_metrics[:due_date_difference]),
-     l(:label_target_issues, target: project_metrics[:target_issue_ids],
-                             total: project_metrics[:total_issue_ids])].join(" · ")
+     l(:label_target_issues, target: project_metrics[:target_issue_count],
+                             total: project_metrics[:total_issue_count])].join(" · ")
   end
 
   # The thresholds of late of SPI, CPI and CR, for the performance chart
@@ -89,7 +89,7 @@ module EvmsHelper
   # @return [Hash] thresholds ({ "spi" => 0.9, ... }) and thresholdLabel (with
   #   the placeholders {names} and {value} for the script)
   def performance_chart_thresholds(cfg_param)
-    { thresholds: %w[spi cpi cr].index_with { |name| cfg_param[:"limit_#{name}"] },
+    { thresholds: Evmsetting::RATIO_INDICATORS.index_with { |name| cfg_param[:"limit_#{name}"] },
       thresholdLabel: l(:label_threshold_line, names: "{names}", value: "{value}") }
   end
 

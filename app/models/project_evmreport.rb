@@ -31,7 +31,9 @@ class ProjectEvmreport < ApplicationRecord
 
   # The EVM values of a report, in its unit (evm_unit). They are finite
   # numbers: the range leaves out a number too large for a float ("1e999", which becomes Infinity).
-  EVM_VALUES = %i[evm_bac evm_pv evm_ev evm_ac evm_sv evm_cv].freeze
+  VALUE_NAMES = %i[bac pv ev ac sv cv].freeze
+  # The columns of these values
+  EVM_VALUES = VALUE_NAMES.map { |name| :"evm_#{name}" }.freeze
 
   validates(*EVM_VALUES, numericality: { in: -Float::MAX..Float::MAX }, allow_nil: true)
 

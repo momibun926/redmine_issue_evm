@@ -56,9 +56,9 @@ class IssueDataFetcherSummaryTest < ActiveSupport::TestCase
 
     metrics = @fetcher.project_metrics(@project, evm)
 
-    assert_equal %i[total_issue_ids target_issue_ids plan_start_date plan_due_date
+    assert_equal %i[total_issue_count target_issue_count plan_start_date plan_due_date
                     due_date_difference], metrics.keys
-    assert_equal [10, 7], [metrics[:total_issue_ids], metrics[:target_issue_ids]]
+    assert_equal [10, 7], [metrics[:total_issue_count], metrics[:target_issue_count]]
     assert_equal [Date.new(2026, 1, 5), Date.new(2026, 2, 6)],
                  [metrics[:plan_start_date], metrics[:plan_due_date]]
     assert_equal 18, metrics[:due_date_difference]
