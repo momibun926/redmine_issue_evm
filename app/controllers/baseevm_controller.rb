@@ -100,6 +100,13 @@ class BaseevmController < ApplicationController
     Evmbaseline.find_by(id: id, project_id: @project.id) if id.is_a?(String) || id.is_a?(Integer)
   end
 
+  # Keep the baseline of the request for the links of a page that does not use it, so that "Back"
+  # goes to the main page with it. One that is not of this project is left out.
+  def keep_view_baseline
+    id = params[:baseline_id].presence || params[:evmbaseline_id].presence
+    @cfg_param[:baseline_id] = project_baseline(id)&.id
+  end
+
   # find project object (404 when it does not exist)
   #
   def find_project

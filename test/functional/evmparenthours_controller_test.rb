@@ -53,4 +53,12 @@ class EvmparenthoursControllerTest < Redmine::ControllerTest
     assert_select "a.icon-arrow-narrow-left[href^=?]", "/projects/#{@project.to_param}/evms"
     assert_link_icon back_label(:label_nav_main), "arrow-narrow-left"
   end
+
+  def test_back_goes_to_the_main_page_with_the_baseline_of_the_request
+    baseline = create_baseline("Old plan", Time.utc(2026, 1, 1), [])
+
+    get :index, params: { project_id: @project.id, basis_date: "2026-01-08", baseline_id: baseline.id }
+
+    assert_select "a[href*=?]", "evmbaseline_id=#{baseline.id}"
+  end
 end

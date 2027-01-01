@@ -95,4 +95,22 @@ class EvmexcludesControllerTest < Redmine::ControllerTest
     assert_select "a.icon-arrow-narrow-left[href=?]", "/issues"
     assert_link_icon I18n.t(:button_back), "arrow-narrow-left"
   end
+
+  def test_back_goes_to_the_main_page_with_the_baseline_of_the_request
+    baseline = create_baseline("Old plan", Time.utc(2026, 1, 1), [])
+
+    get :index, params: { project_id: @project.id, basis_date: "2026-01-08", baseline_id: baseline.id }
+
+    assert_select "a[href*=?]", "evmbaseline_id=#{baseline.id}"
+  end
+
+  def test_back_does_not_carry_a_baseline_of_another_project
+    baseline = create_baseline("Plan", Time.utc(2026, 1, 1), [])
+    baseline.update_columns(project_id: @project.id + 1000) # rubocop:disable Rails/SkipsModelValidations
+
+    get :index, params: { project_id: @project.id, basis_date: "2026-01-08", baseline_id: baseline.id }
+
+    assert_response :success
+    assert_select "a[href*=?]", "evmbaseline_id", count: 0
+  end
 end
