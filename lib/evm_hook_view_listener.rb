@@ -33,7 +33,6 @@ class EvmHookViewListener < Redmine::Hook::ViewListener
                               locals: { project: context[:project],
                                         evm: locals[:evm],
                                         cfg_param: locals[:cfg_param],
-                                        working_hours: locals[:working_hours],
                                         baseline_subject: locals[:baseline_subject] })
   end
 
@@ -56,7 +55,6 @@ class EvmHookViewListener < Redmine::Hook::ViewListener
     # calculate EVM (shared with EvmsController, see ProjectEvmBuilder)
     { evm: build_project_evm(project, cfg_param),
       cfg_param: cfg_param,
-      working_hours: evm_setting.basis_hours,
       baseline_subject: baseline&.subject }
   end
 end

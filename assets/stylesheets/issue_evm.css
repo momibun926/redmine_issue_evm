@@ -167,8 +167,7 @@
 }
 
 /*** for baseline setting ***/
-.evm-page input[readonly],
-.evm-page textarea[readonly] {
+.evm-page input[readonly] {
   background-color: var(--evm-readonly-bg);
 }
 

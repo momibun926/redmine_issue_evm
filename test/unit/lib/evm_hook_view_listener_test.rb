@@ -63,7 +63,7 @@ class EvmHookViewListenerTest < ActiveSupport::TestCase
     assert_equal "rendered", result
     assert_empty @build_calls
     assert_equal "hooks/view_projects_show_left", @controller.rendered[:partial]
-    assert_equal({ project: @context[:project], evm: nil, cfg_param: nil, working_hours: nil, baseline_subject: nil },
+    assert_equal({ project: @context[:project], evm: nil, cfg_param: nil, baseline_subject: nil },
                  @controller.rendered[:locals])
   end
 
@@ -97,7 +97,7 @@ class EvmHookViewListenerTest < ActiveSupport::TestCase
     # ... plus the basis date, and no baseline_id since there is no baseline
     assert_kind_of Date, cfg_param[:basis_date]
     assert_not cfg_param.key?(:baseline_id)
-    assert_equal({ project: @context[:project], evm: :project_evm, cfg_param: cfg_param, working_hours: 8.0,
+    assert_equal({ project: @context[:project], evm: :project_evm, cfg_param: cfg_param,
                    baseline_subject: nil },
                  @controller.rendered[:locals])
   end

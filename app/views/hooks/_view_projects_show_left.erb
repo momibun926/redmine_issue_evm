@@ -38,12 +38,12 @@
         <% end %>
       </tr>
       <tr>
-        <td><%= evm.bac(working_hours) %></td>
-        <td><%= evm.today_pv(working_hours) %></td>
-        <td><%= evm.today_ev(working_hours) %></td>
-        <td><%= evm.today_ac(working_hours) %></td>
+        <td><%= evm.bac(cfg_param[:working_hours]) %></td>
+        <td><%= evm.today_pv(cfg_param[:working_hours]) %></td>
+        <td><%= evm.today_ev(cfg_param[:working_hours]) %></td>
+        <td><%= evm.today_ac(cfg_param[:working_hours]) %></td>
         <% %i[sv cv spi cpi].each do |indicator| %>
-          <%= evm_judged_cell(indicator, evm, cfg_param, hours: working_hours) %>
+          <%= evm_judged_cell(indicator, evm, cfg_param, hours: cfg_param[:working_hours]) %>
         <% end %>
       </tr>
       </table>

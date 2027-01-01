@@ -39,7 +39,7 @@ module EvmStatusHelper
     shown, unit, sub = status_card_value(indicator, amount, cfg_param)
     evm_card(indicator.to_s.upcase, shown, caption: l(:"label_caption_#{indicator}"), unit: unit, sub: sub,
                                            badge: evm_judgement_badge(indicator, state), kind: state,
-                                           extra: (yield(state) if block_given?))
+                                           extra: yield(state))
   end
 
   # The rows of the delays (SV) or the overruns (CV) that the total can hide:

@@ -51,7 +51,7 @@ module CommonHelper
   # @param [Hash, nil] cfg_param params
   # @return [Hash] basis_date, baseline_id and back_url, those that are set
   def evm_switch_params(cfg_param)
-    back = (evm_back_url if respond_to?(:evm_back_url))
+    back = evm_back_url
     evm_view_params(cfg_param).merge({ back_url: back }.compact)
   end
 
@@ -81,7 +81,7 @@ module CommonHelper
   # @param [Hash, nil] cfg_param params
   # @return [String] path
   def evm_main_link_path(project, cfg_param)
-    back = (evm_back_url if respond_to?(:evm_back_url))
+    back = evm_back_url
     from_main = back && EvmBackUrl.screen_name_key(back, Redmine::Utils.relative_url_root) == :label_nav_main
     from_main ? back : evm_main_page_path(project, cfg_param)
   end
@@ -103,7 +103,7 @@ module CommonHelper
   # @param [String] path where it goes, without back_url
   # @return [String] html
   def evm_back_link(path)
-    target = (evm_back_url if respond_to?(:evm_back_url)) || path
+    target = evm_back_url || path
     link_to(sprite_icon("arrow-narrow-left", evm_back_label(target)), target, class: "icon icon-arrow-narrow-left")
   end
 
