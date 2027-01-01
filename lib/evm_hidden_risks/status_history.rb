@@ -1,31 +1,50 @@
 class EvmHiddenRisks
-  # The status that issues had on a past date, from their journals.
+  # The status and the done ratio that issues had on a past date, from their journals: the value
+  # before the first change after the date, or the value now when it has not changed since.
   module StatusHistory
     module_function
 
-    # The status of each issue at the end of a date: the status before the first
-    # change of the status after it, or the status now when it has not changed
-    # since. One query.
+    # The status of each issue at the end of a date. One query.
     #
     # @param [Array<Issue>] issues issues
     # @param [Date] date date
     # @return [Hash{Integer => Integer}] issue id => status id
     def statuses_on(issues, date)
-      statuses = issues.to_h { |issue| [issue.id, issue.status_id] }
-      changes_after(statuses.keys, date).each { |issue_id, old_value| statuses[issue_id] = old_value.to_i }
-      statuses
+      values_on(issues.to_h { |issue| [issue.id, issue.status_id] }, "status_id", date)
     end
 
-    # The first change of the status of each issue after a date.
+    # The done ratio of each issue at the end of a date. One query. With the done ratio of the
+    # statuses, Redmine records its changes in the journals too.
+    #
+    # @param [Array<Issue>] issues issues
+    # @param [Date] date date
+    # @return [Hash{Integer => Integer}] issue id => done ratio
+    def done_ratios_on(issues, date)
+      values_on(issues.to_h { |issue| [issue.id, issue.done_ratio.to_i] }, "done_ratio", date)
+    end
+
+    # The values of an attribute at the end of a date.
+    #
+    # @param [Hash{Integer => Integer}] values issue id => value now. It is updated.
+    # @param [String] attribute name of the attribute in the journals
+    # @param [Date] date date
+    # @return [Hash{Integer => Integer}] issue id => value on the date
+    def values_on(values, attribute, date)
+      changes_after(values.keys, attribute, date).each { |issue_id, old_value| values[issue_id] = old_value.to_i }
+      values
+    end
+
+    # The first change of an attribute of each issue after a date.
     #
     # @param [Array<Integer>] issue_ids ids of the issues
+    # @param [String] attribute name of the attribute in the journals
     # @param [Date] date date
-    # @return [Hash{Integer => String}] issue id => the status before the change
-    def changes_after(issue_ids, date)
+    # @return [Hash{Integer => String}] issue id => the value before the change
+    def changes_after(issue_ids, attribute, date)
       return {} if issue_ids.empty?
 
       rows = Journal.where(journalized_type: "Issue", journalized_id: issue_ids,
-                           journal_details: { property: "attr", prop_key: "status_id" }).
+                           journal_details: { property: "attr", prop_key: attribute }).
                where("journals.created_on > ?", EvmDayEnd.of(date)).
                joins(:details).
                order("journals.created_on", "journals.id").

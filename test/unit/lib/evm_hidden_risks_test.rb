@@ -67,6 +67,38 @@ class EvmHiddenRisksTest < ActiveSupport::TestCase
     assert_group [0, 0.0], risks_on(Date.new(2026, 1, 12)).overdue
   end
 
+  def test_an_issue_done_100_percent_after_the_basis_date_is_not_finished_yet
+    record_change(@issue1, { done_ratio: 100 }, Time.utc(2026, 1, 20, 3))
+    create_time_entry(@issue1, Date.new(2026, 1, 8), 30) # 46h spent of 40h
+
+    before = risks_on(Date.new(2026, 1, 12))
+    assert_group [1, 40.0], before.overdue
+    assert_group [1, 6.0], before.overrun_open
+    assert_group [0, 0.0], before.overrun_closed
+
+    after = risks_on(Date.new(2026, 1, 20))
+    assert_group [0, 0.0], after.overdue
+    assert_group [1, 6.0], after.overrun_closed
+  end
+
+  def test_an_issue_done_100_percent_on_the_basis_date_is_finished_even_if_lowered_later
+    record_change(@issue1, { done_ratio: 100 }, Time.utc(2026, 1, 9, 3))
+    record_change(@issue1, { done_ratio: 80 }, Time.utc(2026, 1, 20, 3))
+
+    assert_group [0, 0.0], risks_on(Date.new(2026, 1, 12)).overdue
+  end
+
+  # The done ratio of the statuses: Redmine records it when the status changes.
+  def test_the_done_ratio_of_the_statuses_is_that_of_the_basis_date
+    IssueStatus.where(id: 2).update_all(default_done_ratio: 100) # rubocop:disable Rails/SkipsModelValidations
+    with_settings issue_done_ratio: "issue_status" do
+      record_change(@issue1, { status_id: 2 }, Time.utc(2026, 1, 20, 3))
+
+      assert_group [1, 40.0], risks_on(Date.new(2026, 1, 12)).overdue
+      assert_group [0, 0.0], risks_on(Date.new(2026, 1, 20)).overdue
+    end
+  end
+
   def test_the_overruns_are_the_hours_over_the_estimate
     create_time_entry(@issue1, Date.new(2026, 1, 8), 30) # 46h spent of 40h
     create_time_entry(@issue2, Date.new(2026, 1, 13), 20) # 24h spent of 20h
@@ -174,8 +206,9 @@ class EvmHiddenRisksTest < ActiveSupport::TestCase
     end
     loaded = issues
 
-    # the versions, the statuses, the trackers, the changes of the status and the spent time
-    assert_queries_count(5) { EvmHiddenRisks.new(loaded, nil, Date.new(2026, 1, 12)) }
+    # the versions, the statuses, the trackers, the changes of the done ratio and of the status,
+    # and the spent time
+    assert_queries_count(6) { EvmHiddenRisks.new(loaded, nil, Date.new(2026, 1, 12)) }
   end
 
   def test_the_groups_of_each_card

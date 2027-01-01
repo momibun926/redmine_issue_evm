@@ -21,7 +21,7 @@
 #                   already: the hours over the estimate
 #
 # An issue is finished when it was closed on or before the basis date, or
-# its done ratio is 100%. A closed issue without the date it was closed (its
+# its done ratio on the basis date is 100%. A closed issue without the date it was closed (its
 # status was made a closed one afterwards, or it was imported) is finished.
 #
 # The pages of the issues (EvmincompletesController, EvmoverrunsController)
@@ -80,6 +80,7 @@ class EvmHiddenRisks
     @plans = IssuePlans.new(issues, baselines)
     leaves = @plans.leaves
     ActiveRecord::Associations::Preloader.new(records: leaves, associations: %i[status tracker]).call if leaves.any?
+    @done_ratios = StatusHistory.done_ratios_on(leaves, basis_date)
     count_delays(leaves)
     count_overruns(leaves)
   end
@@ -161,13 +162,13 @@ class EvmHiddenRisks
   end
 
   # Finished on the basis date: closed on or before the basis date (or closed
-  # without the date), or done 100%.
+  # without the date), or done 100% on the basis date.
   #
   # @param [Issue] issue issue
   # @return [Boolean] true when finished
   def finished?(issue)
     closed = issue.closed? && (issue.closed_on.nil? || issue.closed_on <= end_of_basis_date)
-    closed || issue.done_ratio.to_i >= 100
+    closed || @done_ratios.fetch(issue.id) >= 100
   end
 
   # The last moment of the basis date, made once: it is compared with every closed issue.
