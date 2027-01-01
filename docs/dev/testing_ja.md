@@ -70,6 +70,8 @@ RAILS_ENV=test bundle exec ruby -Itest plugins/redmine_issue_evm/test/unit/lib/c
 
 GitHub Actions では、RuboCop、`bin/rails zeitwerk:check`、実際のブラウザーでの確認（`test/system/evm_pages_check.rb`。Google Chrome が必要）も動きます。実行方法は [CONTRIBUTING](../../CONTRIBUTING_ja.md#コーディング規約) を見てください。
 
+GitHub Actions は、環境変数 `PARALLEL_WORKERS=4` を付けて、4つのプロセスで並列に実行します。手元でも付けられます（Rails がプロセスごとのテスト用データベースを作るので、データベースのユーザーに作成の権限が要ります）。CPU が1つのマシンでは速くなりません。
+
 1つの SQLite のデータベースで、2つのテストを同時に流さないでください（同じデータベースを使います）。
 
 ## 4. テストの場所
@@ -88,7 +90,7 @@ GitHub Actions では、RuboCop、`bin/rails zeitwerk:check`、実際のブラ�
 
 | ファイル | 何があるか |
 | --- | --- |
-| `test/test_helper.rb` | Redmine の `test/test_helper.rb` を読み込みます。すべてのテストファイルが（直接か、ヘルパー経由で）読みます。 |
+| `test/test_helper.rb` | Redmine の `test/test_helper.rb` を読み込みます。すべてのテストファイルが（直接か、ヘルパー経由で）読みます。プラグインのテストでは、時間を短くするために通知メールを止めます（`Setting.notified_events = []`）。メールを確かめるテストは、テストの中で `notified_events` を設定します。 |
 | `test/unit/lib/evm_calculation_test_helper.rb` | `FakeIssue` と `FakeJournal`。チケットと進捗率の変更の代わりになる、ただの Ruby のオブジェクトで、データベースなしで計算をテストできます。`CalculateEv` に prepend したモジュールが、履歴をこれらから読ませます。 `EvmCalculationBuilder` は、それらから `CalculateEvm` を作ります（`build_evm`）。 |
 | `test/functional/evm_functional_test_helper.rb` | `EvmFunctionalTestSupport`。画面に必要なフィクスチャ、`sign_in_as_project_member`（プラグインの全権限を持つユーザー2）、**日付が固定の** プロジェクトを作る `create_evm_scenario_project`。 |
 | `test/integration/api/evms_api_test_helper.rb` | `EvmsApiTestSupport`。設定ありのシナリオのプロジェクトと、REST API の期待値。 |

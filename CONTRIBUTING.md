@@ -38,7 +38,7 @@ are all welcome.
 3. Add or change tests for what you changed (see [Tests](#tests)).
 4. Run RuboCop and the tests on your machine (see below). GitHub Actions runs them again on the
    pull request: RuboCop, the autoload check (`bin/rails zeitwerk:check`) and all the tests, on
-   Redmine 7.0.4 and Ruby 4.0, once with PostgreSQL and once with MySQL, and the browser check below (`.github/workflows/tests.yml`). Once a
+   Redmine 7.0.4 and Ruby 4.0, once with PostgreSQL and once with MySQL (the tests in 4 processes), and the browser check below (`.github/workflows/tests.yml`). Once a
    week they also run against the development version of Redmine; to do that by hand, use "Run
    workflow" on the "Actions" tab with `master` as the Redmine version.
 5. Open the pull request against `redmine7` and fill in the template.

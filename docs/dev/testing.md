@@ -79,6 +79,8 @@ GitHub Actions also runs RuboCop, `bin/rails zeitwerk:check` and a check in a re
 (`test/system/evm_pages_check.rb`, needs Google Chrome); see
 [CONTRIBUTING](../../CONTRIBUTING.md#coding-style) for how to run them.
 
+GitHub Actions runs them in 4 processes, with the environment variable `PARALLEL_WORKERS=4`. You can set it on your machine too (Rails makes a test database for each process, so the database user must be allowed to create one). It does not make a machine with one CPU faster.
+
 Do not run two test runs at the same time on one SQLite database: they share it.
 
 ## 4. Where the tests are
@@ -97,7 +99,7 @@ A file is run only when its name ends with `_test.rb`. The helpers below have ot
 
 | File | What it gives |
 | --- | --- |
-| `test/test_helper.rb` | Loads Redmine's `test/test_helper.rb`. Every test file requires it (directly or through a helper). |
+| `test/test_helper.rb` | Loads Redmine's `test/test_helper.rb`. Every test file requires it (directly or through a helper). It turns off the notification mails in the tests of the plugin (`Setting.notified_events = []`), to save time. A test of a mail sets `notified_events` itself. |
 | `test/unit/lib/evm_calculation_test_helper.rb` | `FakeIssue` and `FakeJournal`: plain Ruby stand-ins for an issue and a done ratio change, so that the calculation can be tested without the database. A module prepended to `CalculateEv` makes it read the journals from them. `EvmCalculationBuilder` makes a `CalculateEvm` of them (`build_evm`). |
 | `test/functional/evm_functional_test_helper.rb` | `EvmFunctionalTestSupport`: the fixtures the pages need, `sign_in_as_project_member` (user 2 with every permission of the plugin), and `create_evm_scenario_project`, a project with **fixed dates**. |
 | `test/integration/api/evms_api_test_helper.rb` | `EvmsApiTestSupport`: the scenario project with a setting, and the expected values of the REST API. |

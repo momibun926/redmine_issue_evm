@@ -155,8 +155,12 @@ jobs:
       - name: Autoload check
         run: bin/rails zeitwerk:check
 
-      # All test files in one process, the same way as on the development VM.
+      # All test files in one run, the same way as on the development VM, but in 4 processes
+      # (the CPUs of the runner). Rails makes a test database for each process from
+      # db/schema.rb. The development VM has one CPU and runs them in one process.
       - name: Tests
+        env:
+          PARALLEL_WORKERS: 4
         run: >-
           bundle exec ruby -Itest -e
           'Dir["plugins/redmine_issue_evm/test/**/*_test.rb"].sort.each { |f| require File.expand_path(f) }'

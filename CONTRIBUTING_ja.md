@@ -33,7 +33,7 @@ EVMプラグインに関心を持っていただき、ありがとうござい�
 1. リポジトリをフォークし、`redmine7` からブランチを作ります。
 2. 1つのプルリクエストには1つの変更だけを入れ、レビューできる大きさにします。
 3. 変更したところのテストを追加・修正します（[テスト](#テスト) を参照）。
-4. 手元で RuboCop とテストを実行します（下を参照）。プルリクエストでは GitHub Actions がもう一度、RuboCop、自動読み込みのチェック（`bin/rails zeitwerk:check`）、全テストを Redmine 7.0.4・Ruby 4.0 で、PostgreSQL と MySQL のそれぞれについて実行します。下の「ブラウザーでの確認」も実行します（`.github/workflows/tests.yml`）。週に1回は開発版の Redmine でもテストします。手動で実行するときは、「Actions」タブの「Run workflow」で、Redmine のバージョンに `master` を指定します。
+4. 手元で RuboCop とテストを実行します（下を参照）。プルリクエストでは GitHub Actions がもう一度、RuboCop、自動読み込みのチェック（`bin/rails zeitwerk:check`）、全テストを Redmine 7.0.4・Ruby 4.0 で、PostgreSQL と MySQL のそれぞれについて実行します（テストは4プロセスの並列）。下の「ブラウザーでの確認」も実行します（`.github/workflows/tests.yml`）。週に1回は開発版の Redmine でもテストします。手動で実行するときは、「Actions」タブの「Run workflow」で、Redmine のバージョンに `master` を指定します。
 5. `redmine7` に向けてプルリクエストを作り、テンプレートを埋めます。
 
 次のことは **しないでください**。
