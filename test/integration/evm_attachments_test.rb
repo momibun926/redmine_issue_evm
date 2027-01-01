@@ -116,6 +116,17 @@ class EvmAttachmentsTest < EvmAttachmentTestCase
     assert_path_exists copy.diskfile
   end
 
+  def test_a_name_that_is_a_part_of_a_longer_one_is_not_taken_over
+    previous = create_report(Date.new(2026, 1, 8), "text")
+    %w[a.png b.png c.png d.png e+f.png].each { |name| attach(previous, name) }
+
+    post "/projects/#{@project.id}/evmreports",
+         params: { project_evmreport: { status_date: "2026-01-15",
+                                        report_text: "a.png.bak b.png-old v1.c.png see d.png. !e+f.png!" } }
+
+    assert_equal ["d.png", "e+f.png"], ProjectEvmreport.last.attachments.map(&:filename).sort
+  end
+
   def test_deleting_a_taken_over_file_keeps_the_file_of_the_previous_report
     previous = create_report(Date.new(2026, 1, 8), "text")
     original = attach(previous, "used.png")

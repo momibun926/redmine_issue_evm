@@ -156,7 +156,10 @@ class ProjectEvmreport < ApplicationRecord
   # @param [String] filename name of a file
   # @return [Boolean]
   def text_uses?(filename)
-    name = /(?<![A-Za-z0-9_-])#{Regexp.escape(filename)}(?![A-Za-z0-9_])/i
-    [report_text.to_s, CGI.unescape(report_text.to_s).scrub].any? { |text| text.match?(name) }
+    # not a part of a longer name, as "a.png" in "v1.a.png" or "a.png.bak"; a dot that ends a
+    # sentence does not make the name longer
+    name = /(?<![A-Za-z0-9_.-])#{Regexp.escape(filename)}(?![A-Za-z0-9_]|[.-][A-Za-z0-9_])/i
+    # unlike CGI.unescape, a "+" of a name stays a "+"
+    [report_text.to_s, URI::DEFAULT_PARSER.unescape(report_text.to_s).scrub].any? { |text| text.match?(name) }
   end
 end
