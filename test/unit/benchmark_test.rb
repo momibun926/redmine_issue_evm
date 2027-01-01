@@ -1,0 +1,45 @@
+require File.expand_path("../test_helper", __dir__)
+%w[evm_benchmark seeder runner stage_runner].each do |name|
+  require File.expand_path("../../tools/benchmark/#{name}", __dir__)
+end
+
+# The benchmark (tools/benchmark) calls the calculations of the pages on its own: it is run once with
+# a few issues, so that a change of their arguments that it does not follow is found.
+class BenchmarkTest < ActiveSupport::TestCase
+  fixtures :users, :email_addresses, :roles, :issue_statuses, :trackers, :workflows, :enumerations
+
+  ISSUES = 20
+
+  def test_the_data_is_made_measured_and_deleted
+    project = EvmBenchmark::Seeder.new(ISSUES).run
+
+    assert_equal ISSUES, Issue.where(project_id: project.id).count
+    assert_measures_every_page
+    assert_measures_every_step
+
+    EvmBenchmark.cleanup!
+
+    assert_nil EvmBenchmark.project
+    assert_not User.exists?(["login LIKE ?", "#{EvmBenchmark::Seeder::ASSIGNEE_LOGIN}-%"])
+  end
+
+  private
+
+  def assert_measures_every_page
+    out = StringIO.new
+    results = EvmBenchmark::Runner.new(repeat: 1, out: out).run
+
+    # 8 pages, with and without the holidays and the baseline
+    assert_equal 32, results.size
+    assert(results.all? { |result| result[:queries].positive? })
+    assert_includes out.string, "#{ISSUES} issues"
+  end
+
+  def assert_measures_every_step
+    out = StringIO.new
+    stages = EvmBenchmark::StageRunner.new(repeat: 1, out: out).run
+
+    assert_not_empty stages
+    assert_includes out.string, "total"
+  end
+end
