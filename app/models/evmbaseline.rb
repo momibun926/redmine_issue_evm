@@ -53,21 +53,27 @@ class Evmbaseline < ApplicationRecord
   #
   # @return [Date, nil] (nil when the baseline has no issues)
   def minimum_start_date
-    self.class.summaries([self]).dig(id, 0)
+    summary[0]
   end
 
   # Planned due date of baseline.
   #
   # @return [Date, nil] (nil when the baseline has no issues)
   def maximum_due_date
-    self.class.summaries([self]).dig(id, 1)
+    summary[1]
   end
 
   # BAC of baseline.
   #
   # @return [Numeric] BAC of baseline (estimated hours of its plan, to 0.1 hour)
   def bac
-    self.class.summaries([self]).dig(id, 2) || 0.0
+    summary[2] || 0.0
+  end
+
+  # The summary is read again, too.
+  def reload(...)
+    @summary = nil
+    super
   end
 
   # for activity page.
@@ -97,5 +103,14 @@ class Evmbaseline < ApplicationRecord
   # @return [String] title
   def activity_title
     l(created_on < updated_on ? :label_activity_message_edit : :label_activity_message_new)
+  end
+
+  private
+
+  # The period and the BAC, read once for the three of them (see .summaries).
+  #
+  # @return [Array] planned start date, planned due date and BAC; empty when the baseline has no issues
+  def summary
+    @summary ||= self.class.summaries([self]).fetch(id, [])
   end
 end

@@ -46,6 +46,16 @@ class EvmbaselineTest < ActiveSupport::TestCase
     assert_equal({ planned.id => [planned.minimum_start_date, planned.maximum_due_date, planned.bac] }, summaries)
   end
 
+  def test_the_dates_and_the_bac_are_read_once_until_the_baseline_is_reloaded
+    baseline = create_baseline_with_issues([[Date.new(2026, 1, 5), Date.new(2026, 1, 9), 8.0]])
+
+    values = assert_queries_count(1) { [baseline.minimum_start_date, baseline.maximum_due_date, baseline.bac] }
+    assert_equal [Date.new(2026, 1, 5), Date.new(2026, 1, 9), 8.0], values
+
+    EvmbaselineIssue.where(evmbaseline_id: baseline.id).delete_all
+    assert_equal 0.0, baseline.reload.bac
+  end
+
   def test_an_issue_without_hours_does_not_move_the_period
     baseline = create_baseline_with_issues([[Date.new(2026, 1, 5), Date.new(2026, 1, 9), 8.0],
                                             [Date.new(2025, 12, 1), Date.new(2026, 3, 1), nil]])
