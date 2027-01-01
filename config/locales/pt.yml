@@ -41,15 +41,15 @@ pt:
   label_parent_hours_show: "Ver as questões"
   text_parent_hours_explanation: "Uma questão pai é um título para suas questões filhas, que carregam o trabalho, por isso não deve ter tempo estimado. O tempo estimado dessas questões é contado como está no BAC e no PV. Quando o % concluído de uma questão pai é calculado a partir das filhas, as horas da pai não geram EV. Passe o trabalho para uma questão filha e deixe vazio o tempo estimado da pai."
   label_risk_overdue: "Atrasadas, não concluídas"
-  label_risk_not_started: "Iniciadas, não começadas"
+  label_risk_not_started: "Data de início passada, não começadas"
   label_risk_overrun_closed: "Acima da estimativa, concluídas"
   label_risk_overrun_open: "Acima da estimativa, não concluídas"
   label_risk_count:
     one: "%{count} questão"
     other: "%{count} questões"
-  subtitle_evm_modify_issues: Modificar questões
+  subtitle_evm_modify_issues: Questões modificadas
   subtitle_evm_new_issues: Novas questões
-  subtitle_evm_remove_issues: Remover questões
+  subtitle_evm_remove_issues: Questões removidas
   subtitle_evm_chart_main: Gráficos EVM
   subtitle_evm_chart_performance: Gráficos de desempenho
   label_chart_pv_baseline: "Linha de base"
@@ -120,7 +120,7 @@ pt:
   label_baseline_bac: BAC
   label_current_baseline: Mais recente
   label_old_baseline: antigo
-  label_based_on: data base da base de referência
+  label_based_on: Data do estado da baseline
 
   # common setting page
   label_setting_create: Criar configuração EVM
@@ -141,7 +141,7 @@ pt:
   text_judgement: "SV e CV são em horas (h); SPI, CPI e CR são razões. Um valor igual ou abaixo do limite de atraso é atraso; um valor abaixo do limite de atenção é atenção. Os limites de SV e CV são zero ou negativos. Vazio significa o valor padrão."
   label_judgement_caution: "Atenção (abaixo de)"
   label_judgement_late: "Atraso (igual ou abaixo de)"
-  field_based_on: "Data base da base de referência"
+  field_based_on: "Data do estado da baseline"
   field_threshold_sv: "SV (atraso)"
   field_threshold_cv: "CV (atraso)"
   field_threshold_spi: "SPI (atraso)"
@@ -225,10 +225,10 @@ pt:
   # Explanation
   explanation_bac: Orçamento total atribuído ao projecto.
   explanation_sac: Esta é a duração original prevista para a conclusão (data) do projecto.
-  explanation_pv: Custo total do trabalho programado/planejado a partir de uma data de relatório.
-  explanation_ev: "Custo total do trabalho concluído/previsto a partir de uma data de relatório. Quando a taxa de progresso é definida, registada na data de alteração. Com uma baseline: só as questões da baseline, com as suas horas estimadas."
+  explanation_pv: Custo total do trabalho programado/planejado até uma data de relatório.
+  explanation_ev: "Custo total do trabalho concluído/realizado até uma data de relatório. Quando a taxa de progresso é definida, registada na data de alteração. Com uma baseline: só as questões da baseline, com as suas horas estimadas."
   explanation_es: Esta duração desde o início do projecto até à data em que o PV deveria ter sido igual ao valor actual de EV.
-  explanation_ac: "Custo total tomado para completar o trabalho a partir de uma data de relatório. Com uma baseline: só as questões da baseline."
+  explanation_ac: "Custo total tomado para completar o trabalho até uma data de relatório. Com uma baseline: só as questões da baseline."
   explanation_at: Esta é a duração desde o início do projecto até à data de estatuto.
   explanation_sv: Desvio Positivo do Calendário Indica que estamos adiantados em relação ao calendário. Desvio de Cronograma Negativo Indica que estamos atrasados em relação ao cronograma.
   explanation_cv: Desvio de Custos Positivo Indica que o projecto está abaixo do orçamento. Desvio de Custos Negativo Indica que o projecto está acima do orçamento.

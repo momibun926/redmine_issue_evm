@@ -120,7 +120,7 @@
   label_baseline_bac: BAC
   label_current_baseline: Poslední
   label_old_baseline: Stará
-  label_based_on: Datum schválení Baseline
+  label_based_on: Datum reportu baseline
 
   # common setting page
   label_setting_create: Vytvořte nastavení EVM
@@ -141,7 +141,7 @@
   text_judgement: "SV a CV se zadávají v hodinách (h), SPI, CPI a CR jako poměr. Hodnota rovná nebo nižší než práh zpoždění je zpoždění, hodnota nižší než práh pozornosti je pozornost. Prahy SV a CV jsou nula nebo záporné. Prázdné pole znamená výchozí hodnotu."
   label_judgement_caution: "Pozornost (pod)"
   label_judgement_late: "Zpoždění (rovno nebo pod)"
-  field_based_on: Datum schválení Baseline
+  field_based_on: Datum reportu baseline
   field_threshold_sv: "SV (zpoždění)"
   field_threshold_cv: "CV (zpoždění)"
   field_threshold_spi: "SPI (zpoždění)"

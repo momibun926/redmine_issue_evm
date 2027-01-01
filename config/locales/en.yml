@@ -47,9 +47,9 @@
   label_risk_count:
     one: "%{count} issue"
     other: "%{count} issues"
-  subtitle_evm_modify_issues: Modify issues
+  subtitle_evm_modify_issues: Changed issues
   subtitle_evm_new_issues: New issues
-  subtitle_evm_remove_issues: Remove issues
+  subtitle_evm_remove_issues: Removed issues
   subtitle_evm_chart_main: EVM Charts
   subtitle_evm_chart_performance: Performance Charts
   label_chart_pv_baseline: "Baseline"

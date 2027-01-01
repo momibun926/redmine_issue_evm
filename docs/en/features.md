@@ -200,11 +200,11 @@ Opened from an item marked "Changed" on the card "Baseline variance" of the main
 
 | List | Content |
 | --- | --- |
-| Modify issues | Issues whose start date, due date or estimated time has changed |
+| Changed issues | Issues whose start date, due date or estimated time has changed |
 | New issues | Issues that entered the calculation after the baseline |
-| Remove issues | Issues in the baseline that are no longer in the project or its subprojects (moved to another project; listed only for those who can see the issue; deleted issues cannot be shown) |
+| Removed issues | Issues in the baseline that are no longer in the project or its subprojects (moved to another project; listed only for those who can see the issue; deleted issues cannot be shown) |
 
-An issue of the baseline whose start date or due date has been emptied is in Modify issues (it is still counted in EV and AC).
+An issue of the baseline whose start date or due date has been emptied is in Changed issues (it is still counted in EV and AC).
 
 An issue without a due date is compared with the due date of its target version (the baseline records that date too). It is not a difference as long as the date of the version has not changed. When it has changed, the due date column shows "due date in the baseline -> due date of the version now".
 

@@ -41,15 +41,15 @@
   label_parent_hours_show: "Ver los problemas"
   text_parent_hours_explanation: "Un problema padre es un título para sus problemas hijos, que llevan el trabajo, por lo que no debe tener tiempo estimado. El tiempo estimado de estos problemas se cuenta tal cual en BAC y PV. Cuando el % completado de un problema padre se calcula a partir de sus hijos, las horas del padre no generan EV. Pase el trabajo a un problema hijo y deje vacío el tiempo estimado del padre."
   label_risk_overdue: "Vencidos, sin terminar"
-  label_risk_not_started: "Iniciados, sin comenzar"
+  label_risk_not_started: "Fecha de inicio pasada, sin comenzar"
   label_risk_overrun_closed: "Sobre lo estimado, terminados"
   label_risk_overrun_open: "Sobre lo estimado, sin terminar"
   label_risk_count:
     one: "%{count} problema"
     other: "%{count} problemas"
-  subtitle_evm_modify_issues: Modificar problemas
+  subtitle_evm_modify_issues: Problemas modificados
   subtitle_evm_new_issues: Problemas nuevos
-  subtitle_evm_remove_issues: Eliminar problemas
+  subtitle_evm_remove_issues: Problemas eliminados
   subtitle_evm_chart_main: "Gráficos de EVM"
   subtitle_evm_chart_performance: "Gráficos de rendimiento"
   label_chart_pv_baseline: "Línea base"
@@ -120,7 +120,7 @@
   label_baseline_bac: BAC
   label_current_baseline: "Último"
   label_old_baseline: antiguo
-  label_based_on: "fecha de base de la línea base"
+  label_based_on: "Fecha de estado de la línea base"
 
   # common setting page
   label_setting_create: "Crear configuración de EVM"
@@ -141,7 +141,7 @@
   text_judgement: "SV y CV se indican en horas (h); SPI, CPI y CR como razón. Un valor igual o inferior al umbral de retraso es retraso; un valor inferior al umbral de atención es atención. Los umbrales de SV y CV son cero o negativos. Vacío significa el valor por defecto."
   label_judgement_caution: "Atención (por debajo de)"
   label_judgement_late: "Retraso (igual o inferior a)"
-  field_based_on: "Fecha de base de la línea base"
+  field_based_on: "Fecha de estado de la línea base"
   field_threshold_sv: "SV (retraso)"
   field_threshold_cv: "CV (retraso)"
   field_threshold_spi: "SPI (retraso)"

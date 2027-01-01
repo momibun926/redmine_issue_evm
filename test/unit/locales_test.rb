@@ -59,6 +59,35 @@ class LocalesTest < ActiveSupport::TestCase
     end
   end
 
+  # cspell:ignore Fecha inicio pasada comenzar Data início passada começadas até relatório
+  # "Past start, not started" does not read as started, and PV, EV and AC are up to a date
+  def test_the_words_about_dates
+    assert_equal "Fecha de inicio pasada, sin comenzar", I18n.t(:label_risk_not_started, locale: :es)
+    assert_equal "Data de início passada, não começadas", I18n.t(:label_risk_not_started, locale: :pt)
+    %i[explanation_pv explanation_ev explanation_ac].each do |key|
+      assert_includes I18n.t(key, locale: :pt), "até uma data de relatório"
+    end
+  end
+
+  # cspell:ignore Datum reportu estado línea
+  def test_the_date_of_a_baseline_is_named_as_a_status_date
+    { cs: "Datum reportu baseline", es: "Fecha de estado de la línea base",
+      pt: "Data do estado da baseline" }.each do |locale, name|
+      assert_equal name, I18n.t(:label_based_on, locale: locale)
+      assert_equal name, I18n.t(:field_based_on, locale: locale)
+    end
+  end
+
+  # cspell:ignore modificados eliminados modificadas removidas Questões
+  # The headings of the variance from the baseline name the issues, not what to do
+  def test_the_headings_of_the_variance_are_not_named_as_actions
+    { en: ["Changed issues", "Removed issues"], es: ["Problemas modificados", "Problemas eliminados"],
+      pt: ["Questões modificadas", "Questões removidas"] }.each do |locale, (changed, removed)|
+      assert_equal changed, I18n.t(:subtitle_evm_modify_issues, locale: locale)
+      assert_equal removed, I18n.t(:subtitle_evm_remove_issues, locale: locale)
+    end
+  end
+
   # The unit of the large values is also the one a new report is saved in
   def test_the_explanation_of_the_unit_names_the_reports
     assert_includes I18n.t(:text_display_unit, locale: :en), "project reports"
