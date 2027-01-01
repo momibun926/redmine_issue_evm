@@ -33,11 +33,8 @@
         <td><%= evm.today_pv %></td>
         <td><%= evm.today_ev %></td>
         <td><%= evm.today_ac %></td>
-        <% %i[sv cv].each do |indicator| %>
+        <% %i[sv cv spi cpi].each do |indicator| %>
           <%= evm_judged_cell(indicator, evm, cfg_param) %>
-        <% end %>
-        <% %i[spi cpi].each do |indicator| %>
-          <%= evm_judged_cell(indicator, evm, cfg_param) { |value| evm_ratio(value) } %>
         <% end %>
       </tr>
       <tr>
@@ -45,11 +42,8 @@
         <td><%= evm.today_pv(working_hours) %></td>
         <td><%= evm.today_ev(working_hours) %></td>
         <td><%= evm.today_ac(working_hours) %></td>
-        <% %i[sv cv].each do |indicator| %>
+        <% %i[sv cv spi cpi].each do |indicator| %>
           <%= evm_judged_cell(indicator, evm, cfg_param, hours: working_hours) %>
-        <% end %>
-        <% %i[spi cpi].each do |indicator| %>
-          <%= evm_judged_cell(indicator, evm, cfg_param, hours: working_hours) { |value| evm_ratio(value) } %>
         <% end %>
       </tr>
       </table>

@@ -34,10 +34,9 @@ class CommonHelperTest < ActionView::TestCase
     assert_match(%r{<td class="evm-cell-late">-2.0</td>}, evm_judged_cell(:sv, evm(sv: -16.0), CFG_PARAM, hours: 8))
   end
 
-  def test_a_ratio_has_two_decimals_on_the_breakdown_pages
-    assert_equal '<td class="evm-cell-late">0.80</td>', evm_breakdown_cell(:spi, evm(spi: 0.8), CFG_PARAM, 1)
-    assert_equal '<td class="evm-cell-late">0.8</td>', evm_judged_cell(:spi, evm(spi: 0.8), CFG_PARAM)
-    assert_equal '<td class="evm-cell-good">4.0</td>', evm_breakdown_cell(:sv, evm(sv: 4.0), CFG_PARAM, 1)
+  def test_a_ratio_has_two_decimals_and_hours_have_one
+    assert_equal '<td class="evm-cell-late">0.80</td>', evm_judged_cell(:spi, evm(spi: 0.8), CFG_PARAM)
+    assert_equal '<td class="evm-cell-good">4.0</td>', evm_judged_cell(:sv, evm(sv: 4.0), CFG_PARAM)
   end
 
   def test_a_cell_with_an_id
@@ -45,7 +44,7 @@ class CommonHelperTest < ActionView::TestCase
   end
 
   def test_nothing_is_judged_before_anything_is_planned
-    assert_equal "<td>0.0</td>", evm_judged_cell(:spi, evm(pv: 0.0, spi: 0.0), CFG_PARAM)
+    assert_equal "<td>0.00</td>", evm_judged_cell(:spi, evm(pv: 0.0, spi: 0.0), CFG_PARAM)
   end
 
   private

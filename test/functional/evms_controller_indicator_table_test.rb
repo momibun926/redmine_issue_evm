@@ -37,6 +37,17 @@ class EvmsControllerIndicatorTableTest < Redmine::ControllerTest
     assert_select "#{EVM_TAB} table.evm-indicator-table:not([id]):not([border]):not([bordercolor])", 1
   end
 
+  # 2026-01-09: PV 40h, EV 20h, AC 16h. TCPI = (60 - 20) / (60 - 16); ES 2.5 days of AT 5
+  def test_the_ratios_have_two_decimals
+    get :index, params: { project_id: @project.id, basis_date: "2026-01-09" }
+
+    rows = css_select("#{EVM_TAB} table.evm-indicator-table tr")
+    assert_equal %w[0.50 1.25 0.63], rows[2].css("td[class^=evm-cell]").map(&:text).last(3)
+    assert_equal %w[0.50 1.25 0.63], rows[3].css("td[class^=evm-cell]").map(&:text).last(3)
+    assert_equal %w[0.91 0.91], [rows[2].css("td").last.text, rows[3].css("td").last.text]
+    assert_select "table.evm-indicator-table td", text: "0.50", count: 3
+  end
+
   # The same judgement as the cards: SV caution, CV good, SPI late, CPI good, CR late.
   def test_the_indicators_are_in_the_colors_of_the_cards
     get :index, params: { project_id: @project.id, basis_date: "2026-01-08" }

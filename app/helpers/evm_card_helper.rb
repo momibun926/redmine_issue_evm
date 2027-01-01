@@ -62,19 +62,19 @@ module EvmCardHelper
   # same colors as the badges of the main page (and of its color scheme).
   # The value is judged in hours (the thresholds of SV and CV are in hours)
   # and shown in the unit of the table; nothing is judged before anything is
-  # planned (see #evm_planned?).
+  # planned (see #evm_planned?). SPI, CPI and CR always have two decimals
+  # (see #evm_ratio).
   #
   # @param [Symbol] indicator :sv, :cv, :spi, :cpi or :cr
   # @param [CalculateEvmLogic::CalculateEvm] evm EVM
   # @param [Hash] cfg_param params (limit_* and caution_*)
   # @param [Numeric] hours hours of the unit of the table (1, or the hours of a day)
   # @param [String, nil] id id of the cell
-  # @yieldparam [Numeric, nil] value the value in the unit of the table (block: to format it)
   # @return [String] html <td class="evm-cell-late">value</td> ("-" when it cannot be calculated)
   def evm_judged_cell(indicator, evm, cfg_param, hours: 1, id: nil)
     state = evm_judgement(indicator, evm.public_send(:"today_#{indicator}"), cfg_param) if evm_planned?(evm)
     value = evm.public_send(:"today_#{indicator}", hours)
-    value = yield(value) if block_given?
+    value = evm_ratio(value) if Evmsetting::RATIO_INDICATORS.include?(indicator)
     tag.td(value || "-", class: state && "evm-cell-#{state}", id: id)
   end
 

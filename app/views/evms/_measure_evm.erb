@@ -44,7 +44,7 @@
       <%=forecast_value_finished(project_evm.finished_date, project_evm.eac)%>
       <%=forecast_value_finished(project_evm.finished_date, project_evm.etc)%>
       <%=forecast_value_finished(project_evm.finished_date, project_evm.vac)%>
-      <%=forecast_value_finished(project_evm.finished_date, project_evm.tcpi)%>
+      <%=forecast_value_finished(project_evm.finished_date, evm_ratio(project_evm.tcpi))%>
     </tr>
     <tr>
       <td><%=project_evm.bac(cfg_param[:working_hours])%></td>
@@ -58,7 +58,7 @@
       <%=forecast_value_finished(project_evm.finished_date, project_evm.eac(cfg_param[:working_hours]))%>
       <%=forecast_value_finished(project_evm.finished_date, project_evm.etc(cfg_param[:working_hours]))%>
       <%=forecast_value_finished(project_evm.finished_date, project_evm.vac(cfg_param[:working_hours]))%>
-      <%=forecast_value_finished(project_evm.finished_date, project_evm.tcpi(cfg_param[:working_hours]))%>
+      <%=forecast_value_finished(project_evm.finished_date, evm_ratio(project_evm.tcpi))%>
     </tr>
     </table>
   </div>
