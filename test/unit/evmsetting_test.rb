@@ -129,6 +129,19 @@ class EvmsettingTest < ActiveSupport::TestCase
     end
   end
 
+  def test_the_etc_method_is_one_of_the_list
+    setting = Evmsetting.new(etc_method: "banana")
+
+    assert_not setting.valid?
+    assert setting.errors.include?(:etc_method)
+    Evmsetting::ETC_METHODS.each do |method|
+      setting.etc_method = method
+      setting.valid?
+
+      assert_not setting.errors.include?(:etc_method), method
+    end
+  end
+
   private
 
   def build_setting(attributes = {})
