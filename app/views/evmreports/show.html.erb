@@ -59,7 +59,12 @@
     </table>
   </div>
   <h4><%= l(:label_report_text) %></h4>
-  <div class="wiki"><%= textilizable(@evm_report.report_text) %></div>
+  <%# with the report, so that the images of its attached files are shown %>
+  <div class="wiki"><%= textilizable(@evm_report, :report_text) %></div>
+  <% if @evm_report.attachments.any? %>
+    <h4><%= l(:label_attachment_plural) %></h4>
+    <%= link_to_attachments @evm_report, thumbnails: true %>
+  <% end %>
 </div>
 <%= evm_back_link(project_evmreports_path(@project)) %>
 </div>

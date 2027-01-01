@@ -32,6 +32,23 @@ class EvmPagesCheck < ApplicationSystemTestCase
         canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height).data.some((v) => v !== 0))
   JS
 
+  # A PNG of 40x20 pixels in one color, pasted into the text box as from the clipboard
+  PASTE_IMAGE = <<~JS.freeze
+    const canvas = document.createElement("canvas")
+    canvas.width = 40
+    canvas.height = 20
+    canvas.getContext("2d").fillRect(0, 0, 40, 20)
+    const textarea = document.getElementById(arguments[0])
+    const done = arguments[arguments.length - 1]
+    canvas.toBlob((blob) => {
+      const data = new DataTransfer()
+      data.items.add(new File([blob], "image.png", { type: "image/png" }))
+      textarea.focus()
+      textarea.dispatchEvent(new ClipboardEvent("paste", { clipboardData: data, bubbles: true }))
+      done()
+    })
+  JS
+
   setup do
     @project = create_evm_scenario_project
     Role.find(1).add_permission!(*PLUGIN_PERMISSIONS)
@@ -83,7 +100,51 @@ class EvmPagesCheck < ApplicationSystemTestCase
     end
   end
 
+  # The pasting of Redmine works on these pages: the file is uploaded, the markup is put into
+  # the text, and the page of the record shows the image.
+  test "a pasted image is shown in the preview and in a report and a baseline" do
+    with_settings text_formatting: "textile" do
+      set_tmp_attachments_directory
+      open_page "evmreports/new?baseline_id=#{@baseline.id}&status_date=#{BASIS_DATE}"
+      paste_image_and_save "project_evmreport_report_text", I18n.t(:button_create)
+      open_page "evmreports/#{ProjectEvmreport.last.id}"
+      assert_image_loaded
+
+      open_page "evmbaselines/#{@baseline.id}/edit"
+      paste_image_and_save "evmbaseline_description", I18n.t(:button_save)
+      open_page "evmbaselines/#{@baseline.id}"
+      assert_image_loaded
+
+      # the preview of the saved image
+      open_page "evmbaselines/#{@baseline.id}/edit"
+      find("a.tab-preview").click
+      assert_image_loaded
+    end
+    assert_empty javascript_errors
+  end
+
   private
+
+  def paste_image_and_save(textarea, button)
+    evaluate_async_script(PASTE_IMAGE, textarea)
+    assert_field textarea, with: /clipboard-\d{12}-\w+\.png/
+    assert_selector ".attachments_fields input[name$='[token]']", visible: false
+    click_button button
+    assert_selector "#flash_notice"
+  end
+
+  # The image of the text is loaded, as wide as the pasted one
+  def assert_image_loaded
+    assert_selector ".wiki img"
+    width = nil
+    50.times do
+      width = evaluate_script("document.querySelector('.wiki img').naturalWidth")
+      break if width == 40
+
+      sleep 0.1
+    end
+    assert_equal 40, width
+  end
 
   def open_page(page_name, params = {})
     path, query = page_name.split("?")

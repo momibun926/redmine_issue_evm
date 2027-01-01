@@ -4,6 +4,10 @@ class ProjectEvmreport < ApplicationRecord
   # Relations
   belongs_to :author, class_name: "User"
   belongs_to :project
+  # The files of the report text (images)
+  include EvmAttachable
+
+  evm_acts_as_attachable "evmreports", :manage_project_evmreports
 
   # Validate
   # Kept: the association is not required by default in the models of this plugin (records can
@@ -102,10 +106,54 @@ class ProjectEvmreport < ApplicationRecord
     unit == "day" ? value.fdiv(working_hours) : value * working_hours
   end
 
+  # Copy the files of the previous report that the report text uses, so that its images are
+  # shown in this report too. A copy is a file of its own: deleting it does not delete the one
+  # of the previous report (Redmine keeps the file on the disk while one of them uses it).
+  # Of files of the same name only the latest is copied, and none when the report has its own
+  # file of that name.
+  #
+  # @param [ProjectEvmreport, nil] previous previous report
+  def copy_used_attachments_from(previous)
+    return unless previous
+
+    used_attachments_of(previous).each { |attachment| attachments << attachment.copy }
+  end
+
   # Title on the activity page: edited when it was updated after it was created.
   #
   # @return [String] title
   def activity_title
     l(created_on < updated_on ? :label_activity_message_report_edit : :label_activity_message_report_new)
+  end
+
+  private
+
+  # The files of the previous report to copy (see #copy_used_attachments_from).
+  #
+  # @param [ProjectEvmreport] previous previous report
+  # @return [Array<Attachment>]
+  def used_attachments_of(previous)
+    own = attachments.map { |attachment| attachment.filename.downcase }
+    latest_attachments(previous).select do |name, attachment|
+      own.exclude?(name) && text_uses?(attachment.filename)
+    end.values
+  end
+
+  # The attached files of a report, the latest of those of the same name.
+  #
+  # @param [ProjectEvmreport] report report
+  # @return [Hash{String => Attachment}] file name in lower case => attachment
+  def latest_attachments(report)
+    report.attachments.to_a.index_by { |attachment| attachment.filename.downcase }
+  end
+
+  # Whether the report text names the file, as it is or percent-encoded (the markup that
+  # Redmine inserts for a pasted or dropped image).
+  #
+  # @param [String] filename name of a file
+  # @return [Boolean]
+  def text_uses?(filename)
+    name = /(?<![A-Za-z0-9_-])#{Regexp.escape(filename)}(?![A-Za-z0-9_])/i
+    [report_text.to_s, CGI.unescape(report_text.to_s).scrub].any? { |text| text.match?(name) }
   end
 end

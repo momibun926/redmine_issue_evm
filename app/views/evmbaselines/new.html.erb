@@ -3,7 +3,7 @@
 <h2><%= l(:title_evm_tab) %></h2>
 <h3><%= l(:label_baseline_create) %></h3>
 <%= error_messages_for "evm_baselines" %>
-<%= form_for @evm_baselines, url: project_evmbaselines_path do |f| %>
+<%= form_for @evm_baselines, url: project_evmbaselines_path, html: { multipart: true } do |f| %>
   <%= render "form", f: f, bac: @bac, start_date: @start_date, due_date: @due_date %>
   <%= submit_tag l(:button_create) %>&emsp;
   <%= evm_back_link(project_evmbaselines_path(@project)) %>

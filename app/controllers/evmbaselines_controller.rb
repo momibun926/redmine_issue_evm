@@ -6,6 +6,9 @@
 class EvmbaselinesController < BaseevmController
   # menu
   menu_item :issuevm
+  helper :attachments
+  include EvmAttachmentPreview
+
   # Permissions: view_evmbaselines / manage_evmbaselines (init.rb)
   before_action :authorize
   # The baseline of the project in the URL: one of another project is not found
@@ -37,7 +40,9 @@ class EvmbaselinesController < BaseevmController
   #
   def create
     @evm_baselines = new_baseline
+    @evm_baselines.save_attachments(params[:attachments])
     if save_with_issues(@evm_baselines)
+      render_attachment_warning_if_needed(@evm_baselines)
       redirect_to_list(l(:notice_successful_create), @evm_baselines)
     else
       assign_new_form_values
@@ -48,7 +53,10 @@ class EvmbaselinesController < BaseevmController
   # Update baseline
   #
   def update
-    if @evm_baselines.update(evm_baseline_params)
+    @evm_baselines.assign_attributes(evm_baseline_params)
+    @evm_baselines.save_attachments(params[:attachments])
+    if @evm_baselines.save
+      render_attachment_warning_if_needed(@evm_baselines)
       redirect_to_list(l(:notice_successful_update), @evm_baselines)
     else
       render :edit
@@ -81,6 +89,13 @@ class EvmbaselinesController < BaseevmController
   def find_baseline
     @evm_baselines = Evmbaseline.find_by(id: params[:id], project_id: @project.id)
     render_404 unless @evm_baselines
+  end
+
+  # The baseline being edited, whose files its preview shows (none for a new one).
+  #
+  # @return [Evmbaseline, nil]
+  def preview_attachment_source
+    Evmbaseline.find_by(id: params[:id], project_id: @project.id)
   end
 
   # New baseline of the project, by the current user.

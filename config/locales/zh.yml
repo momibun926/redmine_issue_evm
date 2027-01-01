@@ -12,6 +12,7 @@ zh:
   label_nav_exclude: 排除的工作项
   label_nav_incomplete: "未开始・未完成的工作项"
   label_nav_overrun: "超出预估的工作项"
+  text_report_attachments_carried_over: "创建报告时，报告内容中使用的上次报告附件会自动复制到本报告。"
   text_incomplete_issues: "基准日期时，已过截止日期仍未完成的工作项，以及已过开始日期但状态仍为跟踪标签初始状态（未开始）的工作项。SV 的合计可能被其他提前的工作项抵消而看不出来。不包括父工作项。使用基线时：只包括基线中的工作项。"
   text_overrun_issues: "截至基准日期的耗时超过预估工时的工作项。CV 的合计可能被其他低于预估的工作项抵消而看不出来。不包括父工作项。使用基线时：只包括基线中的工作项。"
   label_basis_baseline: "基线"

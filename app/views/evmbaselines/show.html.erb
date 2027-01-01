@@ -14,7 +14,12 @@
     <div><dt><%= l(:field_updated_on) %></dt><dd><%= format_time(@evm_baselines.updated_on) %></dd></div>
   </dl>
   <h4><%= l(:field_description) %></h4>
-  <div class="wiki"><%= textilizable(@evm_baselines.description) %></div>
+  <%# with the baseline, so that the images of its attached files are shown %>
+  <div class="wiki"><%= textilizable(@evm_baselines, :description) %></div>
+  <% if @evm_baselines.attachments.any? %>
+    <h4><%= l(:label_attachment_plural) %></h4>
+    <%= link_to_attachments @evm_baselines, thumbnails: true %>
+  <% end %>
 </div>
 <%= evm_back_link(project_evmbaselines_path(@project)) %>
 </div>

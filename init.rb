@@ -26,6 +26,8 @@ Redmine::Plugin.register :redmine_issue_evm do
   url "https://github.com/momibun926/redmine_issue_evm"
   author_url "https://github.com/momibun926"
   requires_redmine version_or_higher: "7.0.0"
+  # the records that can have attached files (routes of the attachments of Redmine)
+  attachment_object_type Evmbaseline, ProjectEvmreport
   project_module :Issuevm do
     # The permissions to view are "read" ones: Redmine keeps their pages open in a closed
     # project, and refuses the others there.
@@ -45,7 +47,7 @@ Redmine::Plugin.register :redmine_issue_evm do
                require: :member,
                read: true
     permission :manage_evmbaselines,
-               { evmbaselines: %i[edit destroy new create update index show] },
+               { evmbaselines: %i[edit destroy new create update index show preview], attachments: :upload },
                require: :member
     permission :view_evmbaselines,
                { evmbaselines: %i[index show] },
@@ -54,7 +56,7 @@ Redmine::Plugin.register :redmine_issue_evm do
                { evmsettings: %i[new edit update create] },
                require: :member
     permission :manage_project_evmreports,
-               { evmreports: %i[edit destroy new create update index show] },
+               { evmreports: %i[edit destroy new create update index show preview], attachments: :upload },
                require: :member
     permission :view_project_evmreports,
                { evmreports: %i[index show] },

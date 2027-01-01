@@ -5,6 +5,10 @@ class Evmbaseline < ApplicationRecord
   belongs_to :author, class_name: "User"
   belongs_to :project
   has_many :evmbaselineIssues, dependent: :delete_all
+  # The files of the description (images)
+  include EvmAttachable
+
+  evm_acts_as_attachable "evmbaselines", :manage_evmbaselines
   # Validate
   # the form requires them, and a request that does not come from it must give them too
   validates :subject, :based_on, :description, presence: true

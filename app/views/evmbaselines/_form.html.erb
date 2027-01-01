@@ -30,5 +30,7 @@
       <%= f.text_area :description, class: "wiki-edit", rows: 10, required: true %>
     </span>
   </p>
-  <%= wikitoolbar_for "evmbaseline_description" %>
+  <%= wikitoolbar_for "evmbaseline_description",
+                      preview_project_evmbaselines_path(@project, id: f.object.id) %>
+  <%= render "common/attachments_field", record: f.object %>
 </div>

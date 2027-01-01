@@ -176,7 +176,10 @@ All the pages are listed in the [User Guide](docs/en/index.md).
 
 # Uninstallation
 
+The first command deletes the files attached to the baselines and reports (run it before you remove the folder of the plugin).
+
 ```bash
+bundle exec rails runner 'Attachment.where(container_type: %w[Evmbaseline ProjectEvmreport]).destroy_all' -e production
 bundle exec rake redmine:plugins:migrate NAME=redmine_issue_evm VERSION=0 RAILS_ENV=production
 ```
 

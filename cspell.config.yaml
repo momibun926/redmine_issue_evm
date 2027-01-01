@@ -24,9 +24,11 @@ words:
   - cwday
   - cweek
   - darkred
+  - diskfile
   - dlopper
   - ecommerce
   - emsp
+  - enctype
   - evmassignees
   - evmbaseline
   - evmbaselinediffdetails
@@ -46,6 +48,7 @@ words:
   - fexample
   - fieldset
   - fieldsets
+  - filedrop
   - firstname
   - fullpath
   - gantt
@@ -73,6 +76,7 @@ words:
   - linecap
   - linejoin
   - lteq
+  - maxlength
   - myproject
   - mysqladmin
   - nakagama

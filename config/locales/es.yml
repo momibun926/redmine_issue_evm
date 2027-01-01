@@ -11,6 +11,7 @@
   label_nav_exclude: Problemas excluidos
   label_nav_incomplete: "Problemas sin comenzar o sin terminar"
   label_nav_overrun: "Problemas sobre lo estimado"
+  text_report_attachments_carried_over: "Los archivos del informe anterior que usa el texto se copian a este informe al crearlo."
   text_incomplete_issues: "Los problemas vencidos y sin terminar, y los problemas con la fecha de inicio pasada que siguen en el estado por defecto de su tipo (sin comenzar), en la fecha de estado. El total de SV puede ocultarlos, compensados por otros problemas adelantados. No incluye los problemas padre. Con una línea base: solo los problemas de la línea base."
   text_overrun_issues: "Los problemas cuyo tiempo dedicado hasta la fecha de estado supera el tiempo estimado. El total de CV puede ocultarlos, compensados por otros problemas por debajo de lo estimado. No incluye los problemas padre. Con una línea base: solo los problemas de la línea base."
   label_basis_baseline: "Línea base"

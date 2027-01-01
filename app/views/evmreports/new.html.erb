@@ -3,7 +3,7 @@
 <h2><%= l(:title_evm_tab) %></h2>
 <h3><%= l(:label_report_create) %></h3>
 <%= error_messages_for "evm_report" %>
-<%= form_for @evm_report, url: project_evmreports_path do |f| %>
+<%= form_for @evm_report, url: project_evmreports_path, html: { multipart: true } do |f| %>
   <%# After saving, the list goes back to the main page the chain of pages began at. %>
   <%= hidden_field_tag(:back_url, evm_back_url) if evm_back_url %>
   <%= render partial: "/evmreports/common",

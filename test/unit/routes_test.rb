@@ -13,7 +13,7 @@ class RoutesTest < ActiveSupport::TestCase
 
   def test_the_baselines_and_the_reports_have_every_action
     %w[evmbaselines evmreports].each do |controller|
-      assert_equal %w[create destroy edit index new show update], routed_actions(controller), controller
+      assert_equal %w[create destroy edit index new preview show update], routed_actions(controller), controller
     end
   end
 

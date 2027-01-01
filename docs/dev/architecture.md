@@ -52,6 +52,7 @@ Everything is registered in `init.rb`.
 | Permissions | `view_evms` (the EVM pages; members only), `manage_evmbaselines`, `view_evmbaselines`, `manage_evmsettings`, `view_project_evmreports`, `manage_project_evmreports`. The three `view_` ones are `read: true` (they work in closed projects too). |
 | Project menu | The EVM tab (`menu :project_menu, :issuevm`), to `EvmsController#index`. |
 | Activity and search | `Redmine::Activity.register` and `Redmine::Search.available_search_types` for baselines and reports (`acts_as_event`, `acts_as_activity_provider`, `acts_as_searchable` in the models). |
+| Attached files | `EvmAttachable` (`acts_as_attachable`) in the baseline and report models, registered for the attachment pages of Redmine with `attachment_object_type` in `init.rb`. The preview is `EvmAttachmentPreview`. |
 | Project deletion | `Project.include EvmProjectPatch`: deletes the plugin's records with the project. |
 | View hook | `EvmHookViewListener`: adds the style sheet to every page and the EVM box to the overview page of a project (`view_projects_show_left`). |
 | Routes | `config/routes.rb`: one resource per page under `projects/:project_id/`, with routes only for the actions the page has (`only:`). |
@@ -252,8 +253,9 @@ calculated from these rows.
 
 | Deleted | What happens |
 | --- | --- |
-| A project | Its setting, baselines (with their issues) and reports are deleted (`EvmProjectPatch`). Records left by projects deleted before this patch can be counted and deleted with `rake redmine_issue_evm:orphans:count` / `:delete` (`lib/tasks/redmine_issue_evm.rake`). |
-| A baseline | Its `evmbaseline_issues` are deleted. A report that used it keeps the `baseline_id`, which then points to nothing (the page shows no baseline). |
+| A project | Its setting, baselines (with their issues) and reports are deleted, with their attached files (`EvmProjectPatch`). Records left by projects deleted before this patch can be counted and deleted with `rake redmine_issue_evm:orphans:count` / `:delete` (`lib/tasks/redmine_issue_evm.rake`). |
+| A report | Its attached files are deleted, also when a new report of the same status date replaces it. |
+| A baseline | Its `evmbaseline_issues` and attached files are deleted. A report that used it keeps the `baseline_id`, which then points to nothing (the page shows no baseline). |
 | An issue | Its rows in `evmbaseline_issues` stay: a baseline is a copy of the plan of that time. |
 | A user | The ids stay in the plugin's tables. |
 

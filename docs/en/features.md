@@ -217,6 +217,8 @@ An issue without a due date is compared with the due date of its target version 
 | Baseline detail | Shows the subject, status date, BAC, start date, due date, author, update time and description. The description is formatted with the text formatting of Redmine (Textile, Markdown) |
 | Edit baseline | Fix the subject, status date and description (the recorded plan of the issues cannot be changed) |
 
+The description can have images ([Attached files and images](#attached-files-and-images)).
+
 ![New baseline](../../images/screenshot_new_baseline.png)
 
 ## Project report / Report list
@@ -227,6 +229,18 @@ An issue without a due date is compared with the due date of its target version 
 | Report list | List of reports (newest status date first), with the unit of the values |
 | Show report | Shows the status date, the baseline and the author, the table of the EVM values (this report, the previous one and the difference), and the report details, formatted with the text formatting of Redmine (Textile, Markdown) |
 | Edit report | Fix the report details, or delete the report |
+
+## Attached files and images
+
+The description of a baseline and the text of a project report can have the attached files of Redmine. The limits of size and extension are those of **Administration > Settings > Files**.
+
+- **Paste and drag & drop**: paste an image into the text box of the new or edit page, or drop it there. It is attached and the markup of the image is inserted into the text.
+- **Choose files**: attach files with **Files** below the text box. To show an image in the text, write `!filename!` (Textile) or `![](filename)` (Markdown). Files that are not images can be attached too.
+- **Display**: the page of the baseline or report shows the images in the text, and the list of the files below it. The list pages do not show them.
+- **Delete and describe**: on the list of files of the page of the baseline or report.
+- **Permissions**: those who can see the baseline or report see its files. Adding and deleting need the permission to manage baselines or to create and edit project reports. In a closed project the files can only be seen.
+- **Carried over to the next report**: the text box of a new report starts with the previous text. When you create it, the files of the previous report whose names the text uses are attached to the new report too. Deleting one of the two keeps the other.
+- Deleting a report or baseline deletes its files, and so does replacing a report by a new one of the same status date.
 
 ## Common setting
 

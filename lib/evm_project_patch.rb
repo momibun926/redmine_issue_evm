@@ -10,6 +10,7 @@ module EvmProjectPatch
     has_many :evmsettings, class_name: "Evmsetting", dependent: :delete_all
     # destroy, not delete_all: each baseline deletes its baseline issues.
     has_many :evmbaselines, class_name: "Evmbaseline", dependent: :destroy
-    has_many :project_evmreports, class_name: "ProjectEvmreport", dependent: :delete_all
+    # destroy, not delete_all: each report deletes its attached files.
+    has_many :project_evmreports, class_name: "ProjectEvmreport", dependent: :destroy
   end
 end

@@ -70,5 +70,13 @@
     </table>
   </div>
   <br>
-  <%= f.text_area :report_text, class: "wiki-edit", rows: 20, required: true, autofocus: true %>
-  <%= wikitoolbar_for "project_evmreport_report_text" %>
+  <%# The box: the pasting and dropping of images of Redmine works only inside one. %>
+  <div class="box">
+    <%= f.text_area :report_text, class: "wiki-edit", rows: 20, required: true, autofocus: true %>
+    <% preview_of = evm_report.persisted? ? { id: evm_report.id } : { status_date: evm_report.status_date } %>
+    <%= wikitoolbar_for "project_evmreport_report_text", preview_project_evmreports_path(project, preview_of) %>
+    <% if evm_report.new_record? && evm_report_prev.attachments.any? %>
+      <p class="info"><%= l(:text_report_attachments_carried_over) %></p>
+    <% end %>
+    <%= render "/common/attachments_field", record: evm_report %>
+  </div>

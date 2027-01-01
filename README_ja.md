@@ -176,7 +176,10 @@ bin/rails assets:precompile RAILS_ENV=production
 
 # アンインストール
 
+1行目は、ベースラインと報告の添付ファイルを削除します（プラグインのフォルダを消す前に実行してください）。
+
 ```bash
+bundle exec rails runner 'Attachment.where(container_type: %w[Evmbaseline ProjectEvmreport]).destroy_all' -e production
 bundle exec rake redmine:plugins:migrate NAME=redmine_issue_evm VERSION=0 RAILS_ENV=production
 ```
 

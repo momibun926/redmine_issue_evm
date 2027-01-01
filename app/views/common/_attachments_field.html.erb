@@ -1,0 +1,16 @@
+<%# The attached files of the form of a baseline or a report: the names of those already saved
+    (deleting them is on the page of the record), and the field of Redmine to add files. Pasted
+    and dropped images are added to it (attachments.js of Redmine).
+    record: the baseline or the report %>
+<p>
+  <label><%= l(:label_attachment_plural) %></label>
+  <% saved = record.attachments.select(&:persisted?) %>
+  <% if saved.any? %>
+    <span class="evm-saved-attachments">
+      <% saved.each do |attachment| %>
+        <%= link_to_attachment attachment, class: "icon icon-attachment", icon: "attachment", target: "_blank" %>
+      <% end %>
+    </span><br>
+  <% end %>
+  <%= render partial: "attachments/form", locals: { container: record } %>
+</p>

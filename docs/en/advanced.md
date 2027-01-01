@@ -78,6 +78,7 @@ A project report records the EVM values at that time (BAC, PV, EV, AC, SV and CV
 - The values of the reports created with 7.0.6 or earlier are in **days**, whatever the setting is.
 - The report also records the baseline used on the page.
 - **If you create a report with the same status date as an existing one, the existing one is replaced** (one report per status date).
+- The report text can have pasted images ([Attached files and images](features.md#attached-files-and-images)).
 - Reports and baselines also appear in Redmine's **Activity** and **Search**.
 
 ### A suggested format

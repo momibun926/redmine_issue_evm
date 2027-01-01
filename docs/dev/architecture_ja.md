@@ -47,6 +47,7 @@ flowchart LR
 | プロジェクトメニュー | EVMタブ（`menu :project_menu, :issuevm`）。`EvmsController#index` へ。 |
 | 活動と検索 | ベースラインと報告を `Redmine::Activity.register`・`Redmine::Search.available_search_types` に登録（モデルの `acts_as_event`・`acts_as_activity_provider`・`acts_as_searchable`）。 |
 | プロジェクトの削除 | `Project.include EvmProjectPatch`。プロジェクトと一緒に、プラグインのレコードを消します。 |
+| 添付ファイル | ベースラインと報告のモデルに `EvmAttachable`（`acts_as_attachable`）。`init.rb` の `attachment_object_type` で本体の添付の画面に登録します。プレビューは `EvmAttachmentPreview`。 |
 | ビューのフック | `EvmHookViewListener`。全ページにスタイルシートを、プロジェクトの概要ページに EVM 欄を足します（`view_projects_show_left`）。 |
 | ルート | `config/routes.rb`。`projects/:project_id/` の下に、画面ごとに1つのリソース。ルートは画面にあるアクションの分だけ作ります（`only:`）。 |
 | gem | `holidays`（地域の祝日）。`Gemfile` にあります。 |
@@ -223,8 +224,9 @@ erDiagram
 
 | 削除したもの | どうなるか |
 | --- | --- |
-| プロジェクト | その設定、ベースライン（チケットも）、報告が消えます（`EvmProjectPatch`）。このパッチより前に削除したプロジェクトのレコードは、`rake redmine_issue_evm:orphans:count`・`:delete` で数えて消せます（`lib/tasks/redmine_issue_evm.rake`）。 |
-| ベースライン | その `evmbaseline_issues` が消えます。それを使った報告には `baseline_id` が残り、何も指さなくなります（画面ではベースラインなしとして表示）。 |
+| プロジェクト | その設定、ベースライン（チケットも）、報告と、その添付ファイルが消えます（`EvmProjectPatch`）。このパッチより前に削除したプロジェクトのレコードは、`rake redmine_issue_evm:orphans:count`・`:delete` で数えて消せます（`lib/tasks/redmine_issue_evm.rake`）。 |
+| 報告 | その添付ファイルが消えます。同じ基準日の報告に置き換えたときも同じです。 |
+| ベースライン | その `evmbaseline_issues` と添付ファイルが消えます。それを使った報告には `baseline_id` が残り、何も指さなくなります（画面ではベースラインなしとして表示）。 |
 | チケット | `evmbaseline_issues` の行は残ります。ベースラインは、その時点の計画のコピーだからです。 |
 | ユーザー | プラグインのテーブルに ID が残ります。 |
 

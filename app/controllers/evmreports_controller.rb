@@ -5,10 +5,14 @@
 class EvmreportsController < BaseevmController
   # menu
   menu_item :issuevm
+  helper :attachments
+  include EvmAttachmentPreview
+  include EvmReportStorage
+
   # Permissions: view_project_evmreports / manage_project_evmreports (init.rb)
   before_action :authorize
   # The pages of a report need the setting (its unit and working days), as the main page
-  before_action :redirect_to_new_setting, except: %i[index destroy], if: -> { @evm_setting.blank? }
+  before_action :redirect_to_new_setting, except: %i[index destroy preview], if: -> { @evm_setting.blank? }
   # The report of the project in the URL: one of another project is not found
   before_action :find_report, only: %i[show edit update destroy]
   # The baseline of the request must be one of the project in the URL, too
@@ -50,7 +54,9 @@ class EvmreportsController < BaseevmController
   #
   def create
     @evm_report = build_report
+    @evm_report.save_attachments(params[:attachments])
     if save_in_place_of_same_date(@evm_report)
+      render_attachment_warning_if_needed(@evm_report)
       redirect_to_list(l(:notice_successful_create), @evm_report)
     else
       previous_report_and_baseline_data
@@ -65,7 +71,9 @@ class EvmreportsController < BaseevmController
     # The status date stays: there is one report for each date (see #create).
     @evm_report.assign_attributes(evm_report_params.except(:status_date))
     stamp_updater(@evm_report)
+    @evm_report.save_attachments(params[:attachments])
     if @evm_report.save
+      render_attachment_warning_if_needed(@evm_report)
       redirect_to_list(l(:notice_successful_update), @evm_report)
     else
       previous_report_and_baseline_data
@@ -151,28 +159,6 @@ class EvmreportsController < BaseevmController
     stamp_updater(evm_report)
   end
 
-  # Save a new report and delete the other ones of its status date, both or neither.
-  # The row of the project is locked meanwhile, so that two reports of one date
-  # that are created at the same time do not both remain.
-  #
-  # @param [ProjectEvmreport] evm_report new report
-  # @return [Boolean] whether it was saved
-  def save_in_place_of_same_date(evm_report)
-    ProjectEvmreport.transaction(requires_new: true) do
-      Project.where(id: evm_report.project_id).lock.pick(:id)
-      evm_report.save.tap { |saved| delete_same_date_reports(evm_report) if saved }
-    end
-  end
-
-  # Delete the previous reports of the same status date.
-  #
-  # @param [ProjectEvmreport] evm_report saved report
-  def delete_same_date_reports(evm_report)
-    same_date_reports = ProjectEvmreport.where(project_id: evm_report.project_id,
-                                               status_date: evm_report.status_date)
-    same_date_reports.where.not(id: evm_report.id).delete_all
-  end
-
   # Strong parameter
   #
   def evm_report_params
@@ -186,7 +172,6 @@ class EvmreportsController < BaseevmController
   #
   def previous_report_and_baseline_data
     @evmbaseline = Evmbaseline.find_by(id: @evm_report.baseline_id, project_id: @project.id)
-    previous_report = ProjectEvmreport.list(@project.id).previous(@evm_report.status_date).first
-    @evm_report_prev = previous_report || ProjectEvmreport.new
+    @evm_report_prev = previous_report_of(@evm_report.status_date) || ProjectEvmreport.new
   end
 end
