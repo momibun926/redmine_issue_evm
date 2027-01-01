@@ -116,7 +116,7 @@ zh:
   label_baseline_start_date: 起始日期
   label_baseline_due_date: 截止日期
   label_baseline_bac: BAC
-  label_current_baseline: 最近
+  label_current_baseline: 最新
   label_old_baseline: 过去
   label_based_on: 基线的基准日期
 
@@ -236,7 +236,7 @@ zh:
   explanation_bac: Budget cost At Completion，完工预算：(BAC)全部工作的预算是多少？不改变成本基准，BAC就不会发生变化。
   explanation_sac: Schedule At Completion，完工进度：(SAC)项目最初计划的完工工期（日期）。
   explanation_pv: Planned Value，计划值：(PV)应该完成多少工作？
-  explanation_ev: "Earned Value，挣值：(EV)完成了多少预算工作？使用基线时：只计算基线中的工作项，并使用基线的预期时间。"
+  explanation_ev: "Earned Value，挣值：(EV)完成了多少预算工作？工作项在完成当天计入预期时间；设置了完成度时，在完成度变更当天计入增加的部分（预期时间×增加的完成度）。使用基线时：只计算基线中的工作项，并使用基线的预期时间。"
   explanation_es: Earned Schedule，挣得进度：(ES)从项目开始到PV等于当前EV值的那一天的时长。
   explanation_ac: "Actual Cost，实际成本：(AC)完成工作的实际成本是多少？这里成本指代工作时间。使用基线时：只计算基线中的工作项。"
   explanation_at: Actual Time，实际时间：(AT)从项目开始到基准日期的时长。
@@ -271,7 +271,7 @@ zh:
 
   # EVM of assignee
   no_assignee: 没有负责人
-  estimated_working_hours: 预计工时
+  estimated_working_hours: 每日预计工时
   # REST API
   error_api_no_evm_setting: "此项目没有EVM设置。"
   error_api_baseline_option: "基线必须是 latest 或 none。"

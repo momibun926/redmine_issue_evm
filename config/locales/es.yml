@@ -6,14 +6,14 @@
   label_nav_main: Principal
   label_nav_version: Versiones
   label_nav_assignee: Responsables
-  label_nav_parent_issue: Problemas padre
+  label_nav_parent_issue: Peticiones padre
   label_nav_tracker: Seguimientos
-  label_nav_exclude: Problemas excluidos
-  label_nav_incomplete: "Problemas sin comenzar o sin terminar"
-  label_nav_overrun: "Problemas sobre lo estimado"
+  label_nav_exclude: Peticiones excluidas
+  label_nav_incomplete: "Peticiones sin comenzar o sin terminar"
+  label_nav_overrun: "Peticiones sobre lo estimado"
   text_report_attachments_carried_over: "Los archivos del informe anterior que usa el texto se copian a este informe al crearlo."
-  text_incomplete_issues: "Los problemas vencidos y sin terminar, y los problemas con la fecha de inicio pasada que siguen en el estado por defecto de su tipo (sin comenzar), en la fecha de estado. El total de SV puede ocultarlos, compensados por otros problemas adelantados. No incluye los problemas padre. Con una línea base: solo los problemas de la línea base."
-  text_overrun_issues: "Los problemas cuyo tiempo dedicado hasta la fecha de estado supera el tiempo estimado. El total de CV puede ocultarlos, compensados por otros problemas por debajo de lo estimado. No incluye los problemas padre. Con una línea base: solo los problemas de la línea base."
+  text_incomplete_issues: "Las peticiones vencidas y sin terminar, y las peticiones con la fecha de inicio pasada que siguen en el estado por defecto de su tipo (sin comenzar), en la fecha de estado. El total de SV puede ocultarlos, compensadas por otras peticiones adelantadas. No incluye las peticiones padre. Con una línea base: solo las peticiones de la línea base."
+  text_overrun_issues: "Las peticiones cuyo tiempo dedicado hasta la fecha de estado supera el tiempo estimado. El total de CV puede ocultarlos, compensadas por otras peticiones por debajo de lo estimado. No incluye las peticiones padre. Con una línea base: solo las peticiones de la línea base."
   label_basis_baseline: "Línea base"
   label_spent_until_basis_date: "Tiempo dedicado hasta la fecha de estado (AC)"
   label_ev_until_basis_date: "Valor ganado hasta la fecha de estado (EV)"
@@ -30,27 +30,27 @@
   # Main page
   subtitle_evm_indicator: Elementos de gestión del valor ganado
   subtitle_es_indicator: "Programación ganada"
-  subtitle_evm_exclude_issues: Problemas excluidos
-  text_version_breakdown_note: "Los problemas sin versión prevista no cuentan en ninguna versión, incluidos aquellos cuya versión prevista se quitó después de crear la línea base."
-  text_excluded_in_baseline: "Con una línea base: los problemas de la línea base cuentan en EV y AC aunque aparezcan en esta lista."
-  label_nav_parent_hours: "Problemas padre con tiempo estimado"
-  subtitle_evm_parent_hours: "Problemas padre con tiempo estimado"
-  label_parent_hours_alert: "Hay problemas padre con tiempo estimado"
+  subtitle_evm_exclude_issues: Peticiones excluidas
+  text_version_breakdown_note: "Las peticiones sin versión prevista no cuentan en ninguna versión, incluidas aquellas cuya versión prevista se quitó después de crear la línea base."
+  text_excluded_in_baseline: "Con una línea base: las peticiones de la línea base cuentan en EV y AC aunque aparezcan en esta lista."
+  label_nav_parent_hours: "Peticiones padre con tiempo estimado"
+  subtitle_evm_parent_hours: "Peticiones padre con tiempo estimado"
+  label_parent_hours_alert: "Hay peticiones padre con tiempo estimado"
   text_parent_hours_alert:
-    one: "%{count} problema, %{hours} en total."
-    other: "%{count} problemas, %{hours} en total."
-  label_parent_hours_show: "Ver los problemas"
-  text_parent_hours_explanation: "Un problema padre es un título para sus problemas hijos, que llevan el trabajo, por lo que no debe tener tiempo estimado. El tiempo estimado de estos problemas se cuenta tal cual en BAC y PV. Cuando el % completado de un problema padre se calcula a partir de sus hijos, las horas del padre no generan EV. Pase el trabajo a un problema hijo y deje vacío el tiempo estimado del padre."
+    one: "%{count} petición, %{hours} en total."
+    other: "%{count} peticiones, %{hours} en total."
+  label_parent_hours_show: "Ver las peticiones"
+  text_parent_hours_explanation: "Una petición padre es un título para sus peticiones hijas, que llevan el trabajo, por lo que no debe tener tiempo estimado. El tiempo estimado de estas peticiones se cuenta tal cual en BAC y PV. Cuando el % completado de una petición padre se calcula a partir de sus hijos, las horas del padre no generan EV. Pase el trabajo a una petición hija y deje vacío el tiempo estimado del padre."
   label_risk_overdue: "Vencidos, sin terminar"
   label_risk_not_started: "Fecha de inicio pasada, sin comenzar"
   label_risk_overrun_closed: "Sobre lo estimado, terminados"
   label_risk_overrun_open: "Sobre lo estimado, sin terminar"
   label_risk_count:
-    one: "%{count} problema"
-    other: "%{count} problemas"
-  subtitle_evm_modify_issues: Problemas modificados
-  subtitle_evm_new_issues: Problemas nuevos
-  subtitle_evm_remove_issues: Problemas eliminados
+    one: "%{count} petición"
+    other: "%{count} peticiones"
+  subtitle_evm_modify_issues: Peticiones modificadas
+  subtitle_evm_new_issues: Peticiones nuevas
+  subtitle_evm_remove_issues: Peticiones eliminadas
   subtitle_evm_chart_main: "Gráficos de EVM"
   subtitle_evm_chart_performance: "Gráficos de rendimiento"
   label_chart_pv_baseline: "Línea base"
@@ -90,7 +90,7 @@
   label_close: "Cerrar"
   label_display_chart: "Mostrar el gráfico EVM"
   # Option - parent issue
-  label_select_parent_issue: Seleccionar issue padre
+  label_select_parent_issue: Seleccionar petición padre
   # Option - trackers
   label_select_trackers: Seleccionar seguimiento
   # Option - assignees
@@ -180,8 +180,8 @@
   label_state_schedule_caution: "Ligero retraso"
   label_state_schedule_late: "Retraso"
   label_state_cost_good: "Dentro del presupuesto"
-  label_state_cost_caution: "Ligero sobrecoste"
-  label_state_cost_late: "Sobrecoste"
+  label_state_cost_caution: "Ligero sobrecosto"
+  label_state_cost_late: "Sobrecosto"
   label_state_overall_good: "Saludable"
   label_state_overall_caution: "Vigilar"
   label_state_overall_late: "En riesgo"
@@ -240,9 +240,9 @@
   explanation_bac: "Presupuesto total asignado al proyecto."
   explanation_sac: "Esta es la fecha (duración) originalmente prevista de finalización del proyecto."
   explanation_pv: "Costo total del trabajo programado/previsto hasta una fecha de informe."
-  explanation_ev: "Costo total del trabajo completado/realizado hasta una fecha de informe. Cuando se establece la tasa de progreso, se registra en la fecha de cambio. Con una línea base: solo los problemas de la línea base, con sus horas estimadas."
+  explanation_ev: "Costo total del trabajo completado/realizado hasta una fecha de informe. Cuando se establece la tasa de progreso, se registra en la fecha de cambio. Con una línea base: solo las peticiones de la línea base, con sus horas estimadas."
   explanation_es: "Esta duración desde el inicio del proyecto hasta la fecha en que el PV debería haber sido igual al valor actual de EV."
-  explanation_ac: "Costo total para completar el trabajo hasta una fecha de informe. Con una línea base: solo los problemas de la línea base."
+  explanation_ac: "Costo real del trabajo realizado hasta una fecha de informe. Con una línea base: solo las peticiones de la línea base."
   explanation_at: "Esta es la duración desde el inicio del proyecto hasta la fecha de estado."
   explanation_sv: "Variación positiva del calendario indica que estamos por delante del programa. La variación negativa del calendario indica que estamos detrás del programa."
   explanation_cv: "Variación positiva de costo indica que el proyecto está bajo presupuesto. Variación negativa de costo indica que el proyecto está por encima del presupuesto."
@@ -257,7 +257,7 @@
   explanation_etc: "El costo estimado requerido para completar el resto del proyecto. El método se elige en la configuración: BAC－EV, (BAC－EV) / CPI o (BAC－EV) / CR"
   explanation_vac: "La variación en el presupuesto total al final del proyecto. BAC－EAC"
   explanation_tvac: "La Variación de Tiempo al Completarse (TVAC) brinda una indicación de la cantidad estimada de tiempo en que se completará el proyecto antes o después del programa"
-  explanation_tcpi: "Mostrando la eficiencia con la que se deben utilizar los recursos en el proyecto para el resto del proyecto."
+  explanation_tcpi: "Indica la eficiencia con la que se deben utilizar los recursos en lo que queda del proyecto."
 
   # Permission
   project_module_Issuevm: "EVM"
@@ -275,7 +275,7 @@
 
   # EVM of assignee
   no_assignee: "sin asignación"
-  estimated_working_hours: "Horas de trabajo estimadas"
+  estimated_working_hours: "Horas estimadas por día"
   # REST API
   error_api_no_evm_setting: "Este proyecto no tiene la configuración de EVM."
   error_api_baseline_option: "La línea base debe ser latest o none."

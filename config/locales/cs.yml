@@ -273,7 +273,7 @@
 
   # EVM of assignee
   no_assignee: Nepřiděleno
-  estimated_working_hours: Předpokládaný počet hodin
+  estimated_working_hours: Předpokládané hodiny za den
   label_no_evm_setting: Je třeba provést počáteční nastavení pluginu EVM. Klikněte na záložku EVM.
   # REST API
   error_api_no_evm_setting: "Tento projekt nemá nastavení EVM."

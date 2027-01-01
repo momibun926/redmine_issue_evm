@@ -66,11 +66,11 @@ class LocalesTest < ActiveSupport::TestCase
     assert_equal "1 issue, 8 h in total.", I18n.t(:text_parent_hours_alert, locale: :en, count: 1, hours: "8 h")
   end
 
-  # cspell:ignore Problemas excluidos Questões excluídas
+  # cspell:ignore Peticiones excluidas Questões excluídas
   # The names of the page of the excluded issues say what it lists, not what to do
   def test_the_page_of_the_excluded_issues_is_not_named_as_an_action
     %i[label_nav_exclude subtitle_evm_exclude_issues].each do |key|
-      assert_equal "Problemas excluidos", I18n.t(key, locale: :es)
+      assert_equal "Peticiones excluidas", I18n.t(key, locale: :es)
       assert_equal "Questões excluídas", I18n.t(key, locale: :pt)
     end
   end
@@ -97,7 +97,7 @@ class LocalesTest < ActiveSupport::TestCase
   # cspell:ignore modificados eliminados modificadas removidas Questões
   # The headings of the variance from the baseline name the issues, not what to do
   def test_the_headings_of_the_variance_are_not_named_as_actions
-    { en: ["Changed issues", "Removed issues"], es: ["Problemas modificados", "Problemas eliminados"],
+    { en: ["Changed issues", "Removed issues"], es: ["Peticiones modificadas", "Peticiones eliminadas"],
       pt: ["Questões modificadas", "Questões removidas"] }.each do |locale, (changed, removed)|
       assert_equal changed, I18n.t(:subtitle_evm_modify_issues, locale: locale)
       assert_equal removed, I18n.t(:subtitle_evm_remove_issues, locale: locale)

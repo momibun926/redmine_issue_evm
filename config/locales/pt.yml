@@ -19,7 +19,7 @@ pt:
   label_ev_until_basis_date: "Valor agregado até a data do estado (EV)"
   label_parent_mark: "Pai"
   label_parent_mark_with_hours: "Pai com estimativa"
-  text_spent_hours_of_all_users: "O tempo gasto (AC) é o total de todos os usuários."
+  text_spent_hours_of_all_users: "O tempo gasto (AC) é o total de todos os utilizadores."
   label_nav_baseline_history: "Histórico da Baseline"
   label_nav_evm_setting: Configuração comum
   label_nav_report: Relatório do projecto
@@ -175,7 +175,7 @@ pt:
   label_display_unit_hour: "Horas"
   label_display_unit_day: "Dias"
   text_values_in_unit: "Unidade dos valores: %{unit}"
-  text_display_unit: "Unidade dos valores grandes na página de EVM e dos valores guardados nos novos relatórios do projeto."
+  text_display_unit: "Unidade dos valores grandes na página de EVM e dos valores guardados nos novos relatórios do projecto."
   label_state_schedule_good: "No prazo"
   label_state_schedule_caution: "Pequeno atraso"
   label_state_schedule_late: "Atrasado"
@@ -190,7 +190,7 @@ pt:
   label_section_plan: "Visão geral do plano"
   text_section_plan: "O tamanho do plano, o valor agregado e a variação em relação ao plano, na data base. Os valores grandes estão na unidade da configuração e a outra unidade abaixo."
   label_caption_bac: "Orçamento no término"
-  label_caption_pv: "Valor planejado"
+  label_caption_pv: "Valor planeado"
   label_caption_ev: "Valor agregado"
   label_caption_ac: "Custo real"
   label_days_to_due:
@@ -240,13 +240,13 @@ pt:
   # Explanation
   explanation_bac: Orçamento total atribuído ao projecto.
   explanation_sac: Esta é a duração original prevista para a conclusão (data) do projecto.
-  explanation_pv: Custo total do trabalho programado/planejado até uma data de relatório.
+  explanation_pv: Custo total do trabalho programado/planeado até uma data de relatório.
   explanation_ev: "Custo total do trabalho concluído/realizado até uma data de relatório. Quando a taxa de progresso é definida, registada na data de alteração. Com uma baseline: só as questões da baseline, com as suas horas estimadas."
   explanation_es: Esta duração desde o início do projecto até à data em que o PV deveria ter sido igual ao valor actual de EV.
-  explanation_ac: "Custo total tomado para completar o trabalho até uma data de relatório. Com uma baseline: só as questões da baseline."
+  explanation_ac: "Custo real do trabalho realizado até uma data de relatório. Com uma baseline: só as questões da baseline."
   explanation_at: Esta é a duração desde o início do projecto até à data de estatuto.
-  explanation_sv: Desvio Positivo do Calendário Indica que estamos adiantados em relação ao calendário. Desvio de Cronograma Negativo Indica que estamos atrasados em relação ao cronograma.
-  explanation_cv: Desvio de Custos Positivo Indica que o projecto está abaixo do orçamento. Desvio de Custos Negativo Indica que o projecto está acima do orçamento.
+  explanation_sv: Um desvio de cronograma positivo indica que estamos adiantados em relação ao cronograma. Um desvio de cronograma negativo indica que estamos atrasados em relação ao cronograma.
+  explanation_cv: Um desvio de custos positivo indica que o projecto está abaixo do orçamento. Um desvio de custos negativo indica que o projecto está acima do orçamento.
   explanation_tv: Se o valor da TV for negativo, o projecto está atrasado e se for positivo, está adiantado em relação ao previsto.
   explanation_spi: Acima de 1 indica que a equipa do projecto é muito eficiente na utilização do tempo atribuído ao projecto. Abaixo de 1 indica que a equipa de projecto é menos eficiente na utilização do tempo alocado ao projecto.
   explanation_cpi: Acima de 1 indica que a eficiência na utilização dos recursos atribuídos ao projecto é boa. Abaixo de 1 indica que a eficiência na utilização dos recursos alocados ao projecto não é boa.
@@ -276,8 +276,8 @@ pt:
 
   # EVM of assignee
   no_assignee: não atribuído
-  estimated_working_hours: Horas de trabalho estimadas
+  estimated_working_hours: Horas estimadas por dia
   # REST API
-  error_api_no_evm_setting: "Este projeto não tem a configuração de EVM."
+  error_api_no_evm_setting: "Este projecto não tem a configuração de EVM."
   error_api_baseline_option: "A base deve ser latest ou none."
   error_api_basis_date: "A data do estado deve ser uma data entre 2000-01-01 e 2099-12-31."
