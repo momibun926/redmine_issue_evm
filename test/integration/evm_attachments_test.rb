@@ -101,6 +101,21 @@ class EvmAttachmentsTest < EvmAttachmentTestCase
     assert_equal 4, previous.reload.attachments.size
   end
 
+  def test_replacing_a_report_of_the_same_date_keeps_the_files_that_the_new_text_uses
+    replaced = create_report(Date.new(2026, 1, 8), "!chart.png!")
+    original = attach(replaced, "chart.png")
+    attach(replaced, "unused.png")
+
+    post "/projects/#{@project.id}/evmreports",
+         params: { project_evmreport: { status_date: "2026-01-08", report_text: "!chart.png!" } }
+
+    copy = ProjectEvmreport.where(project_id: @project.id).sole.attachments.sole
+
+    assert_equal "chart.png", copy.filename
+    assert_not_equal original.id, copy.id
+    assert_path_exists copy.diskfile
+  end
+
   def test_deleting_a_taken_over_file_keeps_the_file_of_the_previous_report
     previous = create_report(Date.new(2026, 1, 8), "text")
     original = attach(previous, "used.png")

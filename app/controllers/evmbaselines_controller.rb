@@ -93,9 +93,9 @@ class EvmbaselinesController < BaseevmController
 
   # The baseline being edited, whose files its preview shows (none for a new one).
   #
-  # @return [Evmbaseline, nil]
-  def preview_attachment_source
-    Evmbaseline.find_by(id: params[:id], project_id: @project.id)
+  # @return [Array<Evmbaseline>]
+  def preview_attachment_sources
+    Evmbaseline.where(id: params[:id], project_id: @project.id).to_a
   end
 
   # New baseline of the project, by the current user.
