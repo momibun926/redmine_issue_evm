@@ -31,6 +31,17 @@ class EvmbaselinesControllerCreateTest < Redmine::ControllerTest
     assert_empty Evmbaseline.find_by!(subject: "new baseline").evmbaselineIssues
   end
 
+  def test_a_subject_or_a_description_that_is_too_long_is_an_error_of_the_form
+    assert_no_difference "Evmbaseline.count" do
+      post :create, params: { project_id: @project.id,
+                              evmbaseline: { subject: "a" * 256, description: "a" * 16_001, based_on: "2026-01-08" } }
+    end
+
+    assert_response :success
+    assert_select "div#errorExplanation li", 2
+    assert_select "input#evmbaseline_subject[maxlength=?]", "255"
+  end
+
   def test_a_failed_create_saves_no_baseline_issues
     assert_no_difference "EvmbaselineIssue.count" do
       post :create, params: { project_id: @project.id, evmbaseline: { subject: "", description: "d", based_on: "2026-01-08" } }

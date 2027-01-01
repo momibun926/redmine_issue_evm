@@ -48,6 +48,36 @@ class ProjectEvmreportTest < ActiveSupport::TestCase
     assert_not_includes ProjectEvmreport.visible(User.anonymous), report
   end
 
+  def test_the_text_has_a_longest_length
+    report = ProjectEvmreport.new(project_id: 1, author_id: 2, status_date: Date.new(2026, 1, 8),
+                                  report_text: "あ" * 16_000)
+
+    assert_predicate report, :valid?
+    report.report_text = "あ" * 16_001
+    assert_not report.valid?
+    assert report.errors.of_kind?(:report_text, :too_long)
+  end
+
+  def test_a_longer_text_saved_before_does_not_stop_the_change_of_another_field
+    report = ProjectEvmreport.create!(project_id: 1, author_id: 2, status_date: Date.new(2026, 1, 8),
+                                      report_text: "Report")
+    report.update_columns(report_text: "a" * 16_001) # rubocop:disable Rails/SkipsModelValidations
+
+    assert report.reload.update(evm_bac: 1)
+    assert_not report.update(report_text: "a" * 16_002)
+  end
+
+  def test_the_values_have_limits
+    report = ProjectEvmreport.new(project_id: 1, author_id: 2, status_date: Date.new(2026, 1, 8),
+                                  report_text: "Report", evm_bac: 1_000_000_000, evm_sv: -1_000_000_000)
+
+    assert_predicate report, :valid?
+    %w[1e39 -1e39 1000000001].each do |value|
+      report.evm_bac = value
+      assert_not report.valid?, value
+    end
+  end
+
   # As the basis date of the pages
   def test_a_status_date_out_of_the_range_is_not_saved
     %w[1999-12-31 2100-01-01 9999-12-31].each do |date|

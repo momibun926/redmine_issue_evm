@@ -142,6 +142,8 @@
   label_judgement_caution: "Caution (below)"
   label_judgement_late: "Late (at or below)"
   field_based_on: Status date of baseline
+  field_report_text: Report details
+  field_basis_hours: Basis hours of day
   field_threshold_sv: "SV (late)"
   field_threshold_cv: "CV (late)"
   field_threshold_spi: "SPI (late)"

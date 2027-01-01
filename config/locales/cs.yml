@@ -142,6 +142,8 @@
   label_judgement_caution: "Pozornost (pod)"
   label_judgement_late: "Zpoždění (rovno nebo pod)"
   field_based_on: Datum reportu baseline
+  field_report_text: Detaily reportu
+  field_basis_hours: Základní počet hodin denně
   field_threshold_sv: "SV (zpoždění)"
   field_threshold_cv: "CV (zpoždění)"
   field_threshold_spi: "SPI (zpoždění)"

@@ -27,6 +27,26 @@ class EvmbaselineTest < ActiveSupport::TestCase
                            description: "d", based_on: Date.new(2026, 1, 1)).valid?
   end
 
+  def test_the_subject_and_the_description_have_a_longest_length
+    baseline = build_baseline(subject: "あ" * 255, description: "あ" * 16_000)
+
+    assert_predicate baseline, :valid?
+    baseline.assign_attributes(subject: "あ" * 256, description: "あ" * 16_001)
+    assert_not baseline.valid?
+    assert baseline.errors.of_kind?(:subject, :too_long)
+    assert baseline.errors.of_kind?(:description, :too_long)
+  end
+
+  # PostgreSQL has no limit, so a longer text may already be saved
+  def test_a_longer_text_saved_before_does_not_stop_the_change_of_another_field
+    baseline = build_baseline
+    baseline.save!
+    baseline.update_columns(description: "a" * 16_001) # rubocop:disable Rails/SkipsModelValidations
+
+    assert baseline.reload.update(subject: "new name")
+    assert_not baseline.update(description: "a" * 16_002)
+  end
+
   def test_the_dates_and_bac_come_from_the_issues_of_the_baseline
     baseline = create_baseline_with_issues([[Date.new(2026, 1, 12), Date.new(2026, 1, 16), 20.0],
                                             [Date.new(2026, 1, 5), Date.new(2026, 1, 9), 40.04]])
@@ -145,6 +165,11 @@ class EvmbaselineTest < ActiveSupport::TestCase
   private
 
   # @param [Array] rows [start date, due date, estimated hours] of each issue
+  def build_baseline(attributes = {})
+    Evmbaseline.new({ project_id: @project.id, author_id: 2, subject: "plan", description: "d",
+                      based_on: Date.new(2026, 1, 1) }.merge(attributes))
+  end
+
   def create_baseline_with_issues(rows)
     baseline = Evmbaseline.create!(description: "d", based_on: Date.new(2026, 1, 1),
                                    project_id: @project.id, author_id: 2, subject: "plan")

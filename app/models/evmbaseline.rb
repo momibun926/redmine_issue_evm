@@ -9,6 +9,17 @@ class Evmbaseline < ApplicationRecord
   # the form requires them, and a request that does not come from it must give them too
   validates :subject, :based_on, :description, presence: true
 
+  # The longest name, that of the column (and of the subject of an issue of Redmine).
+  SUBJECT_MAX_LENGTH = 255
+  # The longest text (the description of a baseline, the text of a report): the text columns of
+  # MySQL hold 65,535 bytes, and a character takes up to 4 of them.
+  TEXT_MAX_LENGTH = 16_000
+
+  # Only a text that is set or changed is checked: a longer one that is already saved
+  # (PostgreSQL has no limit) does not stop the change of the other fields.
+  validates :subject, length: { maximum: SUBJECT_MAX_LENGTH }, if: :will_save_change_to_subject?
+  validates :description, length: { maximum: TEXT_MAX_LENGTH }, if: :will_save_change_to_description?
+
   # The baselines of a project, the newest first. The first one is the latest,
   # which the EVM pages use when no baseline is selected (of those of the same time, the one
   # saved last).

@@ -213,7 +213,7 @@ An issue without a due date is compared with the due date of its target version 
 | Page | Content |
 | --- | --- |
 | Baseline history | List of baselines (name, description, status date of the baseline, BAC, start date, due date, status, author, created, updated). Status is "Latest" or "Old". The description is shown as plain text on one line, cut when it is long (the page of the baseline shows it formatted) |
-| New baseline | Enter the subject, status date of the baseline and description. BAC, start date and due date are filled in from the current issues |
+| New baseline | Enter the subject (up to 255 characters), status date of the baseline and description (up to 16,000 characters; a line break counts as 2). BAC, start date and due date are filled in from the current issues |
 | Baseline detail | Shows the subject, status date, BAC, start date, due date, author, update time and description. The description is formatted with the text formatting of Redmine (Textile, Markdown) |
 | Edit baseline | Fix the subject, status date and description (the recorded plan of the issues cannot be changed) |
 
@@ -223,7 +223,7 @@ An issue without a due date is compared with the due date of its target version 
 
 | Page | Content |
 | --- | --- |
-| New report | Records the EVM values (in the "Unit of the large values" of the common setting) for the status date and baseline of the main page, with the report details. Shows the difference from the previous report |
+| New report | Records the EVM values (in the "Unit of the large values" of the common setting) for the status date and baseline of the main page, with the report details. Shows the difference from the previous report. The report details can have up to 16,000 characters (a line break counts as 2) |
 | Report list | List of reports (newest status date first), with the unit of the values |
 | Show report | Shows the status date, the baseline and the author, the table of the EVM values (this report, the previous one and the difference), and the report details, formatted with the text formatting of Redmine (Textile, Markdown) |
 | Edit report | Fix the report details, or delete the report |
@@ -234,14 +234,14 @@ A setting for each project. The page to create it opens the first time you open 
 
 | Field | Content | Allowed values |
 | --- | --- | --- |
-| Basis hours of day | Hours per day, used to convert hours into days | a number greater than 0 |
+| Basis hours of day | Hours per day, used to convert hours into days | more than 0, up to 24 |
 | Exclude non-working days | Leaves the non-working days of Redmine ("Non-working days" in **Administration > Settings > Issue tracking**) and the public holidays (holidays gem) out of the working days | checkbox |
 | Regions to get a holiday | Region of the public holidays (holidays gem) | choose from the list |
 | ETC calculation method | Optimistic / Normal / Pessimistic | one of them (required) |
 | Show forecast line | Shows forecast lines in the EVM chart | checkbox |
 | SPI / CPI / CR threshold (late) | Values at or below this are late | more than 0, up to 0.99 |
 | Caution of SPI / CPI / CR | Values below this (and above the late threshold) need caution. Empty: `0.95` | more than the late threshold, up to 1.0 |
-| SV / CV threshold (late) and caution | In hours (h). Values at or below the late threshold are late, values below the caution threshold need caution. Empty: late `-16`, caution `-8` (shown pale in the empty fields) | zero or negative numbers (the caution threshold is greater than the late one). A positive value cannot be saved |
+| SV / CV threshold (late) and caution | In hours (h). Values at or below the late threshold are late, values below the caution threshold need caution. Empty: late `-16`, caution `-8` (shown pale in the empty fields) | numbers from -1,000,000 to 0 (the caution threshold is greater than the late one). A positive value cannot be saved |
 | Color scheme | Colors used for the judgement (cards, cells of the tables, performance chart) and for the PV, EV and AC lines of the EVM chart: Standard / For color vision deficiency / Monochrome | choose from the list |
 | Unit of the large values | Hours / Days. The unit of the cards, of the breakdown tables and of the new project reports (see [what happens to the reports](advanced.md#things-to-know) when you change it) | one of them |
 

@@ -142,6 +142,8 @@
   label_judgement_caution: "Atención (por debajo de)"
   label_judgement_late: "Retraso (igual o inferior a)"
   field_based_on: "Fecha de estado de la línea base"
+  field_report_text: Detalles del informe
+  field_basis_hours: "Horas básicas del día"
   field_threshold_sv: "SV (retraso)"
   field_threshold_cv: "CV (retraso)"
   field_threshold_spi: "SPI (retraso)"

@@ -139,6 +139,8 @@ zh:
   label_judgement_caution: "注意（小于）"
   label_judgement_late: "延迟（小于等于）"
   field_based_on: 基线的基准日期
+  field_report_text: 报告详情
+  field_basis_hours: 基准工时/日
   field_threshold_sv: "SV（延迟）"
   field_threshold_cv: "CV（延迟）"
   field_threshold_spi: "SPI（延迟）"

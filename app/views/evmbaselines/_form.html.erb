@@ -6,7 +6,7 @@
 <div class="box tabular">
   <p>
     <%= f.label :subject %>
-    <%= f.text_field :subject, size: 60, required: true %>
+    <%= f.text_field :subject, size: 60, maxlength: Evmbaseline::SUBJECT_MAX_LENGTH, required: true %>
   </p>
   <p>
     <%= f.label :based_on, l(:label_based_on) %>

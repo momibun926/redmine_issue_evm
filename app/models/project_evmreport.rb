@@ -24,18 +24,25 @@ class ProjectEvmreport < ApplicationRecord
   validates :report_text,
             presence: true
 
+  # As the description of a baseline: only a text that is set or changed is checked.
+  validates :report_text,
+            length: { maximum: Evmbaseline::TEXT_MAX_LENGTH },
+            if: :will_save_change_to_report_text?
+
   # The unit of the EVM values: the one of the setting when the report was written
   # (013_add_evm_unit_to_project_evmreports.rb).
   validates :evm_unit,
             inclusion: { in: Evmsetting::DISPLAY_UNITS }
 
-  # The EVM values of a report, in its unit (evm_unit). They are finite
-  # numbers: the range leaves out a number too large for a float ("1e999", which becomes Infinity).
+  # The largest EVM value of a report, either side of zero: far more than a project has, and
+  # within the float columns of MySQL. It also leaves out Infinity ("1e999").
+  VALUE_LIMIT = 1_000_000_000
+  # The EVM values of a report, in its unit (evm_unit).
   VALUE_NAMES = %i[bac pv ev ac sv cv].freeze
   # The columns of these values
   EVM_VALUES = VALUE_NAMES.map { |name| :"evm_#{name}" }.freeze
 
-  validates(*EVM_VALUES, numericality: { in: -Float::MAX..Float::MAX }, allow_nil: true)
+  validates(*EVM_VALUES, numericality: { in: -VALUE_LIMIT..VALUE_LIMIT }, allow_nil: true)
 
   # for activity page.
   acts_as_event title: :activity_title,

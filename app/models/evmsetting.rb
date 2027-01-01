@@ -27,6 +27,12 @@ class Evmsetting < ApplicationRecord
   # The unit when the setting has none
   DEFAULT_DISPLAY_UNIT = "hour".freeze
 
+  # The most hours a day can have
+  MAX_BASIS_HOURS = 24
+  # The lowest threshold of SV and CV: far below that of any project, and within the float
+  # columns of MySQL
+  MIN_HOUR_THRESHOLD = -1_000_000
+
   # Relations
   belongs_to :project
 
@@ -41,7 +47,7 @@ class Evmsetting < ApplicationRecord
 
   validates :basis_hours,
             presence: true,
-            numericality: { greater_than: 0 }
+            numericality: { greater_than: 0, less_than_or_equal_to: MAX_BASIS_HOURS }
 
   validates :threshold_spi,
             presence: true,
@@ -59,7 +65,7 @@ class Evmsetting < ApplicationRecord
   # are negative. A positive threshold would judge a project ahead of the
   # plan as late, so only zero and negative values are allowed.
   validates :threshold_sv, :threshold_cv, :caution_sv, :caution_cv,
-            numericality: { less_than_or_equal_to: 0 },
+            numericality: { greater_than_or_equal_to: MIN_HOUR_THRESHOLD, less_than_or_equal_to: 0 },
             allow_nil: true
 
   validates :caution_spi, :caution_cpi, :caution_cr,
@@ -78,7 +84,6 @@ class Evmsetting < ApplicationRecord
             inclusion: { in: DISPLAY_UNITS },
             allow_blank: true
 
-  validate :hours_are_finite
   validate :caution_is_above_late
 
   # @param [Symbol] indicator one of INDICATORS
@@ -104,14 +109,6 @@ class Evmsetting < ApplicationRecord
   end
 
   private
-
-  # A number too large for a float ("1e999") becomes Infinity, which the checks of one side let
-  # through. The other numbers have a limit on both sides.
-  def hours_are_finite
-    %i[basis_hours threshold_sv threshold_cv caution_sv caution_cv].each do |name|
-      errors.add(name, :not_a_number) if self[name]&.infinite?
-    end
-  end
 
   # The caution threshold has to be above the late one, or no value would be
   # judged "caution".
