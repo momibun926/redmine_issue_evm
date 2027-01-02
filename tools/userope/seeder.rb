@@ -1,3 +1,5 @@
+require File.expand_path("../without_mails", __dir__)
+
 module EvmUserope
   # Makes the project anew: 100 issues to work on and 5 parents.
   #
@@ -45,7 +47,7 @@ module EvmUserope
       @admin = User.active.where(admin: true).order(:id).first || raise("There is no administrator.")
       User.current = @admin
       @today ||= @admin.today
-      Mailer.with_deliveries(false) do
+      EvmTools.without_mails do
         ActiveRecord::Base.transaction do
           EvmUserope.delete_project!(identifier)
           build_all

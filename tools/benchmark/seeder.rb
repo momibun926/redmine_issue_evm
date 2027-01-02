@@ -1,3 +1,5 @@
+require File.expand_path("../without_mails", __dir__)
+
 module EvmBenchmark
   # Makes a project of its own with many issues, for the measurement.
   #
@@ -45,23 +47,11 @@ module EvmBenchmark
 
       @admin = User.active.find_by!(admin: true)
       User.current = @admin
-      without_mails { ActiveRecord::Base.transaction { build_all } }
+      EvmTools.without_mails { ActiveRecord::Base.transaction { build_all } }
       @project
     end
 
     private
-
-    # Neither compose nor send the notification mails of Redmine: composing them took more than
-    # half of the time. Turning the deliveries off is not enough (a mail is composed all the
-    # same), so the jobs of the mails are only collected, not performed. The settings of Redmine
-    # are not changed.
-    def without_mails(&)
-      adapter = Mailer::DeliveryJob.queue_adapter
-      Mailer::DeliveryJob.queue_adapter = :test
-      Mailer.with_deliveries(false, &)
-    ensure
-      Mailer::DeliveryJob.queue_adapter = adapter
-    end
 
     # Everything, in the order it depends on.
     def build_all

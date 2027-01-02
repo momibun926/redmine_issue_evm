@@ -35,6 +35,21 @@ class UseropeSeederTest < ActiveSupport::TestCase
     assert_not Tracker.exists?(["name LIKE ?", "Userope tracker %"])
   end
 
+  def test_no_mail_is_composed_while_the_data_is_made
+    Setting.notified_events = %w[issue_added issue_updated]
+    adapter = Mailer::DeliveryJob.queue_adapter
+    composed = 0
+    count = ->(*) { composed += 1 }
+
+    ActiveSupport::Notifications.subscribed(count, "process.action_mailer") do
+      EvmUserope::Seeder.new(today: TODAY).run
+      EvmUserope::FullSeeder.new(today: TODAY).run
+    end
+
+    assert_equal 0, composed
+    assert_same adapter, Mailer::DeliveryJob.queue_adapter
+  end
+
   # One test for the full data too
   def test_the_full_data_has_every_case
     full = EvmUserope::FullSeeder.new(today: TODAY, password: "userope-pass-1").run
