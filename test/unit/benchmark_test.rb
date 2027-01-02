@@ -23,6 +23,20 @@ class BenchmarkTest < ActiveSupport::TestCase
     assert_not User.exists?(["login LIKE ?", "#{EvmBenchmark::Seeder::ASSIGNEE_LOGIN}-%"])
   end
 
+  def test_no_mail_is_composed_while_the_data_is_made
+    Setting.notified_events = %w[issue_added issue_updated]
+    adapter = Mailer::DeliveryJob.queue_adapter
+    composed = 0
+    count = ->(*) { composed += 1 }
+
+    ActiveSupport::Notifications.subscribed(count, "process.action_mailer") do
+      EvmBenchmark::Seeder.new(ISSUES).run
+    end
+
+    assert_equal 0, composed
+    assert_same adapter, Mailer::DeliveryJob.queue_adapter
+  end
+
   private
 
   def assert_measures_every_page
