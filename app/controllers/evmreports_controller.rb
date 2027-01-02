@@ -31,7 +31,8 @@ class EvmreportsController < BaseevmController
   end
 
   # Form of a new report, with the EVM values the main page hands over (in hours: the report
-  # has them in the unit of the setting) and the text of the previous report
+  # has them in the unit of the setting) and the text of the report of the status date, which
+  # the new one replaces, or else of the previous report
   #
   def new
     @evm_report = ProjectEvmreport.new(project_id: @project.id, baseline_id: params[:baseline_id],
@@ -39,8 +40,9 @@ class EvmreportsController < BaseevmController
     @evm_report.assign_evm_hours(params, @cfg_param)
     # previous report and baseline
     previous_report_and_baseline_data
-    # Set previous report text
-    @evm_report.report_text = @evm_report_prev.report_text
+    # the latest of the reports whose files the new one can use
+    source = attachment_sources(@evm_report.status_date).first
+    @evm_report.report_text = source&.report_text
   end
 
   # Edit report
@@ -173,5 +175,8 @@ class EvmreportsController < BaseevmController
   def previous_report_and_baseline_data
     @evmbaseline = Evmbaseline.find_by(id: @evm_report.baseline_id, project_id: @project.id)
     @evm_report_prev = previous_report_of(@evm_report.status_date) || ProjectEvmreport.new
+    # whether a new report can take over files (see EvmReportStorage)
+    @files_to_carry_over = @evm_report.new_record? &&
+                           attachment_sources(@evm_report.status_date).any? { |report| report.attachments.any? }
   end
 end

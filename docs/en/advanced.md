@@ -68,7 +68,7 @@ A project report records the EVM values at that time (BAC, PV, EV, AC, SV and CV
 
 1. On the project's EVM page, show the status date you want to report (usually today).
 2. Click **Project report** at the top right.
-3. "Previously reported EVM", "EVM on status date" and "Previously reported EVM differences" are shown. The report details are filled in with the text of the previous report, so edit it and save.
+3. "Previously reported EVM", "EVM on status date" and "Previously reported EVM differences" are shown. The report details are filled in with the text of the previous report, so edit it and save. When you create the report of a status date again, they start with the text of that report.
 4. Past reports are in **Report list**.
 
 ### Things to know

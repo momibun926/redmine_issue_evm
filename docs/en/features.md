@@ -239,7 +239,7 @@ The description of a baseline and the text of a project report can have the atta
 - **Display**: the page of the baseline or report shows the images in the text, and the list of the files below it. The list pages do not show them.
 - **Delete and describe**: on the list of files of the page of the baseline or report.
 - **Permissions**: those who can see the baseline or report see its files. Adding and deleting need the permission to manage baselines or to create and edit project reports. In a closed project the files can only be seen.
-- **Carried over to the next report**: the text box of a new report starts with the previous text. When you create it, the files of the previous report whose names the text uses are attached to the new report too. Deleting one of the two keeps the other.
+- **Carried over to the next report**: the text box of a new report starts with the previous text (with that of the report of the same status date, if there is one). When you create it, the files of that report and of the previous one whose names the text uses are attached to the new report too. Deleting one of the two keeps the other.
 - Deleting a report or baseline deletes its files, and so does replacing a report by a new one of the same status date.
 
 ## Common setting

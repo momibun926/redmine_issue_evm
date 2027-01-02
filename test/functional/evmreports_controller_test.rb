@@ -43,9 +43,17 @@ class EvmreportsControllerTest < Redmine::ControllerTest
   # ---- new ---------------------------------------------------------------
 
   def test_new_starts_from_the_text_of_the_latest_earlier_report
-    get :new, params: new_report_params
+    get :new, params: new_report_params.merge(status_date: "2026-01-06")
 
     assert_equal "report of the 5th", controller_ivar(:evm_report).report_text
+    assert_equal @previous, controller_ivar(:evm_report_prev)
+    assert_equal @baseline, controller_ivar(:evmbaseline)
+  end
+
+  def test_new_of_a_date_with_a_report_starts_from_its_text
+    get :new, params: new_report_params
+
+    assert_equal "report of the 8th", controller_ivar(:evm_report).report_text
     assert_equal @previous, controller_ivar(:evm_report_prev)
     assert_equal @baseline, controller_ivar(:evmbaseline)
   end

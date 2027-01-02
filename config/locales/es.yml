@@ -11,7 +11,7 @@
   label_nav_exclude: Peticiones excluidas
   label_nav_incomplete: "Peticiones sin comenzar o sin terminar"
   label_nav_overrun: "Peticiones sobre lo estimado"
-  text_report_attachments_carried_over: "Los archivos del informe anterior que usa el texto se copian a este informe al crearlo."
+  text_report_attachments_carried_over: "Los archivos del informe anterior (y de un informe de la misma fecha) que usa el texto se copian a este informe al crearlo."
   text_incomplete_issues: "Las peticiones vencidas y sin terminar, y las peticiones con la fecha de inicio pasada que siguen en el estado por defecto de su tipo (sin comenzar), en la fecha de estado. El total de SV puede ocultarlos, compensadas por otras peticiones adelantadas. No incluye las peticiones padre. Con una línea base: solo las peticiones de la línea base."
   text_overrun_issues: "Las peticiones cuyo tiempo dedicado hasta la fecha de estado supera el tiempo estimado. El total de CV puede ocultarlos, compensadas por otras peticiones por debajo de lo estimado. No incluye las peticiones padre. Con una línea base: solo las peticiones de la línea base."
   label_basis_baseline: "Línea base"

@@ -146,6 +146,24 @@ class EvmAttachmentsTest < EvmAttachmentTestCase
     end
   end
 
+  def test_a_new_report_of_a_date_starts_with_the_text_of_the_report_that_it_replaces
+    create_report(Date.new(2026, 1, 1), "previous text")
+    replaced = create_report(Date.new(2026, 1, 8), "!chart.png!")
+    attach(replaced, "chart.png")
+
+    get "/projects/#{@project.id}/evmreports/new?status_date=2026-01-08"
+
+    assert_select "textarea#project_evmreport_report_text", text: /!chart.png!/
+    assert_select "p.info", text: I18n.t(:text_report_attachments_carried_over)
+
+    post "/projects/#{@project.id}/evmreports",
+         params: { project_evmreport: { status_date: "2026-01-08", report_text: "!chart.png!" } }
+
+    report = ProjectEvmreport.where(project_id: @project.id, status_date: Date.new(2026, 1, 8)).sole
+
+    assert_equal ["chart.png"], report.attachments.map(&:filename)
+  end
+
   def test_deleting_a_taken_over_file_keeps_the_file_of_the_previous_report
     previous = create_report(Date.new(2026, 1, 8), "text")
     original = attach(previous, "used.png")
