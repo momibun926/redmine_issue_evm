@@ -102,6 +102,9 @@ end
 make_issue(project, "Choose an analytics tool", support, admin, assigned_to: admin)
 make_issue(project, "Sort out customer feedback", support, admin)
 [catalog, cart, payment].each(&:reload)
+# created before the project starts: an issue created after the basis date counts as not started
+# in the delays, and the pictures are taken long after that date
+Issue.where(project_id: project.id).update_all(created_on: Time.utc(2026, 11, 27, 9))
 
 progress(issues[:login], 100, d(12, 2), bob, status: closed)
 progress(issues[:db], 50, d(12, 1), alice, status: in_progress)
@@ -137,7 +140,8 @@ spend(issues[:gateway], alice, activity, workdays.(d(12, 10), d(12, 16)).map { |
 
 Evmsetting.create!(project_id: project.id, user_id: admin.id, view_forecast: true, etc_method: "method2",
                    basis_hours: 8, threshold_spi: 0.9, threshold_cpi: 0.9, threshold_cr: 0.9, region: "us", exclude_holidays: true,
-                   color_scheme: "standard", display_unit: "hour")
+                   color_scheme: "standard", display_unit: "hour",
+                   created_on: Time.utc(2026, 11, 27, 9), updated_on: Time.utc(2026, 11, 27, 9))
 
 # baselines: the first plan, and the re-plan after the list page took longer
 def baseline(project, subject, description, created, rows)
