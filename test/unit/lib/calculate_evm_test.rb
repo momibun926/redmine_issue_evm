@@ -30,4 +30,15 @@ class CalculateEvmTest < ActiveSupport::TestCase
     assert_equal 1.25, evm.today_cpi(8) # 10h / 8h, not 1.3 days / 1.0 day
     assert_equal :finished, evm.ev.state(evm.pv)
   end
+
+  # 0.7h + 0.35h is 1.0499999999999998 in floating point: it is shown as 1.05h is, as SV and CV
+  def test_the_values_are_rounded_without_the_error_of_a_sum
+    issues = [0.7, 0.35].map do |hours|
+      FakeIssue.new(Date.new(2026, 1, 1), Date.new(2026, 1, 1), hours, 100, Time.utc(2026, 1, 1, 3), false, [])
+    end
+    costs = { Date.new(2026, 1, 1) => 0.7, Date.new(2026, 1, 2) => 0.35 }
+    evm = build_evm(issues, Date.new(2026, 1, 10), costs, forecast: false)
+
+    assert_equal [1.1, 1.1, 1.1, 1.1], [evm.bac, evm.today_pv, evm.today_ev, evm.today_ac]
+  end
 end

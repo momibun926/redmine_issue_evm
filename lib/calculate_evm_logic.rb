@@ -61,8 +61,7 @@ module CalculateEvmLogic
     # @param [Numeric] hours hours per day
     # @return [Numeric] BAC
     def bac(hours = 1)
-      bac = @pv.bac / hours
-      bac.round(1)
+      shown_hours(@pv.bac, hours)
     end
 
     # Schedule at completion.
@@ -92,8 +91,7 @@ module CalculateEvmLogic
     # @param [Numeric] hours hours per day
     # @return [Numeric] PV on basis date
     def today_pv(hours = 1)
-      pv = @pv.today_value / hours
-      pv.round(1)
+      shown_hours(@pv.today_value, hours)
     end
 
     # Earned value
@@ -102,8 +100,7 @@ module CalculateEvmLogic
     # @param [Numeric] hours hours per day
     # @return [Numeric] EV on basis date
     def today_ev(hours = 1)
-      ev = @ev.today_value / hours
-      ev.round(1)
+      shown_hours(@ev.today_value, hours)
     end
 
     # Actual cost
@@ -112,8 +109,7 @@ module CalculateEvmLogic
     # @param [Numeric] hours hours per day
     # @return [Numeric] AC on basis date
     def today_ac(hours = 1)
-      ac = @ac.today_value / hours
-      ac.round(1)
+      shown_hours(@ac.today_value, hours)
     end
 
     # Schedule variance
