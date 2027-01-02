@@ -6,6 +6,7 @@ class LocalesTest < ActiveSupport::TestCase
   LOCALE_FILES = Dir[File.expand_path("../../config/locales/*.yml", __dir__)].freeze
   REQUIRED_KEYS = %w[label_baseline label_baseline_none].freeze
   LANGUAGES = LOCALE_FILES.map { |path| File.basename(path, ".yml") }.freeze
+  VALIDATED_MODELS = [Evmbaseline, ProjectEvmreport, Evmsetting].freeze
 
   def test_the_plugin_has_language_files
     assert_equal %w[cs en es ja pt zh], LOCALE_FILES.map { |path| File.basename(path, ".yml") }.sort
@@ -35,16 +36,27 @@ class LocalesTest < ActiveSupport::TestCase
   # The messages of the validations begin with the name of the attribute. Without a field_ key in
   # Redmine or in the plugin, that name is the one of the column, in English ("Etc method").
   def test_every_validated_attribute_has_a_name_in_every_language
-    models = [Evmbaseline, ProjectEvmreport, Evmsetting]
-    attributes = models.flat_map { |model| model.validators.flat_map(&:attributes) }
-    # caution_is_above_late is not a validator of Rails
-    attributes += Evmsetting::INDICATORS.map { |indicator| :"caution_#{indicator}" }
+    attributes = VALIDATED_MODELS.flat_map { |model| validated_attributes(model) }
     # Redmine drops "_id" (project_id is field_project)
     keys = attributes.map { |attribute| :"field_#{attribute.to_s.delete_suffix('_id')}" }.uniq
 
     LANGUAGES.each do |language|
       missing = keys.reject { |key| I18n.exists?(key, language.to_sym, fallback: false) }
       assert_empty missing, "#{language} lacks names of validated attributes"
+    end
+  end
+
+  # The text after the name, too: a message that a language lacks is in English, or is
+  # "translation missing". The records below are refused by every validation of the models.
+  def test_every_validation_message_is_translated
+    records = invalid_records
+    records.each(&:valid?)
+    assert_every_validated_attribute_is_refused(records)
+
+    errors = records.flat_map { |record| record.errors.objects }
+    english = messages_of(errors, "en")
+    (LANGUAGES - %w[en]).each do |language|
+      assert_empty untranslated_messages(errors, english, language), "#{language} lacks messages of validations"
     end
   end
 
@@ -111,6 +123,71 @@ class LocalesTest < ActiveSupport::TestCase
   end
 
   private
+
+  def validated_attributes(model)
+    attributes = model.validators.flat_map(&:attributes)
+    # caution_is_above_late is not a validator of Rails
+    attributes += Evmsetting::INDICATORS.map { |indicator| :"caution_#{indicator}" } if model == Evmsetting
+    attributes.uniq
+  end
+
+  # A new validated attribute has to get an invalid record, or its messages are not checked
+  def assert_every_validated_attribute_is_refused(records)
+    VALIDATED_MODELS.each do |model|
+      refused = records.grep(model).flat_map { |record| record.errors.attribute_names }
+      assert_empty validated_attributes(model) - refused, "no invalid #{model} of this test has these attributes"
+    end
+  end
+
+  # The errors whose message in the language is the English one, or is missing
+  def untranslated_messages(errors, english, language)
+    errors.zip(english, messages_of(errors, language)).filter_map do |error, en, message|
+      "#{error.base.class} #{error.attribute}: #{message}" if message == en || message.match?(/translation missing/i)
+    end.uniq
+  end
+
+  # The messages without the names of the attributes, as they are at this moment: a message
+  # is translated when it is read.
+  def messages_of(errors, language)
+    I18n.with_locale(language) { errors.map(&:message) }
+  end
+
+  def invalid_records
+    invalid_baselines + invalid_reports + invalid_settings
+  end
+
+  def invalid_baselines
+    long_text = "a" * (Evmbaseline::TEXT_MAX_LENGTH + 1)
+    [Evmbaseline.new,
+     Evmbaseline.new(subject: "a" * (Evmbaseline::SUBJECT_MAX_LENGTH + 1), description: long_text,
+                     based_on: Evmbaseline::BASED_ON_RANGE.begin - 1),
+     Evmbaseline.new(based_on: Evmbaseline::BASED_ON_RANGE.end + 1)]
+  end
+
+  def invalid_reports
+    values = ->(value) { ProjectEvmreport::EVM_VALUES.index_with(value) }
+    [ProjectEvmreport.new(evm_unit: "x"),
+     ProjectEvmreport.new(status_date: Date.new(1999, 12, 31),
+                          report_text: "a" * (Evmbaseline::TEXT_MAX_LENGTH + 1),
+                          **values.call(ProjectEvmreport::VALUE_LIMIT + 1)),
+     ProjectEvmreport.new(values.call(-ProjectEvmreport::VALUE_LIMIT - 1)),
+     ProjectEvmreport.new(values.call("a"))]
+  end
+
+  def invalid_settings
+    # the project of this setting is taken for the next one
+    Evmsetting.new(project_id: 1).save!(validate: false)
+    ratios = %w[threshold_spi threshold_cpi threshold_cr caution_spi caution_cpi caution_cr]
+    hours = %w[threshold_sv threshold_cv caution_sv caution_cv]
+    [Evmsetting.new(project_id: 1, etc_method: nil, basis_hours: nil, region: "x", color_scheme: "x",
+                    display_unit: "x", **ratios.index_with(0), **hours.index_with(1)),
+     Evmsetting.new(etc_method: "x", basis_hours: Evmsetting::MAX_BASIS_HOURS + 1, **ratios.index_with(2),
+                    **hours.index_with(Evmsetting::MIN_HOUR_THRESHOLD - 1)),
+     Evmsetting.new(basis_hours: "a", **ratios.index_with("a"), **hours.index_with("a")),
+     Evmsetting.new(basis_hours: 0),
+     # a caution threshold that is not above the late one
+     Evmsetting.new(threshold_spi: 0.9, caution_spi: 0.8)]
+  end
 
   def labels_of(language)
     path = File.expand_path("../../config/locales/#{language}.yml", __dir__)
