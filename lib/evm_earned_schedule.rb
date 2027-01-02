@@ -4,6 +4,8 @@
 # It uses the instance variables of CalculatePv (@state, @cumulative,
 # @start_date, @first_day, @basis_date) and its #amount_working_days.
 module EvmEarnedSchedule
+  include EvmHoursPrecision
+
   # Earned schedule (ES)
   # This duration from the beginning of the project to the date
   # on which the PV should have been equal to the current value of EV.
@@ -17,7 +19,9 @@ module EvmEarnedSchedule
     return 0 if @state == :before_plan
 
     pv = es_cumulative
-    next_date = pv.keys.find { |date| pv[date] > ev_value }
+    # without the errors of the sums: the days without a plan after the day on which
+    # the PV reaches EV are earned too
+    next_date = pv.keys.find { |date| comparable_hours(pv[date]) > comparable_hours(ev_value) }
     # EV has reached the whole plan
     return amount_working_days(@start_date, pv.keys.max) if next_date.nil?
 

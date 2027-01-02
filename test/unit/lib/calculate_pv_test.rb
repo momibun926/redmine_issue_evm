@@ -87,4 +87,14 @@ class CalculatePvTest < ActiveSupport::TestCase
     assert_equal Date.new(2026, 1, 10), pv.start_date
     assert_equal 0.0, pv.bac
   end
+
+  # 1h over 9 days adds up to a little more than 1.0, and the days without a plan
+  # that follow are earned as well
+  def test_today_es_is_not_moved_by_the_error_of_a_sum
+    first = FakeIssue.new(Date.new(2026, 1, 1), Date.new(2026, 1, 9), 1.0)
+    later = FakeIssue.new(Date.new(2026, 1, 15), Date.new(2026, 1, 15), 8.0)
+    pv = CalculatePv.new(Date.new(2026, 1, 20), [first, later], nil, false)
+
+    assert_equal 14, pv.today_es(1.0).round(6)
+  end
 end
